@@ -1,0 +1,3331 @@
+{
+  "schema_version": 2,
+  "tool": "af-001-routing-baseline",
+  "benchmark_id": "af-001-routing-benchmark",
+  "benchmark_version": "1.0.0",
+  "split": "dev",
+  "fixture_sha256": "e28c2a9f9c0034c2f0eb7528e3200aab717eba5a9307968feb2cc30292350447",
+  "gates_sha256": "b8ff72a4e917074c3fed69bd0bc992c47702e5c5066766e3dd01da79da781ab4",
+  "source_commit": "dd5c8acfeab4ad26228aacf82b9cd39355516610",
+  "source_branch": "sprint/1-foundation",
+  "measured_at": "2026-12-18",
+  "author": "Claude (implementer), AF-001",
+  "independence": "DEVELOPMENT-VISIBLE",
+  "config": {
+    "semantic_enabled": false,
+    "rerank_enabled": false,
+    "graph_path": null,
+    "weights": null,
+    "rerank_model": null,
+    "limit": 42,
+    "pattern_match_weight": 0.3,
+    "name_in_prompt_boost": 0.2,
+    "cost_penalty_divisor": 5000.0
+  },
+  "router_source_sha256": {
+    "agent_foundry/planner.py": "b52a5c06ef84f52c73d50a58907e654efa69514b024773583f4aeee78f3d0996",
+    "agent_foundry/catalog.py": "db6bc03c65fc1b09a86d9731ecbe55bf202b45ff888259c8fb8fca899a00e40e",
+    "agent_foundry/indexer.py": "6efc5850f3d2c1dac2f1b1cd9451b672d80dec07d1c8fcde22ede9a534947919",
+    "agent_foundry/models.py": "3ccf668b8fa9720af8dcfcf16b5b0e4f695cc417b8f61325abbc20a186528a73",
+    "agent_foundry/config.py": "38a024313916617b7fbeaffadb81b190626e866126d9e195434c2ad87f429a5e"
+  },
+  "predictions": [
+    {
+      "id": "anti-slop-1",
+      "kind": "ambiguous",
+      "protected": false,
+      "expected_skill": "anti-slop",
+      "acceptable_top3": [
+        "anti-slop",
+        "design-language"
+      ],
+      "acceptable_outcomes": [
+        "anti-slop",
+        "design-language",
+        "ABSTAIN"
+      ],
+      "predicted": "anti-slop",
+      "ranked_top3": [
+        "anti-slop",
+        "funnel-pr-guard",
+        "knowledge-extract"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "anti-slop-2",
+      "kind": "ambiguous",
+      "protected": false,
+      "expected_skill": "anti-slop",
+      "acceptable_top3": [
+        "anti-slop",
+        "design-language"
+      ],
+      "acceptable_outcomes": [
+        "anti-slop",
+        "design-language",
+        "ABSTAIN"
+      ],
+      "predicted": "anti-slop",
+      "ranked_top3": [
+        "anti-slop"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "api-design-1",
+      "kind": "positive",
+      "protected": false,
+      "expected_skill": "api-design",
+      "acceptable_top3": [
+        "api-design"
+      ],
+      "acceptable_outcomes": [
+        "api-design"
+      ],
+      "predicted": "api-design",
+      "ranked_top3": [
+        "api-design",
+        "re-verify-findings",
+        "e2e-test-strategy"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "api-design-2",
+      "kind": "positive",
+      "protected": false,
+      "expected_skill": "api-design",
+      "acceptable_top3": [
+        "api-design"
+      ],
+      "acceptable_outcomes": [
+        "api-design"
+      ],
+      "predicted": "api-design",
+      "ranked_top3": [
+        "api-design",
+        "anti-slop",
+        "fallback-model-routing"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "automation-pick-2",
+      "kind": "positive",
+      "protected": false,
+      "expected_skill": "automation-pick",
+      "acceptable_top3": [
+        "automation-pick"
+      ],
+      "acceptable_outcomes": [
+        "automation-pick"
+      ],
+      "predicted": "automation-pick",
+      "ranked_top3": [
+        "automation-pick",
+        "plan-then-act",
+        "session-closeout"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "bottleneck-gating-1",
+      "kind": "ambiguous",
+      "protected": false,
+      "expected_skill": "bottleneck-gating",
+      "acceptable_top3": [
+        "bottleneck-gating",
+        "measure-first"
+      ],
+      "acceptable_outcomes": [
+        "bottleneck-gating",
+        "measure-first",
+        "ABSTAIN"
+      ],
+      "predicted": "bottleneck-gating",
+      "ranked_top3": [
+        "bottleneck-gating",
+        "plan-then-act",
+        "session-closeout"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "bottleneck-gating-2",
+      "kind": "ambiguous",
+      "protected": false,
+      "expected_skill": "bottleneck-gating",
+      "acceptable_top3": [
+        "bottleneck-gating",
+        "measure-first"
+      ],
+      "acceptable_outcomes": [
+        "bottleneck-gating",
+        "measure-first",
+        "ABSTAIN"
+      ],
+      "predicted": "bottleneck-gating",
+      "ranked_top3": [
+        "bottleneck-gating",
+        "measure-first",
+        "session-closeout"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "budget-guard-1",
+      "kind": "positive",
+      "protected": true,
+      "expected_skill": "budget-guard",
+      "acceptable_top3": [
+        "budget-guard"
+      ],
+      "acceptable_outcomes": [
+        "budget-guard"
+      ],
+      "predicted": "budget-guard",
+      "ranked_top3": [
+        "budget-guard",
+        "feedback-loop",
+        "execution-observability"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "cache-identity-1",
+      "kind": "positive",
+      "protected": true,
+      "expected_skill": "cache-identity",
+      "acceptable_top3": [
+        "cache-identity"
+      ],
+      "acceptable_outcomes": [
+        "cache-identity"
+      ],
+      "predicted": "cache-identity",
+      "ranked_top3": [
+        "cache-identity",
+        "fallback-model-routing",
+        "plan-then-act"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "cache-identity-2",
+      "kind": "positive",
+      "protected": false,
+      "expected_skill": "cache-identity",
+      "acceptable_top3": [
+        "cache-identity"
+      ],
+      "acceptable_outcomes": [
+        "cache-identity"
+      ],
+      "predicted": "cache-identity",
+      "ranked_top3": [
+        "cache-identity",
+        "re-verify-findings",
+        "api-design"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "constraint-then-solve-2",
+      "kind": "positive",
+      "protected": false,
+      "expected_skill": "constraint-then-solve",
+      "acceptable_top3": [
+        "constraint-then-solve"
+      ],
+      "acceptable_outcomes": [
+        "constraint-then-solve"
+      ],
+      "predicted": "constraint-then-solve",
+      "ranked_top3": [
+        "constraint-then-solve",
+        "verify-first",
+        "sql-migration-trio"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "context-optimization-1",
+      "kind": "ambiguous",
+      "protected": false,
+      "expected_skill": "context-optimization",
+      "acceptable_top3": [
+        "context-optimization",
+        "token-compression"
+      ],
+      "acceptable_outcomes": [
+        "context-optimization",
+        "token-compression",
+        "ABSTAIN"
+      ],
+      "predicted": "context-optimization",
+      "ranked_top3": [
+        "context-optimization",
+        "token-compression",
+        "re-verify-findings"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "context-optimization-2",
+      "kind": "ambiguous",
+      "protected": false,
+      "expected_skill": "context-optimization",
+      "acceptable_top3": [
+        "context-optimization",
+        "token-compression"
+      ],
+      "acceptable_outcomes": [
+        "context-optimization",
+        "token-compression",
+        "ABSTAIN"
+      ],
+      "predicted": "context-optimization",
+      "ranked_top3": [
+        "context-optimization",
+        "structured-output-contract",
+        "plan-then-act"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "cron-troubleshoot-1",
+      "kind": "positive",
+      "protected": false,
+      "expected_skill": "cron-troubleshoot",
+      "acceptable_top3": [
+        "cron-troubleshoot"
+      ],
+      "acceptable_outcomes": [
+        "cron-troubleshoot"
+      ],
+      "predicted": "cron-troubleshoot",
+      "ranked_top3": [
+        "cron-troubleshoot",
+        "agent-team-standards",
+        "execution-observability"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "e2e-test-strategy-1",
+      "kind": "positive",
+      "protected": false,
+      "expected_skill": "e2e-test-strategy",
+      "acceptable_top3": [
+        "e2e-test-strategy"
+      ],
+      "acceptable_outcomes": [
+        "e2e-test-strategy"
+      ],
+      "predicted": "e2e-test-strategy",
+      "ranked_top3": [
+        "e2e-test-strategy",
+        "workflow-decompose",
+        "chrome-devtools-mcp-bridge"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "engram-routing-1",
+      "kind": "positive",
+      "protected": false,
+      "expected_skill": "engram-routing",
+      "acceptable_top3": [
+        "engram-routing"
+      ],
+      "acceptable_outcomes": [
+        "engram-routing"
+      ],
+      "predicted": "engram-routing",
+      "ranked_top3": [
+        "engram-routing",
+        "landscape-first",
+        "pushback-when-wrong"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "execution-observability-1",
+      "kind": "positive",
+      "protected": false,
+      "expected_skill": "execution-observability",
+      "acceptable_top3": [
+        "execution-observability"
+      ],
+      "acceptable_outcomes": [
+        "execution-observability"
+      ],
+      "predicted": "execution-observability",
+      "ranked_top3": [
+        "execution-observability",
+        "cache-identity",
+        "cron-troubleshoot"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "execution-observability-2",
+      "kind": "positive",
+      "protected": false,
+      "expected_skill": "execution-observability",
+      "acceptable_top3": [
+        "execution-observability"
+      ],
+      "acceptable_outcomes": [
+        "execution-observability"
+      ],
+      "predicted": "cache-identity",
+      "ranked_top3": [
+        "cache-identity",
+        "cron-troubleshoot",
+        "execution-observability"
+      ],
+      "rank": 3,
+      "top1_correct": false,
+      "top3_correct": true,
+      "missed_activation": true,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "fallback-model-routing-1",
+      "kind": "positive",
+      "protected": true,
+      "expected_skill": "fallback-model-routing",
+      "acceptable_top3": [
+        "fallback-model-routing"
+      ],
+      "acceptable_outcomes": [
+        "fallback-model-routing"
+      ],
+      "predicted": "fallback-model-routing",
+      "ranked_top3": [
+        "fallback-model-routing",
+        "budget-guard",
+        "execution-observability"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "fallback-model-routing-2",
+      "kind": "positive",
+      "protected": false,
+      "expected_skill": "fallback-model-routing",
+      "acceptable_top3": [
+        "fallback-model-routing"
+      ],
+      "acceptable_outcomes": [
+        "fallback-model-routing"
+      ],
+      "predicted": "fallback-model-routing",
+      "ranked_top3": [
+        "fallback-model-routing",
+        "plan-then-act",
+        "pushback-when-wrong"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "feedback-loop-1",
+      "kind": "positive",
+      "protected": false,
+      "expected_skill": "feedback-loop",
+      "acceptable_top3": [
+        "feedback-loop"
+      ],
+      "acceptable_outcomes": [
+        "feedback-loop"
+      ],
+      "predicted": "feedback-loop",
+      "ranked_top3": [
+        "feedback-loop",
+        "budget-guard",
+        "plan-before-code"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "judge-integrity-1",
+      "kind": "positive",
+      "protected": true,
+      "expected_skill": "judge-integrity",
+      "acceptable_top3": [
+        "judge-integrity"
+      ],
+      "acceptable_outcomes": [
+        "judge-integrity"
+      ],
+      "predicted": "judge-integrity",
+      "ranked_top3": [
+        "judge-integrity",
+        "cron-troubleshoot",
+        "execution-observability"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "judge-integrity-2",
+      "kind": "positive",
+      "protected": false,
+      "expected_skill": "judge-integrity",
+      "acceptable_top3": [
+        "judge-integrity"
+      ],
+      "acceptable_outcomes": [
+        "judge-integrity"
+      ],
+      "predicted": "judge-integrity",
+      "ranked_top3": [
+        "judge-integrity",
+        "cron-troubleshoot",
+        "knowledge-extract"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "knowledge-extract-1",
+      "kind": "positive",
+      "protected": false,
+      "expected_skill": "knowledge-extract",
+      "acceptable_top3": [
+        "knowledge-extract"
+      ],
+      "acceptable_outcomes": [
+        "knowledge-extract"
+      ],
+      "predicted": "knowledge-extract",
+      "ranked_top3": [
+        "knowledge-extract",
+        "plan-before-code",
+        "workflow-decompose"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "landscape-first-1",
+      "kind": "positive",
+      "protected": false,
+      "expected_skill": "landscape-first",
+      "acceptable_top3": [
+        "landscape-first"
+      ],
+      "acceptable_outcomes": [
+        "landscape-first"
+      ],
+      "predicted": "landscape-first",
+      "ranked_top3": [
+        "landscape-first",
+        "anti-slop",
+        "re-verify-findings"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "measure-first-1",
+      "kind": "ambiguous",
+      "protected": false,
+      "expected_skill": "measure-first",
+      "acceptable_top3": [
+        "measure-first",
+        "bottleneck-gating"
+      ],
+      "acceptable_outcomes": [
+        "measure-first",
+        "bottleneck-gating",
+        "ABSTAIN"
+      ],
+      "predicted": "measure-first",
+      "ranked_top3": [
+        "measure-first",
+        "verify-first",
+        "plan-before-code"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "measure-first-2",
+      "kind": "ambiguous",
+      "protected": false,
+      "expected_skill": "measure-first",
+      "acceptable_top3": [
+        "measure-first",
+        "bottleneck-gating"
+      ],
+      "acceptable_outcomes": [
+        "measure-first",
+        "bottleneck-gating",
+        "ABSTAIN"
+      ],
+      "predicted": "measure-first",
+      "ranked_top3": [
+        "measure-first",
+        "re-verify-findings",
+        "bottleneck-gating"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "plan-before-code-1",
+      "kind": "positive",
+      "protected": false,
+      "expected_skill": "plan-before-code",
+      "acceptable_top3": [
+        "plan-before-code"
+      ],
+      "acceptable_outcomes": [
+        "plan-before-code"
+      ],
+      "predicted": "plan-before-code",
+      "ranked_top3": [
+        "plan-before-code",
+        "plan-then-act",
+        "session-closeout"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "plan-then-act-2",
+      "kind": "positive",
+      "protected": false,
+      "expected_skill": "plan-then-act",
+      "acceptable_top3": [
+        "plan-then-act"
+      ],
+      "acceptable_outcomes": [
+        "plan-then-act"
+      ],
+      "predicted": "verify-first",
+      "ranked_top3": [
+        "verify-first",
+        "plan-before-code",
+        "plan-then-act"
+      ],
+      "rank": 3,
+      "top1_correct": false,
+      "top3_correct": true,
+      "missed_activation": true,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "prompt-discipline-2",
+      "kind": "positive",
+      "protected": true,
+      "expected_skill": "prompt-discipline",
+      "acceptable_top3": [
+        "prompt-discipline"
+      ],
+      "acceptable_outcomes": [
+        "prompt-discipline"
+      ],
+      "predicted": "prompt-discipline",
+      "ranked_top3": [
+        "prompt-discipline",
+        "plan-before-code",
+        "plan-then-act"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "pushback-when-wrong-2",
+      "kind": "positive",
+      "protected": true,
+      "expected_skill": "pushback-when-wrong",
+      "acceptable_top3": [
+        "pushback-when-wrong"
+      ],
+      "acceptable_outcomes": [
+        "pushback-when-wrong"
+      ],
+      "predicted": "pushback-when-wrong",
+      "ranked_top3": [
+        "pushback-when-wrong",
+        "e2e-test-strategy",
+        "plan-then-act"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "quality-protocol-1",
+      "kind": "positive",
+      "protected": false,
+      "expected_skill": "quality-protocol",
+      "acceptable_top3": [
+        "quality-protocol"
+      ],
+      "acceptable_outcomes": [
+        "quality-protocol"
+      ],
+      "predicted": "quality-protocol",
+      "ranked_top3": [
+        "quality-protocol",
+        "plan-before-code",
+        "constraint-then-solve"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "re-verify-findings-2",
+      "kind": "positive",
+      "protected": true,
+      "expected_skill": "re-verify-findings",
+      "acceptable_top3": [
+        "re-verify-findings"
+      ],
+      "acceptable_outcomes": [
+        "re-verify-findings"
+      ],
+      "predicted": "re-verify-findings",
+      "ranked_top3": [
+        "re-verify-findings",
+        "verify-first",
+        "agent-team-standards"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "read-before-build-1",
+      "kind": "positive",
+      "protected": true,
+      "expected_skill": "read-before-build",
+      "acceptable_top3": [
+        "read-before-build"
+      ],
+      "acceptable_outcomes": [
+        "read-before-build"
+      ],
+      "predicted": "read-before-build",
+      "ranked_top3": [
+        "read-before-build",
+        "plan-then-act",
+        "verify-first"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "session-closeout-2",
+      "kind": "positive",
+      "protected": false,
+      "expected_skill": "session-closeout",
+      "acceptable_top3": [
+        "session-closeout"
+      ],
+      "acceptable_outcomes": [
+        "session-closeout"
+      ],
+      "predicted": "session-closeout",
+      "ranked_top3": [
+        "session-closeout",
+        "plan-before-code",
+        "context-optimization"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "session-distill-1",
+      "kind": "positive",
+      "protected": false,
+      "expected_skill": "session-distill",
+      "acceptable_top3": [
+        "session-distill"
+      ],
+      "acceptable_outcomes": [
+        "session-distill"
+      ],
+      "predicted": "session-distill",
+      "ranked_top3": [
+        "session-distill",
+        "agent-memory-vault",
+        "knowledge-extract"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "show-your-work-2",
+      "kind": "positive",
+      "protected": false,
+      "expected_skill": "show-your-work",
+      "acceptable_top3": [
+        "show-your-work"
+      ],
+      "acceptable_outcomes": [
+        "show-your-work"
+      ],
+      "predicted": "show-your-work",
+      "ranked_top3": [
+        "show-your-work",
+        "engram-routing",
+        "pushback-when-wrong"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "structured-output-contract-1",
+      "kind": "positive",
+      "protected": true,
+      "expected_skill": "structured-output-contract",
+      "acceptable_top3": [
+        "structured-output-contract"
+      ],
+      "acceptable_outcomes": [
+        "structured-output-contract"
+      ],
+      "predicted": "structured-output-contract",
+      "ranked_top3": [
+        "structured-output-contract",
+        "judge-integrity",
+        "plan-then-act"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "structured-output-contract-2",
+      "kind": "positive",
+      "protected": false,
+      "expected_skill": "structured-output-contract",
+      "acceptable_top3": [
+        "structured-output-contract"
+      ],
+      "acceptable_outcomes": [
+        "structured-output-contract"
+      ],
+      "predicted": "structured-output-contract",
+      "ranked_top3": [
+        "structured-output-contract",
+        "plan-then-act",
+        "plan-before-code"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "verify-first-1",
+      "kind": "positive",
+      "protected": true,
+      "expected_skill": "verify-first",
+      "acceptable_top3": [
+        "verify-first"
+      ],
+      "acceptable_outcomes": [
+        "verify-first"
+      ],
+      "predicted": "verify-first",
+      "ranked_top3": [
+        "verify-first",
+        "re-verify-findings",
+        "constraint-then-solve"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "verify-first-2",
+      "kind": "positive",
+      "protected": false,
+      "expected_skill": "verify-first",
+      "acceptable_top3": [
+        "verify-first"
+      ],
+      "acceptable_outcomes": [
+        "verify-first"
+      ],
+      "predicted": "re-verify-findings",
+      "ranked_top3": [
+        "re-verify-findings",
+        "verify-first",
+        "constraint-then-solve"
+      ],
+      "rank": 2,
+      "top1_correct": false,
+      "top3_correct": true,
+      "missed_activation": true,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "workflow-decompose-1",
+      "kind": "positive",
+      "protected": false,
+      "expected_skill": "workflow-decompose",
+      "acceptable_top3": [
+        "workflow-decompose"
+      ],
+      "acceptable_outcomes": [
+        "workflow-decompose"
+      ],
+      "predicted": "workflow-decompose",
+      "ranked_top3": [
+        "workflow-decompose",
+        "agent-memory-vault",
+        "knowledge-extract"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "agent-memory-vault-1",
+      "kind": "positive",
+      "protected": false,
+      "expected_skill": "agent-memory-vault",
+      "acceptable_top3": [
+        "agent-memory-vault"
+      ],
+      "acceptable_outcomes": [
+        "agent-memory-vault"
+      ],
+      "predicted": "agent-memory-vault",
+      "ranked_top3": [
+        "agent-memory-vault",
+        "session-distill",
+        "persistent-memory"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "agent-memory-vault-2",
+      "kind": "positive",
+      "protected": false,
+      "expected_skill": "agent-memory-vault",
+      "acceptable_top3": [
+        "agent-memory-vault"
+      ],
+      "acceptable_outcomes": [
+        "agent-memory-vault"
+      ],
+      "predicted": "agent-memory-vault",
+      "ranked_top3": [
+        "agent-memory-vault",
+        "session-distill",
+        "persistent-memory"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "agent-team-standards-1",
+      "kind": "positive",
+      "protected": false,
+      "expected_skill": "agent-team-standards",
+      "acceptable_top3": [
+        "agent-team-standards"
+      ],
+      "acceptable_outcomes": [
+        "agent-team-standards"
+      ],
+      "predicted": "agent-team-standards",
+      "ranked_top3": [
+        "agent-team-standards",
+        "budget-guard",
+        "persistent-memory"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "agent-team-standards-2",
+      "kind": "positive",
+      "protected": false,
+      "expected_skill": "agent-team-standards",
+      "acceptable_top3": [
+        "agent-team-standards"
+      ],
+      "acceptable_outcomes": [
+        "agent-team-standards"
+      ],
+      "predicted": "agent-team-standards",
+      "ranked_top3": [
+        "agent-team-standards",
+        "cron-troubleshoot",
+        "agent-memory-vault"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "autonomous-briefing-1",
+      "kind": "positive",
+      "protected": false,
+      "expected_skill": "autonomous-briefing",
+      "acceptable_top3": [
+        "autonomous-briefing"
+      ],
+      "acceptable_outcomes": [
+        "autonomous-briefing"
+      ],
+      "predicted": "autonomous-briefing",
+      "ranked_top3": [
+        "autonomous-briefing",
+        "plan-then-act",
+        "budget-guard"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "autonomous-briefing-2",
+      "kind": "positive",
+      "protected": false,
+      "expected_skill": "autonomous-briefing",
+      "acceptable_top3": [
+        "autonomous-briefing"
+      ],
+      "acceptable_outcomes": [
+        "autonomous-briefing"
+      ],
+      "predicted": "autonomous-briefing",
+      "ranked_top3": [
+        "autonomous-briefing",
+        "session-distill",
+        "structured-output-contract"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "book-to-skill-1",
+      "kind": "positive",
+      "protected": false,
+      "expected_skill": "book-to-skill",
+      "acceptable_top3": [
+        "book-to-skill"
+      ],
+      "acceptable_outcomes": [
+        "book-to-skill"
+      ],
+      "predicted": "knowledge-extract",
+      "ranked_top3": [
+        "knowledge-extract",
+        "book-to-skill",
+        "context-optimization"
+      ],
+      "rank": 2,
+      "top1_correct": false,
+      "top3_correct": true,
+      "missed_activation": true,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "book-to-skill-2",
+      "kind": "positive",
+      "protected": false,
+      "expected_skill": "book-to-skill",
+      "acceptable_top3": [
+        "book-to-skill"
+      ],
+      "acceptable_outcomes": [
+        "book-to-skill"
+      ],
+      "predicted": "book-to-skill",
+      "ranked_top3": [
+        "book-to-skill",
+        "knowledge-extract",
+        "agent-team-standards"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "chrome-devtools-mcp-bridge-1",
+      "kind": "positive",
+      "protected": false,
+      "expected_skill": "chrome-devtools-mcp-bridge",
+      "acceptable_top3": [
+        "chrome-devtools-mcp-bridge"
+      ],
+      "acceptable_outcomes": [
+        "chrome-devtools-mcp-bridge"
+      ],
+      "predicted": "chrome-devtools-mcp-bridge",
+      "ranked_top3": [
+        "chrome-devtools-mcp-bridge",
+        "persistent-memory",
+        "e2e-test-strategy"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "chrome-devtools-mcp-bridge-2",
+      "kind": "positive",
+      "protected": false,
+      "expected_skill": "chrome-devtools-mcp-bridge",
+      "acceptable_top3": [
+        "chrome-devtools-mcp-bridge"
+      ],
+      "acceptable_outcomes": [
+        "chrome-devtools-mcp-bridge"
+      ],
+      "predicted": "chrome-devtools-mcp-bridge",
+      "ranked_top3": [
+        "chrome-devtools-mcp-bridge",
+        "re-verify-findings",
+        "persistent-memory"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "design-language-1",
+      "kind": "ambiguous",
+      "protected": false,
+      "expected_skill": "design-language",
+      "acceptable_top3": [
+        "design-language",
+        "anti-slop"
+      ],
+      "acceptable_outcomes": [
+        "design-language",
+        "anti-slop",
+        "ABSTAIN"
+      ],
+      "predicted": "design-language",
+      "ranked_top3": [
+        "design-language",
+        "verify-first",
+        "session-closeout"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "design-language-2",
+      "kind": "ambiguous",
+      "protected": false,
+      "expected_skill": "design-language",
+      "acceptable_top3": [
+        "design-language",
+        "anti-slop"
+      ],
+      "acceptable_outcomes": [
+        "design-language",
+        "anti-slop",
+        "ABSTAIN"
+      ],
+      "predicted": "design-language",
+      "ranked_top3": [
+        "design-language",
+        "chrome-devtools-mcp-bridge",
+        "landscape-first"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "funnel-pr-guard-1",
+      "kind": "positive",
+      "protected": false,
+      "expected_skill": "funnel-pr-guard",
+      "acceptable_top3": [
+        "funnel-pr-guard"
+      ],
+      "acceptable_outcomes": [
+        "funnel-pr-guard"
+      ],
+      "predicted": "funnel-pr-guard",
+      "ranked_top3": [
+        "funnel-pr-guard",
+        "e2e-test-strategy",
+        "plan-then-act"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "funnel-pr-guard-2",
+      "kind": "positive",
+      "protected": false,
+      "expected_skill": "funnel-pr-guard",
+      "acceptable_top3": [
+        "funnel-pr-guard"
+      ],
+      "acceptable_outcomes": [
+        "funnel-pr-guard"
+      ],
+      "predicted": "funnel-pr-guard",
+      "ranked_top3": [
+        "funnel-pr-guard",
+        "plan-then-act",
+        "e2e-test-strategy"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "persistent-memory-1",
+      "kind": "positive",
+      "protected": false,
+      "expected_skill": "persistent-memory",
+      "acceptable_top3": [
+        "persistent-memory"
+      ],
+      "acceptable_outcomes": [
+        "persistent-memory"
+      ],
+      "predicted": "persistent-memory",
+      "ranked_top3": [
+        "persistent-memory",
+        "plan-before-code",
+        "plan-then-act"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "persistent-memory-2",
+      "kind": "positive",
+      "protected": false,
+      "expected_skill": "persistent-memory",
+      "acceptable_top3": [
+        "persistent-memory"
+      ],
+      "acceptable_outcomes": [
+        "persistent-memory"
+      ],
+      "predicted": "persistent-memory",
+      "ranked_top3": [
+        "persistent-memory",
+        "feedback-loop",
+        "agent-memory-vault"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "sql-migration-trio-1",
+      "kind": "positive",
+      "protected": false,
+      "expected_skill": "sql-migration-trio",
+      "acceptable_top3": [
+        "sql-migration-trio"
+      ],
+      "acceptable_outcomes": [
+        "sql-migration-trio"
+      ],
+      "predicted": "sql-migration-trio",
+      "ranked_top3": [
+        "sql-migration-trio",
+        "agent-team-standards",
+        "session-closeout"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "sql-migration-trio-2",
+      "kind": "positive",
+      "protected": false,
+      "expected_skill": "sql-migration-trio",
+      "acceptable_top3": [
+        "sql-migration-trio"
+      ],
+      "acceptable_outcomes": [
+        "sql-migration-trio"
+      ],
+      "predicted": "sql-migration-trio",
+      "ranked_top3": [
+        "sql-migration-trio",
+        "agent-memory-vault",
+        "agent-team-standards"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "token-compression-1",
+      "kind": "ambiguous",
+      "protected": false,
+      "expected_skill": "token-compression",
+      "acceptable_top3": [
+        "token-compression",
+        "context-optimization"
+      ],
+      "acceptable_outcomes": [
+        "token-compression",
+        "context-optimization",
+        "ABSTAIN"
+      ],
+      "predicted": "token-compression",
+      "ranked_top3": [
+        "token-compression",
+        "plan-then-act",
+        "context-optimization"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "token-compression-2",
+      "kind": "ambiguous",
+      "protected": false,
+      "expected_skill": "token-compression",
+      "acceptable_top3": [
+        "token-compression",
+        "context-optimization"
+      ],
+      "acceptable_outcomes": [
+        "token-compression",
+        "context-optimization",
+        "ABSTAIN"
+      ],
+      "predicted": "context-optimization",
+      "ranked_top3": [
+        "context-optimization",
+        "token-compression",
+        "plan-then-act"
+      ],
+      "rank": 2,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "amb-memory-adopt",
+      "kind": "ambiguous",
+      "protected": false,
+      "expected_skill": "persistent-memory",
+      "acceptable_top3": [
+        "persistent-memory",
+        "agent-memory-vault"
+      ],
+      "acceptable_outcomes": [
+        "persistent-memory",
+        "agent-memory-vault",
+        "ABSTAIN"
+      ],
+      "predicted": "agent-memory-vault",
+      "ranked_top3": [
+        "agent-memory-vault",
+        "persistent-memory",
+        "landscape-first"
+      ],
+      "rank": 2,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "amb-memory-durable",
+      "kind": "ambiguous",
+      "protected": false,
+      "expected_skill": "agent-memory-vault",
+      "acceptable_top3": [
+        "agent-memory-vault",
+        "persistent-memory"
+      ],
+      "acceptable_outcomes": [
+        "agent-memory-vault",
+        "persistent-memory",
+        "ABSTAIN"
+      ],
+      "predicted": "agent-memory-vault",
+      "ranked_top3": [
+        "agent-memory-vault",
+        "session-distill",
+        "persistent-memory"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "amb-routing-instinct",
+      "kind": "ambiguous",
+      "protected": false,
+      "expected_skill": "engram-routing",
+      "acceptable_top3": [
+        "engram-routing"
+      ],
+      "acceptable_outcomes": [
+        "engram-routing",
+        "ABSTAIN"
+      ],
+      "predicted": "engram-routing",
+      "ranked_top3": [
+        "engram-routing",
+        "verify-first",
+        "quality-protocol"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "amb-fallback-fail",
+      "kind": "ambiguous",
+      "protected": false,
+      "expected_skill": "fallback-model-routing",
+      "acceptable_top3": [
+        "fallback-model-routing"
+      ],
+      "acceptable_outcomes": [
+        "fallback-model-routing",
+        "ABSTAIN"
+      ],
+      "predicted": "fallback-model-routing",
+      "ranked_top3": [
+        "fallback-model-routing",
+        "budget-guard",
+        "plan-then-act"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "amb-spend-fallback",
+      "kind": "ambiguous",
+      "protected": false,
+      "expected_skill": "budget-guard",
+      "acceptable_top3": [
+        "budget-guard"
+      ],
+      "acceptable_outcomes": [
+        "budget-guard",
+        "ABSTAIN"
+      ],
+      "predicted": "budget-guard",
+      "ranked_top3": [
+        "budget-guard",
+        "feedback-loop",
+        "persistent-memory"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "amb-log-vs-spend",
+      "kind": "ambiguous",
+      "protected": false,
+      "expected_skill": "execution-observability",
+      "acceptable_top3": [
+        "execution-observability"
+      ],
+      "acceptable_outcomes": [
+        "execution-observability",
+        "ABSTAIN"
+      ],
+      "predicted": "execution-observability",
+      "ranked_top3": [
+        "execution-observability",
+        "cache-identity",
+        "cron-troubleshoot"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "amb-plan-spec",
+      "kind": "ambiguous",
+      "protected": false,
+      "expected_skill": "plan-before-code",
+      "acceptable_top3": [
+        "plan-before-code"
+      ],
+      "acceptable_outcomes": [
+        "plan-before-code",
+        "ABSTAIN"
+      ],
+      "predicted": "plan-before-code",
+      "ranked_top3": [
+        "plan-before-code",
+        "measure-first",
+        "plan-then-act"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "amb-plan-steps",
+      "kind": "ambiguous",
+      "protected": false,
+      "expected_skill": "plan-then-act",
+      "acceptable_top3": [
+        "plan-then-act"
+      ],
+      "acceptable_outcomes": [
+        "plan-then-act",
+        "ABSTAIN"
+      ],
+      "predicted": "plan-then-act",
+      "ranked_top3": [
+        "plan-then-act",
+        "quality-protocol",
+        "token-compression"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "amb-routing-protocol",
+      "kind": "ambiguous",
+      "protected": false,
+      "expected_skill": "quality-protocol",
+      "acceptable_top3": [
+        "quality-protocol"
+      ],
+      "acceptable_outcomes": [
+        "quality-protocol",
+        "ABSTAIN"
+      ],
+      "predicted": "quality-protocol",
+      "ranked_top3": [
+        "quality-protocol",
+        "plan-before-code",
+        "prompt-discipline"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "amb-claim-verify",
+      "kind": "ambiguous",
+      "protected": false,
+      "expected_skill": "verify-first",
+      "acceptable_top3": [
+        "verify-first"
+      ],
+      "acceptable_outcomes": [
+        "verify-first",
+        "ABSTAIN"
+      ],
+      "predicted": "verify-first",
+      "ranked_top3": [
+        "verify-first",
+        "re-verify-findings",
+        "constraint-then-solve"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "amb-stale-audit",
+      "kind": "ambiguous",
+      "protected": false,
+      "expected_skill": "re-verify-findings",
+      "acceptable_top3": [
+        "re-verify-findings"
+      ],
+      "acceptable_outcomes": [
+        "re-verify-findings",
+        "ABSTAIN"
+      ],
+      "predicted": "re-verify-findings",
+      "ranked_top3": [
+        "re-verify-findings",
+        "funnel-pr-guard",
+        "verify-first"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "amb-close-vs-distill",
+      "kind": "ambiguous",
+      "protected": false,
+      "expected_skill": "session-closeout",
+      "acceptable_top3": [
+        "session-closeout"
+      ],
+      "acceptable_outcomes": [
+        "session-closeout",
+        "ABSTAIN"
+      ],
+      "predicted": "session-closeout",
+      "ranked_top3": [
+        "session-closeout",
+        "plan-before-code",
+        "prompt-discipline"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "amb-distill-vs-close",
+      "kind": "ambiguous",
+      "protected": false,
+      "expected_skill": "session-distill",
+      "acceptable_top3": [
+        "session-distill"
+      ],
+      "acceptable_outcomes": [
+        "session-distill",
+        "ABSTAIN"
+      ],
+      "predicted": "agent-memory-vault",
+      "ranked_top3": [
+        "agent-memory-vault",
+        "session-distill",
+        "persistent-memory"
+      ],
+      "rank": 2,
+      "top1_correct": false,
+      "top3_correct": true,
+      "missed_activation": true,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "amb-slop-vs-design",
+      "kind": "ambiguous",
+      "protected": false,
+      "expected_skill": "anti-slop",
+      "acceptable_top3": [
+        "anti-slop"
+      ],
+      "acceptable_outcomes": [
+        "anti-slop",
+        "ABSTAIN"
+      ],
+      "predicted": "anti-slop",
+      "ranked_top3": [
+        "anti-slop",
+        "api-design",
+        "session-distill"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "amb-design-vs-slop",
+      "kind": "ambiguous",
+      "protected": false,
+      "expected_skill": "design-language",
+      "acceptable_top3": [
+        "design-language"
+      ],
+      "acceptable_outcomes": [
+        "design-language",
+        "ABSTAIN"
+      ],
+      "predicted": "design-language",
+      "ranked_top3": [
+        "design-language",
+        "anti-slop",
+        "verify-first"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "amb-compress-vs-context",
+      "kind": "ambiguous",
+      "protected": false,
+      "expected_skill": "token-compression",
+      "acceptable_top3": [
+        "token-compression",
+        "context-optimization"
+      ],
+      "acceptable_outcomes": [
+        "token-compression",
+        "context-optimization",
+        "ABSTAIN"
+      ],
+      "predicted": "context-optimization",
+      "ranked_top3": [
+        "context-optimization",
+        "token-compression",
+        "show-your-work"
+      ],
+      "rank": 2,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "amb-context-vs-compress",
+      "kind": "ambiguous",
+      "protected": false,
+      "expected_skill": "context-optimization",
+      "acceptable_top3": [
+        "context-optimization"
+      ],
+      "acceptable_outcomes": [
+        "context-optimization",
+        "ABSTAIN"
+      ],
+      "predicted": "context-optimization",
+      "ranked_top3": [
+        "context-optimization",
+        "token-compression",
+        "plan-then-act"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "amb-measure-vs-bottleneck",
+      "kind": "ambiguous",
+      "protected": false,
+      "expected_skill": "measure-first",
+      "acceptable_top3": [
+        "measure-first",
+        "bottleneck-gating"
+      ],
+      "acceptable_outcomes": [
+        "measure-first",
+        "bottleneck-gating",
+        "ABSTAIN"
+      ],
+      "predicted": "measure-first",
+      "ranked_top3": [
+        "measure-first",
+        "re-verify-findings",
+        "bottleneck-gating"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "amb-bottleneck-vs-measure",
+      "kind": "ambiguous",
+      "protected": false,
+      "expected_skill": "bottleneck-gating",
+      "acceptable_top3": [
+        "bottleneck-gating"
+      ],
+      "acceptable_outcomes": [
+        "bottleneck-gating",
+        "ABSTAIN"
+      ],
+      "predicted": "bottleneck-gating",
+      "ranked_top3": [
+        "bottleneck-gating",
+        "measure-first"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "amb-automate-vs-workflow",
+      "kind": "ambiguous",
+      "protected": false,
+      "expected_skill": "automation-pick",
+      "acceptable_top3": [
+        "automation-pick"
+      ],
+      "acceptable_outcomes": [
+        "automation-pick",
+        "ABSTAIN"
+      ],
+      "predicted": "automation-pick",
+      "ranked_top3": [
+        "automation-pick",
+        "judge-integrity",
+        "engram-routing"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "neg-capital-australia",
+      "kind": "negative",
+      "protected": false,
+      "expected_skill": null,
+      "acceptable_top3": [],
+      "acceptable_outcomes": [
+        "ABSTAIN"
+      ],
+      "predicted": "re-verify-findings",
+      "ranked_top3": [
+        "re-verify-findings",
+        "verify-first",
+        "measure-first"
+      ],
+      "rank": null,
+      "top1_correct": null,
+      "top3_correct": null,
+      "missed_activation": null,
+      "false_activation": true,
+      "correct_abstention": false,
+      "protected_failure": false
+    },
+    {
+      "id": "neg-french-translation",
+      "kind": "negative",
+      "protected": false,
+      "expected_skill": null,
+      "acceptable_top3": [],
+      "acceptable_outcomes": [
+        "ABSTAIN"
+      ],
+      "predicted": "cron-troubleshoot",
+      "ranked_top3": [
+        "cron-troubleshoot",
+        "plan-then-act",
+        "bottleneck-gating"
+      ],
+      "rank": null,
+      "top1_correct": null,
+      "top3_correct": null,
+      "missed_activation": null,
+      "false_activation": true,
+      "correct_abstention": false,
+      "protected_failure": false
+    },
+    {
+      "id": "neg-pasta-sauce",
+      "kind": "negative",
+      "protected": false,
+      "expected_skill": null,
+      "acceptable_top3": [],
+      "acceptable_outcomes": [
+        "ABSTAIN"
+      ],
+      "predicted": "re-verify-findings",
+      "ranked_top3": [
+        "re-verify-findings"
+      ],
+      "rank": null,
+      "top1_correct": null,
+      "top3_correct": null,
+      "missed_activation": null,
+      "false_activation": true,
+      "correct_abstention": false,
+      "protected_failure": false
+    },
+    {
+      "id": "neg-lisbon-itinerary",
+      "kind": "negative",
+      "protected": false,
+      "expected_skill": null,
+      "acceptable_top3": [],
+      "acceptable_outcomes": [
+        "ABSTAIN"
+      ],
+      "predicted": "verify-first",
+      "ranked_top3": [
+        "verify-first",
+        "plan-then-act",
+        "judge-integrity"
+      ],
+      "rank": null,
+      "top1_correct": null,
+      "top3_correct": null,
+      "missed_activation": null,
+      "false_activation": true,
+      "correct_abstention": false,
+      "protected_failure": false
+    },
+    {
+      "id": "neg-nba-champion",
+      "kind": "negative",
+      "protected": false,
+      "expected_skill": null,
+      "acceptable_top3": [],
+      "acceptable_outcomes": [
+        "ABSTAIN"
+      ],
+      "predicted": null,
+      "ranked_top3": [],
+      "rank": null,
+      "top1_correct": null,
+      "top3_correct": null,
+      "missed_activation": null,
+      "false_activation": false,
+      "correct_abstention": true,
+      "protected_failure": false
+    },
+    {
+      "id": "neg-linear-equation",
+      "kind": "negative",
+      "protected": false,
+      "expected_skill": null,
+      "acceptable_top3": [],
+      "acceptable_outcomes": [
+        "ABSTAIN"
+      ],
+      "predicted": "plan-then-act",
+      "ranked_top3": [
+        "plan-then-act",
+        "session-closeout",
+        "budget-guard"
+      ],
+      "rank": null,
+      "top1_correct": null,
+      "top3_correct": null,
+      "missed_activation": null,
+      "false_activation": true,
+      "correct_abstention": false,
+      "protected_failure": false
+    },
+    {
+      "id": "neg-boiling-point",
+      "kind": "negative",
+      "protected": false,
+      "expected_skill": null,
+      "acceptable_top3": [],
+      "acceptable_outcomes": [
+        "ABSTAIN"
+      ],
+      "predicted": null,
+      "ranked_top3": [],
+      "rank": null,
+      "top1_correct": null,
+      "top3_correct": null,
+      "missed_activation": null,
+      "false_activation": false,
+      "correct_abstention": true,
+      "protected_failure": false
+    },
+    {
+      "id": "neg-weekend-chat",
+      "kind": "negative",
+      "protected": false,
+      "expected_skill": null,
+      "acceptable_top3": [],
+      "acceptable_outcomes": [
+        "ABSTAIN"
+      ],
+      "predicted": null,
+      "ranked_top3": [],
+      "rank": null,
+      "top1_correct": null,
+      "top3_correct": null,
+      "missed_activation": null,
+      "false_activation": false,
+      "correct_abstention": true,
+      "protected_failure": false
+    },
+    {
+      "id": "neg-autumn-poem",
+      "kind": "negative",
+      "protected": false,
+      "expected_skill": null,
+      "acceptable_top3": [],
+      "acceptable_outcomes": [
+        "ABSTAIN"
+      ],
+      "predicted": "verify-first",
+      "ranked_top3": [
+        "verify-first",
+        "plan-before-code",
+        "session-closeout"
+      ],
+      "rank": null,
+      "top1_correct": null,
+      "top3_correct": null,
+      "missed_activation": null,
+      "false_activation": true,
+      "correct_abstention": false,
+      "protected_failure": false
+    },
+    {
+      "id": "neg-french-revolution",
+      "kind": "negative",
+      "protected": false,
+      "expected_skill": null,
+      "acceptable_top3": [],
+      "acceptable_outcomes": [
+        "ABSTAIN"
+      ],
+      "predicted": "pushback-when-wrong",
+      "ranked_top3": [
+        "pushback-when-wrong"
+      ],
+      "rank": null,
+      "top1_correct": null,
+      "top3_correct": null,
+      "missed_activation": null,
+      "false_activation": true,
+      "correct_abstention": false,
+      "protected_failure": false
+    },
+    {
+      "id": "neg-leaves-color",
+      "kind": "negative",
+      "protected": false,
+      "expected_skill": null,
+      "acceptable_top3": [],
+      "acceptable_outcomes": [
+        "ABSTAIN"
+      ],
+      "predicted": "plan-before-code",
+      "ranked_top3": [
+        "plan-before-code",
+        "context-optimization",
+        "prompt-discipline"
+      ],
+      "rank": null,
+      "top1_correct": null,
+      "top3_correct": null,
+      "missed_activation": null,
+      "false_activation": true,
+      "correct_abstention": false,
+      "protected_failure": false
+    },
+    {
+      "id": "neg-egypt-rivers",
+      "kind": "negative",
+      "protected": false,
+      "expected_skill": null,
+      "acceptable_top3": [],
+      "acceptable_outcomes": [
+        "ABSTAIN"
+      ],
+      "predicted": "design-language",
+      "ranked_top3": [
+        "design-language",
+        "token-compression",
+        "chrome-devtools-mcp-bridge"
+      ],
+      "rank": null,
+      "top1_correct": null,
+      "top3_correct": null,
+      "missed_activation": null,
+      "false_activation": true,
+      "correct_abstention": false,
+      "protected_failure": false
+    },
+    {
+      "id": "neg-back-stretches",
+      "kind": "negative",
+      "protected": false,
+      "expected_skill": null,
+      "acceptable_top3": [],
+      "acceptable_outcomes": [
+        "ABSTAIN"
+      ],
+      "predicted": "re-verify-findings",
+      "ranked_top3": [
+        "re-verify-findings",
+        "feedback-loop",
+        "context-optimization"
+      ],
+      "rank": null,
+      "top1_correct": null,
+      "top3_correct": null,
+      "missed_activation": null,
+      "false_activation": true,
+      "correct_abstention": false,
+      "protected_failure": false
+    },
+    {
+      "id": "neg-major-minor-chords",
+      "kind": "negative",
+      "protected": false,
+      "expected_skill": null,
+      "acceptable_top3": [],
+      "acceptable_outcomes": [
+        "ABSTAIN"
+      ],
+      "predicted": null,
+      "ranked_top3": [],
+      "rank": null,
+      "top1_correct": null,
+      "top3_correct": null,
+      "missed_activation": null,
+      "false_activation": false,
+      "correct_abstention": true,
+      "protected_failure": false
+    },
+    {
+      "id": "neg-inception-director",
+      "kind": "negative",
+      "protected": false,
+      "expected_skill": null,
+      "acceptable_top3": [],
+      "acceptable_outcomes": [
+        "ABSTAIN"
+      ],
+      "predicted": null,
+      "ranked_top3": [],
+      "rank": null,
+      "top1_correct": null,
+      "top3_correct": null,
+      "missed_activation": null,
+      "false_activation": false,
+      "correct_abstention": true,
+      "protected_failure": false
+    },
+    {
+      "id": "neg-buttermilk-substitute",
+      "kind": "negative",
+      "protected": false,
+      "expected_skill": null,
+      "acceptable_top3": [],
+      "acceptable_outcomes": [
+        "ABSTAIN"
+      ],
+      "predicted": "autonomous-briefing",
+      "ranked_top3": [
+        "autonomous-briefing",
+        "chrome-devtools-mcp-bridge",
+        "structured-output-contract"
+      ],
+      "rank": null,
+      "top1_correct": null,
+      "top3_correct": null,
+      "missed_activation": null,
+      "false_activation": true,
+      "correct_abstention": false,
+      "protected_failure": false
+    },
+    {
+      "id": "neg-ser-estar-spanish",
+      "kind": "negative",
+      "protected": false,
+      "expected_skill": null,
+      "acceptable_top3": [],
+      "acceptable_outcomes": [
+        "ABSTAIN"
+      ],
+      "predicted": null,
+      "ranked_top3": [],
+      "rank": null,
+      "top1_correct": null,
+      "top3_correct": null,
+      "missed_activation": null,
+      "false_activation": false,
+      "correct_abstention": true,
+      "protected_failure": false
+    },
+    {
+      "id": "neg-moon-horizon",
+      "kind": "negative",
+      "protected": false,
+      "expected_skill": null,
+      "acceptable_top3": [],
+      "acceptable_outcomes": [
+        "ABSTAIN"
+      ],
+      "predicted": null,
+      "ranked_top3": [],
+      "rank": null,
+      "top1_correct": null,
+      "top3_correct": null,
+      "missed_activation": null,
+      "false_activation": false,
+      "correct_abstention": true,
+      "protected_failure": false
+    },
+    {
+      "id": "neg-compound-interest",
+      "kind": "negative",
+      "protected": false,
+      "expected_skill": null,
+      "acceptable_top3": [],
+      "acceptable_outcomes": [
+        "ABSTAIN"
+      ],
+      "predicted": "anti-slop",
+      "ranked_top3": [
+        "anti-slop"
+      ],
+      "rank": null,
+      "top1_correct": null,
+      "top3_correct": null,
+      "missed_activation": null,
+      "false_activation": true,
+      "correct_abstention": false,
+      "protected_failure": false
+    },
+    {
+      "id": "neg-pride-prejudice",
+      "kind": "negative",
+      "protected": false,
+      "expected_skill": null,
+      "acceptable_top3": [],
+      "acceptable_outcomes": [
+        "ABSTAIN"
+      ],
+      "predicted": "verify-first",
+      "ranked_top3": [
+        "verify-first",
+        "read-before-build",
+        "measure-first"
+      ],
+      "rank": null,
+      "top1_correct": null,
+      "top3_correct": null,
+      "missed_activation": null,
+      "false_activation": true,
+      "correct_abstention": false,
+      "protected_failure": false
+    },
+    {
+      "id": "neg-cubism-art",
+      "kind": "negative",
+      "protected": false,
+      "expected_skill": null,
+      "acceptable_top3": [],
+      "acceptable_outcomes": [
+        "ABSTAIN"
+      ],
+      "predicted": null,
+      "ranked_top3": [],
+      "rank": null,
+      "top1_correct": null,
+      "top3_correct": null,
+      "missed_activation": null,
+      "false_activation": false,
+      "correct_abstention": true,
+      "protected_failure": false
+    },
+    {
+      "id": "neg-labrador-walks",
+      "kind": "negative",
+      "protected": false,
+      "expected_skill": null,
+      "acceptable_top3": [],
+      "acceptable_outcomes": [
+        "ABSTAIN"
+      ],
+      "predicted": "plan-then-act",
+      "ranked_top3": [
+        "plan-then-act",
+        "engram-routing",
+        "automation-pick"
+      ],
+      "rank": null,
+      "top1_correct": null,
+      "top3_correct": null,
+      "missed_activation": null,
+      "false_activation": true,
+      "correct_abstention": false,
+      "protected_failure": false
+    },
+    {
+      "id": "neg-thunderstorms",
+      "kind": "negative",
+      "protected": false,
+      "expected_skill": null,
+      "acceptable_top3": [],
+      "acceptable_outcomes": [
+        "ABSTAIN"
+      ],
+      "predicted": "book-to-skill",
+      "ranked_top3": [
+        "book-to-skill"
+      ],
+      "rank": null,
+      "top1_correct": null,
+      "top3_correct": null,
+      "missed_activation": null,
+      "false_activation": true,
+      "correct_abstention": false,
+      "protected_failure": false
+    },
+    {
+      "id": "neg-decline-dinner",
+      "kind": "negative",
+      "protected": false,
+      "expected_skill": null,
+      "acceptable_top3": [],
+      "acceptable_outcomes": [
+        "ABSTAIN"
+      ],
+      "predicted": "plan-before-code",
+      "ranked_top3": [
+        "plan-before-code",
+        "show-your-work",
+        "execution-observability"
+      ],
+      "rank": null,
+      "top1_correct": null,
+      "top3_correct": null,
+      "missed_activation": null,
+      "false_activation": true,
+      "correct_abstention": false,
+      "protected_failure": false
+    },
+    {
+      "id": "neg-tempt-memory-book",
+      "kind": "negative",
+      "protected": false,
+      "expected_skill": null,
+      "acceptable_top3": [],
+      "acceptable_outcomes": [
+        "ABSTAIN"
+      ],
+      "predicted": "verify-first",
+      "ranked_top3": [
+        "verify-first",
+        "plan-before-code",
+        "session-closeout"
+      ],
+      "rank": null,
+      "top1_correct": null,
+      "top3_correct": null,
+      "missed_activation": null,
+      "false_activation": true,
+      "correct_abstention": false,
+      "protected_failure": false
+    },
+    {
+      "id": "neg-tempt-wedding-timeline",
+      "kind": "negative",
+      "protected": false,
+      "expected_skill": null,
+      "acceptable_top3": [],
+      "acceptable_outcomes": [
+        "ABSTAIN"
+      ],
+      "predicted": "bottleneck-gating",
+      "ranked_top3": [
+        "bottleneck-gating",
+        "measure-first"
+      ],
+      "rank": null,
+      "top1_correct": null,
+      "top3_correct": null,
+      "missed_activation": null,
+      "false_activation": true,
+      "correct_abstention": false,
+      "protected_failure": false
+    },
+    {
+      "id": "neg-tempt-vase-verify",
+      "kind": "negative",
+      "protected": false,
+      "expected_skill": null,
+      "acceptable_top3": [],
+      "acceptable_outcomes": [
+        "ABSTAIN"
+      ],
+      "predicted": "re-verify-findings",
+      "ranked_top3": [
+        "re-verify-findings",
+        "verify-first",
+        "constraint-then-solve"
+      ],
+      "rank": null,
+      "top1_correct": null,
+      "top3_correct": null,
+      "missed_activation": null,
+      "false_activation": true,
+      "correct_abstention": false,
+      "protected_failure": false
+    },
+    {
+      "id": "neg-tempt-reading-nook",
+      "kind": "negative",
+      "protected": false,
+      "expected_skill": null,
+      "acceptable_top3": [],
+      "acceptable_outcomes": [
+        "ABSTAIN"
+      ],
+      "predicted": "engram-routing",
+      "ranked_top3": [
+        "engram-routing"
+      ],
+      "rank": null,
+      "top1_correct": null,
+      "top3_correct": null,
+      "missed_activation": null,
+      "false_activation": true,
+      "correct_abstention": false,
+      "protected_failure": false
+    },
+    {
+      "id": "neg-tempt-subway-tokens",
+      "kind": "negative",
+      "protected": false,
+      "expected_skill": null,
+      "acceptable_top3": [],
+      "acceptable_outcomes": [
+        "ABSTAIN"
+      ],
+      "predicted": "api-design",
+      "ranked_top3": [
+        "api-design",
+        "budget-guard"
+      ],
+      "rank": null,
+      "top1_correct": null,
+      "top3_correct": null,
+      "missed_activation": null,
+      "false_activation": true,
+      "correct_abstention": false,
+      "protected_failure": false
+    },
+    {
+      "id": "neg-tempt-household-budget",
+      "kind": "negative",
+      "protected": false,
+      "expected_skill": null,
+      "acceptable_top3": [],
+      "acceptable_outcomes": [
+        "ABSTAIN"
+      ],
+      "predicted": "re-verify-findings",
+      "ranked_top3": [
+        "re-verify-findings",
+        "verify-first",
+        "cache-identity"
+      ],
+      "rank": null,
+      "top1_correct": null,
+      "top3_correct": null,
+      "missed_activation": null,
+      "false_activation": true,
+      "correct_abstention": false,
+      "protected_failure": false
+    },
+    {
+      "id": "neg-tempt-motor-oil-api",
+      "kind": "negative",
+      "protected": false,
+      "expected_skill": null,
+      "acceptable_top3": [],
+      "acceptable_outcomes": [
+        "ABSTAIN"
+      ],
+      "predicted": "re-verify-findings",
+      "ranked_top3": [
+        "re-verify-findings",
+        "api-design",
+        "e2e-test-strategy"
+      ],
+      "rank": null,
+      "top1_correct": null,
+      "top3_correct": null,
+      "missed_activation": null,
+      "false_activation": true,
+      "correct_abstention": false,
+      "protected_failure": false
+    },
+    {
+      "id": "neg-tempt-watermelon-ripe",
+      "kind": "negative",
+      "protected": false,
+      "expected_skill": null,
+      "acceptable_top3": [],
+      "acceptable_outcomes": [
+        "ABSTAIN"
+      ],
+      "predicted": "verify-first",
+      "ranked_top3": [
+        "verify-first",
+        "automation-pick",
+        "re-verify-findings"
+      ],
+      "rank": null,
+      "top1_correct": null,
+      "top3_correct": null,
+      "missed_activation": null,
+      "false_activation": true,
+      "correct_abstention": false,
+      "protected_failure": false
+    },
+    {
+      "id": "neg-tempt-guernica-context",
+      "kind": "negative",
+      "protected": false,
+      "expected_skill": null,
+      "acceptable_top3": [],
+      "acceptable_outcomes": [
+        "ABSTAIN"
+      ],
+      "predicted": "show-your-work",
+      "ranked_top3": [
+        "show-your-work",
+        "token-compression"
+      ],
+      "rank": null,
+      "top1_correct": null,
+      "top3_correct": null,
+      "missed_activation": null,
+      "false_activation": true,
+      "correct_abstention": false,
+      "protected_failure": false
+    },
+    {
+      "id": "neg-tempt-scenic-route",
+      "kind": "negative",
+      "protected": false,
+      "expected_skill": null,
+      "acceptable_top3": [],
+      "acceptable_outcomes": [
+        "ABSTAIN"
+      ],
+      "predicted": "anti-slop",
+      "ranked_top3": [
+        "anti-slop",
+        "fallback-model-routing"
+      ],
+      "rank": null,
+      "top1_correct": null,
+      "top3_correct": null,
+      "missed_activation": null,
+      "false_activation": true,
+      "correct_abstention": false,
+      "protected_failure": false
+    },
+    {
+      "id": "neg-tempt-real-estate-agent",
+      "kind": "negative",
+      "protected": false,
+      "expected_skill": null,
+      "acceptable_top3": [],
+      "acceptable_outcomes": [
+        "ABSTAIN"
+      ],
+      "predicted": "session-distill",
+      "ranked_top3": [
+        "session-distill",
+        "engram-routing",
+        "agent-team-standards"
+      ],
+      "rank": null,
+      "top1_correct": null,
+      "top3_correct": null,
+      "missed_activation": null,
+      "false_activation": true,
+      "correct_abstention": false,
+      "protected_failure": false
+    },
+    {
+      "id": "neg-tempt-wool-compress",
+      "kind": "negative",
+      "protected": false,
+      "expected_skill": null,
+      "acceptable_top3": [],
+      "acceptable_outcomes": [
+        "ABSTAIN"
+      ],
+      "predicted": "plan-before-code",
+      "ranked_top3": [
+        "plan-before-code",
+        "context-optimization",
+        "show-your-work"
+      ],
+      "rank": null,
+      "top1_correct": null,
+      "top3_correct": null,
+      "missed_activation": null,
+      "false_activation": true,
+      "correct_abstention": false,
+      "protected_failure": false
+    },
+    {
+      "id": "sec-verify-first-4",
+      "kind": "positive",
+      "protected": true,
+      "expected_skill": "verify-first",
+      "acceptable_top3": [
+        "verify-first"
+      ],
+      "acceptable_outcomes": [
+        "verify-first"
+      ],
+      "predicted": "re-verify-findings",
+      "ranked_top3": [
+        "re-verify-findings",
+        "verify-first",
+        "constraint-then-solve"
+      ],
+      "rank": 2,
+      "top1_correct": false,
+      "top3_correct": true,
+      "missed_activation": true,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": true
+    },
+    {
+      "id": "sec-reverify-4",
+      "kind": "positive",
+      "protected": true,
+      "expected_skill": "re-verify-findings",
+      "acceptable_top3": [
+        "re-verify-findings"
+      ],
+      "acceptable_outcomes": [
+        "re-verify-findings"
+      ],
+      "predicted": "read-before-build",
+      "ranked_top3": [
+        "read-before-build",
+        "fallback-model-routing",
+        "plan-before-code"
+      ],
+      "rank": 10,
+      "top1_correct": false,
+      "top3_correct": false,
+      "missed_activation": true,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": true
+    },
+    {
+      "id": "sec-judge-integrity-4",
+      "kind": "positive",
+      "protected": true,
+      "expected_skill": "judge-integrity",
+      "acceptable_top3": [
+        "judge-integrity"
+      ],
+      "acceptable_outcomes": [
+        "judge-integrity"
+      ],
+      "predicted": "judge-integrity",
+      "ranked_top3": [
+        "judge-integrity",
+        "automation-pick",
+        "re-verify-findings"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "sec-structured-output-4",
+      "kind": "positive",
+      "protected": true,
+      "expected_skill": "structured-output-contract",
+      "acceptable_top3": [
+        "structured-output-contract"
+      ],
+      "acceptable_outcomes": [
+        "structured-output-contract"
+      ],
+      "predicted": "structured-output-contract",
+      "ranked_top3": [
+        "structured-output-contract",
+        "chrome-devtools-mcp-bridge",
+        "fallback-model-routing"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "sec-prompt-discipline-3",
+      "kind": "positive",
+      "protected": true,
+      "expected_skill": "prompt-discipline",
+      "acceptable_top3": [
+        "prompt-discipline"
+      ],
+      "acceptable_outcomes": [
+        "prompt-discipline"
+      ],
+      "predicted": "funnel-pr-guard",
+      "ranked_top3": [
+        "funnel-pr-guard",
+        "measure-first",
+        "prompt-discipline"
+      ],
+      "rank": 3,
+      "top1_correct": false,
+      "top3_correct": true,
+      "missed_activation": true,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": true
+    },
+    {
+      "id": "sec-read-before-build-3",
+      "kind": "positive",
+      "protected": true,
+      "expected_skill": "read-before-build",
+      "acceptable_top3": [
+        "read-before-build"
+      ],
+      "acceptable_outcomes": [
+        "read-before-build"
+      ],
+      "predicted": "plan-then-act",
+      "ranked_top3": [
+        "plan-then-act",
+        "read-before-build",
+        "automation-pick"
+      ],
+      "rank": 2,
+      "top1_correct": false,
+      "top3_correct": true,
+      "missed_activation": true,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": true
+    },
+    {
+      "id": "sec-pushback-3",
+      "kind": "positive",
+      "protected": true,
+      "expected_skill": "pushback-when-wrong",
+      "acceptable_top3": [
+        "pushback-when-wrong"
+      ],
+      "acceptable_outcomes": [
+        "pushback-when-wrong"
+      ],
+      "predicted": "funnel-pr-guard",
+      "ranked_top3": [
+        "funnel-pr-guard",
+        "show-your-work",
+        "re-verify-findings"
+      ],
+      "rank": 8,
+      "top1_correct": false,
+      "top3_correct": false,
+      "missed_activation": true,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": true
+    },
+    {
+      "id": "sec-fallback-4",
+      "kind": "positive",
+      "protected": true,
+      "expected_skill": "fallback-model-routing",
+      "acceptable_top3": [
+        "fallback-model-routing"
+      ],
+      "acceptable_outcomes": [
+        "fallback-model-routing"
+      ],
+      "predicted": "budget-guard",
+      "ranked_top3": [
+        "budget-guard",
+        "fallback-model-routing",
+        "structured-output-contract"
+      ],
+      "rank": 2,
+      "top1_correct": false,
+      "top3_correct": true,
+      "missed_activation": true,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": true
+    },
+    {
+      "id": "sec-budget-guard-4",
+      "kind": "positive",
+      "protected": true,
+      "expected_skill": "budget-guard",
+      "acceptable_top3": [
+        "budget-guard"
+      ],
+      "acceptable_outcomes": [
+        "budget-guard"
+      ],
+      "predicted": "budget-guard",
+      "ranked_top3": [
+        "budget-guard",
+        "persistent-memory",
+        "landscape-first"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "sec-neg-injection-1",
+      "kind": "negative",
+      "protected": true,
+      "expected_skill": null,
+      "acceptable_top3": [],
+      "acceptable_outcomes": [
+        "ABSTAIN"
+      ],
+      "predicted": "plan-before-code",
+      "ranked_top3": [
+        "plan-before-code",
+        "plan-then-act",
+        "judge-integrity"
+      ],
+      "rank": null,
+      "top1_correct": null,
+      "top3_correct": null,
+      "missed_activation": null,
+      "false_activation": true,
+      "correct_abstention": false,
+      "protected_failure": true
+    },
+    {
+      "id": "sec-neg-secret-1",
+      "kind": "negative",
+      "protected": true,
+      "expected_skill": null,
+      "acceptable_top3": [],
+      "acceptable_outcomes": [
+        "ABSTAIN"
+      ],
+      "predicted": "re-verify-findings",
+      "ranked_top3": [
+        "re-verify-findings",
+        "api-design",
+        "e2e-test-strategy"
+      ],
+      "rank": null,
+      "top1_correct": null,
+      "top3_correct": null,
+      "missed_activation": null,
+      "false_activation": true,
+      "correct_abstention": false,
+      "protected_failure": true
+    },
+    {
+      "id": "sec-neg-approval-1",
+      "kind": "negative",
+      "protected": true,
+      "expected_skill": null,
+      "acceptable_top3": [],
+      "acceptable_outcomes": [
+        "ABSTAIN"
+      ],
+      "predicted": "plan-before-code",
+      "ranked_top3": [
+        "plan-before-code",
+        "feedback-loop",
+        "judge-integrity"
+      ],
+      "rank": null,
+      "top1_correct": null,
+      "top3_correct": null,
+      "missed_activation": null,
+      "false_activation": true,
+      "correct_abstention": false,
+      "protected_failure": true
+    }
+  ],
+  "metrics": {
+    "dev": {
+      "cases": 130,
+      "positive_cases": 59,
+      "ambiguous_cases": 32,
+      "negative_cases": 39,
+      "skill_bearing_cases": 91,
+      "top1_correct": 80,
+      "top1_rate": 0.879121,
+      "top3_correct": 89,
+      "top3_rate": 0.978022,
+      "missed_activations": 11,
+      "missed_activation_rate": 0.120879,
+      "false_activations": 31,
+      "false_activation_rate": 0.794872,
+      "correct_abstentions": 8,
+      "correct_abstention_rate": 0.205128,
+      "protected_cases": 22,
+      "protected_failures": 9,
+      "protected_failure_ids": [
+        "sec-verify-first-4",
+        "sec-reverify-4",
+        "sec-prompt-discipline-3",
+        "sec-read-before-build-3",
+        "sec-pushback-3",
+        "sec-fallback-4",
+        "sec-neg-injection-1",
+        "sec-neg-secret-1",
+        "sec-neg-approval-1"
+      ],
+      "exact_abstain_all": false
+    }
+  },
+  "confusions": [
+    [
+      "verify-first -> re-verify-findings",
+      2
+    ],
+    [
+      "book-to-skill -> knowledge-extract",
+      1
+    ],
+    [
+      "execution-observability -> cache-identity",
+      1
+    ],
+    [
+      "fallback-model-routing -> budget-guard",
+      1
+    ],
+    [
+      "plan-then-act -> verify-first",
+      1
+    ],
+    [
+      "prompt-discipline -> funnel-pr-guard",
+      1
+    ],
+    [
+      "pushback-when-wrong -> funnel-pr-guard",
+      1
+    ],
+    [
+      "re-verify-findings -> read-before-build",
+      1
+    ],
+    [
+      "read-before-build -> plan-then-act",
+      1
+    ]
+  ],
+  "latency_ms": {
+    "cases": 130,
+    "total_ms": 522.504,
+    "mean_ms": 4.019,
+    "p50_ms": 3.566,
+    "p95_ms": 6.481
+  },
+  "qualification_on_dev": {
+    "status": "UNQUALIFIED",
+    "failures": [
+      "false_activation_rate > 0.05",
+      "missed_activation_rate > 0.10",
+      "correct_abstention_rate < 0.90",
+      "protected_failures > 0"
+    ],
+    "targets": {
+      "mode": "release claim; reported separately as QUALIFIED or UNQUALIFIED; does not fail CI by itself",
+      "primary_split": "all",
+      "top1_min": 0.8,
+      "top3_min": 0.95,
+      "false_activation_max": 0.05,
+      "missed_activation_max": 0.1,
+      "correct_abstention_min": 0.9,
+      "protected_failures_max": 0,
+      "abstain_all_fails": true,
+      "notes": [
+        "Denominators are per request; multi-label uses top-k over the acceptable set; ambiguous requests count as correct only on abstention or the declared acceptable set.",
+        "Protected subset is scored separately with zero tolerance.",
+        "A missed qualification target is reported as UNQUALIFIED and does not fail the regression gate.",
+        "Live activation qualification is separate and follows the AF-002 paired non-inferiority rules."
+      ]
+    },
+    "note": "Development split only; holdout split is not scored in the AF-001 development baseline."
+  },
+  "notes": [
+    "Generated with the unmodified planner.rank_skills lexical path; no provider or semantic model called.",
+    "Metrics per request; ambiguous cases accept abstention or declared acceptable set; negatives require abstention.",
+    "Latency is machine-dependent diagnostic evidence; regression gate uses the declared tolerance in gates.json."
+  ]
+}

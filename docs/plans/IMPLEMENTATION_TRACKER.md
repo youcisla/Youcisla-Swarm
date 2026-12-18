@@ -47,8 +47,8 @@ the master plan. Implementation status is independent of qualification status
 
 | ID | Prio | Depends | Role | Status | Commit | Evidence |
 |---|---|---|---|---|---|---|
-| AF-000 | P0 | — | Testing/benchmark engineer | DONE | pending | EV-000 |
-| AF-001 | P0 | AF-000 | Testing/benchmark engineer | TODO | — | EV-001 |
+| AF-000 | P0 | — | Testing/benchmark engineer | DONE | dd5c8ac | EV-000 |
+| AF-001 | P0 | AF-000 | Testing/benchmark engineer | DONE | pending | EV-001 |
 | AF-002 | P0 | AF-001 | Implementation engineer + reviewer | TODO | — | EV-002 |
 | AF-003 | P0 | AF-001 | Implementation engineer | TODO | — | EV-003 |
 | AF-004 | P1 | — | Upstream researcher | TODO | — | EV-004 |
@@ -81,9 +81,15 @@ the master plan. Implementation status is independent of qualification status
 - **Source files/interfaces:** `evals/routing/prompts.jsonl`, `evals/routing/baseline.json`, `evals/routing/thresholds.json`, `scripts/foundry-route-eval.py`, `tests/test_route_eval.py`.
 - **Upstream references:** reverse-skill (positive/negative rules and regression fixtures); lot-map/fast-anything (event map, replay, A/A controls) — exact pins in AF-004.
 - **Acceptance:** per-skill activation fixtures (≥3 positive, 2 negative, 1 borderline, authored and independence recorded); versioned benchmark with protected/security-critical subset; holdout isolation recorded (or `DEVELOPMENT-VISIBLE`); `baseline_results.json` from the unmodified router with predictions, metrics, config, fixture hash and source commit; frozen regression and qualification gates as specified in v6.1; AF-002/AF-003 cannot modify frozen files without a reviewed baseline update.
-- **Test commands/results:** pending.
-- **Review findings:** pending.
-- **Rollback:** revert commit; restore previous `evals/routing/*` files.
+- **Test commands/results:**
+  - `evals/activation/fixtures.json`: 246 fixtures (41 skills × 6), author/independence `SELF_AUTHORED_DEVELOPMENT_VISIBLE`; live baseline `NOT_RUN`/`BLOCKED` (`evals/activation/baseline_results.json`).
+  - `evals/routing/benchmark.json`: 166 cases (113 existing + 40 negatives + 13 protected security cases); dev 130 / holdout 36 (21.7%), holdout isolation `DEVELOPMENT-VISIBLE`; protected subset 33 cases (22 dev); 89 positive, 33 ambiguous, 44 negative.
+  - Unmodified-router dev baseline (`evals/routing/baseline_results.json`): top-1 87.9% (80/91), top-3 97.8% (89/91), missed 12.1%, false activation 79.5% (31/39), correct abstention 20.5% (8/39), protected failures 9/22; qualification `UNQUALIFIED`; latency p50 3.57 ms / p95 6.48 ms. Fixture/gates hashes and `source_commit=dd5c8ac` recorded.
+  - `evals/routing/gates.json` freezes regression (zero tolerance, latency allowance max(3×p95, p95+50 ms)) and qualification thresholds exactly per v6.1.
+  - `evals/routing/frozen_manifest.json` records SHA-256 for 8 frozen files.
+  - `pytest tests/test_af001_fixtures.py -q` -> 10 passed; ruff check/format pass.
+- **Review findings:** self-review only; independent review pending AF-005. False activation is high (79.5%) because the current router has no abstention threshold; recorded honestly, not tuned in AF-001. Holdout is not isolated (`DEVELOPMENT-VISIBLE`) and this is disclosed in the benchmark and evidence.
+- **Rollback:** revert the AF-001 commit; frozen files are new data files, no production code changed.
 
 ### AF-002 — Description Trap audit and correction
 

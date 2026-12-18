@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "benchmark_id": "af-001-routing-benchmark",
+  "benchmark_version": "1.0.0",
+  "frozen_at": "2026-12-18",
+  "frozen": true,
+  "regression_gate": {
+    "mode": "blocking CI; fail on any deterministic regression against baseline_results.json",
+    "baseline": "evals/routing/baseline_results.json",
+    "split": "dev",
+    "deterministic_tolerance": 0,
+    "metrics": {
+      "top1_correct": {
+        "direction": "higher_is_better",
+        "tolerance": 0
+      },
+      "top3_correct": {
+        "direction": "higher_is_better",
+        "tolerance": 0
+      },
+      "missed_activations": {
+        "direction": "lower_is_better",
+        "tolerance": 0
+      },
+      "false_activations": {
+        "direction": "lower_is_better",
+        "tolerance": 0
+      },
+      "correct_abstentions": {
+        "direction": "higher_is_better",
+        "tolerance": 0
+      },
+      "protected_failures": {
+        "direction": "lower_is_better",
+        "tolerance": 0
+      }
+    },
+    "latency": {
+      "p95_allowance_factor": 3.0,
+      "p95_allowance_abs_ms": 50.0,
+      "formula": "fail when current_p95_ms > max(baseline_p95_ms * 3.0, baseline_p95_ms + 50.0)",
+      "note": "Predeclared latency tolerance; not a deterministic metric."
+    },
+    "fixture_hash_must_match": true,
+    "abstain_all_fails": true
+  },
+  "qualification_gate": {
+    "mode": "release claim; reported separately as QUALIFIED or UNQUALIFIED; does not fail CI by itself",
+    "primary_split": "all",
+    "top1_min": 0.8,
+    "top3_min": 0.95,
+    "false_activation_max": 0.05,
+    "missed_activation_max": 0.1,
+    "correct_abstention_min": 0.9,
+    "protected_failures_max": 0,
+    "abstain_all_fails": true,
+    "notes": [
+      "Denominators are per request; multi-label uses top-k over the acceptable set; ambiguous requests count as correct only on abstention or the declared acceptable set.",
+      "Protected subset is scored separately with zero tolerance.",
+      "A missed qualification target is reported as UNQUALIFIED and does not fail the regression gate.",
+      "Live activation qualification is separate and follows the AF-002 paired non-inferiority rules."
+    ]
+  }
+}

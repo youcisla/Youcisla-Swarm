@@ -122,6 +122,29 @@ python scripts/foundry-baseline.py --json       # machine-readable output
 - Test outcomes are informational baseline evidence: pre-existing failures are
   recorded, not fixed by this script.
 
+## AF-001 frozen routing benchmark and activation fixtures
+
+AF-001 freezes the evaluation inputs before any description or router tuning:
+
+- `evals/activation/fixtures.json` — 246 activation fixtures (41 skills × 3
+  positive / 2 negative / 1 borderline-positive). Author and independence are
+  recorded in the file (`SELF_AUTHORED_DEVELOPMENT_VISIBLE`).
+- `evals/activation/baseline_results.json` — live activation status `NOT_RUN`
+  (`BLOCKED`); no provider call was made and no result was fabricated.
+- `evals/routing/benchmark.json` — versioned benchmark v2 (166 cases: existing
+  113 plus 40 no-skill negatives and 13 protected security-critical cases).
+  Holdout 36/166 (21.7%), labelled `DEVELOPMENT-VISIBLE` because the tuning
+  agent can read the tracked file.
+- `evals/routing/gates.json` — frozen regression gate (zero tolerance on
+  deterministic metrics, declared p95 latency allowance) and qualification gate
+  (top-1 ≥ 0.80, top-3 ≥ 0.95, false activation ≤ 0.05, missed activation ≤ 0.10,
+  correct abstention ≥ 0.90, protected subset zero tolerance).
+- `evals/routing/baseline_results.json` — unmodified-router predictions and
+  metrics on the development split (130 cases) with fixture/commit hashes.
+- `evals/routing/frozen_manifest.json` — SHA-256 of every frozen file. AF-002
+  and AF-003 must not modify these files; `tests/test_af001_fixtures.py` checks
+  the hashes and well-formedness.
+
 ## Public claims and generated metrics
 
 Every public numeric or absolute claim in README and the hand-maintained web

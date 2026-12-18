@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "task": "AF-001",
+  "frozen_at": "2026-12-18",
+  "frozen": true,
+  "files": {
+    "evals/activation/fixtures.json": {
+      "sha256": "9a5b145e8e283ca7298ee4f80de87e9f6bf2fdf589e95cb750cd7880f14cc0c7",
+      "bytes": 89506,
+      "role": "activation fixtures (41 skills x 6)"
+    },
+    "evals/activation/baseline_results.json": {
+      "sha256": "a1afc8dcec07a66220fabb0084ea1fcaa507eb575f5779c121352999e305bb32",
+      "bytes": 933,
+      "role": "activation baseline status (NOT_RUN, live lane blocked)"
+    },
+    "evals/routing/prompts.jsonl": {
+      "sha256": "0b673b1df36979b7564757f55b24db3b8a3076809525e05c8cf9bb570247a449",
+      "bytes": 37109,
+      "role": "existing frozen routing corpus v1"
+    },
+    "evals/routing/baseline.json": {
+      "sha256": "0a40e33b1b72806596be04a353d340438b36caee69946abaed1496e30081322b",
+      "bytes": 5650,
+      "role": "existing routing baseline v1"
+    },
+    "evals/routing/thresholds.json": {
+      "sha256": "d1c551225c7cccf03fca1337170636f1b676728e25e5e1f98d21985e91c0ba7e",
+      "bytes": 732,
+      "role": "existing routing regression thresholds v1"
+    },
+    "evals/routing/benchmark.json": {
+      "sha256": "e28c2a9f9c0034c2f0eb7528e3200aab717eba5a9307968feb2cc30292350447",
+      "bytes": 130006,
+      "role": "AF-001 versioned routing benchmark v2 (166 cases)"
+    },
+    "evals/routing/gates.json": {
+      "sha256": "b8ff72a4e917074c3fed69bd0bc992c47702e5c5066766e3dd01da79da781ab4",
+      "bytes": 2254,
+      "role": "AF-001 frozen regression and qualification gates"
+    },
+    "evals/routing/baseline_results.json": {
+      "sha256": "ca265b5955328ae43591f546e82313ba5cb1d574d3be3cd3c72780dd4cdf8e17",
+      "bytes": 88742,
+      "role": "AF-001 unmodified-router development baseline"
+    }
+  },
+  "policy": "AF-002 and AF-003 must not modify any listed file. Any change requires a reviewed commit with a one-line reason and a manifest refresh; frozen data files are read-only inputs to tuning.",
+  "holdout": {
+    "location": "evals/routing/benchmark.json",
+    "isolation": "DEVELOPMENT-VISIBLE",
+    "dev_cases": 130,
+    "holdout_cases": 36,
+    "fraction": 0.216867
+  }
+}

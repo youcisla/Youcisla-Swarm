@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "fixture_set": "af-001-activation",
+  "fixture_sha256": "9a5b145e8e283ca7298ee4f80de87e9f6bf2fdf589e95cb750cd7880f14cc0c7",
+  "source_commit": "dd5c8acfeab4ad26228aacf82b9cd39355516610",
+  "measured_at": "2026-12-18",
+  "status": "NOT_RUN",
+  "qualification_status": "BLOCKED",
+  "reason": "Live model activation requires an authorized, budgeted provider run. The offline lane has no provider key and paid runs require explicit human authorization; no activation baseline measurement has been executed or fabricated.",
+  "config": {
+    "lane": "live (opt-in)",
+    "harness": "not invoked",
+    "model": "UNAVAILABLE",
+    "provider_key_present": false,
+    "authorized_budget": null
+  },
+  "metrics": null,
+  "next_step": "Run AF-002 baseline activation against these fixtures after explicit live-run authorization; record LOADED/NOT_LOADED/CACHED_AVAILABLE/UNOBSERVED per fixture."
+}
