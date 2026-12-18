@@ -5,13 +5,13 @@
   "frozen": true,
   "files": {
     "evals/activation/fixtures.json": {
-      "sha256": "9a5b145e8e283ca7298ee4f80de87e9f6bf2fdf589e95cb750cd7880f14cc0c7",
-      "bytes": 89506,
+      "sha256": "2a933eecb5bd9de9f92b24dfb9cd33253894b8ec1e1e9131ba8804eff8f65adc",
+      "bytes": 87477,
       "role": "activation fixtures (41 skills x 6)"
     },
     "evals/activation/baseline_results.json": {
-      "sha256": "a1afc8dcec07a66220fabb0084ea1fcaa507eb575f5779c121352999e305bb32",
-      "bytes": 933,
+      "sha256": "667ed1cfb8a61c6853948a0bb4a063938830003ddcde8fd75e91472cfa2868da",
+      "bytes": 914,
       "role": "activation baseline status (NOT_RUN, live lane blocked)"
     },
     "evals/routing/prompts.jsonl": {
@@ -30,18 +30,18 @@
       "role": "existing routing regression thresholds v1"
     },
     "evals/routing/benchmark.json": {
-      "sha256": "e28c2a9f9c0034c2f0eb7528e3200aab717eba5a9307968feb2cc30292350447",
-      "bytes": 130006,
+      "sha256": "68313d6b21603ef7fe73cc1f6e86a0940f935a2cbdad6882cd28338cb98816d1",
+      "bytes": 126324,
       "role": "AF-001 versioned routing benchmark v2 (166 cases)"
     },
     "evals/routing/gates.json": {
-      "sha256": "b8ff72a4e917074c3fed69bd0bc992c47702e5c5066766e3dd01da79da781ab4",
-      "bytes": 2254,
+      "sha256": "57aae193ca771e9969c7f99e1e50a65eef72a5f9c8f58bbce5f0d73d9c1bafed",
+      "bytes": 2190,
       "role": "AF-001 frozen regression and qualification gates"
     },
     "evals/routing/baseline_results.json": {
-      "sha256": "ca265b5955328ae43591f546e82313ba5cb1d574d3be3cd3c72780dd4cdf8e17",
-      "bytes": 88742,
+      "sha256": "32d31e2f7cc3ef3c87369c2b1f0b1be5ab20dd31442ec27c2abea39a421c7a91",
+      "bytes": 85411,
       "role": "AF-001 unmodified-router development baseline"
     }
   },
@@ -52,5 +52,6 @@
     "dev_cases": 130,
     "holdout_cases": 36,
     "fraction": 0.216867
-  }
+  },
+  "hash_normalization": "sha256 over UTF-8 bytes with CRLF normalized to LF"
 }

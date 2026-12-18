@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "fixture_set": "af-001-activation",
-  "fixture_sha256": "9a5b145e8e283ca7298ee4f80de87e9f6bf2fdf589e95cb750cd7880f14cc0c7",
+  "fixture_sha256": "2a933eecb5bd9de9f92b24dfb9cd33253894b8ec1e1e9131ba8804eff8f65adc",
   "source_commit": "dd5c8acfeab4ad26228aacf82b9cd39355516610",
   "measured_at": "2026-12-18",
   "status": "NOT_RUN",

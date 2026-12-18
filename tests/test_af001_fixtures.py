@@ -16,7 +16,9 @@ MANIFEST = ROOT / "evals" / "routing" / "frozen_manifest.json"
 
 
 def _sha(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    # Hash UTF-8 content with CRLF normalized to LF so manifests are
+    # reproducible across fresh clones regardless of checkout line endings.
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
 def _skills_on_disk() -> set[str]:

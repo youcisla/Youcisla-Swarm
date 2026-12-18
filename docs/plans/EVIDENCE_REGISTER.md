@@ -53,20 +53,23 @@ Status vocabulary for qualification: `PASS`, `FAIL`, `BLOCKED`, `NOT_RUN`,
 - **Base commit:** `dd5c8ac` (AF-000); frozen data files uncommitted at measurement time
 - **Artifacts:**
   - `evals/activation/fixtures.json` (schema 1, 246 fixtures = 41 skills ×
-    3 positive / 2 negative / 1 borderline-positive), SHA-256 `9a5b145e…`,
-    author/independence `SELF_AUTHORED_DEVELOPMENT_VISIBLE`.
+    3 positive / 2 negative / 1 borderline-positive), SHA-256 `2a933eec…`
+    (hashes over LF-normalized UTF-8), author/independence
+    `SELF_AUTHORED_DEVELOPMENT_VISIBLE`.
   - `evals/activation/baseline_results.json` — `status: NOT_RUN`,
     `qualification_status: BLOCKED`; live activation lane not executed.
   - `evals/routing/benchmark.json` (schema 2, 166 cases; 130 dev / 36 holdout =
     21.7%; 89 positive, 33 ambiguous, 44 negative; 33 protected; holdout
-    isolation `DEVELOPMENT-VISIBLE`), SHA-256 `e28c2a9f…`.
+    isolation `DEVELOPMENT-VISIBLE`), SHA-256 `68313d6b…`.
   - `evals/routing/gates.json` — regression: deterministic tolerance 0,
     latency allowance `max(baseline_p95 × 3, baseline_p95 + 50 ms)`, abstain-all
     fails; qualification: top-1 ≥ 0.80, top-3 ≥ 0.95, false activation ≤ 0.05,
     missed activation ≤ 0.10, correct abstention ≥ 0.90, protected failures 0.
   - `evals/routing/baseline_results.json` — unmodified `planner.rank_skills`
-    lexical path on the dev split (130 cases); fixture SHA `e28c2a9f…`, gates
-    SHA `b8ff72a4…`, router source SHA-256 recorded.
+    lexical path on the dev split (130 cases); fixture SHA `68313d6b…`, gates
+    SHA `57aae193…`, router source SHA-256 recorded.
+    All frozen JSON is LF-normalized; manifest hashes are computed over LF
+    bytes so a fresh clone reproduces them.
   - `evals/routing/frozen_manifest.json` — SHA-256 for 8 frozen files.
 - **Measured baseline (dev split, unmodified router):** top-1 87.9% (80/91),
   top-3 97.8% (89/91), missed activation 12.1% (11/91), false activation 79.5%
