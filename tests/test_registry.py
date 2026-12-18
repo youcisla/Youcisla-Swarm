@@ -89,6 +89,7 @@ class RegistryTests(unittest.TestCase):
         self.assertEqual(registry.get_body("shared"), registry.get_body("session:shared"))
         shadowed = [d for d in registry.diagnostics() if d.code == "SHADOWED"]
         self.assertEqual(len(shadowed), 3)
+        self.assertFalse(any(d.code == "DUPLICATE_ID" for d in registry.diagnostics()))
         self.assertEqual(
             [skill.qualified_id for skill in registry.list_skills()],
             sorted(skill.qualified_id for skill in registry.list_skills()),
@@ -182,7 +183,8 @@ class RegistryTests(unittest.TestCase):
         with patch.object(Path, "read_text", counting_read_text):
             registry = REG.LayeredSkillRegistry(layers)
             self.assertEqual(len(registry.list_skills()), 1)
-            self.assertEqual(calls, [], "metadata scan must not load bodies")
+            self.assertEqual(calls, [], "metadata scan must not decode/cache bodies")
+            self.assertEqual(registry._body_cache, {})
             body = registry.get_body("global:alpha")
             self.assertIn("Body of alpha version 1.0.0.", body)
             self.assertEqual(len(calls), 1)
@@ -214,6 +216,31 @@ class RegistryTests(unittest.TestCase):
             path.unlink()
             self.assertTrue(registry.refresh())
             self.assertIsNone(registry.resolve("alpha"))
+
+    def test_same_size_preserved_mtime_edit_invalidates_cache(self):
+        layers, roots = self._layers()
+        path = _skill(roots["global"], "alpha", version="1.0.0")
+        registry = REG.LayeredSkillRegistry(layers)
+        self.assertEqual(registry.resolve("alpha").manifest.version, "1.0.0")
+        original = path.read_text(encoding="utf-8")
+        stat = path.stat()
+        replacement = original.replace("version: 1.0.0", "version: 2.0.0").replace(
+            "version 1.0.0", "version 2.0.0"
+        )
+        self.assertEqual(len(replacement.encode("utf-8")), len(original.encode("utf-8")))
+        path.write_text(replacement, encoding="utf-8", newline="\n")
+        os.utime(path, ns=(stat.st_atime_ns, stat.st_mtime_ns))
+        self.assertTrue(registry.refresh())
+        self.assertEqual(registry.resolve("alpha").manifest.version, "2.0.0")
+        self.assertIn("version 2.0.0", registry.get_body("alpha"))
+        # Body cache also notices a same-size/mtime edit even before refresh.
+        stat2 = path.stat()
+        replacement2 = replacement.replace("version: 2.0.0", "version: 3.0.0").replace(
+            "version 2.0.0", "version 3.0.0"
+        )
+        path.write_text(replacement2, encoding="utf-8", newline="\n")
+        os.utime(path, ns=(stat2.st_atime_ns, stat2.st_mtime_ns))
+        self.assertIn("version 3.0.0", registry.get_body("alpha"))
 
     def test_stale_stat_scan_and_concurrent_reads(self):
         layers, roots = self._layers()

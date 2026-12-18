@@ -15,6 +15,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from . import catalog
 from .config import PlannerConfig
 from .planner import rank_skills
 from .registry import LayeredSkillRegistry
@@ -22,7 +23,8 @@ from .registry import LayeredSkillRegistry
 ACTIVATION_SCHEMA_VERSION = 1
 BOOTSTRAP_ENV = "AGENT_FOUNDRY_NO_BOOTSTRAP"
 BOOTSTRAP_TOKEN_CEILING_APPROX = 1200
-MANAGED_HOOK_MARKER = "hooks/session-start.sh"
+MANAGED_HOOK_COMMAND = 'bash "${CLAUDE_PLUGIN_ROOT}/hooks/session-start.sh"'
+MANAGED_HOOK_MARKER = MANAGED_HOOK_COMMAND
 GENERIC_REASONING_ID = "generic-reasoning"
 ACTION_NAMES = ("discover", "plan", "execute", "verify", "status")
 
@@ -48,14 +50,14 @@ def _cli(action: str) -> ActionMapping:
 
 HARNESS_ACTION_OVERRIDES: dict[str, dict[str, ActionMapping]] = {
     "claude-code": {
-        "discover": ActionMapping("discover", "/skills", "native", "Claude Code skills panel"),
-        "plan": ActionMapping("plan", "/plan <prompt>", "native", "Plugin command"),
-        "execute": ActionMapping("execute", "/af <prompt>", "native", "Plugin command"),
+        "discover": ActionMapping(
+            "discover", "/skills", "native", "Claude Code skills panel command"
+        ),
     },
 }
 
 HARNESS_HOOK_COMMANDS: dict[str, str] = {
-    "claude-code": 'bash "${CLAUDE_PLUGIN_ROOT}/hooks/session-start.sh"',
+    "claude-code": MANAGED_HOOK_COMMAND,
 }
 
 
@@ -89,7 +91,9 @@ def bootstrap_enabled(
     return True
 
 
-def bootstrap_text(root: str | Path, *, mode: str = "compact") -> str:
+def bootstrap_text(
+    root: str | Path, *, mode: str = "compact", max_tokens: int | None = None
+) -> str:
     """Render the optional compact/full bootstrap wrapper from committed indexes."""
     root = Path(root)
     filename = "hooks/skill-index-full.txt" if mode == "full" else "hooks/skill-index.txt"
@@ -97,7 +101,7 @@ def bootstrap_text(root: str | Path, *, mode: str = "compact") -> str:
     if not index_path.is_file():
         raise FileNotFoundError(f"activation index missing: {index_path}")
     body = index_path.read_text(encoding="utf-8")
-    return (
+    rendered = (
         "<agent-foundry>\n"
         "Agent Foundry skills are listed below. Routing guidance: scan this index and\n"
         "load at most the one or two skill bodies whose trigger matches the task. Prefer\n"
@@ -105,6 +109,17 @@ def bootstrap_text(root: str | Path, *, mode: str = "compact") -> str:
         f"{body}\n"
         "</agent-foundry>\n"
     )
+    ceiling = (
+        max_tokens
+        if max_tokens is not None
+        else (BOOTSTRAP_TOKEN_CEILING_APPROX if mode == "compact" else None)
+    )
+    if ceiling is not None and approximate_tokens(rendered) > ceiling:
+        raise ValueError(
+            f"activation bootstrap exceeds {ceiling} approximate tokens "
+            f"({approximate_tokens(rendered)})"
+        )
+    return rendered
 
 
 def approximate_tokens(text: str) -> int:
@@ -112,36 +127,36 @@ def approximate_tokens(text: str) -> int:
 
 
 def is_managed_hook(entry: Any) -> bool:
+    """True only for command entries this activation helper owns."""
     if not isinstance(entry, Mapping):
+        return False
+    command = entry.get("command")
+    if not isinstance(command, str):
         return False
     if entry.get("agent_foundry_managed") is True:
         return True
-    command = entry.get("command")
-    return isinstance(command, str) and MANAGED_HOOK_MARKER in command
+    return command == MANAGED_HOOK_COMMAND
 
 
-def _contains_managed_hook(settings: Mapping[str, Any], event: str, command: str) -> bool:
+def _find_managed_slot(
+    settings: Mapping[str, Any], event: str
+) -> tuple[dict[str, Any], str] | None:
     hooks = settings.get("hooks")
     if not isinstance(hooks, Mapping):
-        return False
+        return None
     entries = hooks.get(event)
     if not isinstance(entries, list):
-        return False
+        return None
     for entry in entries:
-        if not isinstance(entry, Mapping):
-            continue
-        if is_managed_hook(entry) and entry.get("command") == command:
-            return True
-        nested = entry.get("hooks")
-        if isinstance(nested, list):
-            for child in nested:
-                if (
-                    isinstance(child, Mapping)
-                    and is_managed_hook(child)
-                    and child.get("command") == command
-                ):
-                    return True
-    return False
+        if isinstance(entry, Mapping):
+            nested = entry.get("hooks")
+            if isinstance(nested, list):
+                for child in nested:
+                    if isinstance(child, dict) and is_managed_hook(child):
+                        return child, "child"
+        if isinstance(entry, dict) and is_managed_hook(entry):
+            return entry, "entry"
+    return None
 
 
 def merge_hook_settings(
@@ -160,8 +175,6 @@ def merge_hook_settings(
     managed_command = command if command is not None else HARNESS_HOOK_COMMANDS.get(harness)
     if not managed_command:
         return updated, False
-    if _contains_managed_hook(updated, event, managed_command):
-        return updated, False
     hooks = updated.get("hooks")
     if hooks is None:
         hooks = {}
@@ -174,19 +187,36 @@ def merge_hook_settings(
         hooks[event] = entries
     if not isinstance(entries, list):
         raise ValueError(f"settings.hooks.{event} must be a list")
-    entries.append(
-        {
-            "matcher": "startup|clear|compact",
-            "agent_foundry_managed": True,
-            "hooks": [
-                {
-                    "type": "command",
-                    "command": managed_command,
-                    "agent_foundry_managed": True,
-                }
-            ],
-        }
-    )
+    slot = _find_managed_slot(updated, event)
+    if slot is not None:
+        entry = slot[0]
+        if entry.get("command") == managed_command:
+            return updated, False
+        entry["command"] = managed_command
+        entry["agent_foundry_managed"] = True
+        return updated, True
+    if harness == "cursor":
+        entries.append(
+            {
+                "event": event,
+                "command": managed_command,
+                "description": "Agent Foundry optional bootstrap",
+                "agent_foundry_managed": True,
+            }
+        )
+    else:
+        entries.append(
+            {
+                "matcher": "startup|clear|compact",
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": managed_command,
+                        "agent_foundry_managed": True,
+                    }
+                ],
+            }
+        )
     return updated, True
 
 
@@ -235,6 +265,7 @@ class ActivationSelection:
     score: float
     body_available: bool
     body_chars: int
+    body: str = ""
 
 
 def activation_plan(
@@ -243,11 +274,29 @@ def activation_plan(
     *,
     max_skills: int = 2,
     metadata_budget_tokens: int = 2500,
+    min_score: float = 0.15,
 ) -> dict[str, Any]:
-    """Select at most ``max_skills`` bodies for a natural prompt (weak match -> none)."""
+    """Select at most ``max_skills`` verified skill bodies for a natural prompt.
+
+    Weak matches below ``min_score`` and the generic fallback are omitted. If
+    metadata overhead exceeds the budget, no bodies are selected (fail closed).
+    """
     if max_skills < 0:
         raise ValueError("max_skills must be non-negative")
     index = registry.to_index()
+    metadata_bytes = sum(
+        len(skill.name.encode("utf-8")) + len(skill.description.encode("utf-8")) + 2
+        for skill in index.skills
+    )
+    metadata_tokens = max(0, (metadata_bytes + 3) // 4)
+    if metadata_tokens > metadata_budget_tokens:
+        return {
+            "schema_version": ACTIVATION_SCHEMA_VERSION,
+            "selected": [],
+            "metadata_tokens_estimate": metadata_tokens,
+            "within_metadata_budget": False,
+            "blocked_reason": "metadata_budget",
+        }
     ranked = (
         rank_skills(
             prompt,
@@ -259,39 +308,35 @@ def activation_plan(
     )
     selected: list[ActivationSelection] = []
     for result in ranked:
-        if result.skill_id == GENERIC_REASONING_ID:
-            continue
-        if result.score <= 0:
+        if result.skill_id == GENERIC_REASONING_ID or result.score < min_score:
             continue
         resolved = registry.resolve(result.skill_id)
         if resolved is None:
             continue
         body_available = False
-        body_chars = 0
+        body_text = ""
         try:
-            body = registry.get_body(resolved.qualified_id)
-            body_available = bool(body.strip())
-            body_chars = len(body)
+            raw = registry.get_body(resolved.qualified_id)
+            _frontmatter, body_text = catalog.parse_document(raw)
+            body_available = bool(body_text.strip())
         except (OSError, KeyError):
             body_available = False
+            body_text = ""
         selected.append(
             ActivationSelection(
                 skill_id=resolved.skill_id,
                 qualified_id=resolved.qualified_id,
                 score=float(result.score),
                 body_available=body_available,
-                body_chars=body_chars,
+                body_chars=len(body_text.strip()),
+                body=body_text if body_available else "",
             )
         )
         if len(selected) >= max_skills:
             break
-    metadata_bytes = sum(
-        len(skill.name.encode("utf-8")) + len(skill.description.encode("utf-8")) + 2
-        for skill in index.skills
-    )
     return {
         "schema_version": ACTIVATION_SCHEMA_VERSION,
         "selected": [selection.__dict__ for selection in selected],
-        "metadata_tokens_estimate": max(0, (metadata_bytes + 3) // 4),
-        "within_metadata_budget": max(0, (metadata_bytes + 3) // 4) <= metadata_budget_tokens,
+        "metadata_tokens_estimate": metadata_tokens,
+        "within_metadata_budget": True,
     }

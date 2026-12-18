@@ -101,6 +101,7 @@ class _ScanRecord:
     stat_key: tuple[int, int]
     candidate: _Candidate | None
     diagnostics: list[RegistryDiagnostic] = field(default_factory=list)
+    digest: str = ""
 
 
 def _stat_key(path: Path) -> tuple[int, int]:
@@ -123,7 +124,7 @@ class LayeredSkillRegistry:
         self._candidates: dict[str, _Candidate] = {}
         self._winners: dict[str, ResolvedSkill] = {}
         self._diagnostics: tuple[RegistryDiagnostic, ...] = ()
-        self._body_cache: dict[str, tuple[tuple[int, int], str]] = {}
+        self._body_cache: dict[str, tuple[tuple[int, int], str, str]] = {}
 
     def _scan_layer_paths(
         self, layer: RegistryLayer
@@ -175,6 +176,7 @@ class LayeredSkillRegistry:
         try:
             stat_key = _stat_key(resolved)
             raw_bytes = resolved.read_bytes()
+            digest = hashlib.sha256(raw_bytes).hexdigest()
         except OSError as exc:
             diagnostics.append(
                 self._diagnostic_for_path(layer, path, "UNREADABLE", f"{path}: {exc}")
@@ -187,7 +189,7 @@ class LayeredSkillRegistry:
             diagnostics.append(
                 self._diagnostic_for_path(layer, path, "UNREADABLE", f"{path}: {exc}")
             )
-            return _ScanRecord(stat_key, None, diagnostics)
+            return _ScanRecord(stat_key, None, diagnostics, digest)
         fm = catalog.parse_frontmatter(text)
         if not fm:
             diagnostics.append(
@@ -195,7 +197,7 @@ class LayeredSkillRegistry:
                     layer, path, "INVALID_SKILL", f"{path}: missing frontmatter"
                 )
             )
-            return _ScanRecord(stat_key, None, diagnostics)
+            return _ScanRecord(stat_key, None, diagnostics, digest)
         skill_id = catalog.derive_id(folder_name)
         raw_name = str(fm.get("name") or folder_name)
         normalized_name = catalog.derive_id(raw_name)
@@ -209,7 +211,7 @@ class LayeredSkillRegistry:
                     skill_id=skill_id,
                 )
             )
-            return _ScanRecord(stat_key, None, diagnostics)
+            return _ScanRecord(stat_key, None, diagnostics, digest)
         if raw_name != folder_name:
             diagnostics.append(
                 self._diagnostic_for_path(
@@ -227,9 +229,9 @@ class LayeredSkillRegistry:
                     layer, path, "INVALID_SKILL", f"{path}: description is required", skill_id
                 )
             )
-            return _ScanRecord(stat_key, None, diagnostics)
-        manifest_dict = catalog.build_manifest(fm, path)
-        manifest_dict["sha256"] = hashlib.sha256(raw_bytes).hexdigest()
+            return _ScanRecord(stat_key, None, diagnostics, digest)
+        manifest_dict = catalog.build_manifest(fm, path, sha256=digest)
+        manifest_dict["sha256"] = digest
         try:
             manifest = SkillManifest(**manifest_dict)
         except Exception as exc:
@@ -238,7 +240,7 @@ class LayeredSkillRegistry:
                     layer, path, "INVALID_SKILL", f"{path}: invalid metadata ({exc})", skill_id
                 )
             )
-            return _ScanRecord(stat_key, None, diagnostics)
+            return _ScanRecord(stat_key, None, diagnostics, digest)
         protected = is_protected_skill(skill_id, fm)
         if protected and not layer.trusted:
             diagnostics.append(
@@ -254,7 +256,7 @@ class LayeredSkillRegistry:
                     paths=(str(path),),
                 )
             )
-            return _ScanRecord(stat_key, None, diagnostics)
+            return _ScanRecord(stat_key, None, diagnostics, digest)
         candidate = _Candidate(
             skill=ResolvedSkill(
                 qualified_id=f"{layer.scope}:{skill_id}",
@@ -271,7 +273,7 @@ class LayeredSkillRegistry:
             raw_name=raw_name,
             folder_name=folder_name,
         )
-        return _ScanRecord(stat_key, candidate, diagnostics)
+        return _ScanRecord(stat_key, candidate, diagnostics, digest)
 
     def _resolve_candidates(
         self, candidates: dict[str, _Candidate], diagnostics: list[RegistryDiagnostic]
@@ -291,34 +293,32 @@ class LayeredSkillRegistry:
             )
             winner = group[0]
             winners[skill_id] = winner.skill
-            same_scope: dict[str, list[_Candidate]] = {}
-            for item in group[1:]:
-                same_scope.setdefault(item.skill.scope, []).append(item)
-            for scope, collisions in sorted(same_scope.items()):
-                paths = tuple(sorted([winner.skill.path, *(c.skill.path for c in collisions)]))
+            same_scope = [item for item in group[1:] if item.skill.scope == winner.skill.scope]
+            if same_scope:
+                paths = tuple(sorted([winner.skill.path, *(c.skill.path for c in same_scope)]))
                 variant = (
                     any(
                         c.folder_name != winner.folder_name or c.raw_name != winner.raw_name
-                        for c in collisions
+                        for c in same_scope
                     )
-                    or len({item.folder_name for item in [winner, *collisions]}) > 1
+                    or len({item.folder_name for item in [winner, *same_scope]}) > 1
                 )
                 diagnostics.append(
                     RegistryDiagnostic(
                         code="DUPLICATE_ID",
                         message=(
-                            f"duplicate skill id {skill_id!r} in {scope} scope"
+                            f"duplicate skill id {skill_id!r} in {winner.skill.scope} scope"
                             + (" (case/path variant)" if variant else "")
                             + f": kept {winner.skill.path}"
                         ),
                         skill_id=skill_id,
-                        scope=scope,
+                        scope=winner.skill.scope,
                         qualified_id=winner.skill.qualified_id,
                         paths=paths,
                     )
                 )
             for item in group[1:]:
-                if item.skill.scope == winner.skill.scope and item.skill.path != winner.skill.path:
+                if item.skill.scope == winner.skill.scope:
                     continue
                 diagnostics.append(
                     RegistryDiagnostic(
@@ -360,11 +360,13 @@ class LayeredSkillRegistry:
                             unchanged = False
                             break
                         try:
-                            current_stat = _stat_key(path.resolve())
+                            resolved = path.resolve()
+                            current_stat = _stat_key(resolved)
+                            current_digest = hashlib.sha256(resolved.read_bytes()).hexdigest()
                         except OSError:
                             unchanged = False
                             break
-                        if current_stat != record.stat_key:
+                        if current_stat != record.stat_key or current_digest != record.digest:
                             unchanged = False
                             break
                     if not unchanged:
@@ -410,17 +412,17 @@ class LayeredSkillRegistry:
                             continue
                     candidates[qualified_key] = candidate
             winners, combined = self._resolve_candidates(candidates, diagnostics)
-            current_digest = {
+            current_digests = {
                 key: (skill.path, skill.manifest.sha256, skill.manifest.version)
                 for key, skill in winners.items()
             }
-            previous_digest = {
+            previous_digests = {
                 key: (skill.path, skill.manifest.sha256, skill.manifest.version)
                 for key, skill in self._winners.items()
             }
             changed = (
                 not self._initialized
-                or current_digest != previous_digest
+                or current_digests != previous_digests
                 or signature != self._path_set
                 or tuple(diagnostics) != self._diagnostics
             )
@@ -470,13 +472,14 @@ class LayeredSkillRegistry:
             key = str(path)
             try:
                 stat_key = _stat_key(path)
+                digest = hashlib.sha256(path.read_bytes()).hexdigest()
             except OSError as exc:
                 raise KeyError(name) from exc
             cached = self._body_cache.get(key)
-            if cached is not None and cached[0] == stat_key:
-                return cached[1]
+            if cached is not None and cached[0] == stat_key and cached[1] == digest:
+                return cached[2]
             text = path.read_text(encoding="utf-8")
-            self._body_cache[key] = (stat_key, text)
+            self._body_cache[key] = (stat_key, digest, text)
             return text
 
     def to_index(self) -> SkillIndex:

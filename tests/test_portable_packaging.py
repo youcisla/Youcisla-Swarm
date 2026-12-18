@@ -5,12 +5,14 @@ from __future__ import annotations
 import importlib.util
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
 import zipfile
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "scripts" / "portable-package.py"
@@ -216,7 +218,7 @@ class PortablePackagingTests(unittest.TestCase):
             _write(extra, SKILL_TEMPLATE.format(name="beta"))
             with self.assertRaises(packaging.PackagingError) as ctx:
                 packaging.build_portable_package(repo2, Path(tmp) / "out2")
-            self.assertIn("tracked skill input missing", str(ctx.exception))
+            self.assertIn("skill file is not Git-tracked", str(ctx.exception))
 
     def test_symlink_escape_is_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -233,6 +235,173 @@ class PortablePackagingTests(unittest.TestCase):
             with self.assertRaises(packaging.PackagingError) as ctx:
                 packaging.build_portable_package(repo, Path(tmp) / "out")
             self.assertIn("escapes repository", str(ctx.exception))
+
+    def test_symlink_to_private_repo_content_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "repo"
+            _fixture_repo(repo)
+            private = repo / "docs" / "research" / "private.md"
+            _write(private, "not for publication\n")
+            link = repo / "skills" / "core" / "alpha" / "references" / "leak.md"
+            link.parent.mkdir(parents=True, exist_ok=True)
+            try:
+                os.symlink(private, link)
+            except (OSError, NotImplementedError):
+                self.skipTest("symlink creation not available")
+            _git(repo, "add", "-f", str(link))
+            with self.assertRaises(packaging.PackagingError) as ctx:
+                packaging.build_portable_package(repo, Path(tmp) / "out")
+            self.assertIn("symlink or path alias", str(ctx.exception))
+
+    def test_nested_skill_and_untracked_agent_are_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "repo"
+            _fixture_repo(repo)
+            nested = repo / "skills" / "core" / "alpha" / "nested" / "SKILL.md"
+            _write(nested, SKILL_TEMPLATE.format(name="nested"))
+            _git(repo, "add", "-f", str(nested))
+            problems = packaging.validate_manifests(repo)
+            self.assertTrue(any("skill layout must be" in problem for problem in problems))
+            with self.assertRaises(packaging.PackagingError):
+                packaging.build_portable_package(repo, Path(tmp) / "out")
+            repo2 = Path(tmp) / "repo2"
+            _fixture_repo(repo2)
+            _write(
+                repo2 / "agents" / "ghost" / "AGENT.md",
+                "---\nname: ghost\ndescription: Ghost.\n---\n",
+            )
+            problems2 = packaging.validate_manifests(repo2)
+            self.assertTrue(any("not Git-tracked" in problem for problem in problems2))
+
+    def test_license_and_entry_point_contract_are_validated(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "repo"
+            _fixture_repo(repo)
+            (repo / "LICENSE").unlink()
+            package = json.loads((repo / "package.json").read_text(encoding="utf-8"))
+            del package["bin"]["agent-foundry-install"]
+            _write(repo / "package.json", json.dumps(package))
+            problems = packaging.validate_manifests(repo)
+            self.assertTrue(any("LICENSE is missing" in problem for problem in problems))
+            self.assertTrue(any("agent-foundry-install" in problem for problem in problems))
+
+    def test_pre_1980_source_date_epoch_is_clamped(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "repo"
+            _fixture_repo(repo)
+            with mock.patch.dict(os.environ, {"SOURCE_DATE_EPOCH": "0"}):
+                result = packaging.build_portable_package(repo, Path(tmp) / "out")
+            with zipfile.ZipFile(result["path"]) as archive:
+                info = archive.getinfo("manifest.json")
+                self.assertEqual(info.date_time, (1980, 1, 1, 0, 0, 0))
+            self.assertEqual(result["manifest"]["adapters"]["default_layout"], "flat-per-skill")
+            self.assertEqual(len(result["manifest"]["adapters"]["targets"]), 14)
+
+    def test_built_artifact_metadata_compared_with_source(self):
+        import tarfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "repo"
+            _fixture_repo(repo)
+            artifacts = Path(tmp) / "artifacts"
+            artifacts.mkdir()
+            npm = artifacts / "agent-foundry-1.2.3.tgz"
+            with tarfile.open(npm, "w:gz") as archive:
+                pkg = Path(tmp) / "package.json"
+                pkg.write_text(
+                    json.dumps({"name": "@youcisla/agent-foundry", "version": "1.2.3"}),
+                    encoding="utf-8",
+                )
+                archive.add(pkg, arcname="package/package.json")
+            wheel = artifacts / "agent_foundry_runtime-1.2.3-py3-none-any.whl"
+            with zipfile.ZipFile(wheel, "w") as archive:
+                archive.writestr(
+                    "agent_foundry_runtime-1.2.3.dist-info/METADATA",
+                    "Metadata-Version: 2.1\nName: agent-foundry-runtime\nVersion: 1.2.3\n",
+                )
+            sdist = artifacts / "agent_foundry_runtime-1.2.3.tar.gz"
+            with tarfile.open(sdist, "w:gz") as archive:
+                pkg_info = Path(tmp) / "PKG-INFO"
+                pkg_info.write_text(
+                    "Metadata-Version: 2.1\nName: agent-foundry-runtime\nVersion: 1.2.3\n",
+                    encoding="utf-8",
+                )
+                archive.add(pkg_info, arcname="agent_foundry_runtime-1.2.3/PKG-INFO")
+            self.assertEqual(packaging.compare_source_artifacts(repo, artifacts), [])
+            bad_wheel = artifacts / "bad-9.9.9-py3-none-any.whl"
+            with zipfile.ZipFile(bad_wheel, "w") as archive:
+                archive.writestr(
+                    "bad-9.9.9.dist-info/METADATA",
+                    "Metadata-Version: 2.1\nName: other-package\nVersion: 9.9.9\n",
+                )
+            problems = packaging.compare_source_artifacts(repo, artifacts)
+            self.assertTrue(any("bad-9.9.9" in problem for problem in problems))
+            proc = subprocess.run(
+                [
+                    sys.executable,
+                    str(SCRIPT),
+                    "--root",
+                    str(repo),
+                    "--check-artifacts",
+                    str(artifacts),
+                    "--json",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc.returncode, 1)
+            self.assertFalse(json.loads(proc.stdout)["ok"])
+
+    def test_native_loader_reads_extracted_frontmatter_without_python_runtime(self):
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("node unavailable")
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "repo"
+            _fixture_repo(repo)
+            result = packaging.build_portable_package(
+                repo, Path(tmp) / "out", epoch=(2024, 1, 2, 0, 0, 0)
+            )
+            extracted = Path(tmp) / "extracted"
+            with zipfile.ZipFile(result["path"]) as archive:
+                archive.extractall(extracted)
+            script = (
+                "const fs=require('fs');const t=fs.readFileSync(process.argv[1],'utf8');"
+                "const m=t.match(/^---\\r?\\n([\\s\\S]*?)\\r?\\n---/);"
+                "if(!m)process.exit(2);const d=Object.fromEntries(m[1].split(/\\r?\\n/)"
+                ".map(l=>l.split(/:(.*)/s).slice(0,2)).map(([k,v])=>[k.trim(),v.trim()]));"
+                "console.log(JSON.stringify({name:d.name,description:d.description}));"
+            )
+            proc = subprocess.run(
+                [node, "-e", script, str(extracted / "skills" / "alpha" / "SKILL.md")],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            payload = json.loads(proc.stdout)
+            self.assertEqual(payload["name"], "alpha")
+            self.assertIn("Use when", payload["description"])
+
+    def test_mcp_server_startup_failure_is_reported_cleanly(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bad = Path(tmp) / "bad.toml"
+            bad.write_text("core = [unterminated\n", encoding="utf-8")
+            proc = subprocess.run(
+                [sys.executable, "-m", "agent_foundry.cli", "--config", str(bad), "mcp"],
+                cwd=str(ROOT),
+                input="",
+                capture_output=True,
+                text=True,
+                check=False,
+                timeout=30,
+                env={**os.environ, "AGENT_FOUNDRY_STRICT_CONFIG": "1"},
+            )
+            combined = proc.stdout + proc.stderr
+            self.assertNotEqual(proc.returncode, 0, combined)
+            self.assertNotIn("Traceback", combined)
+            self.assertIn("failed to parse", combined)
 
     def test_cli_check_and_build(self):
         with tempfile.TemporaryDirectory() as tmp:

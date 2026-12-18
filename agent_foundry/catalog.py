@@ -317,6 +317,7 @@ def build_manifest(
     *,
     repo_root: str | Path | None = None,
     text: str | None = None,
+    sha256: str | None = None,
 ) -> dict[str, Any]:
     """Construct the one normalized record used by every consumer.
 
@@ -386,7 +387,7 @@ def build_manifest(
         "dependencies": list(fm.get("dependencies") or []),
         "tags": [str(tag) for tag in tags],
         "is_fallback": False,
-        "sha256": file_sha256(path),
+        "sha256": sha256 if sha256 is not None else file_sha256(path),
         "source": normalize_source(fm.get("source")),
         "status": normalize_status(fm.get("status")),
         "contract_status": fm.get("contract_status") or None,

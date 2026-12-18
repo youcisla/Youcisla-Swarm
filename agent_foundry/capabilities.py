@@ -14,6 +14,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from . import __version__
+
 CAPABILITY_SCHEMA_VERSION = 1
 CAPABILITY_NAMES = (
     "discovery",
@@ -43,27 +45,29 @@ def _row(
     agents: str = "unknown",
     approvals: str = "partial",
     recovery: str = "partial",
+    verified_host_integration: bool = False,
 ) -> dict[str, str]:
+    integrated = "adapter" if verified_host_integration else "partial"
     return {
         "harness": harness,
-        "adapter_version": "0.6.0",
+        "adapter_version": __version__,
         "host_baseline": VERIFIED_HOST_BASELINE,
         "discovery": "native",
-        "tools": "adapter",
+        "tools": integrated,
         "hooks": hooks,
         "agents": agents,
         "model_effort": "partial",
-        "context": "adapter",
+        "context": integrated,
         "approvals": approvals,
         "recovery": recovery,
     }
 
 
 SUPPORT_MATRIX: tuple[dict[str, str], ...] = (
-    _row("claude-code", hooks="adapter"),
+    _row("claude-code", hooks="adapter", verified_host_integration=True),
     _row("claude-project"),
-    _row("codex"),
-    _row("cursor", hooks="adapter"),
+    _row("codex", verified_host_integration=True),
+    _row("cursor", hooks="partial", verified_host_integration=True),
     _row("gemini-cli"),
     _row("opencode"),
     _row("hermes"),
@@ -111,7 +115,9 @@ class CapabilityDescriptor:
             "schema_version": self.schema_version,
             "adapter": self.adapter,
             "host_version": self.host_version,
-            "capabilities": {name: self.capabilities[name] for name in CAPABILITY_NAMES},
+            "capabilities": {
+                name: self.capabilities.get(name, "unknown") for name in CAPABILITY_NAMES
+            },
         }
 
 
@@ -173,9 +179,36 @@ def load_descriptor(source: Any) -> CapabilityResolution:
     adapter = "unknown"
     host_version = ""
     payload: Any = source
-    if isinstance(source, Path) or (
-        isinstance(source, str) and not source.lstrip().startswith("{")
-    ):
+    if isinstance(source, str):
+        stripped = source.lstrip()
+        looks_like_json = stripped.startswith(("{", "[", '"')) or stripped.lstrip("-").isdigit()
+        if looks_like_json:
+            try:
+                payload = json.loads(source)
+            except json.JSONDecodeError as exc:
+                return CapabilityResolution(
+                    descriptor=_conservative_descriptor(),
+                    warnings=(f"capability descriptor is not valid JSON: {exc}",),
+                    fallback_used=True,
+                )
+        else:
+            try:
+                text = Path(source).read_text(encoding="utf-8")
+            except OSError as exc:
+                return CapabilityResolution(
+                    descriptor=_conservative_descriptor(),
+                    warnings=(f"capability descriptor unreadable: {exc}",),
+                    fallback_used=True,
+                )
+            try:
+                payload = json.loads(text)
+            except json.JSONDecodeError as exc:
+                return CapabilityResolution(
+                    descriptor=_conservative_descriptor(),
+                    warnings=(f"capability descriptor is not valid JSON: {exc}",),
+                    fallback_used=True,
+                )
+    elif isinstance(source, Path):
         try:
             text = Path(source).read_text(encoding="utf-8")
         except OSError as exc:
@@ -186,15 +219,6 @@ def load_descriptor(source: Any) -> CapabilityResolution:
             )
         try:
             payload = json.loads(text)
-        except json.JSONDecodeError as exc:
-            return CapabilityResolution(
-                descriptor=_conservative_descriptor(),
-                warnings=(f"capability descriptor is not valid JSON: {exc}",),
-                fallback_used=True,
-            )
-    elif isinstance(source, str):
-        try:
-            payload = json.loads(source)
         except json.JSONDecodeError as exc:
             return CapabilityResolution(
                 descriptor=_conservative_descriptor(),
@@ -277,9 +301,20 @@ def detect_capabilities(
 def descriptor_from_matrix(
     harness: str, host_version: str = VERIFIED_HOST_BASELINE
 ) -> CapabilityDescriptor:
-    """Build a descriptor from the verified support matrix for ``harness``."""
+    """Build a descriptor from the verified matrix only for the verified baseline.
+
+    Any other host version stays unknown (effective unsupported) until that
+    version is explicitly probed or declared.
+    """
     for row in SUPPORT_MATRIX:
         if row["harness"] == harness:
+            if host_version != VERIFIED_HOST_BASELINE:
+                return CapabilityDescriptor(
+                    schema_version=CAPABILITY_SCHEMA_VERSION,
+                    adapter=harness,
+                    host_version=host_version,
+                    capabilities={name: "unknown" for name in CAPABILITY_NAMES},
+                )
             return CapabilityDescriptor(
                 schema_version=CAPABILITY_SCHEMA_VERSION,
                 adapter=harness,

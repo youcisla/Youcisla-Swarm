@@ -74,7 +74,12 @@ class CapabilityDescriptorTests(unittest.TestCase):
         malformed = CAP.load_descriptor("{not json")
         self.assertTrue(malformed.fallback_used)
         self.assertEqual(malformed.descriptor.effective_state("discovery"), "unsupported")
-        missing = CAP.load_descriptor(Path("/definitely/missing/capabilities.json"))
+        json_array = CAP.load_descriptor("[1]")
+        self.assertTrue(json_array.fallback_used)
+        self.assertTrue(
+            any("JSON" in warning or "object" in warning for warning in json_array.warnings)
+        )
+        missing = CAP.load_descriptor(ROOT / "missing-capabilities-descriptor.json")
         self.assertTrue(missing.fallback_used)
         self.assertTrue(missing.warnings)
 
@@ -108,6 +113,16 @@ class CapabilityDescriptorTests(unittest.TestCase):
         self.assertFalse(codex.is_available("hooks"))
         self.assertEqual(codex.effective_state("model_effort"), "partial")
         self.assertFalse(codex.is_available("model_effort"))
+        hermes = CAP.descriptor_from_matrix("hermes")
+        self.assertEqual(hermes.effective_state("tools"), "partial")
+        self.assertEqual(hermes.effective_state("hooks"), "unsupported")
+        cursor = CAP.descriptor_from_matrix("cursor")
+        self.assertEqual(cursor.effective_state("hooks"), "partial")
+        future = CAP.descriptor_from_matrix("claude-code", host_version="9.9")
+        self.assertTrue(all(state == "unknown" for state in future.capabilities.values()))
+        self.assertFalse(future.is_available("discovery"))
+        unversioned = CAP.descriptor_from_matrix("claude-code", host_version="")
+        self.assertFalse(unversioned.is_available("discovery"))
         with self.assertRaises(CAP.CapabilityError):
             CAP.descriptor_from_matrix("unknown-harness")
 
@@ -135,9 +150,23 @@ class CapabilityDescriptorTests(unittest.TestCase):
                 "zed",
             },
         )
+        package_version = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))["version"]
         for row in CAP.SUPPORT_MATRIX:
+            self.assertEqual(row["adapter_version"], package_version)
             for name in CAP.CAPABILITY_NAMES:
                 self.assertIn(row[name], CAP.CAPABILITY_STATES)
+
+    def test_manual_partial_descriptor_to_dict_is_safe(self):
+        partial = CAP.CapabilityDescriptor(
+            schema_version=1,
+            adapter="manual",
+            host_version="",
+            capabilities={"discovery": "native"},
+        )
+        payload = partial.to_dict()
+        self.assertEqual(payload["capabilities"]["discovery"], "native")
+        self.assertEqual(payload["capabilities"]["tools"], "unknown")
+        self.assertEqual(len(payload["capabilities"]), len(CAP.CAPABILITY_NAMES))
 
     def test_real_installer_target_list_matches_matrix(self):
         node = shutil.which("node")

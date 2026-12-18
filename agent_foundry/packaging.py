@@ -8,11 +8,14 @@ release artifacts remain unchanged.
 
 from __future__ import annotations
 
+import email.parser
 import hashlib
 import json
 import os
 import re
 import subprocess
+import tarfile
+import tempfile
 import time
 import zipfile
 from pathlib import Path
@@ -21,6 +24,7 @@ from typing import Any
 from jsonschema import Draft7Validator
 
 from . import catalog
+from .capabilities import SUPPORT_MATRIX
 
 PORTABLE_SCHEMA_VERSION = 1
 PORTABLE_MANIFEST_NAME = "manifest.json"
@@ -64,6 +68,20 @@ def _sha256_file(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def _read_repo_json(root: Path, rel: str) -> dict[str, Any]:
+    path = root / rel
+    if not path.is_file():
+        raise PackagingError(f"{rel} is missing")
+    resolved = path.resolve()
+    try:
+        resolved_rel = resolved.relative_to(root).as_posix()
+    except ValueError as exc:
+        raise PackagingError(f"{rel}: resolves outside repository") from exc
+    if resolved_rel != Path(rel).as_posix():
+        raise PackagingError(f"{rel}: symlink or path alias is not portable")
+    return _read_json(resolved)
+
+
 def _relative_to_root(root: Path, path: Path) -> str:
     try:
         return path.resolve().relative_to(root).as_posix()
@@ -81,13 +99,22 @@ def _tracked_files(root: Path) -> list[str]:
     return sorted(entry for entry in result.stdout.decode("utf-8").split("\0") if entry)
 
 
+def _tracked_files_optional(root: Path) -> set[str] | None:
+    try:
+        return set(_tracked_files(root))
+    except PackagingError:
+        return None
+
+
 def _safe_file(root: Path, rel: str) -> Path:
     path = root / rel
     resolved = path.resolve()
     try:
-        resolved.relative_to(root)
+        resolved_rel = resolved.relative_to(root).as_posix()
     except ValueError as exc:
         raise PackagingError(f"tracked path escapes repository: {rel}") from exc
+    if resolved_rel != Path(rel).as_posix():
+        raise PackagingError(f"tracked path is a symlink or path alias: {rel}")
     if not resolved.is_file():
         raise PackagingError(f"tracked file is missing from worktree: {rel}")
     return resolved
@@ -99,7 +126,7 @@ def _validate_server(root: Path, problems: list[str], version: str) -> None:
         problems.append("server.json is missing")
         return
     try:
-        server = _read_json(path)
+        server = _read_repo_json(root, "server.json")
     except PackagingError as exc:
         problems.append(str(exc))
         return
@@ -139,8 +166,9 @@ def validate_manifests(root: str | Path) -> list[str]:
     """Return every manifest/skill/agent contract problem for ``root``."""
     root = Path(root).resolve()
     problems: list[str] = []
+    tracked = _tracked_files_optional(root)
     try:
-        package = _read_json(root / "package.json")
+        package = _read_repo_json(root, "package.json")
     except PackagingError as exc:
         return [str(exc)]
     version = package.get("version")
@@ -149,6 +177,18 @@ def validate_manifests(root: str | Path) -> list[str]:
         version = ""
     if package.get("name") != PACKAGE_NAME:
         problems.append(f"package.json: name must be {PACKAGE_NAME}")
+    bins = package.get("bin")
+    if not isinstance(bins, dict) or not {"agent-foundry", "agent-foundry-install"} <= set(bins):
+        problems.append(
+            "package.json: bin must keep agent-foundry and agent-foundry-install entry points"
+        )
+    if not isinstance(package.get("main"), str) or not package["main"]:
+        problems.append("package.json: main entry point is required")
+    license_path = root / "LICENSE"
+    if not license_path.is_file():
+        problems.append("LICENSE is missing")
+    elif tracked is not None and "LICENSE" not in tracked:
+        problems.append("LICENSE is not Git-tracked")
 
     pyproject_path = root / "pyproject.toml"
     if not pyproject_path.is_file():
@@ -168,27 +208,19 @@ def validate_manifests(root: str | Path) -> list[str]:
     _validate_server(root, problems, version)
 
     for rel in PLUGIN_MANIFESTS:
-        path = root / rel
-        if not path.is_file():
-            problems.append(f"{rel} is missing")
-            continue
         try:
-            plugin = _read_json(path)
+            plugin = _read_repo_json(root, rel)
         except PackagingError as exc:
             problems.append(str(exc))
             continue
         if plugin.get("version") != version:
             problems.append(f"{rel}: version {plugin.get('version')!r} != {version!r}")
 
-    schema_path = root / "schemas" / "skill-manifest.schema.json"
     validator: Draft7Validator | None = None
-    if not schema_path.is_file():
-        problems.append("schemas/skill-manifest.schema.json is missing")
-    else:
-        try:
-            validator = Draft7Validator(_read_json(schema_path))
-        except Exception as exc:
-            problems.append(f"schemas/skill-manifest.schema.json: invalid ({exc})")
+    try:
+        validator = Draft7Validator(_read_repo_json(root, "schemas/skill-manifest.schema.json"))
+    except Exception as exc:
+        problems.append(f"schemas/skill-manifest.schema.json: invalid ({exc})")
 
     skills_dir = root / "skills"
     skill_paths = list(catalog.iter_skill_paths(skills_dir)) if skills_dir.is_dir() else []
@@ -196,20 +228,31 @@ def validate_manifests(root: str | Path) -> list[str]:
         problems.append("no skills found under skills/")
     seen_skill_ids: dict[str, str] = {}
     for path in skill_paths:
-        rel = _relative_to_root(root, path)
         try:
-            path.resolve().relative_to((root / "skills").resolve())
-        except ValueError:
-            problems.append(f"{rel}: resolves outside skills/")
+            rel = path.relative_to(root).as_posix()
+            resolved = path.resolve()
+            resolved_rel = resolved.relative_to(root).as_posix()
+        except (ValueError, OSError):
+            problems.append(f"{path}: resolves outside repository")
             continue
-        if any(part in SKIP_PARTS for part in Path(rel).parts):
+        if resolved_rel != rel:
+            problems.append(f"{rel}: symlink or path alias is not portable")
+            continue
+        parts = Path(rel).parts
+        if len(parts) != 4 or parts[0] != "skills" or parts[1] not in {"core", "optional"}:
+            problems.append(f"{rel}: skill layout must be skills/<category>/<skill>/SKILL.md")
+            continue
+        if tracked is not None and rel not in tracked:
+            problems.append(f"{rel}: skill file is not Git-tracked")
+            continue
+        if any(part in SKIP_PARTS for part in parts):
             problems.append(f"{rel}: cache path is not portable")
             continue
         folder = path.parent.name
         if not SKILL_FOLDER_RE.fullmatch(folder):
             problems.append(f"{rel}: folder name {folder!r} is not a kebab-case skill id")
         try:
-            entry = catalog.load_skill(path, repo_root=root)
+            entry = catalog.load_skill(resolved, repo_root=root)
         except (OSError, UnicodeDecodeError) as exc:
             problems.append(f"{rel}: unreadable ({exc})")
             continue
@@ -240,15 +283,22 @@ def validate_manifests(root: str | Path) -> list[str]:
     if not agent_paths:
         problems.append("no agents found under agents/*/AGENT.md")
     for path in agent_paths:
-        rel = _relative_to_root(root, path)
         try:
-            path.resolve().relative_to((root / "agents").resolve())
-        except ValueError:
-            problems.append(f"{rel}: resolves outside agents/")
+            rel = path.relative_to(root).as_posix()
+            resolved = path.resolve()
+            resolved_rel = resolved.relative_to(root).as_posix()
+        except (ValueError, OSError):
+            problems.append(f"{path}: resolves outside repository")
+            continue
+        if resolved_rel != rel:
+            problems.append(f"{rel}: symlink or path alias is not portable")
+            continue
+        if tracked is not None and rel not in tracked:
+            problems.append(f"{rel}: agent file is not Git-tracked")
             continue
         folder = path.parent.name
         try:
-            text = path.read_text(encoding="utf-8")
+            text = resolved.read_text(encoding="utf-8")
         except (OSError, UnicodeDecodeError) as exc:
             problems.append(f"{rel}: unreadable ({exc})")
             continue
@@ -301,7 +351,7 @@ def canonical_portable_manifest(root: str | Path) -> dict[str, Any]:
     problems = validate_manifests(root)
     if problems:
         raise PackagingError("; ".join(problems))
-    package = _read_json(root / "package.json")
+    package = _read_repo_json(root, "package.json")
     skills = []
     for entry in catalog.iter_skills(root / "skills", repo_root=root):
         manifest = entry.manifest
@@ -333,12 +383,18 @@ def canonical_portable_manifest(root: str | Path) -> dict[str, Any]:
         "schema_version": PORTABLE_SCHEMA_VERSION,
         "package": {"name": package["name"], "version": package["version"]},
         "layout": "flat-per-skill",
+        "adapters": {
+            "default_layout": "flat-per-skill",
+            "targets": sorted(row["harness"] for row in SUPPORT_MATRIX),
+        },
         "skills": skills,
         "agents": agents,
     }
 
 
 def _archive_epoch(root: Path) -> tuple[int, int, int, int, int, int]:
+    zip_min = 315532800  # 1980-01-01, earliest ZIP timestamp
+    zip_max = 4354819198  # 2107-12-31 23:59:58, latest ZIP timestamp
     explicit = os.environ.get("SOURCE_DATE_EPOCH")
     if explicit:
         try:
@@ -353,8 +409,19 @@ def _archive_epoch(root: Path) -> tuple[int, int, int, int, int, int]:
             check=False,
         )
         raw = result.stdout.strip()
-        seconds = int(raw) if result.returncode == 0 and raw.isdigit() else 315532800
+        seconds = int(raw) if result.returncode == 0 and raw.isdigit() else zip_min
+    seconds = max(zip_min, min(seconds, zip_max))
     return time.gmtime(seconds)[:6]
+
+
+def _normalized_epoch(
+    epoch: tuple[int, int, int, int, int, int],
+) -> tuple[int, int, int, int, int, int]:
+    if epoch[0] < 1980:
+        return (1980, 1, 1, 0, 0, 0)
+    if epoch[0] > 2107:
+        return (2107, 12, 31, 23, 59, 58)
+    return epoch
 
 
 def build_portable_package(
@@ -381,6 +448,9 @@ def build_portable_package(
     for skill in manifest["skills"]:
         if skill["path"] not in entries:
             raise PackagingError(f"tracked skill input missing from bundle: {skill['path']}")
+    for agent in manifest["agents"]:
+        if agent["path"] not in entries:
+            raise PackagingError(f"tracked agent input missing from bundle: {agent['path']}")
     seen_case: set[str] = set()
     for name in entries:
         key = name.lower()
@@ -388,16 +458,19 @@ def build_portable_package(
             raise PackagingError(f"case-insensitive archive collision: {name}")
         seen_case.add(key)
 
-    out = Path(out_dir).expanduser().resolve()
-    if out.is_symlink():
+    raw_out = Path(out_dir).expanduser()
+    if raw_out.is_symlink():
         raise PackagingError("output directory may not be a symlink")
+    out = raw_out.resolve()
     out.mkdir(parents=True, exist_ok=True)
     filename = f"{PORTABLE_PREFIX}{manifest['package']['version']}.zip"
     target = out / filename
     if target.is_symlink():
         raise PackagingError("output file may not be a symlink")
-    stamp = epoch or _archive_epoch(root)
-    tmp = target.with_name(target.name + ".tmp")
+    stamp = _normalized_epoch(epoch or _archive_epoch(root))
+    fd, tmp_name = tempfile.mkstemp(prefix=filename + ".", suffix=".tmp", dir=out)
+    os.close(fd)
+    tmp = Path(tmp_name)
     try:
         with zipfile.ZipFile(tmp, "w") as archive:
             for name in sorted(entries):
@@ -416,3 +489,122 @@ def build_portable_package(
         "files": len(entries),
         "manifest": manifest,
     }
+
+
+def _normalize_dist_name(name: str) -> str:
+    return re.sub(r"[-_.]+", "-", name).strip().lower()
+
+
+def _artifact_metadata_problems(
+    *, source_npm_name: str, source_version: str, source_py_name: str, artifacts: Path
+) -> list[str]:
+    problems: list[str] = []
+    if not artifacts.is_dir():
+        return [f"artifacts directory not found: {artifacts}"]
+    tgzs = sorted(artifacts.glob("*.tgz"))
+    wheels = sorted(artifacts.glob("*.whl"))
+    sdists = sorted(artifacts.glob("*.tar.gz"))
+    if not (tgzs or wheels or sdists):
+        return [f"no built npm/PyPI artifacts found in {artifacts}"]
+    for path in tgzs:
+        try:
+            with tarfile.open(path, "r:gz") as archive:
+                member = next(
+                    (
+                        m
+                        for m in archive.getmembers()
+                        if m.name.endswith("package.json") and m.isfile()
+                    ),
+                    None,
+                )
+                stream = archive.extractfile(member) if member is not None else None
+                if stream is None:
+                    problems.append(f"{path.name}: package/package.json missing")
+                    continue
+                data = json.loads(stream.read().decode("utf-8"))
+        except (OSError, tarfile.TarError, json.JSONDecodeError, AttributeError) as exc:
+            problems.append(f"{path.name}: unreadable npm artifact ({exc})")
+            continue
+        if data.get("name") != source_npm_name:
+            problems.append(
+                f"{path.name}: npm name {data.get('name')!r} != source {source_npm_name!r}"
+            )
+        if data.get("version") != source_version:
+            problems.append(
+                f"{path.name}: npm version {data.get('version')!r} != source {source_version!r}"
+            )
+    for path in wheels:
+        try:
+            with zipfile.ZipFile(path) as archive:
+                metadata_name = next(
+                    (name for name in archive.namelist() if name.endswith(".dist-info/METADATA")),
+                    None,
+                )
+                if metadata_name is None:
+                    problems.append(f"{path.name}: dist-info/METADATA missing")
+                    continue
+                headers = email.parser.Parser().parsestr(
+                    archive.read(metadata_name).decode("utf-8")
+                )
+        except (OSError, zipfile.BadZipFile, UnicodeDecodeError) as exc:
+            problems.append(f"{path.name}: unreadable wheel ({exc})")
+            continue
+        if _normalize_dist_name(str(headers.get("Name", ""))) != _normalize_dist_name(
+            source_py_name
+        ):
+            problems.append(
+                f"{path.name}: wheel name {headers.get('Name')!r} != source {source_py_name!r}"
+            )
+        if str(headers.get("Version", "")) != source_version:
+            problems.append(
+                f"{path.name}: wheel version {headers.get('Version')!r} != source {source_version!r}"
+            )
+    for path in sdists:
+        try:
+            with tarfile.open(path, "r:gz") as archive:
+                member = next(
+                    (
+                        m
+                        for m in archive.getmembers()
+                        if m.name.endswith("/PKG-INFO") and m.isfile()
+                    ),
+                    None,
+                )
+                stream = archive.extractfile(member) if member is not None else None
+                if stream is None:
+                    problems.append(f"{path.name}: PKG-INFO missing")
+                    continue
+                headers = email.parser.Parser().parsestr(stream.read().decode("utf-8"))
+        except (OSError, tarfile.TarError, UnicodeDecodeError, AttributeError) as exc:
+            problems.append(f"{path.name}: unreadable sdist ({exc})")
+            continue
+        if _normalize_dist_name(str(headers.get("Name", ""))) != _normalize_dist_name(
+            source_py_name
+        ):
+            problems.append(
+                f"{path.name}: sdist name {headers.get('Name')!r} != source {source_py_name!r}"
+            )
+        if str(headers.get("Version", "")) != source_version:
+            problems.append(
+                f"{path.name}: sdist version {headers.get('Version')!r} != source {source_version!r}"
+            )
+    return problems
+
+
+def compare_source_artifacts(root: str | Path, artifacts_dir: str | Path) -> list[str]:
+    """Compare built npm/PyPI artifact metadata with source manifests."""
+    root = Path(root).resolve()
+    try:
+        package = _read_repo_json(root, "package.json")
+        pyproject = _load_toml(root / "pyproject.toml")
+    except Exception as exc:
+        return [f"cannot read source manifests: {exc}"]
+    source_version = str(package.get("version", ""))
+    source_py_name = str(pyproject.get("project", {}).get("name", ""))
+    artifacts = Path(artifacts_dir).expanduser().resolve()
+    return _artifact_metadata_problems(
+        source_npm_name=str(package.get("name", "")),
+        source_version=source_version,
+        source_py_name=source_py_name,
+        artifacts=artifacts,
+    )

@@ -31,7 +31,7 @@ is independent of qualification status (`PASS`, `FAIL`, `BLOCKED`, `NOT_RUN`,
 | Sprint | Focus | Status | Entry gate |
 |---|---|---|---|
 | 1 | Baseline, descriptions, routing, provenance, identity, release gating | DONE (offline; AF-009 BLOCKED human; AF-006/7 DEFERRED) | approved v6.1 |
-| 2 | Portable foundation and protected capability registry | TODO | Sprint 1 core offline work |
+| 2 | Portable foundation and protected capability registry | DONE (offline; independent review resolved) | Sprint 1 core offline work |
 | 3 | Skills, agents and intelligent routing | TODO | 1, 2 |
 | 4 | Adaptive orchestration and agents | TODO | 2, 3; Sprint 6 policy boundary |
 | 5 | Context and resource efficiency | TODO | 2, 3 |
@@ -232,11 +232,31 @@ is independent of qualification status (`PASS`, `FAIL`, `BLOCKED`, `NOT_RUN`,
 - **Rollback:** revert `34f2e1d`; set `RELEASE_ENABLED=false`; registry recovery
   is deprecate/yank + patch, never auto-unpublish/delete.
 
+## Sprint 2 — portable foundation and protected capability registry (DONE offline)
+
+| ID | Status | Commit | Evidence |
+|---|---|---|---|
+| S2-01 packaging | DONE | d0ab541 + review commit | EV-011 |
+| S2-02 capability negotiation | DONE | 1c2d2f1 + review commit | EV-012 |
+| S2-03 layered registry | DONE | 0f49bfe + review commit | EV-013 |
+| S2-04 activation adapters | DONE | d2a490a + review commit | EV-014 |
+
+- **Scope delivered:** deterministic portable flat bundle + manifest/schema/
+  container validation + artifact metadata comparison; conservative versioned
+  capability descriptor/matrix; layered registry with protected policy
+  namespace, digest-aware caches and SkillIndex compatibility; optional
+  activation mappings/bootstrap/hook merge/rollback bodies.
+- **Independent review:** two reviewers; all blockers/majors addressed; two
+  Windows symlink tests skipped; no live host/provider/registry verification.
+- **Rollback:** additive modules/scripts/tests/docs; `AGENT_FOUNDRY_NO_BOOTSTRAP=1`
+  or config switch + `remove_managed_hooks`; no installer entry point removed.
+- **Next:** Sprint 3 (see docs/plans/SPRINT3_PLAN.md).
+
 ## Sprint 2–10 task stubs (proposed; expand before entry)
 
 | Sprint | Tasks | Status | Notes |
 |---|---|---|---|
-| 2 | S2-01 packaging, S2-02 capability negotiation, S2-03 protected registry, S2-04 activation | TODO | Start after Sprint 1 review; inspect actual manifests/indexer/project-scope tests |
+| 2 | S2-01 packaging, S2-02 capability negotiation, S2-03 protected registry, S2-04 activation | DONE (offline; review fixes committed; EV-011–EV-015) | Start Sprint 3 after review fixes; see SPRINT2_PLAN.md |
 | 3 | S3-01 catalog audit, S3-02 routing, S3-03 composition, S3-04 task assessment | TODO | Depends 1, 2; reuse AF-001 benchmark |
 | 4 | S4-01 strategy selection, S4-02 workflow contract, S4-03 delegation, S4-04 verification | TODO | Policy boundary from S6 before risky managed execution |
 | 5 | S5-01 context budget, S5-02 retrieval, S5-03 cache/compression, S5-04 tool exposure | TODO | Reuse `perf_cache.py`, `spill.py`, timing tests |

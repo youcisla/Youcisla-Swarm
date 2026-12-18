@@ -18,11 +18,12 @@ SESSION_START = ROOT / "hooks" / "session-start.sh"
 class ActivationMappingTests(unittest.TestCase):
     def test_action_mappings_native_and_cli_fallback(self):
         claude = ACT.action_mappings("claude-code")
-        self.assertEqual(claude["plan"].interface, "native")
-        self.assertEqual(claude["plan"].command, "/plan <prompt>")
-        self.assertEqual(claude["execute"].interface, "native")
+        self.assertEqual(claude["discover"].interface, "native")
+        self.assertEqual(claude["discover"].command, "/skills")
+        self.assertEqual(claude["plan"].interface, "cli")
+        self.assertEqual(claude["execute"].interface, "cli")
         self.assertEqual(claude["verify"].interface, "cli")
-        self.assertEqual(ACT.native_actions("claude-code"), ("discover", "plan", "execute"))
+        self.assertEqual(ACT.native_actions("claude-code"), ("discover",))
         codex = ACT.action_mappings("codex")
         self.assertTrue(all(mapping.interface == "cli" for mapping in codex.values()))
         self.assertEqual(ACT.native_actions("codex"), ())
@@ -116,6 +117,41 @@ class HookMergeTests(unittest.TestCase):
         self.assertEqual(removed_again, 0)
         self.assertEqual(rolled_again, rolled_back)
 
+    def test_third_party_hook_with_similar_path_is_not_removed(self):
+        settings = {
+            "hooks": {
+                "SessionStart": [
+                    {
+                        "hooks": [
+                            {
+                                "type": "command",
+                                "command": "bash /opt/other/hooks/session-start.sh",
+                            }
+                        ]
+                    }
+                ]
+            }
+        }
+        merged, changed = ACT.merge_hook_settings(settings, harness="claude-code")
+        self.assertTrue(changed)
+        restored, removed = ACT.remove_managed_hooks(merged)
+        self.assertEqual(removed, 1)
+        self.assertIn("/opt/other/hooks/session-start.sh", str(restored))
+        self.assertNotIn(ACT.MANAGED_HOOK_COMMAND, str(restored))
+
+    def test_changed_managed_command_updates_instead_of_duplicating(self):
+        first, changed = ACT.merge_hook_settings(
+            None, harness="claude-code", command="bash old-bootstrap.sh"
+        )
+        self.assertTrue(changed)
+        updated, changed_again = ACT.merge_hook_settings(
+            first, harness="claude-code", command="bash new-bootstrap.sh"
+        )
+        self.assertTrue(changed_again)
+        self.assertEqual(len(updated["hooks"]["SessionStart"]), 1)
+        self.assertIn("bash new-bootstrap.sh", str(updated))
+        self.assertNotIn("old-bootstrap.sh", str(updated))
+
     def test_unsupported_harness_and_custom_command(self):
         original = {"hooks": {"SessionStart": []}}
         unchanged, changed = ACT.merge_hook_settings(original, harness="codex")
@@ -126,6 +162,10 @@ class HookMergeTests(unittest.TestCase):
         )
         self.assertTrue(changed_custom)
         self.assertEqual(custom["hooks"]["sessionStart"][0]["agent_foundry_managed"], True)
+        self.assertEqual(
+            custom["hooks"]["sessionStart"][0]["command"], "bash hooks/session-start.sh"
+        )
+        self.assertNotIn("hooks", custom["hooks"]["sessionStart"][0])
         removed, count = ACT.remove_managed_hooks(custom, event="sessionStart")
         self.assertEqual(count, 1)
         self.assertEqual(removed, {})
@@ -151,18 +191,54 @@ class ActivationPlanTests(unittest.TestCase):
         self.assertEqual(top["skill_id"], "anti-slop")
         self.assertTrue(top["body_available"])
         self.assertGreater(top["body_chars"], 100)
+        self.assertIn("# Anti-Slop", top["body"])
+        self.assertNotIn("description:", top["body"])
         self.assertTrue(plan["within_metadata_budget"])
         self.assertLessEqual(plan["metadata_tokens_estimate"], 2500)
 
     def test_weak_or_empty_prompt_loads_no_body(self):
         weak = ACT.activation_plan("zzzzq qqqqz", self.registry, max_skills=2)
         self.assertEqual(weak["selected"], [])
+        low = ACT.activation_plan("knowledge", self.registry, max_skills=2)
+        self.assertEqual(low["selected"], [])
         limited = ACT.activation_plan(
             "Run an anti-slop pass and kill generic patterns", self.registry, max_skills=0
         )
         self.assertEqual(limited["selected"], [])
         with self.assertRaises(ValueError):
             ACT.activation_plan("x", self.registry, max_skills=-1)
+
+    def test_metadata_budget_fails_closed(self):
+        blocked = ACT.activation_plan(
+            "Run an anti-slop pass and kill generic patterns",
+            self.registry,
+            metadata_budget_tokens=1,
+        )
+        self.assertEqual(blocked["selected"], [])
+        self.assertFalse(blocked["within_metadata_budget"])
+        self.assertEqual(blocked["blocked_reason"], "metadata_budget")
+
+    def test_frontmatter_only_body_is_not_reported_available(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            skill = root / "hollow" / "SKILL.md"
+            skill.parent.mkdir()
+            skill.write_text(
+                "---\nname: hollow\ndescription: Use when hollow placeholder behavior appears.\n"
+                "version: 0.1.0\n---\n",
+                encoding="utf-8",
+            )
+            registry = LayeredSkillRegistry(
+                [RegistryLayer(scope="global", root=root, trusted=True)]
+            )
+            plan = ACT.activation_plan(
+                "hollow placeholder behavior", registry, max_skills=1, min_score=0.0
+            )
+            self.assertEqual(len(plan["selected"]), 1)
+            self.assertFalse(plan["selected"][0]["body_available"])
+            self.assertEqual(plan["selected"][0]["body"], "")
 
 
 if __name__ == "__main__":

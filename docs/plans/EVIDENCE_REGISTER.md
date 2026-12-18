@@ -404,3 +404,130 @@ Status vocabulary for qualification: `PASS`, `FAIL`, `BLOCKED`, `NOT_RUN`,
 - **Review:** independent AF-005 spec-compliance and code-quality/security
   reviews completed; all blockers resolved; residual live-execution uncertainty
   disclosed.
+
+## EV-011 — S2-01 portable packaging validation and canonical bundle
+
+- **Task:** S2-01 (Sprint 2) — initial commit `d0ab541`; review fixes in the
+  Sprint 2 review commit
+- **Artifacts:** `agent_foundry/packaging.py`, `scripts/portable-package.py`,
+  `tests/test_portable_packaging.py`, regenerated site.
+- **Acceptance:** `portable-package.py --check` validates current repository
+  (`41` skills, `3` agents, version `0.6.0`); deterministic tracked-only flat
+  bundle (repeat builds identical, SOURCE_DATE_EPOCH honored and clamped to ZIP
+  range); pre-1980 epoch no longer crashes; manifest schema v1 includes package,
+  layout, adapter targets, skills/agents with hashes; manifest validation checks
+  version parity (`package.json`, `pyproject.toml`, `server.json`, plugin
+  manifests), MCP stdio package shape, normative skill schema, LICENSE,
+  installer entry points, tracked-only inputs and rejects nested/untracked/
+  symlinked/private-path inputs; output path symlink rejected and unique temp
+  file avoids races; native Node extraction check reads direct-child
+  `skills/<id>/SKILL.md` frontmatter without Python/daemon/MCP; failed MCP
+  startup (malformed strict config) exits cleanly without traceback; built
+  npm/PyPI artifact metadata compared with source manifests.
+- **Tests:** `tests/test_portable_packaging.py` 13 passed, 2 skipped (OS symlink
+  creation unavailable on this Windows runner; code path covered by inspection
+  and private-symlink fixture where available).
+- **Not verified:** live npm/PyPI publish, real vendor client loading beyond
+  Node frontmatter parse/layout checks; historical alias deadline remains
+  documented and entry points preserved.
+- **Review:** independent Sprint 2 reviewers found symlink/private bundle
+  escape, non-portable layout/manifest mismatch, missing artifact comparison,
+  failed-startup/native tests, gap/epoch/temp races; all fixed in review commit.
+
+## EV-012 — S2-02 versioned host capability negotiation
+
+- **Task:** S2-02 (Sprint 2) — initial commit `1c2d2f1`; review fixes in Sprint 2
+  review commit
+- **Artifacts:** `agent_foundry/capabilities.py`,
+  `scripts/host-capabilities.py`, `docs/host-capabilities.md`,
+  `tests/test_capabilities.py`.
+- **Acceptance:** schema v1 descriptor for discovery, tools, hooks, agents,
+  model/effort, context, approvals, recovery with states
+  native/adapter/partial/unsupported/unknown; strict parser; malformed/future
+  descriptor schemas and JSON arrays fall back conservatively to
+  all-unsupported with warnings; detection uses only explicit declarations and
+  probes (never host names); unknown -> effective unsupported; partial is not
+  available for hard requirements; matrix doc matches rendered constant; adapter
+  version comes from `agent_foundry.__version__` (one version source); 14
+  installer targets match matrix; no network/provider call under patched socket.
+- **Review correction:** earlier matrix overclaimed tools/context adapter and
+  baseline states for all hosts/versions; now only claude-code/codex/cursor
+  smoke-tested hosts get adapter for tools/context (cursor hooks partial), other
+  hosts partial/unsupported, and any host version other than
+  `documented-2026-10-18` returns all-unknown (effective unsupported).
+- **Tests:** `tests/test_capabilities.py` 9 passed.
+- **Not verified:** vendor host behavior beyond documented 2026-10-18 baseline;
+  no live host probes or provider calls.
+
+## EV-013 — S2-03 layered protected skill registry
+
+- **Task:** S2-03 (Sprint 2) — initial commit `0f49bfe`; review fixes in Sprint 2
+  review commit
+- **Artifacts:** `agent_foundry/registry.py`, `docs/registry.md`,
+  `tests/test_registry.py`.
+- **Acceptance:** deterministic scope precedence
+  `session > project > user > global` with `<scope>:<id>` qualified IDs;
+  protected `policy` namespace cannot be supplied/shadowed by untrusted layers
+  (including frontmatter `namespace: policy`); cross-scope shadows emit only
+  `SHADOWED` (reviewer-found false `DUPLICATE_ID` fixed); same-scope duplicate,
+  case/path variant, invalid skill and symlink-escape diagnostics; metadata scan
+  hashes content and body cache is keyed by size/mtime + content digest so
+  same-size/mtime-preserving edits invalidate refresh and cached bodies; lazy
+  bodies decoded only on `get_body` (scan avoids duplicate read via
+  `catalog.build_manifest(..., sha256=...)`); lock-protected concurrent reads;
+  `to_index()` preserves `SkillIndex` + generic fallback + `skill_paths`.
+- **Tests:** `tests/test_registry.py` 10 passed.
+- **Not verified:** Windows symlink-escape test skipped where symlink creation is
+  unavailable; behavior verified by logic and temp fixture where available.
+
+## EV-014 — S2-04 optional activation adapters and bootstrap
+
+- **Task:** S2-04 (Sprint 2) — initial commit `d2a490a`; review fixes in Sprint 2
+  review commit
+- **Artifacts:** `agent_foundry/activation.py`, `docs/activation.md`,
+  `tests/test_activation_sprint2.py`.
+- **Acceptance:** deterministic per-harness action mappings; only documented
+  Claude Code `/skills` discovery marked native (reviewer-found unverified
+  `/plan`/`/af` native claims removed), all other actions/harnesses use
+  explicit CLI fallback; compact bootstrap ceiling (~1200 approximate tokens)
+  enforced and `AGENT_FOUNDRY_NO_BOOTSTRAP=1`/config switch disable injection;
+  hook merge is idempotent, updates a changed managed command in place, uses
+  explicit marker/exact managed command (never substring) so third-party hooks
+  such as `/opt/other/hooks/session-start.sh` are preserved; cursor flat hook
+  shape supported; `activation_plan` enforces `min_score` (weak matches
+  omitted), metadata budget fail-closed (no selection when exceeded), returns
+  actual body text only after verifying post-frontmatter body is non-empty;
+  natural prompt selects anti-slop with body; empty/frontmatter-only/weak prompts
+  do not claim body availability.
+- **Tests:** `tests/test_activation_sprint2.py` 11 passed.
+- **Rollback/limits:** env/config switch + `remove_managed_hooks` verified;
+  prior installer marker v2→v3 forward upgrade is covered by the existing
+  `scripts/test-install.js` installer gate; automated rollback to a previous
+  host manifest version is not provided and is documented as a limitation.
+
+## EV-015 — Sprint 2 independent review and dispositions
+
+- **Reviewers:** two fresh independent contexts (spec compliance; code quality
+  and security) reviewed commits `5e11ad4..d2a490a`.
+- **Blockers resolved:** registry same-size/mtime cache staleness (content
+  digest in scan/body cache); capability matrix version/overclaim and
+  non-baseline host-version overclaim (conservative per-host matrix, version
+  from `__version__`, non-baseline unknown); activation hook rollback deleting
+  third-party hooks (explicit marker/exact command, slot update, regression
+  test); portable bundle symlink escape into private content (lexical path vs
+  resolved path containment); cross-scope false `DUPLICATE_ID`; SOURCE_DATE_EPOCH
+  pre-1980 crash (clamp); unverified native action claims removed; hardcoded
+  capability version replaced.
+- **Majors/minors resolved:** activation body delivery/budget/weak-match
+  threshold; packaging nested/untracked-agent/layout mismatch, LICENSE/entry
+  point validation, adapter targets, output symlink/temp race, artifact
+  metadata comparison, failed MCP startup test, native Node frontmatter loader
+  test; lazy-body test strengthened; capability `to_dict` partial safety and
+  JSON-array parsing; registry cache/body digest; activation changed-command
+  idempotence, cursor shape, compact ceiling; docs aligned.
+- **Residual limitations (explicit):** two Windows symlink tests skipped where
+  OS symlink creation is unavailable; no live vendor host smoke beyond
+  documented 2026-10-18 baseline; no automated rollback to previous host
+  manifest version; live provider/registry actions NOT_RUN. Targeted Sprint 2
+  tests 43 passed / 2 skipped; ruff and mypy clean; full `check.py --all` is
+  rerun at the Sprint 3 checkpoint after these review fixes.
