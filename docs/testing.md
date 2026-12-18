@@ -229,6 +229,26 @@ python scripts/foundry-activation-eval.py --observations observations.json --jso
   descriptions were tuned with holdout labels readable; claims are limited
   accordingly.
 
+## S3-02 deterministic routing mode comparison
+
+`agent_foundry/router_variants.py` compares deterministic first-pass modes
+(`rule`, `lexical`, `ngram`, `negative_aware`) without an always-on LLM router.
+Optional body-aware reranking is an explicit deterministic overlap bonus,
+disabled by default. Each mode reports precision, recall, multi-label coverage,
+top-1/top-3, missed/false activation, abstention, protected failures,
+false-load token approximation (bytes/4), and p50/p95 latency; ambiguous top-two
+scores expose `needs_clarification`. `scripts/routing-compare.py` evaluates the
+frozen AF-001 benchmark (`evals/routing/mode-comparison.json`); `--check`
+compares deterministic fields while latency remains measured-only. This
+comparison is diagnostic only: the AF-003 regression gate still applies to the
+default planner router, and no mode is claimed as qualified against frozen
+qualification targets. Current dev-split diagnostics: rule top-1 91.2% /
+false-activation 0.0% / abstention 100%; lexical 96.7% / 7.7% / 92.3%; ngram
+96.7% / 0.0% / 100%; negative-aware 92.3% / 0.0% / 100% (protected failures
+6/4/3/6 of 22). Synthetic near-duplicate tie-breaking is covered at 1,000
+skills; 80K scale is deferred because it adds no information for this local
+catalog.
+
 ## Public claims and generated metrics
 
 Every public numeric or absolute claim in README and the hand-maintained web
