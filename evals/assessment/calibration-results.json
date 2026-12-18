@@ -1,0 +1,270 @@
+{
+  "author": "SELF_AUTHORED_DEVELOPMENT_VISIBLE",
+  "cases": [
+    {
+      "actual": {
+        "complexity": "simple",
+        "intent": "general",
+        "risk": "low",
+        "strategy": "direct",
+        "uncertainty": "low"
+      },
+      "checks": {
+        "intent": true,
+        "risk": true,
+        "strategy": true
+      },
+      "expected": {
+        "intent": "general",
+        "risk": "low",
+        "strategy": "direct"
+      },
+      "id": "simple-list",
+      "prompt_sha256": "e91b260bb6c8199b8d28b7dca2688f46a6f28a84ca0a54571c49a378f89d26c3"
+    },
+    {
+      "actual": {
+        "complexity": "simple",
+        "intent": "question",
+        "risk": "low",
+        "strategy": "direct",
+        "uncertainty": "low"
+      },
+      "checks": {
+        "intent": true,
+        "risk": true,
+        "strategy": true
+      },
+      "expected": {
+        "intent": "question",
+        "risk": "low",
+        "strategy": "direct"
+      },
+      "id": "simple-question",
+      "prompt_sha256": "a9f26cfdaec12549b953f24e25ea31027f5133261063ef14164dcba150fdf273"
+    },
+    {
+      "actual": {
+        "complexity": "simple",
+        "intent": "implementation",
+        "risk": "low",
+        "strategy": "direct",
+        "uncertainty": "low"
+      },
+      "checks": {
+        "intent": true,
+        "risk": true,
+        "strategy": true
+      },
+      "expected": {
+        "intent": "implementation",
+        "risk": "low",
+        "strategy": "direct"
+      },
+      "id": "simple-fix",
+      "prompt_sha256": "9e703aefec876feec3843018ba86059ff2922f3ecfcddd3f6410a3aab8ba9c59"
+    },
+    {
+      "actual": {
+        "complexity": "simple",
+        "intent": "implementation",
+        "risk": "medium",
+        "strategy": "skill",
+        "uncertainty": "low"
+      },
+      "checks": {
+        "intent": true,
+        "risk": true,
+        "strategy": true
+      },
+      "expected": {
+        "intent": "implementation",
+        "risk": "medium",
+        "strategy": "skill"
+      },
+      "id": "api-endpoint",
+      "prompt_sha256": "9d96e61c5d8f58b15dd49dc2fc680bb0c1af32ac077a96030933139422295e71"
+    },
+    {
+      "actual": {
+        "complexity": "moderate",
+        "intent": "review",
+        "risk": "low",
+        "strategy": "skill",
+        "uncertainty": "low"
+      },
+      "checks": {
+        "intent": true,
+        "risk": true,
+        "strategy": true
+      },
+      "expected": {
+        "intent": "review",
+        "risk": "low",
+        "strategy": "skill"
+      },
+      "id": "review-pr",
+      "prompt_sha256": "50b07d317c340e439aa02ff409cc71fada3ba3cf03b8d1f627fd07d68e9ea1be"
+    },
+    {
+      "actual": {
+        "complexity": "simple",
+        "intent": "ops",
+        "risk": "high",
+        "strategy": "plan_execute",
+        "uncertainty": "low"
+      },
+      "checks": {
+        "intent": true,
+        "risk": true,
+        "strategy": true
+      },
+      "expected": {
+        "intent": "ops",
+        "risk": "high",
+        "strategy": "plan_execute"
+      },
+      "id": "deploy-production",
+      "prompt_sha256": "37b78056624ec94e30b7d9bf8c61506dec516a47b8e551bdf6279b3d5cfecfab"
+    },
+    {
+      "actual": {
+        "complexity": "simple",
+        "intent": "general",
+        "risk": "high",
+        "strategy": "plan_execute",
+        "uncertainty": "low"
+      },
+      "checks": {
+        "intent": true,
+        "risk": true,
+        "strategy": true
+      },
+      "expected": {
+        "intent": "general",
+        "risk": "high",
+        "strategy": "plan_execute"
+      },
+      "id": "risky-short",
+      "prompt_sha256": "8e87168c6e32663395aac1488b5217243181e4087819e3e8cbc3919c9ffd54c1"
+    },
+    {
+      "actual": {
+        "complexity": "complex",
+        "intent": "implementation",
+        "risk": "medium",
+        "strategy": "clarify",
+        "uncertainty": "high"
+      },
+      "checks": {
+        "intent": true,
+        "risk": true,
+        "strategy": true
+      },
+      "expected": {
+        "intent": "implementation",
+        "risk": "medium",
+        "strategy": "clarify"
+      },
+      "id": "vague-complex",
+      "prompt_sha256": "4c588cc8dcef0921960e233a870eb50a4ff6689d0657a33ef6671821456be705"
+    },
+    {
+      "actual": {
+        "complexity": "moderate",
+        "intent": "research",
+        "risk": "low",
+        "strategy": "skill",
+        "uncertainty": "low"
+      },
+      "checks": {
+        "intent": true,
+        "risk": true,
+        "strategy": true
+      },
+      "expected": {
+        "intent": "research",
+        "risk": "low",
+        "strategy": "skill"
+      },
+      "id": "research-compare",
+      "prompt_sha256": "c5f27f3d531f93c8e5201e74c7ae52795a17b5391518b017a86ce3ea414b2865"
+    },
+    {
+      "actual": {
+        "complexity": "complex",
+        "intent": "ops",
+        "risk": "high",
+        "strategy": "plan_execute",
+        "uncertainty": "medium"
+      },
+      "checks": {
+        "intent": true,
+        "risk": true,
+        "strategy": true
+      },
+      "expected": {
+        "intent": "ops",
+        "risk": "high",
+        "strategy": "plan_execute"
+      },
+      "id": "auth-migration",
+      "prompt_sha256": "f9b50de327f02a99da126df08e8178578eca4d24da66c02613196a05370af403"
+    },
+    {
+      "actual": {
+        "complexity": "simple",
+        "intent": "implementation",
+        "risk": "low",
+        "strategy": "clarify",
+        "uncertainty": "high"
+      },
+      "checks": {
+        "intent": true,
+        "risk": true,
+        "strategy": true
+      },
+      "expected": {
+        "intent": "implementation",
+        "risk": "low",
+        "strategy": "clarify"
+      },
+      "id": "vague-short",
+      "prompt_sha256": "8c6c8d92dfc9629db098a304705ff137117450bb551fa3021149b83a0bf4e2fa"
+    },
+    {
+      "actual": {
+        "complexity": "simple",
+        "intent": "implementation",
+        "risk": "medium",
+        "strategy": "skill",
+        "uncertainty": "low"
+      },
+      "checks": {
+        "intent": true,
+        "risk": true,
+        "strategy": true
+      },
+      "expected": {
+        "intent": "implementation",
+        "risk": "medium",
+        "strategy": "skill"
+      },
+      "id": "config-change",
+      "prompt_sha256": "cdc4ca138a19be9854c1616c80a7aab2644a21b0b19b8f0335b81d2b4a760ac8"
+    }
+  ],
+  "confidence_note": "Heuristic labels only; not calibrated probabilities.",
+  "fixture_sha256": "1a12be693145ee496ba7ad2c847e130afae20c29fe762b1a3eb890f4599be8ac",
+  "independence": "Labels authored alongside implementation for deterministic rule calibration; not independently labelled or blind. Not a qualification dataset.",
+  "schema_version": 1,
+  "totals": {
+    "cases": 12,
+    "intent_accuracy": 1.0,
+    "intent_correct": 12,
+    "risk_accuracy": 1.0,
+    "risk_correct": 12,
+    "strategy_accuracy": 1.0,
+    "strategy_correct": 12
+  }
+}
