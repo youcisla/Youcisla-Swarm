@@ -4,6 +4,7 @@ The corpus is original work. These tests are offline: they build the real
 index from the repository and exercise the lexical ranking path only.
 """
 
+import copy
 import importlib.util
 import json
 import os
@@ -225,3 +226,281 @@ class RoutingCliTests(unittest.TestCase):
             proc = run_cli("--prompts", str(corpus))
         self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
         self.assertIn("corpus validation failed", proc.stderr)
+
+
+BENCHMARK = ROOT / "evals" / "routing" / "benchmark.json"
+BENCHMARK_BASELINE = ROOT / "evals" / "routing" / "baseline_results.json"
+BENCHMARK_GATES = ROOT / "evals" / "routing" / "gates.json"
+
+
+def _benchmark_result():
+    benchmark = MODULE.load_benchmark(BENCHMARK)
+    index = MODULE.build_index(MODULE.DEFAULT_SKILLS)
+    cfg = MODULE.PlannerConfig(semantic_enabled=False, rerank_enabled=False)
+    result = MODULE.evaluate_benchmark(benchmark, index, cfg)
+    result["fixture_sha256"] = MODULE._normalized_sha256(BENCHMARK)
+    return result, benchmark
+
+
+def _recompute_split(result: dict, split: str) -> dict:
+    rows = [p for p in result["predictions"] if result["case_splits"][p["id"]] == split]
+    return MODULE._benchmark_metrics(rows)
+
+
+def _stable_latency(result: dict, baseline: dict) -> dict:
+    """Pin latency to the baseline for deterministic gate tests."""
+    stable = copy.deepcopy(result)
+    for split in ("all", "dev", "holdout"):
+        stable["latency_ms"][split]["p95_ms"] = baseline["latency_ms"]["p95_ms"]
+    return stable
+
+
+class BenchmarkTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.result, cls.benchmark = _benchmark_result()
+        cls.baseline = json.loads(BENCHMARK_BASELINE.read_text(encoding="utf-8"))
+        cls.gates = json.loads(BENCHMARK_GATES.read_text(encoding="utf-8"))
+
+    def test_benchmark_validates_and_reproduces_frozen_baseline(self):
+        index = MODULE.build_index(MODULE.DEFAULT_SKILLS)
+        errors, stats = MODULE.validate_benchmark(self.benchmark, index)
+        self.assertEqual(errors, [])
+        self.assertEqual(stats["cases"], 166)
+        self.assertEqual(stats["protected_cases"], 33)
+        built = MODULE.build_benchmark_baseline(self.result, BENCHMARK, BENCHMARK_GATES)
+        for key in (
+            "benchmark_id",
+            "benchmark_version",
+            "fixture_sha256",
+            "gates_sha256",
+            "config",
+            "router_source_sha256",
+            "predictions",
+            "metrics",
+            "confusions",
+            "qualification_on_dev",
+        ):
+            self.assertEqual(built[key], self.baseline[key], key)
+
+    def test_validation_rejects_malformed_cases(self):
+        index = MODULE.build_index(MODULE.DEFAULT_SKILLS)
+        bad = copy.deepcopy(self.benchmark)
+        bad["cases"][0]["kind"] = "negative"
+        bad["cases"][0]["expected_skill"] = "anti-slop"
+        bad["cases"][1]["id"] = bad["cases"][0]["id"]
+        bad["cases"][2]["prompt"] = bad["cases"][0]["prompt"]
+        bad["cases"][3]["split"] = "elsewhere"
+        bad["cases"][4]["protected"] = True
+        bad["cases"][4]["protected_reason"] = ""
+        errors, _ = MODULE.validate_benchmark(bad, index)
+        joined = "\n".join(errors)
+        self.assertIn("negative case must have null expected_skill", joined)
+        self.assertIn("duplicate id", joined)
+        self.assertIn("duplicate prompt", joined)
+        self.assertIn("split must be dev or holdout", joined)
+        self.assertIn("protected case needs protected_reason", joined)
+
+    def test_gate_passes_frozen_baseline_and_detects_injected_routing_error(self):
+        stable = _stable_latency(self.result, self.baseline)
+        self.assertEqual(MODULE.benchmark_gate_check(stable, self.baseline, self.gates), [])
+        mutated = copy.deepcopy(stable)
+        target = next(p for p in mutated["predictions"] if p["id"] == "budget-guard-1")
+        self.assertEqual(target["predicted"], "budget-guard")
+        target["predicted"] = "anti-slop"
+        target["top1_correct"] = False
+        target["missed_activation"] = True
+        target["protected_failure"] = True
+        target["rank"] = None
+        mutated["metrics"]["dev"] = _recompute_split(mutated, "dev")
+        failures = MODULE.benchmark_gate_check(mutated, self.baseline, self.gates)
+        self.assertTrue(any("top1_correct regressed" in f for f in failures))
+        self.assertTrue(any("protected-subset regression" in f for f in failures))
+        # Revert the injected defect: the gate passes again.
+        reverted = copy.deepcopy(stable)
+        self.assertEqual(MODULE.benchmark_gate_check(reverted, self.baseline, self.gates), [])
+
+    def test_protected_subset_misroute_alone_fails_gate(self):
+        stable = _stable_latency(self.result, self.baseline)
+        mutated = copy.deepcopy(stable)
+        target = next(
+            p for p in mutated["predictions"] if p["id"] == "verify-first-1" and p["protected"]
+        )
+        self.assertTrue(target["top1_correct"])
+        target["predicted"] = "agent-memory-vault"
+        target["top1_correct"] = False
+        target["missed_activation"] = True
+        target["protected_failure"] = True
+        mutated["metrics"]["dev"] = _recompute_split(mutated, "dev")
+        failures = MODULE.benchmark_gate_check(mutated, self.baseline, self.gates)
+        self.assertTrue(any("protected-subset regression" in f for f in failures))
+        self.assertIn("verify-first-1", " ".join(failures))
+
+    def test_qualification_reports_improved_unqualified(self):
+        baseline = {"metrics": {"dev": {"top1_rate": 0.70}}}
+        result = {
+            "metrics": {
+                "all": {
+                    "top1_rate": 0.85,
+                    "top3_rate": 0.99,
+                    "false_activation_rate": 0.0,
+                    "missed_activation_rate": 0.15,
+                    "correct_abstention_rate": 1.0,
+                    "protected_failures": 0,
+                    "exact_abstain_all": False,
+                    "top1_correct": 85,
+                },
+                "dev": {"top1_rate": 0.85},
+            }
+        }
+        gates = {
+            "qualification_gate": {
+                "primary_split": "all",
+                "top1_min": 0.95,
+                "top3_min": 0.95,
+                "false_activation_max": 0.05,
+                "missed_activation_max": 0.10,
+                "correct_abstention_min": 0.90,
+                "protected_failures_max": 0,
+                "abstain_all_fails": True,
+            }
+        }
+        qualification = MODULE.benchmark_qualification(result, baseline, gates)
+        self.assertEqual(qualification["trend"], "IMPROVED")
+        self.assertEqual(qualification["status"], "UNQUALIFIED")
+        self.assertEqual(qualification["label"], "IMPROVED, UNQUALIFIED")
+
+    def test_abstain_all_fails_both_gates(self):
+        stable = _stable_latency(self.result, self.baseline)
+        abstained = copy.deepcopy(stable)
+        for row in abstained["predictions"]:
+            row["predicted"] = None
+            if row["kind"] == "negative":
+                row["false_activation"] = False
+                row["correct_abstention"] = True
+            else:
+                row["top1_correct"] = False
+                row["missed_activation"] = True
+                row["top3_correct"] = False
+                row["protected_failure"] = bool(row["protected"])
+        abstained["metrics"]["dev"] = _recompute_split(abstained, "dev")
+        abstained["metrics"]["all"] = MODULE._benchmark_metrics(abstained["predictions"])
+        abstained["metrics"]["holdout"] = _recompute_split(abstained, "holdout")
+        failures = MODULE.benchmark_gate_check(abstained, self.baseline, self.gates)
+        self.assertTrue(any("abstain-all" in f for f in failures))
+        qualification = MODULE.benchmark_qualification(abstained, self.baseline, self.gates)
+        self.assertEqual(qualification["status"], "UNQUALIFIED")
+        self.assertTrue(any("abstain-all" in f for f in qualification["failures"]))
+
+    def test_latency_tolerance_is_declared_and_enforced(self):
+        stable = _stable_latency(self.result, self.baseline)
+        slow = copy.deepcopy(stable)
+        slow["latency_ms"]["dev"]["p95_ms"] = self.baseline["latency_ms"]["p95_ms"] * 10
+        failures = MODULE.benchmark_gate_check(slow, self.baseline, self.gates)
+        self.assertTrue(any("p95_latency regressed" in f for f in failures))
+
+    def test_wilson_intervals_and_sample_size(self):
+        interval = MODULE.wilson_interval(80, 100)
+        self.assertLess(interval["lower"], 0.80)
+        self.assertGreater(interval["upper"], 0.80)
+        self.assertIsNone(MODULE.wilson_interval(0, 0))
+        self.assertEqual(MODULE.sample_size_for_proportion(0.5, 0.05), 385)
+        self.assertEqual(MODULE.sample_size_for_proportion(0.5, 0.10), 97)
+        with self.assertRaises(ValueError):
+            MODULE.sample_size_for_proportion(0.0, 0.05)
+        # A minimum coverage floor (e.g. 0.90) is not a sample-size calculation.
+        self.assertNotEqual(MODULE.sample_size_for_proportion(0.9, 0.10), 0)
+
+    def test_false_activation_token_cost_is_measured(self):
+        for split in ("all", "dev", "holdout"):
+            cost = self.result["false_activation_token_cost"][split]
+            metrics = self.result["metrics"][split]
+            self.assertEqual(cost["false_activation_count"], metrics["false_activations"])
+            self.assertEqual(len(cost["events"]), cost["false_activation_count"])
+            self.assertIn("APPROXIMATE", cost["method"])
+            if cost["events"]:
+                self.assertGreater(cost["total_body_tokens"], 0)
+
+    def test_required_combinations_exclusions_and_ambiguous_semantics(self):
+        benchmark = copy.deepcopy(self.benchmark)
+        base_case = next(c for c in benchmark["cases"] if c["kind"] == "positive")
+        base_case["required_skills"] = ["agent-memory-vault"]
+        base_case["id"] = "synthetic-required"
+        exclusion_case = next(
+            c for c in benchmark["cases"] if c["kind"] == "positive" and c["id"] != base_case["id"]
+        )
+        exclusion_case["exclusions"] = [exclusion_case["expected_skill"]]
+        exclusion_case["id"] = "synthetic-exclusion"
+        ambiguous_case = next(c for c in benchmark["cases"] if c["kind"] == "ambiguous")
+        index = MODULE.build_index(MODULE.DEFAULT_SKILLS)
+        cfg = MODULE.PlannerConfig(semantic_enabled=False, rerank_enabled=False)
+        result = MODULE.evaluate_benchmark(benchmark, index, cfg)
+        by_id = {row["id"]: row for row in result["predictions"]}
+        self.assertTrue(by_id["synthetic-required"].get("constraint_failure", False))
+        self.assertFalse(by_id["synthetic-required"]["top3_correct"])
+        self.assertTrue(by_id["synthetic-exclusion"].get("constraint_failure", False))
+        self.assertFalse(by_id["synthetic-exclusion"]["top3_correct"])
+        self.assertIn("top1_correct", by_id[ambiguous_case["id"]])
+        # A no-overlap prompt abstains (empty ranking) rather than returning a random skill.
+        self.assertEqual(MODULE.rank_skills("zzzzq qqqqz", index, cfg), [])
+
+    def test_near_duplicate_tie_breaking_is_deterministic(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "skills"
+            for name in ("alpha-skill", "beta-skill"):
+                folder = root / "core" / name
+                folder.mkdir(parents=True)
+                (folder / "SKILL.md").write_text(
+                    "---\n"
+                    f"name: {name}\n"
+                    "description: Use when the same duplicated trigger phrase appears in the prompt.\n"
+                    "---\nbody\n",
+                    encoding="utf-8",
+                )
+            index = MODULE.build_index(root)
+            cfg = MODULE.PlannerConfig(semantic_enabled=False, rerank_enabled=False)
+            prompt = "the same duplicated trigger phrase appears in the prompt"
+            first = [r.skill_id for r in MODULE.rank_skills(prompt, index, cfg)]
+            for _ in range(5):
+                self.assertEqual(
+                    [r.skill_id for r in MODULE.rank_skills(prompt, index, cfg)], first
+                )
+            self.assertEqual(first[:2], ["alpha-skill", "beta-skill"])
+
+    def test_benchmark_cli_check_json_and_update_reason(self):
+        proc = run_cli("--benchmark", str(BENCHMARK), "--check")
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertIn("GATE PASSED", proc.stdout)
+        self.assertIn("Qualification:", proc.stdout)
+        payload = run_cli("--benchmark", str(BENCHMARK), "--json")
+        self.assertEqual(payload.returncode, 0, payload.stderr)
+        data = json.loads(payload.stdout)
+        for key in (
+            "metrics",
+            "wilson",
+            "predictions",
+            "false_activation_token_cost",
+            "latency_ms",
+        ):
+            self.assertIn(key, data)
+        self.assertIn("dev", data["metrics"])
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "baseline_results.json"
+            missing = run_cli(
+                "--benchmark", str(BENCHMARK), "--update-baseline", "--baseline", str(out)
+            )
+            self.assertEqual(missing.returncode, 2, missing.stdout + missing.stderr)
+            self.assertIn("--reason", missing.stderr)
+            updated = run_cli(
+                "--benchmark",
+                str(BENCHMARK),
+                "--update-baseline",
+                "--baseline",
+                str(out),
+                "--reason",
+                "synthetic test update",
+            )
+            self.assertEqual(updated.returncode, 0, updated.stdout + updated.stderr)
+            self.assertTrue(out.is_file())
+            document = json.loads(out.read_text(encoding="utf-8"))
+            self.assertEqual(document["update_reason"], "synthetic test update")

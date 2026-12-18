@@ -39,6 +39,10 @@ window.AF_METRICS = {
       "scope": "fast"
     },
     {
+      "name": "route-benchmark",
+      "scope": "fast"
+    },
+    {
       "name": "metrics",
       "scope": "fast"
     },
@@ -99,6 +103,6 @@ window.AF_METRICS = {
       "scope": "release"
     }
   ],
-  "generated_at": "2026-12-18T17:08:51+00:00",
-  "revision": "6edd90a"
+  "generated_at": "2026-12-18T17:10:58+00:00",
+  "revision": "acf928e"
 };

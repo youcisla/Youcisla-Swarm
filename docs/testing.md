@@ -17,10 +17,10 @@ python scripts/check.py --list          # gate -> scopes
 python scripts/check.py --json          # machine-readable summary
 ```
 
-Gates are explicit and named: `version`, `catalog`, `encoding`, `content-lint`,
-`route-eval`, `metrics`, `claims`, `web`, `docs`, `ruff`, `ruff-format`,
-`mypy`, `pytest`, `coverage`, `installer`, `package`, `generated`, `artifacts`,
-`sbom`.
+Gates are explicit and named: `version`, `catalog`, `identity`, `encoding`,
+`content-lint`, `route-eval`, `route-benchmark`, `metrics`, `claims`, `web`,
+`docs`, `ruff`, `ruff-format`, `mypy`, `pytest`, `coverage`, `installer`,
+`package`, `generated`, `artifacts`, `sbom`.
 The `fast` and `all` scopes never require bash or network. A gate whose script
 does not exist yet is reported as `skip` with a reason and is counted in the
 summary; a skip never counts as a pass for release.
@@ -144,6 +144,40 @@ AF-001 freezes the evaluation inputs before any description or router tuning:
 - `evals/routing/frozen_manifest.json` — SHA-256 of every frozen file. AF-002
   and AF-003 must not modify these files; `tests/test_af001_fixtures.py` checks
   the hashes and well-formedness.
+
+### AF-003 benchmark gate
+
+`scripts/foundry-route-eval.py --benchmark evals/routing/benchmark.json` scores
+the AF-001 benchmark with the same unmodified lexical router and additionally
+reports false activation, missed activation, correct abstention, protected
+subset failures, Wilson intervals, false-activation body-token cost, and
+routing latency.
+
+```bash
+python scripts/foundry-route-eval.py --benchmark evals/routing/benchmark.json
+python scripts/foundry-route-eval.py --benchmark evals/routing/benchmark.json --check
+python scripts/foundry-route-eval.py --benchmark evals/routing/benchmark.json --json
+python scripts/foundry-route-eval.py --benchmark evals/routing/benchmark.json \
+  --update-baseline --reason "reviewed one-line reason"
+```
+
+- **Regression gate (`--check`, CI `route-benchmark`):** compares the dev split
+  against `evals/routing/baseline_results.json`. Deterministic metrics have
+  zero tolerance, fixture-hash mismatch fails, a vanished protected case that
+  baseline passed fails, and latency has the declared tolerance
+  `max(baseline_p95 × 3, baseline_p95 + 50 ms)`. Exit 1 on regression.
+- **Qualification gate:** reported separately as `QUALIFIED` or `UNQUALIFIED`
+  (with trend `IMPROVED` / `UNCHANGED` / `REGRESSED`); a missed qualification
+  target does not fail CI. Abstain-all fails both gates; the protected subset is
+  scored separately with zero tolerance.
+- **Coverage vs sample size:** the 0.90 coverage floor is an evidence
+  completeness threshold, not a statistical sample-size derivation;
+  `sample_size_for_proportion(p, margin)` derives live sample sizes from a
+  desired precision. Benchmark prompts are unique, so paired inference applies
+  to the AF-002 activation harness where prompts repeat.
+- **Baseline updates** require `--reason`, are written by a separate reviewed
+  commit, and must refresh `evals/routing/frozen_manifest.json` and
+  `evals/routing/baseline_results.json` together.
 
 ## Public claims and generated metrics
 

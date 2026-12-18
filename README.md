@@ -402,7 +402,7 @@ them by hand.
 | Http Endpoints | 15 | `agent_foundry/daemon.py (routes)` |
 | Routing Top1 | 85.8% | `evals/routing/baseline.json` |
 | Routing Top3 | 99.1% | `evals/routing/baseline.json` |
-| Gates | 21 named gates | `scripts/check.py` |
+| Gates | 22 named gates | `scripts/check.py` |
 
 **31 core + 10 optional = 41 skills**
 

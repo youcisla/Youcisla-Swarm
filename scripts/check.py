@@ -90,6 +90,18 @@ def build_gates() -> list[Gate]:
             detail="offline; skipped with a reason if absent",
         ),
         _gate(
+            "route-benchmark",
+            [
+                *_script("foundry-route-eval.py"),
+                "--benchmark",
+                "evals/routing/benchmark.json",
+                "--check",
+            ],
+            (FAST,),
+            timeout=180,
+            detail="AF-001 benchmark regression gate (baseline_results.json)",
+        ),
+        _gate(
             "metrics",
             [*_script("gen-metrics.py"), "--check"],
             (FAST,),
