@@ -739,3 +739,51 @@ Status vocabulary for qualification: `PASS`, `FAIL`, `BLOCKED`, `NOT_RUN`,
   destructive production migration. `policy.py` remains a heuristic speed
   bump; governance/durable/audit are offline modules not wired into executor/
   loop or host sandbox enforcement.
+
+
+## EV-020 — Sprint 7 persistent memory, confidence, retrieval, promotion and review closure
+
+- **Tasks:** S7-01 memory model (`agent_foundry/memory.py`, schema v12
+  `memory_events`/`memory_records`); S7-02 confidence
+  (`agent_foundry/confidence.py`); S7-03 retrieval/summaries (`memory.py`);
+  S7-04 promotion (`agent_foundry/promotion.py`, schema v12
+  `memory_promotions`); docs `docs/memory.md`, `docs/confidence.md`,
+  `docs/memory-retrieval.md`, `docs/promotion.md`; tests
+  `tests/test_sprint7.py`; `tests/test_retention.py` schema expectation.
+- **Independent review:** two fresh reviewers (spec compliance; quality and
+  security); findings resolved in this commit:
+  - **staleness/corrections:** `user_correction` events now make records
+    `validation="stale"`; retrieval and summaries exclude stale/corrected
+    records with explicit diagnostics; explicit confidence clamped into
+    bounds.
+  - **privacy/redaction:** prompt-like/transcript content rejected; key,
+    event_id, evidence refs, provenance and confidence notes/content are
+    redacted before persistence; promotion rejects secret-like or
+    injection-poisoned content regardless of caller flags.
+  - **promotion integrity:** digest-bound validation/security/conflict/
+    evaluation reports required; built-in security scan; global/policy/skill/
+    executable approvals require HMAC-signed approval tokens bound to trusted
+    approver keys and digest; redacted storage; rollback requires matching
+    scope + trusted approver recorded in `rollback_approver`; export/delete/
+    prune controls added.
+  - **retrieval/summaries:** exact joined-summary token measurement includes
+    newline separators; evidence validation with optional root does not oracle
+    existence when root absent; word-boundary symbol matching and optional
+    sha256 suffix; evidence metadata only from accepted records;
+    `compare_memory_processing_modes` added with background processing
+    explicitly hypothetical/disabled.
+  - **confidence robustness:** `ConfidenceEvent` defaults untrusted/unverified;
+    `heuristic=False` calibrated labels rejected (no held-out calibration
+    procedure); initial bounds clamped; notes redacted.
+  - **controls/migrations:** memory events inspect/export/delete/prune;
+    export excludes soft-deleted records by default; promotion
+    export/delete/prune; rollback helper prevents masking begin/commit errors;
+    v11->v12 additive migration backup/restore test; tests expanded to 8.
+- **Verification (offline):** `tests/test_sprint7.py` 8 passed; combined S7 +
+  S6 + DB/migration/retention/layout/request-identity suites 54 passed, 1
+  skipped (Windows symlink); `ruff check`/format clean; `mypy agent_foundry`
+  clean. Full `scripts/check.py --all` remains pending; not claimed.
+- **NOT_RUN / limits:** no live provider, background inference, external
+  evaluator/approver identity verification or skill/global-config mutation;
+  confidence remains heuristic; reports/approver keys are caller-provided
+  offline evidence; no live task-success or capture-cost measurement claimed.

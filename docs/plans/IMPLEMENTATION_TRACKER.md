@@ -345,25 +345,46 @@ is independent of qualification status (`PASS`, `FAIL`, `BLOCKED`, `NOT_RUN`,
 - **Rollback:** additive modules/docs/tests/schema v11 tables; revert closure
   commit.
 
-## Sprint 7–10 task stubs (proposed; expand before entry)
+## Sprint 7 — persistent intelligence and learning (DONE offline)
+
+| ID | Status | Commit | Evidence |
+|---|---|---|---|
+| S7-01 memory model | DONE | closure commit | EV-020 |
+| S7-02 confidence evolution | DONE | closure commit | EV-020 |
+| S7-03 retrieval/summaries | DONE | closure commit | EV-020 |
+| S7-04 promotion | DONE | closure commit | EV-020 |
+
+- **Scope delivered:** opt-in redacted scoped memory records/events with
+  revision/evidence/freshness/trust controls and exact-budget retrieval/
+  summaries; bounded immutable confidence updates with duplicate/correction/
+  untrusted handling; requirement/signed-approval promotion gates, redaction,
+  versioning, export/delete/prune and scoped audited rollback; additive schema
+  v12 tables and migration/backup tests.
+- **Review disposition:** two independent reviewers; all findings fixed and
+  regression-tested (EV-020).
+- **NOT_RUN / limits:** no live provider/background inference/external
+  evaluator identity verification or global config mutation; confidence is
+  heuristic and never authorizes.
+- **Rollback:** additive modules/docs/tests/schema v12 tables; revert closure
+  commit.
+
+## Sprint 8–10 task stubs (proposed; expand before entry)
 
 | Sprint | Tasks | Status | Notes |
 |---|---|---|---|
-| 7 | S7-01 memory model, S7-02 confidence evolution, S7-03 retrieval, S7-04 promotion | IN PROGRESS (modules/tests drafted; docs/review pending) | Schema v12 memory tables; plan in SPRINT7_PLAN.md |
-| 8 | S8-01 evaluation platform, S8-02 candidate optimization, S8-03 efficacy/calibration | TODO | Depends 3–7 |
+| 8 | S8-01 evaluation platform, S8-02 candidate optimization, S8-03 efficacy/calibration | IN PROGRESS (modules/tests/docs drafted; review pending) | plan in SPRINT8_PLAN.md |
 | 9 | S9-01 work map, S9-02 UX, S9-03 distribution | TODO | AF-006 revisit here |
 | 10 | G0–G13 qualification gates against exact release candidate | TODO | Declare profile/gates before running |
 
 ## Next action queue
 
-1. Finish Sprint 7 docs/independent review/fix/evidence/commit; add schema v12
-   memory/promotion tables and migration tests.
-2. Run full `scripts/check.py --all` and record honest result at a checkpoint
-   (not completed since Sprint 1; do not claim green until run); do not push
-   `main`; keep `RELEASE_ENABLED` unset.
-3. Human owner still owns AF-009 trusted-publisher runbook actions and GitHub
-   `release`/`pypi` environment protections; live release remains `NOT_RUN`
-   until authorized.
-4. Continue Sprints 8–10 per master plan, expanding each against source,
+1. Finish Sprint 8 independent review/fix/evidence/commit.
+2. Continue Sprints 9–10 per master plan, expanding each against source,
    implementing offline, reviewing/fixing, recording evidence and committing;
    never fabricate live or qualification evidence.
+3. Run full `scripts/check.py --all` and record honest result at a checkpoint
+   (not completed since Sprint 1; do not claim green until run); do not push
+   `main`; keep `RELEASE_ENABLED` unset.
+4. Human owner still owns AF-009 trusted-publisher runbook actions and GitHub
+   `release`/`pypi` environment protections; live release remains `NOT_RUN`
+   until authorized.

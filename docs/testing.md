@@ -344,6 +344,51 @@ destructive migration):
   verification run). No live provider, external attack, publish or destructive
   migration is claimed.
 
+## S7 persistent memory, confidence, retrieval and promotion commands
+
+Offline deterministic modules (no provider call, no background inference, no
+automatic capture/self-modification):
+
+- `agent_foundry/confidence.py` (`docs/confidence.md`) — bounded immutable
+  confidence updates with applied/ignored duplicate event history, reliability
+  weights, explicit correction invalidation and heuristic never-authorizes
+  labels.
+- `agent_foundry/memory.py` (`docs/memory.md`, `docs/memory-retrieval.md`,
+  schema v12 additive tables) — opt-in redacted event capture, scoped atomic
+  records with optimistic revision/evidence dedup/trust protection,
+  inspect/export/delete/prune, budgeted retrieval, typed summary with file/
+  symbol evidence validation, and fixture-only retrieval metrics.
+- `agent_foundry/promotion.py` (`docs/promotion.md`, schema v12) — candidate
+  gates for provenance/validation/security/conflict/independent evaluation,
+  explicit trusted approval for global/policy/executable promotions,
+  redaction, versioning, audit summary and rollback.
+- Run: `python -m pytest tests/test_sprint7.py -q` (8 passed after review
+  fixes, covering correction staleness, prompt/secret-fields/evidence redaction,
+  event export/delete/prune, exact joined-summary budgets, signed approvals,
+  scoped rollback and schema v11->v12 migration backup/restore). No live
+  background memory or task-success measurement is claimed.
+
+## S8 evaluation platform, candidate optimization and skill efficacy commands
+
+Offline deterministic modules (no provider/model calls, external benchmark
+import, automatic promotion or qualification claim):
+
+- `agent_foundry/evaluation_platform.py` (`docs/evaluation-platform.md`) —
+  paired host-only/current/new arms across suite categories, deterministic
+  verifier and negative controls, Wilson/paired cluster-bootstrap uncertainty,
+  redacted evidence, model/harness/config/seed/custody metadata.
+- `agent_foundry/candidate_optimization.py`
+  (`docs/candidate-optimization.md`) — predeclared non-inferiority/gain
+  protocol, single bounded change, split-manifest validation, A/A and budget
+  gates, ACCEPT/REJECT/INCONCLUSIVE decisions, immutable artifact registry with
+  explicit approval and rollback.
+- `agent_foundry/skill_efficacy.py` (`docs/skill-efficacy.md`) — curated skill
+  vs no-skill baseline deltas (including negative deltas), domain/harness
+  breakdown, cost per success, judge accuracy/kappa; diagnostics separated
+  from qualification gates and no imported external aggregates.
+- Run: `python -m pytest tests/test_sprint8.py -q` (6 passed in the initial
+  Sprint 8 run; review-fix count recorded below).
+
 ## Public claims and generated metrics
 
 Every public numeric or absolute claim in README and the hand-maintained web

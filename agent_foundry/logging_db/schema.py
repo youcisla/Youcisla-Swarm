@@ -5,7 +5,7 @@ numbered upgrade list applied on top of SCHEMA to existing databases."""
 
 from __future__ import annotations
 
-SCHEMA_VERSION = 11
+SCHEMA_VERSION = 12
 
 
 SCHEMA = """
@@ -217,6 +217,61 @@ CREATE TABLE IF NOT EXISTS audit_meta (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS memory_events (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    project_scope TEXT NOT NULL,
+    event_id TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    content TEXT NOT NULL,
+    source TEXT NOT NULL,
+    trust_class TEXT NOT NULL,
+    evidence_json TEXT NOT NULL,
+    redacted INTEGER NOT NULL DEFAULT 0,
+    created TEXT NOT NULL,
+    UNIQUE(project_scope, event_id)
+);
+CREATE TABLE IF NOT EXISTS memory_records (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    project_scope TEXT NOT NULL,
+    record_id TEXT NOT NULL,
+    "key" TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    content TEXT NOT NULL,
+    evidence_json TEXT NOT NULL,
+    source TEXT NOT NULL,
+    trust_class TEXT NOT NULL,
+    confidence REAL NOT NULL DEFAULT 0.5,
+    confidence_json TEXT NOT NULL DEFAULT '{}',
+    validation TEXT NOT NULL DEFAULT 'unverified',
+    fresh_until REAL,
+    expires_at REAL,
+    revision INTEGER NOT NULL DEFAULT 0,
+    state TEXT NOT NULL DEFAULT 'active',
+    created TEXT NOT NULL,
+    updated TEXT NOT NULL,
+    UNIQUE(project_scope, record_id)
+);
+CREATE INDEX IF NOT EXISTS idx_memory_records_scope ON memory_records(project_scope, state);
+CREATE TABLE IF NOT EXISTS memory_promotions (
+    promotion_id TEXT PRIMARY KEY,
+    scope TEXT NOT NULL,
+    target_scope TEXT NOT NULL,
+    candidate_id TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    content TEXT NOT NULL,
+    evidence_json TEXT NOT NULL,
+    provenance_json TEXT NOT NULL,
+    approver TEXT,
+    approval_digest TEXT,
+    version INTEGER NOT NULL,
+    active INTEGER NOT NULL DEFAULT 1,
+    created TEXT NOT NULL,
+    rolled_back_at TEXT,
+    rollback_reason TEXT,
+    approval_required INTEGER NOT NULL DEFAULT 0,
+    rollback_approver TEXT
+);
 """
 
 
@@ -380,6 +435,50 @@ MIGRATIONS: list[tuple[int, str]] = [
             "CREATE TABLE IF NOT EXISTS audit_meta ("
             "key TEXT PRIMARY KEY,"
             "value TEXT NOT NULL)"
+        ),
+    ),
+    (
+        12,
+        (
+            "CREATE TABLE IF NOT EXISTS memory_events ("
+            "id INTEGER PRIMARY KEY AUTOINCREMENT, project_scope TEXT NOT NULL,"
+            "event_id TEXT NOT NULL, kind TEXT NOT NULL, content TEXT NOT NULL,"
+            "source TEXT NOT NULL, trust_class TEXT NOT NULL, evidence_json TEXT NOT NULL,"
+            "redacted INTEGER NOT NULL DEFAULT 0, created TEXT NOT NULL,"
+            "UNIQUE(project_scope, event_id))"
+        ),
+    ),
+    (
+        12,
+        (
+            "CREATE TABLE IF NOT EXISTS memory_records ("
+            "id INTEGER PRIMARY KEY AUTOINCREMENT, project_scope TEXT NOT NULL,"
+            "record_id TEXT NOT NULL, \"key\" TEXT NOT NULL, kind TEXT NOT NULL,"
+            "content TEXT NOT NULL, evidence_json TEXT NOT NULL, source TEXT NOT NULL,"
+            "trust_class TEXT NOT NULL, confidence REAL NOT NULL DEFAULT 0.5,"
+            "confidence_json TEXT NOT NULL DEFAULT '{}',"
+            "validation TEXT NOT NULL DEFAULT 'unverified', fresh_until REAL,"
+            "expires_at REAL, revision INTEGER NOT NULL DEFAULT 0,"
+            "state TEXT NOT NULL DEFAULT 'active', created TEXT NOT NULL,"
+            "updated TEXT NOT NULL, UNIQUE(project_scope, record_id))"
+        ),
+    ),
+    (
+        12,
+        "CREATE INDEX IF NOT EXISTS idx_memory_records_scope "
+        "ON memory_records(project_scope, state)",
+    ),
+    (
+        12,
+        (
+            "CREATE TABLE IF NOT EXISTS memory_promotions ("
+            "promotion_id TEXT PRIMARY KEY, scope TEXT NOT NULL,"
+            "target_scope TEXT NOT NULL, candidate_id TEXT NOT NULL, kind TEXT NOT NULL,"
+            "content TEXT NOT NULL, evidence_json TEXT NOT NULL,"
+            "provenance_json TEXT NOT NULL, approver TEXT, approval_digest TEXT,"
+            "version INTEGER NOT NULL, active INTEGER NOT NULL DEFAULT 1,"
+            "created TEXT NOT NULL, rolled_back_at TEXT, rollback_reason TEXT,"
+            "approval_required INTEGER NOT NULL DEFAULT 0, rollback_approver TEXT)"
         ),
     ),
 ]

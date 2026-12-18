@@ -111,7 +111,7 @@ class RetentionClassTests(unittest.TestCase):
                 duration_seconds=0.1,
                 success=True,
             )
-            self.assertEqual(SCHEMA_VERSION, 11)
+            self.assertEqual(SCHEMA_VERSION, 12)
             conn = sqlite3.connect(db)
             try:
                 columns = {r[1] for r in conn.execute("PRAGMA table_info(executions)")}
