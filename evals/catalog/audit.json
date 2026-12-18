@@ -672,6 +672,15 @@
       }
     },
     {
+      "id": "routing-compare.py",
+      "kind": "script",
+      "path": "scripts/routing-compare.py",
+      "tokens": {
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 1247
+      }
+    },
+    {
       "id": "smoke-test.py",
       "kind": "script",
       "path": "scripts/smoke-test.py",
@@ -687,6 +696,15 @@
       "tokens": {
         "method": "bytes/4 (APPROXIMATE)",
         "total": 680
+      }
+    },
+    {
+      "id": "task-assessment-calibrate.py",
+      "kind": "script",
+      "path": "scripts/task-assessment-calibrate.py",
+      "tokens": {
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 658
       }
     },
     {
@@ -3096,7 +3114,7 @@
       "split": []
     },
     "references": 21,
-    "scripts": 49,
+    "scripts": 51,
     "skills": 41,
     "token_method": "bytes/4 (APPROXIMATE)",
     "workflows": 2
