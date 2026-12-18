@@ -149,6 +149,56 @@ class CompositionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             compose_skills(["first"], specs, max_skills=-1)
 
+    def test_dropped_prerequisite_cascades_to_dependents(self):
+        budget = compose_skills(
+            ["app"],
+            [
+                _spec("app", requires=("lib",), cost=10),
+                _spec("lib", cost=100),
+            ],
+            budget=50,
+        )
+        self.assertFalse(budget.complete)
+        self.assertEqual(budget.ordered_skills, ())
+        self.assertTrue(any(item.code == "PREREQUISITE_DROPPED" for item in budget.diagnostics))
+        excluded = compose_skills(
+            ["rival", "app"],
+            [
+                _spec("rival", excludes=("lib",)),
+                _spec("app", requires=("lib",)),
+                _spec("lib"),
+            ],
+        )
+        self.assertEqual(excluded.ordered_skills, ("rival",))
+        self.assertFalse(excluded.complete)
+        self.assertIn("lib", excluded.dropped)
+        self.assertIn("app", excluded.dropped)
+        self.assertTrue(any(item.code == "PREREQUISITE_DROPPED" for item in excluded.diagnostics))
+        duplicate = compose_skills(
+            ["other", "app"],
+            [
+                _spec("other", provides=("cap",)),
+                _spec("app", requires=("lib",)),
+                _spec("lib", provides=("cap",)),
+            ],
+        )
+        self.assertEqual(duplicate.ordered_skills, ("other",))
+        self.assertFalse(duplicate.complete)
+        self.assertIn("lib", duplicate.dropped)
+        self.assertIn("app", duplicate.dropped)
+
+    def test_protected_prerequisite_unsatisfied_fails_closed(self):
+        result = compose_skills(
+            ["app", "rival"],
+            [
+                _spec("app", requires=("lib",), protected=True),
+                _spec("lib"),
+                _spec("rival", excludes=("lib",)),
+            ],
+        )
+        self.assertEqual(result.ordered_skills, ())
+        self.assertFalse(result.complete)
+
     def test_spec_from_real_catalog_manifest(self):
         index = build_index(ROOT / "skills")
         by_id = {skill.id: skill for skill in index.skills}

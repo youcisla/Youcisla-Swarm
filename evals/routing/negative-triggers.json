@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "author": "SELF_AUTHORED_DEVELOPMENT_VISIBLE",
+  "note": "Candidate negative triggers for the S3-02 negative-aware diagnostic mode only; the default planner router is unchanged.",
+  "triggers": {
+    "verify-first": ["\\bre-verify\\b", "\\baudit finding\\b", "\\breported bug\\b"],
+    "context-optimization": ["\\bdecision lines\\b", "\\bdecision-bearing\\b"],
+    "re-verify-findings": ["\\bhypothesis\\b"],
+    "token-compression": ["\\bkeep (?:tool|the tool) outputs small\\b", "\\bsandbox large files\\b"]
+  }
+}

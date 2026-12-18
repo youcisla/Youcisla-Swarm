@@ -531,3 +531,53 @@ Status vocabulary for qualification: `PASS`, `FAIL`, `BLOCKED`, `NOT_RUN`,
   manifest version; live provider/registry actions NOT_RUN. Targeted Sprint 2
   tests 43 passed / 2 skipped; ruff and mypy clean; full `check.py --all` is
   rerun at the Sprint 3 checkpoint after these review fixes.
+
+
+## EV-016 — Sprint 3 (S3-01–S3-04) independent review fixes and offline closure
+
+- **Tasks:** S3-01 catalog audit (`5d358e3`, `4d41f6f`, `e1485be`);
+  S3-02 routing mode comparison; S3-03 composition; S3-04 task assessment;
+  review fixes in this closure commit.
+- **Independent review:** one fresh reviewer over `7ff83ae..e1485be`
+  (spec + quality/security disposition). Findings and resolution:
+  - **Blocker — composition prerequisite invariant:** trimming/exclusions,
+    duplicate capabilities and conflicts could leave a dependent selected
+    without its prerequisite. Fixed with a final closure cascade that drops
+    dependents (`PREREQUISITE_DROPPED`) and fails closed when a protected
+    prerequisite cannot be satisfied (`PROTECTED_PREREQUISITE_UNSATISFIED`);
+    new regression tests cover budget/exclusion/duplicate cascade and
+    protected fail-closed.
+  - **Major — calibration independence:** labels had been self-authored. A fresh
+    subagent labeler (prompt + rubric only, no repo/code access) re-labeled all
+    12 cases (`INDEPENDENT_SUBAGENT_LABELER`, same family; not human/blind).
+    Complexity/uncertainty are now scored. Honest accuracies reported without
+    tuning away: intent 66.7%, complexity 75.0%, uncertainty 66.7%, risk 83.3%,
+    strategy 100%; docs/tests thresholds updated to honest values.
+  - **Major — task-assessment escalation state:** rejected empty/invalid
+    overrides (`ESCALATION_EMPTY_OR_INVALID`), over-budget token reports
+    (`ESCALATION_BUDGET_EXCEEDED`) and recognized-key validation; accepted
+    overrides recompute clarification/strategy/heuristic confidence; records
+    `escalation_tokens_used`; tests added.
+  - **Major — S3-02 missing signals/artifacts:** added negative-trigger config
+    (`evals/routing/negative-triggers.json`, 4 diagnostic skills), metadata
+    recall, ambiguous clarification/abstention rates, false-load events and
+    positive-miss tokens; committed opt-in body-rerank experiment
+    (`default_enabled: false`) and regenerated
+    `evals/routing/mode-comparison.json`.
+  - **Minor — catalog audit:** reference-style link definitions now scanned
+    (with placeholder-guard so prompt metric templates are not links),
+    reference Markdown files included, policy split recommended for 6+
+    reference files; artifact regenerated and `--check` passes.
+  - **Minor — docs:** `docs/testing.md` records S3-01/S3-03/S3-04 artifacts
+    and commands; S3-02 metric additions documented.
+- **Verification (offline):** S3 targeted suites: routing variants 8 passed
+  (63.55s), combined catalog-audit/composition/task-assessment 21 passed;
+  `scripts/catalog-audit.py --check` current;
+  `scripts/routing-compare.py --check` current (latency excluded by design);
+  `ruff check` clean; formatted; `mypy agent_foundry` 51 files clean.
+- **Residual limitations / NOT_RUN:** calibration is 12 dev-visible cases with
+  independent same-family subagent labels, not human qualification or a
+  general accuracy claim; S3-02 remains diagnostic only (no mode qualified);
+  no live provider calls, no external routing, no production data; S3-02
+  latency nondeterministic and excluded from drift check; full
+  `scripts/check.py --all` result recorded at the Sprint 4 checkpoint.

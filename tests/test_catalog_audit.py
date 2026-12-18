@@ -124,6 +124,54 @@ class CatalogAuditFixtureTests(unittest.TestCase):
         self.assertGreater(by_id["alpha"]["tokens"]["total"], 0)
         self.assertEqual(by_id["alpha"]["compatibility"]["adapter_version"], "0.6.0")
 
+    def test_reference_style_and_reference_file_links_are_checked(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _write(
+                root / "skills" / "core" / "alpha" / "SKILL.md",
+                _skill_text(
+                    "alpha",
+                    body=("# Alpha\n\nSee [ref][r].\n\n[r]: references/missing.md\n"),
+                ),
+            )
+            _write(
+                root / "skills" / "core" / "alpha" / "references" / "guide.md",
+                "See [dead](missing-in-guide.md).\n",
+            )
+            audit = AUDIT.audit_repository(root)
+        record = audit["skills"][0]
+        self.assertEqual(len(record["broken_references"]), 2)
+        self.assertTrue(
+            any("references/missing.md" in item for item in record["broken_references"])
+        )
+        self.assertTrue(
+            any(
+                "references/guide.md:missing-in-guide.md" in item
+                for item in record["broken_references"]
+            )
+        )
+        self.assertIn("broken_references", record["flags"])
+        self.assertEqual(record["recommendation"], "improve")
+
+    def test_large_reference_set_recommends_split(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _write(
+                root / "skills" / "core" / "alpha" / "SKILL.md",
+                _skill_text(
+                    "alpha", description="Use when splitting a broad fixture skill bundle."
+                ),
+            )
+            for index in range(6):
+                _write(
+                    root / "skills" / "core" / "alpha" / "references" / f"ref-{index}.md",
+                    f"reference {index}\n",
+                )
+            audit = AUDIT.audit_repository(root)
+        record = audit["skills"][0]
+        self.assertEqual(record["recommendation"], "split")
+        self.assertEqual(len(record["references"]), 6)
+
     def test_real_repository_audit_is_current_and_deterministic(self):
         first = AUDIT.audit_repository(ROOT)
         second = AUDIT.audit_repository(ROOT)

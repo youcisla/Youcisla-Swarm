@@ -134,6 +134,59 @@ class TaskAssessmentTests(unittest.TestCase):
         self.assertIn("ESCALATION_FAILED:RuntimeError", fallback["diagnostics"])
         self.assertEqual(fallback["strategy"], "direct")
 
+        empty = TA.assess_task(
+            "Fix typo in README docs",
+            allow_model_escalation=True,
+            model_budget_tokens=50,
+            model_escalation=lambda prompt, budget: {},
+        )
+        self.assertFalse(empty["model_escalated"])
+        self.assertEqual(empty["escalation_tokens_used"], 0)
+        self.assertIn("ESCALATION_EMPTY_OR_INVALID", empty["diagnostics"])
+
+        over_budget = TA.assess_task(
+            "Fix typo in README docs",
+            allow_model_escalation=True,
+            model_budget_tokens=50,
+            model_escalation=lambda prompt, budget: {
+                "risk": "high",
+                "tokens_used": 51,
+            },
+        )
+        self.assertFalse(over_budget["model_escalated"])
+        self.assertEqual(over_budget["risk"], "low")
+        self.assertIn("ESCALATION_BUDGET_EXCEEDED", over_budget["diagnostics"])
+
+        stale = TA.assess_task(
+            "Fix typo in README docs",
+            allow_model_escalation=True,
+            model_budget_tokens=50,
+            model_escalation=lambda prompt, budget: {
+                "strategy": "clarify",
+                "risk": "high",
+                "tokens_used": 5,
+            },
+        )
+        self.assertTrue(stale["model_escalated"])
+        self.assertEqual(stale["strategy"], "clarify")
+        self.assertTrue(stale["needs_clarification"])
+        self.assertEqual(stale["risk"], "high")
+        self.assertEqual(stale["confidence"]["label"], "heuristic-low")
+        self.assertEqual(stale["escalation_tokens_used"], 5)
+
+        recomputed = TA.assess_task(
+            "Fix typo in README docs",
+            allow_model_escalation=True,
+            model_budget_tokens=50,
+            model_escalation=lambda prompt, budget: {
+                "complexity": "complex",
+                "tokens_used": 2,
+            },
+        )
+        self.assertTrue(recomputed["model_escalated"])
+        self.assertEqual(recomputed["strategy"], "plan_execute")
+        self.assertFalse(recomputed["needs_clarification"])
+
     def test_rollback_flag_disables_assessment_and_escalation(self):
         called = []
         result = TA.assess_task(
@@ -151,18 +204,33 @@ class TaskAssessmentTests(unittest.TestCase):
 
     def test_calibration_artifact_is_current_and_honest(self):
         fixture = json.loads(FIXTURE.read_text(encoding="utf-8"))
-        self.assertEqual(fixture["author"], "SELF_AUTHORED_DEVELOPMENT_VISIBLE")
-        self.assertIn("not independently labelled", fixture["independence"])
+        self.assertEqual(fixture["author"], "INDEPENDENT_SUBAGENT_LABELER")
+        independence = fixture["independence"]
+        self.assertIn("independent subagent", independence)
+        self.assertIn("not human-labelled", independence)
         committed = json.loads(RESULTS.read_text(encoding="utf-8"))
         computed = SCRIPT_MODULE.build_results(FIXTURE)
         self.assertEqual(committed, computed)
         totals = computed["totals"]
-        self.assertGreaterEqual(totals["intent_accuracy"], 0.9)
-        self.assertGreaterEqual(totals["risk_accuracy"], 0.9)
+        for key in (
+            "intent_accuracy",
+            "complexity_accuracy",
+            "uncertainty_accuracy",
+            "risk_accuracy",
+            "strategy_accuracy",
+        ):
+            self.assertIn(key, totals)
+        # Independent labels expose real heuristic gaps (not tuned to inflate).
+        self.assertGreaterEqual(totals["intent_accuracy"], 0.6)
+        self.assertGreaterEqual(totals["complexity_accuracy"], 0.7)
+        self.assertGreaterEqual(totals["uncertainty_accuracy"], 0.6)
+        self.assertGreaterEqual(totals["risk_accuracy"], 0.8)
         self.assertGreaterEqual(totals["strategy_accuracy"], 0.9)
         for case in computed["cases"]:
             self.assertNotIn("prompt", case)
             self.assertEqual(len(case["prompt_sha256"]), 64)
+            for field in ("intent", "complexity", "uncertainty", "risk", "strategy"):
+                self.assertIn(field, case["checks"])
         proc = subprocess.run(
             [sys.executable, str(SCRIPT), "--check"],
             capture_output=True,

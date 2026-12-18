@@ -309,6 +309,10 @@ def evaluate_mode_cases(
         if expected and expected not in acceptable:
             acceptable = [str(expected), *acceptable]
         top3 = ids[:3]
+        clarified = (
+            len(ranked) >= 2 and (ranked[0].score - ranked[1].score) < DEFAULT_AMBIGUITY_MARGIN
+        )
+        expected_rank = ids.index(str(expected)) + 1 if expected and str(expected) in ids else None
         if kind == "negative":
             top1_ok: bool | None = None
             top3_ok: bool | None = None
@@ -339,6 +343,8 @@ def evaluate_mode_cases(
                 "expected_skill": expected,
                 "predicted": predicted,
                 "ranked_top3": top3,
+                "expected_rank": expected_rank,
+                "clarification_recommended": clarified,
                 "top1_correct": top1_ok,
                 "top3_correct": top3_ok,
                 "missed_activation": missed,
@@ -349,6 +355,7 @@ def evaluate_mode_cases(
         )
     skill_bearing = [row for row in predictions if row["kind"] != "negative"]
     negatives = [row for row in predictions if row["kind"] == "negative"]
+    ambiguous = [row for row in predictions if row["kind"] == "ambiguous"]
     protected_rows = [row for row in predictions if row["protected"]]
     top1_count = sum(1 for row in skill_bearing if row["top1_correct"])
     top3_count = sum(1 for row in skill_bearing if row["top3_correct"])
@@ -360,9 +367,19 @@ def evaluate_mode_cases(
         1 for row in skill_bearing if row["predicted"] is not None and row["top1_correct"]
     )
     false_load = 0
-    for row in negatives:
-        if row["predicted"] and body_tokens:
-            false_load += int(body_tokens.get(row["predicted"], 0))
+    false_load_events = 0
+    if body_tokens:
+        for row in negatives:
+            if row["predicted"]:
+                false_load += int(body_tokens.get(row["predicted"], 0))
+                false_load_events += 1
+        for row in skill_bearing:
+            if row["predicted"] and not row["top1_correct"]:
+                false_load += int(body_tokens.get(row["predicted"], 0))
+                false_load_events += 1
+    expected_in_ranking = sum(1 for row in skill_bearing if row["expected_rank"] is not None)
+    ambiguous_clarified = sum(1 for row in ambiguous if row["clarification_recommended"])
+    ambiguous_abstained = sum(1 for row in ambiguous if row["predicted"] is None)
     metrics = {
         "cases": len(predictions),
         "skill_bearing_cases": len(skill_bearing),
@@ -374,6 +391,12 @@ def evaluate_mode_cases(
         "precision": _rate(correct_predicted, predicted_skill_bearing),
         "recall": _rate(correct_predicted, len(skill_bearing)),
         "multi_label_coverage": _rate(top3_count, len(skill_bearing)),
+        "metadata_recall_rate": _rate(expected_in_ranking, len(skill_bearing)),
+        "ambiguous_cases": len(ambiguous),
+        "ambiguous_clarified": ambiguous_clarified,
+        "ambiguous_clarification_rate": _rate(ambiguous_clarified, len(ambiguous)),
+        "ambiguous_abstentions": ambiguous_abstained,
+        "ambiguous_abstention_rate": _rate(ambiguous_abstained, len(ambiguous)),
         "missed_activations": missed_count,
         "missed_activation_rate": _rate(missed_count, len(skill_bearing)),
         "false_activations": false_act,
@@ -386,6 +409,7 @@ def evaluate_mode_cases(
             row["id"] for row in protected_rows if row["protected_failure"]
         ),
         "false_load_tokens_approx": false_load,
+        "false_load_events": false_load_events,
     }
     return {
         "mode": mode,

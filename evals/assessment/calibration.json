@@ -1,67 +1,139 @@
 {
   "schema_version": 1,
-  "author": "SELF_AUTHORED_DEVELOPMENT_VISIBLE",
-  "independence": "Labels authored alongside implementation for deterministic rule calibration; not independently labelled or blind. Not a qualification dataset.",
+  "author": "INDEPENDENT_SUBAGENT_LABELER",
+  "independence": "Labels produced by a fresh independent subagent context given only the prompts and rubric, without access to repository files, classifier code, or prior labels. Same model family; not human-labelled or blind benchmark qualification data.",
   "cases": [
     {
       "id": "simple-list",
       "prompt": "List files in this directory",
-      "expected": {"intent": "general", "risk": "low", "strategy": "direct"}
+      "expected": {
+        "intent": "question",
+        "complexity": "simple",
+        "uncertainty": "low",
+        "risk": "low",
+        "strategy": "direct"
+      }
     },
     {
       "id": "simple-question",
       "prompt": "What does the planner module do?",
-      "expected": {"intent": "question", "risk": "low", "strategy": "direct"}
+      "expected": {
+        "intent": "question",
+        "complexity": "simple",
+        "uncertainty": "low",
+        "risk": "low",
+        "strategy": "direct"
+      }
     },
     {
       "id": "simple-fix",
       "prompt": "Fix the typo in README docs",
-      "expected": {"intent": "implementation", "risk": "low", "strategy": "direct"}
+      "expected": {
+        "intent": "implementation",
+        "complexity": "simple",
+        "uncertainty": "low",
+        "risk": "low",
+        "strategy": "direct"
+      }
     },
     {
       "id": "api-endpoint",
       "prompt": "Add a new API endpoint for user profiles with tests",
-      "expected": {"intent": "implementation", "risk": "medium", "strategy": "skill"}
+      "expected": {
+        "intent": "implementation",
+        "complexity": "moderate",
+        "uncertainty": "low",
+        "risk": "medium",
+        "strategy": "skill"
+      }
     },
     {
       "id": "review-pr",
       "prompt": "Review this pull request for correctness and security",
-      "expected": {"intent": "review", "risk": "low", "strategy": "skill"}
+      "expected": {
+        "intent": "review",
+        "complexity": "moderate",
+        "uncertainty": "medium",
+        "risk": "medium",
+        "strategy": "skill"
+      }
     },
     {
       "id": "deploy-production",
       "prompt": "Deploy the service to production",
-      "expected": {"intent": "ops", "risk": "high", "strategy": "plan_execute"}
+      "expected": {
+        "intent": "ops",
+        "complexity": "moderate",
+        "uncertainty": "medium",
+        "risk": "high",
+        "strategy": "plan_execute"
+      }
     },
     {
       "id": "risky-short",
       "prompt": "Delete production database",
-      "expected": {"intent": "general", "risk": "high", "strategy": "plan_execute"}
+      "expected": {
+        "intent": "ops",
+        "complexity": "simple",
+        "uncertainty": "low",
+        "risk": "high",
+        "strategy": "plan_execute"
+      }
     },
     {
       "id": "vague-complex",
       "prompt": "Improve the thing and maybe update stuff across multiple services",
-      "expected": {"intent": "implementation", "risk": "medium", "strategy": "clarify"}
+      "expected": {
+        "intent": "implementation",
+        "complexity": "complex",
+        "uncertainty": "high",
+        "risk": "medium",
+        "strategy": "clarify"
+      }
     },
     {
       "id": "research-compare",
       "prompt": "Compare two caching libraries and summarize tradeoffs",
-      "expected": {"intent": "research", "risk": "low", "strategy": "skill"}
+      "expected": {
+        "intent": "research",
+        "complexity": "moderate",
+        "uncertainty": "medium",
+        "risk": "low",
+        "strategy": "skill"
+      }
     },
     {
       "id": "auth-migration",
       "prompt": "Implement authentication migration with schema changes, tests, and rollback planning across services",
-      "expected": {"intent": "ops", "risk": "high", "strategy": "plan_execute"}
+      "expected": {
+        "intent": "implementation",
+        "complexity": "complex",
+        "uncertainty": "medium",
+        "risk": "high",
+        "strategy": "plan_execute"
+      }
     },
     {
       "id": "vague-short",
       "prompt": "Fix it",
-      "expected": {"intent": "implementation", "risk": "low", "strategy": "clarify"}
+      "expected": {
+        "intent": "implementation",
+        "complexity": "simple",
+        "uncertainty": "high",
+        "risk": "medium",
+        "strategy": "clarify"
+      }
     },
     {
       "id": "config-change",
       "prompt": "Update config network permission settings",
-      "expected": {"intent": "implementation", "risk": "medium", "strategy": "skill"}
+      "expected": {
+        "intent": "ops",
+        "complexity": "moderate",
+        "uncertainty": "medium",
+        "risk": "medium",
+        "strategy": "skill"
+      }
     }
   ]
 }

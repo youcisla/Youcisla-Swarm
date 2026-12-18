@@ -450,6 +450,48 @@ def compose_skills(
                 limit_failure = True
             ordered, _ = _topological_order(included, spec_map, selected_order)
 
+    # Invariant: no kept skill may require a skill that was dropped by budget,
+    # exclusion, duplicate-capability or count resolution. Cascade-drop
+    # dependents; if a protected skill's prerequisite is missing, fail closed.
+    changed = True
+    while changed:
+        changed = False
+        broken = {
+            skill_id: [dep for dep in spec_map[skill_id].requires if dep not in included]
+            for skill_id in sorted(included)
+        }
+        broken = {key: value for key, value in broken.items() if value}
+        if not broken:
+            break
+        protected_broken = sorted(skill_id for skill_id in broken if spec_map[skill_id].protected)
+        if protected_broken:
+            diagnostics.append(
+                CompositionDiagnostic(
+                    "PROTECTED_PREREQUISITE_UNSATISFIED",
+                    "protected skill prerequisites could not be satisfied: "
+                    + ", ".join(protected_broken),
+                    protected_broken[0],
+                    tuple(protected_broken),
+                )
+            )
+            included = set()
+            ordered = []
+            break
+        for skill_id, missing_deps in broken.items():
+            included.remove(skill_id)
+            if skill_id not in dropped:
+                dropped.append(skill_id)
+            diagnostics.append(
+                CompositionDiagnostic(
+                    "PREREQUISITE_DROPPED",
+                    f"skill {skill_id!r} dropped because prerequisites were removed: "
+                    + ", ".join(missing_deps),
+                    skill_id,
+                    tuple(missing_deps),
+                )
+            )
+            changed = True
+    ordered, _ = _topological_order(included, spec_map, selected_order)
     diagnostics.sort(key=lambda item: (item.code, item.skill_id, item.message, item.related))
     blocking = {
         "UNKNOWN_SKILL",
@@ -461,6 +503,8 @@ def compose_skills(
         "MAX_SKILLS_EXCEEDED",
         "BUDGET_DROP",
         "MAX_SKILLS_DROP",
+        "PREREQUISITE_DROPPED",
+        "PROTECTED_PREREQUISITE_UNSATISFIED",
     }
     complete = not any(item.code in blocking for item in diagnostics) and not conflict_resolved
     if limit_failure:

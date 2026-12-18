@@ -12,6 +12,7 @@ from .capabilities import SUPPORT_MATRIX
 
 AUDIT_SCHEMA_VERSION = 1
 LINK_RE = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
+REFERENCE_DEF_RE = re.compile(r"^\s*\[[^\]]+\]:\s*(\S+)", re.MULTILINE)
 EXECUTABLE_SUFFIXES = frozenset(
     {".py", ".sh", ".js", ".mjs", ".cjs", ".ts", ".bat", ".ps1", ".cmd"}
 )
@@ -38,9 +39,16 @@ def _jaccard(left: set[str], right: set[str]) -> float:
     return len(left & right) / len(left | right)
 
 
-def _relative_links(body: str) -> list[str]:
+def _relative_links(text: str) -> list[str]:
     targets: list[str] = []
-    for raw in LINK_RE.findall(body):
+    inline_targets = LINK_RE.findall(text)
+    reference_targets = [
+        target
+        for target in REFERENCE_DEF_RE.findall(text)
+        if any(c.isalnum() for c in target)
+        and ("/" in target or "." in target or "#" in target or "://" in target)
+    ]
+    for raw in [*inline_targets, *reference_targets]:
         target = raw.strip().split()[0].strip("<>")
         if not target or target.startswith(("#", "http://", "https://", "mailto:")):
             continue
@@ -83,15 +91,30 @@ def _audit_skill(
     description = catalog.clean_description(frontmatter.get("description"))
     skill_root = path.parent
     broken: list[str] = []
-    for target in sorted(set(_relative_links(body))):
-        candidate = (skill_root / target).resolve()
+    markdown_files = [path]
+    markdown_files.extend(
+        item
+        for item in sorted(skill_root.rglob("*.md"))
+        if item.resolve() != path
+        and not any(part in {"__pycache__", ".pytest_cache"} for part in item.parts)
+    )
+    for md_file in markdown_files:
         try:
-            candidate.relative_to(root)
-        except ValueError:
-            broken.append(target)
+            raw_text = md_file.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
             continue
-        if not candidate.exists():
-            broken.append(target)
+        link_text = (
+            (catalog.parse_document(raw_text)[1] or "") if md_file.resolve() == path else raw_text
+        )
+        for target in sorted(set(_relative_links(link_text))):
+            candidate = (md_file.parent / target).resolve()
+            try:
+                candidate.relative_to(root)
+            except ValueError:
+                broken.append(f"{md_file.relative_to(skill_root).as_posix()}:{target}")
+                continue
+            if not candidate.exists():
+                broken.append(f"{md_file.relative_to(skill_root).as_posix()}:{target}")
     references: list[str] = []
     executables: list[str] = []
     for file_path in sorted(skill_root.rglob("*")):
@@ -230,25 +253,20 @@ def audit_repository(root: str | Path) -> dict[str, Any]:
                 )
     for record in skill_records:
         record["overlap_with"] = sorted(record["overlap_with"])
-        if record["flags"]:
-            recommendation = (
-                "deprecate"
-                if record["maturity"] == "deprecated"
-                else "improve"
-                if (
-                    "broken_references" in record["flags"]
-                    or "executable_resources" in record["flags"]
-                    or "stale_evidence" in record["flags"]
-                )
-                else "retain"
-            )
-            if record["overlap_with"] and "broken_references" not in record["flags"]:
-                recommendation = "merge"
-            record["recommendation"] = recommendation
-        elif record["overlap_with"] and record["maturity"] != "deprecated":
-            record["recommendation"] = "merge"
-        elif record["maturity"] == "deprecated":
-            record["recommendation"] = "deprecate"
+        flags = set(record["flags"])
+        if record["maturity"] == "deprecated":
+            recommendation = "deprecate"
+        elif flags & {"broken_references", "executable_resources", "stale_evidence"}:
+            recommendation = "improve"
+        elif len(record["references"]) >= 6:
+            recommendation = "split"
+        elif record["overlap_with"]:
+            recommendation = "merge"
+        elif "missing_evidence" in flags:
+            recommendation = "improve"
+        else:
+            recommendation = "retain"
+        record["recommendation"] = recommendation
 
     agents: list[dict[str, Any]] = []
     for path in sorted((root / "agents").glob("*/AGENT.md")):

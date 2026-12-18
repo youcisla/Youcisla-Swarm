@@ -212,15 +212,29 @@ class VariantScoringTests(unittest.TestCase):
                     "top3_rate",
                     "precision",
                     "recall",
+                    "metadata_recall_rate",
                     "multi_label_coverage",
                     "false_activation_rate",
                     "missed_activation_rate",
                     "correct_abstention_rate",
+                    "ambiguous_clarification_rate",
+                    "ambiguous_abstention_rate",
                     "protected_failures",
                     "false_load_tokens_approx",
+                    "false_load_events",
                 ):
                     self.assertIn(key, metrics, f"{mode}.{split}.{key}")
                 self.assertLessEqual(metrics["precision"], 1.0)
+                self.assertLessEqual(metrics["metadata_recall_rate"], 1.0)
+        self.assertEqual(computed["negative_trigger_config"]["skills"], 4)
+        self.assertIn("body_rerank_experiment", computed)
+        self.assertFalse(computed["body_rerank_experiment"]["default_enabled"])
+        for split in ("all", "dev", "holdout"):
+            self.assertIn("top1_rate", computed["body_rerank_experiment"]["metrics"][split])
+        self.assertNotEqual(
+            computed["modes"]["negative_aware"]["dev"]["metrics"],
+            computed["modes"]["rule"]["dev"]["metrics"],
+        )
         check = subprocess.run(
             [sys.executable, str(SCRIPT), "--root", str(ROOT), "--check"],
             capture_output=True,

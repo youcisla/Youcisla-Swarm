@@ -210,6 +210,7 @@ def assess_task(
             "diagnostics": ["ASSESSMENT_DISABLED"],
             "model_escalated": False,
             "escalation_budget_tokens": 0,
+            "escalation_tokens_used": 0,
         }
     text = prompt.strip()
     words = len(re.findall(r"[A-Za-z0-9][A-Za-z0-9-]*", text))
@@ -222,17 +223,9 @@ def assess_task(
     uncertainty, uncertainty_signals = _classify_uncertainty(text, words, intent, complexity)
     risk, risk_signals = _classify_risk(text)
     signals.extend(intent_signals + complexity_signals + uncertainty_signals + risk_signals)
-    clarify = _needs_clarification(words, complexity, uncertainty, risk, text)
-    if clarify:
-        strategy = "clarify"
-    elif risk == "high" or complexity == "complex":
-        strategy = "plan_execute"
-    elif complexity == "simple" and risk == "low":
-        strategy = "direct"
-    else:
-        strategy = "skill"
     model_escalated = False
     escalation_tokens = 0
+    override_strategy: str | None = None
     if allow_model_escalation:
         budget = accepted_controls.get("budget_tokens", model_budget_tokens)
         if not isinstance(budget, int) or budget <= 0:
@@ -245,21 +238,64 @@ def assess_task(
             except Exception as exc:
                 diagnostics.append(f"ESCALATION_FAILED:{type(exc).__name__}")
                 override = None
-            if isinstance(override, Mapping):
+            if not isinstance(override, Mapping):
+                if override is not None:
+                    diagnostics.append("ESCALATION_EMPTY_OR_INVALID")
+            else:
+                recognized = False
+                candidate_intent = intent
+                candidate_complexity = complexity
+                candidate_uncertainty = uncertainty
+                candidate_risk = risk
+                candidate_strategy: str | None = None
                 if override.get("intent") in INTENTS:
-                    intent = str(override["intent"])
+                    candidate_intent = str(override["intent"])
+                    recognized = True
                 if override.get("complexity") in COMPLEXITIES:
-                    complexity = str(override["complexity"])
+                    candidate_complexity = str(override["complexity"])
+                    recognized = True
                 if override.get("uncertainty") in LEVELS:
-                    uncertainty = str(override["uncertainty"])
+                    candidate_uncertainty = str(override["uncertainty"])
+                    recognized = True
                 if override.get("risk") in LEVELS:
-                    risk = str(override["risk"])
+                    candidate_risk = str(override["risk"])
+                    recognized = True
                 if override.get("strategy") in STRATEGIES:
-                    strategy = str(override["strategy"])
-                model_escalated = True
-                escalation_tokens = int(budget)
-                signals.append("model-escalation")
-    if not model_escalated and strategy == "clarify" and "clarify" not in signals:
+                    candidate_strategy = str(override["strategy"])
+                    recognized = True
+                raw_used = override.get("tokens_used", budget)
+                valid_usage = (
+                    not isinstance(raw_used, bool)
+                    and isinstance(raw_used, int)
+                    and 0 <= raw_used <= int(budget)
+                )
+                if not valid_usage:
+                    diagnostics.append("ESCALATION_BUDGET_EXCEEDED")
+                elif not recognized:
+                    diagnostics.append("ESCALATION_EMPTY_OR_INVALID")
+                else:
+                    intent = candidate_intent
+                    complexity = candidate_complexity
+                    uncertainty = candidate_uncertainty
+                    risk = candidate_risk
+                    override_strategy = candidate_strategy
+                    model_escalated = True
+                    escalation_tokens = int(raw_used)
+                    signals.append("model-escalation")
+    if override_strategy is not None:
+        clarify = override_strategy == "clarify"
+        strategy = override_strategy
+    else:
+        clarify = _needs_clarification(words, complexity, uncertainty, risk, text)
+        if clarify:
+            strategy = "clarify"
+        elif risk == "high" or complexity == "complex":
+            strategy = "plan_execute"
+        elif complexity == "simple" and risk == "low":
+            strategy = "direct"
+        else:
+            strategy = "skill"
+    if clarify and "clarify-requested" not in signals:
         signals.append("clarify-requested")
         diagnostics.append("CLARIFICATION_RECOMMENDED")
     confidence_label = (
@@ -289,30 +325,30 @@ def assess_task(
         "diagnostics": sorted(set(diagnostics)),
         "model_escalated": model_escalated,
         "escalation_budget_tokens": escalation_tokens,
+        "escalation_tokens_used": escalation_tokens,
     }
     return result
 
 
 def evaluate_calibration(cases: list[Mapping[str, Any]]) -> dict[str, Any]:
     """Score deterministic assessment labels on a calibration fixture."""
-    totals: dict[str, Any] = {
-        "cases": len(cases),
-        "intent_correct": 0,
-        "risk_correct": 0,
-        "strategy_correct": 0,
-    }
+    fields = ("intent", "complexity", "uncertainty", "risk", "strategy")
+    totals: dict[str, Any] = {"cases": len(cases), **{f"{field}_correct": 0 for field in fields}}
     per_case: list[dict[str, Any]] = []
     for case in cases:
         result = assess_task(str(case.get("prompt", "")))
         expected = case.get("expected") or {}
-        checks = {
-            "intent": result["intent"] == expected.get("intent"),
-            "risk": result["risk"] == expected.get("risk"),
-            "strategy": result["strategy"] == expected.get("strategy"),
-        }
-        totals["intent_correct"] += int(checks["intent"])
-        totals["risk_correct"] += int(checks["risk"])
-        totals["strategy_correct"] += int(checks["strategy"])
+        checks: dict[str, bool | None] = {}
+        for field in fields:
+            if field in expected:
+                matched = result[field] == expected.get(field)
+                checks[field] = matched
+                totals[f"{field}_correct"] += int(matched)
+            else:
+                checks[field] = None
+        checks["intent"] = (
+            result["intent"] == expected.get("intent") if "intent" in expected else None
+        )
         per_case.append(
             {
                 "id": str(case.get("id")),
@@ -329,7 +365,8 @@ def evaluate_calibration(cases: list[Mapping[str, Any]]) -> dict[str, Any]:
             }
         )
     count = totals["cases"] or 1
-    totals["intent_accuracy"] = round(totals["intent_correct"] / count, 4)
-    totals["risk_accuracy"] = round(totals["risk_correct"] / count, 4)
-    totals["strategy_accuracy"] = round(totals["strategy_correct"] / count, 4)
+    for field in fields:
+        labeled = sum(1 for case in cases if field in (case.get("expected") or {}))
+        denominator = labeled or count
+        totals[f"{field}_accuracy"] = round(totals[f"{field}_correct"] / denominator, 4)
     return {"totals": totals, "cases": per_case}

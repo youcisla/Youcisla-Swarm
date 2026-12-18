@@ -249,6 +249,25 @@ false-activation 0.0% / abstention 100%; lexical 96.7% / 7.7% / 92.3%; ngram
 skills; 80K scale is deferred because it adds no information for this local
 catalog.
 
+## S3-01 / S3-03 / S3-04 commands and artifacts
+
+- `python scripts/catalog-audit.py --out evals/catalog/audit.json` and
+  `--check` — deterministic catalog inventory (skills, agents, hooks,
+  workflows, scripts, references, evidence, links, overlaps, recommendations).
+  `tests/test_catalog_audit.py` runs the drift check and scans inline and
+  reference-style links including reference Markdown files.
+- `agent_foundry/composition.py` (tests/test_composition.py) — prereq/exclusion/
+  duplicate-capability/protected/budget/count composition; dependents are
+  cascade-dropped when a prerequisite is removed.
+- `python scripts/task-assessment-calibrate.py --out
+  evals/assessment/calibration-results.json` and `--check` — independent
+  subagent labels (same model family, not human/blind) with honest calibration:
+  intent 66.7%, complexity 75.0%, uncertainty 66.7%, risk 83.3%, strategy 100%
+  on 12 dev-visible cases; not tuned away and not a general accuracy claim.
+- S3-02 comparison metrics now also report metadata recall, ambiguous
+  clarification/abstention rates, false-load tokens/events (including wrong
+  positive loads) and a separate opt-in body-rerank experiment.
+
 ## Public claims and generated metrics
 
 Every public numeric or absolute claim in README and the hand-maintained web

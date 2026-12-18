@@ -252,13 +252,35 @@ is independent of qualification status (`PASS`, `FAIL`, `BLOCKED`, `NOT_RUN`,
   or config switch + `remove_managed_hooks`; no installer entry point removed.
 - **Next:** Sprint 3 (see docs/plans/SPRINT3_PLAN.md).
 
-## Sprint 2–10 task stubs (proposed; expand before entry)
+## Sprint 3 — evaluation, composition and task assessment (DONE offline)
+
+| ID | Status | Commit | Evidence |
+|---|---|---|---|
+| S3-01 catalog audit | DONE | 5d358e3, 4d41f6f, e1485be + review fixes | EV-016 |
+| S3-02 routing mode comparison | DONE | review closure commit | EV-016 |
+| S3-03 deterministic composition | DONE | review closure commit | EV-016 |
+| S3-04 task assessment and calibration | DONE | review closure commit | EV-016 |
+
+- **Scope delivered:** deterministic catalog inventory/audit artifact; four
+  deterministic plain-text routing mode comparisons with negative-trigger
+  diagnostics, ambiguity metrics, false-load events and opt-in body-rerank
+  experiment; deterministic constrained skill composition with prerequisite
+  closure cascade; deterministic task assessment with independent-subagent
+  calibration labels and budget-validated opt-in escalation.
+- **Review disposition:** one independent review; all blockers/majors/minors
+  fixed and regression-tested (EV-016).
+- **NOT RUN / limits:** no live provider routing or model escalation, no
+  production data, no qualified routing mode; calibration is small,
+  dev-visible, same-family-subagent-labeled; full gates rerun at Sprint 4
+  checkpoint.
+- **Rollback:** additive modules/scripts/artifacts/tests/docs; revert this
+  closure commit and S3 commits; artifacts reproducible via `--out`.
+
+## Sprint 4–10 task stubs (proposed; expand before entry)
 
 | Sprint | Tasks | Status | Notes |
 |---|---|---|---|
-| 2 | S2-01 packaging, S2-02 capability negotiation, S2-03 protected registry, S2-04 activation | DONE (offline; review fixes committed; EV-011–EV-015) | Start Sprint 3 after review fixes; see SPRINT2_PLAN.md |
-| 3 | S3-01 catalog audit, S3-02 routing, S3-03 composition, S3-04 task assessment | TODO | Depends 1, 2; reuse AF-001 benchmark |
-| 4 | S4-01 strategy selection, S4-02 workflow contract, S4-03 delegation, S4-04 verification | TODO | Policy boundary from S6 before risky managed execution |
+| 4 | S4-01 strategy selection, S4-02 workflow contract, S4-03 delegation, S4-04 verification | IN PROGRESS (offline modules/tests; docs/review pending) | Policy boundary from S6 before risky managed execution; plan in SPRINT4_PLAN.md |
 | 5 | S5-01 context budget, S5-02 retrieval, S5-03 cache/compression, S5-04 tool exposure | TODO | Reuse `perf_cache.py`, `spill.py`, timing tests |
 | 6 | S6-01 threat/enforcement, S6-02 adversarial fixtures, S6-03 durable state, S6-04 audit/supply chain | TODO | Start security early |
 | 7 | S7-01 memory model, S7-02 confidence evolution, S7-03 retrieval, S7-04 promotion | TODO | Depends 5, 6; investigate ECC confidence defect |
@@ -268,15 +290,15 @@ is independent of qualification status (`PASS`, `FAIL`, `BLOCKED`, `NOT_RUN`,
 
 ## Next action queue
 
-1. Commit AF-005 review fixes and Sprint 1 tracker/evidence closure; do not
-   push `main`; keep `RELEASE_ENABLED` unset.
-2. Hand the human owner the AF-009 trusted-publisher runbook actions and
-   GitHub `release`/`pypi` environment protections; live release remains
-   `NOT_RUN` until authorized.
-3. Expand Sprint 2 (packaging/capability descriptor/protected registry/
-   activation) against actual source, request independent review, and execute
-   offline; then continue Sprints 3–10 per master plan, deferring only on
-   documented prerequisites.
+1. Finish Sprint 4 docs/independent review/fix/evidence/commit, then run full
+   `scripts/check.py --all` at the Sprint 4 checkpoint; do not push `main`;
+   keep `RELEASE_ENABLED` unset.
+2. Human owner still owns AF-009 trusted-publisher runbook actions and GitHub
+   `release`/`pypi` environment protections; live release remains `NOT_RUN`
+   until authorized.
+3. Expand Sprint 5 (context budget/retrieval/cache/tool exposure) against
+   actual source, implement offline, review and commit; then Sprints 6–10 per
+   master plan, deferring only on documented prerequisites.
 4. Before each later sprint: inspect actual source, expand tasks, implement,
    test, review, resolve findings, record evidence, commit; never fabricate
    live or qualification evidence.

@@ -19,20 +19,45 @@ from agent_foundry.router_variants import MODES, evaluate_benchmark_modes
 
 DEFAULT_BENCHMARK = ROOT / "evals" / "routing" / "benchmark.json"
 DEFAULT_OUT = ROOT / "evals" / "routing" / "mode-comparison.json"
+NEGATIVE_TRIGGERS = ROOT / "evals" / "routing" / "negative-triggers.json"
 
 
 def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
-def _skills_payload(root: Path) -> tuple[list[dict[str, Any]], dict[str, int]]:
+def _load_negative_triggers(root: Path) -> tuple[dict[str, list[str]], dict[str, Any]]:
+    path = root / "evals" / "routing" / "negative-triggers.json"
+    if not path.is_file():
+        return {}, {"path": None, "sha256": None, "skills": 0}
+    data = json.loads(path.read_text(encoding="utf-8"))
+    raw = data.get("triggers") if isinstance(data, dict) else None
+    triggers = {
+        str(skill_id): [str(pattern) for pattern in patterns]
+        for skill_id, patterns in (raw or {}).items()
+        if isinstance(patterns, list)
+    }
+    return triggers, {
+        "path": "evals/routing/negative-triggers.json",
+        "sha256": _sha256(path),
+        "skills": len(triggers),
+        "author": data.get("author") if isinstance(data, dict) else None,
+    }
+
+
+def _skills_payload(
+    root: Path,
+) -> tuple[list[dict[str, Any]], dict[str, int], dict[str, str], dict[str, Any]]:
     skills: list[dict[str, Any]] = []
     body_tokens: dict[str, int] = {}
+    bodies: dict[str, str] = {}
+    negative_config, trigger_meta = _load_negative_triggers(root)
     for entry in catalog.iter_skills(root / "skills", repo_root=root):
         manifest = entry.manifest
         negative = entry.frontmatter.get("negative_triggers")
         if not isinstance(negative, list):
             negative = []
+        negative = [str(item) for item in negative] + negative_config.get(manifest["id"], [])
         skills.append(
             {
                 "id": manifest["id"],
@@ -40,11 +65,12 @@ def _skills_payload(root: Path) -> tuple[list[dict[str, Any]], dict[str, int]]:
                 "description": manifest["description"],
                 "trigger_patterns": manifest["trigger_patterns"],
                 "estimated_token_cost": manifest["estimated_token_cost"],
-                "negative_triggers": [str(item) for item in negative],
+                "negative_triggers": negative,
             }
         )
         body_tokens[manifest["id"]] = max(1, (len(entry.body.encode("utf-8")) + 3) // 4)
-    return skills, body_tokens
+        bodies[manifest["id"]] = entry.body
+    return skills, body_tokens, bodies, trigger_meta
 
 
 def strip_latency(value: Any) -> Any:
@@ -57,8 +83,26 @@ def strip_latency(value: Any) -> Any:
 
 def build_comparison(root: Path, benchmark_path: Path) -> dict[str, Any]:
     benchmark = json.loads(benchmark_path.read_text(encoding="utf-8"))
-    skills, body_tokens = _skills_payload(root)
+    skills, body_tokens, bodies, trigger_meta = _skills_payload(root)
     comparison = evaluate_benchmark_modes(benchmark, skills, body_tokens=body_tokens)
+    experiment = evaluate_benchmark_modes(
+        benchmark,
+        skills,
+        modes=("lexical",),
+        body_tokens=body_tokens,
+        allow_body_rerank=True,
+        bodies=bodies,
+    )
+    comparison["body_rerank_experiment"] = {
+        "default_enabled": False,
+        "mode": "lexical",
+        "metrics": {
+            split: experiment["modes"]["lexical"][split]["metrics"]
+            for split in ("all", "dev", "holdout")
+        },
+        "note": "Opt-in deterministic body-overlap bonus evaluated separately; default comparison remains body-rerank off.",
+    }
+    comparison["negative_trigger_config"] = trigger_meta
     comparison["benchmark"] = {
         "id": benchmark.get("benchmark_id"),
         "version": benchmark.get("version"),
