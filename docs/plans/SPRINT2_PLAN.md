@@ -103,7 +103,7 @@ provider calls, registry writes, or live releases.
   prevention, coexistence with third-party plugins, opt-out/rollback and prior
   installer manifest version compatibility.
 - Rollback: config/env switch (`AGENT_FOUNDRY_NO_BOOTSTRAP=1`), hook removal
-  helper, installer marker v2 retained; no global user config overwritten.
+  helper, installer marker v3/v2-upgrade retained; no global user config overwritten.
 
 ## Verification and evidence
 
