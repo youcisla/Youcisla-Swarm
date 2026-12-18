@@ -1,0 +1,3125 @@
+{
+  "agents": [
+    {
+      "id": "af-critic",
+      "kind": "agent",
+      "model": "opus",
+      "path": "agents/af-critic/AGENT.md",
+      "purpose": "Score a completed task output on correctness, slop, and scope.",
+      "status": "active",
+      "tokens": {
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 727
+      },
+      "tools": [],
+      "version": "0.2.0"
+    },
+    {
+      "id": "af-orchestrator",
+      "kind": "agent",
+      "model": "opus",
+      "path": "agents/af-orchestrator/AGENT.md",
+      "purpose": "Orchestrator agent that dispatches subtasks to specialized agents and skills.",
+      "status": "active",
+      "tokens": {
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 345
+      },
+      "tools": [
+        "read",
+        "bash",
+        "delegate_task"
+      ],
+      "version": "0.1.0"
+    },
+    {
+      "id": "af-planner",
+      "kind": "agent",
+      "model": "opus",
+      "path": "agents/af-planner/AGENT.md",
+      "purpose": "Decompose a request into a skill/agent plan.",
+      "status": "active",
+      "tokens": {
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 615
+      },
+      "tools": [],
+      "version": "0.1.0"
+    }
+  ],
+  "conflicts": [
+    {
+      "kind": "duplicate_capability",
+      "skills": [
+        "agent-memory-vault",
+        "agent-team-standards"
+      ],
+      "tags": [
+        "agent",
+        "agent-foundry"
+      ]
+    },
+    {
+      "kind": "duplicate_capability",
+      "skills": [
+        "agent-memory-vault",
+        "autonomous-briefing"
+      ],
+      "tags": [
+        "agent-foundry",
+        "cron"
+      ]
+    },
+    {
+      "kind": "duplicate_capability",
+      "skills": [
+        "agent-memory-vault",
+        "book-to-skill"
+      ],
+      "tags": [
+        "agent-foundry"
+      ]
+    },
+    {
+      "kind": "duplicate_capability",
+      "skills": [
+        "agent-team-standards",
+        "autonomous-briefing"
+      ],
+      "tags": [
+        "agent-foundry"
+      ]
+    },
+    {
+      "kind": "duplicate_capability",
+      "skills": [
+        "agent-team-standards",
+        "book-to-skill"
+      ],
+      "tags": [
+        "agent-foundry"
+      ]
+    },
+    {
+      "kind": "duplicate_capability",
+      "skills": [
+        "autonomous-briefing",
+        "book-to-skill"
+      ],
+      "tags": [
+        "agent-foundry"
+      ]
+    },
+    {
+      "jaccard": 0.1935,
+      "kind": "overlap",
+      "shared_triggers": [
+        "live sources"
+      ],
+      "skills": [
+        "re-verify-findings",
+        "verify-first"
+      ]
+    }
+  ],
+  "hooks": [
+    {
+      "id": "hooks.json",
+      "kind": "hook",
+      "path": "hooks/hooks.json",
+      "tokens": {
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 68
+      }
+    },
+    {
+      "id": "post-commit",
+      "kind": "hook",
+      "path": "hooks/post-commit",
+      "tokens": {
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 763
+      }
+    },
+    {
+      "id": "session-closeout.sh",
+      "kind": "hook",
+      "path": "hooks/session-closeout.sh",
+      "tokens": {
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 175
+      }
+    },
+    {
+      "id": "session-end.sh",
+      "kind": "hook",
+      "path": "hooks/session-end.sh",
+      "tokens": {
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 1807
+      }
+    },
+    {
+      "id": "session-start.sh",
+      "kind": "hook",
+      "path": "hooks/session-start.sh",
+      "tokens": {
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 194
+      }
+    },
+    {
+      "id": "skill-index-full.txt",
+      "kind": "hook",
+      "path": "hooks/skill-index-full.txt",
+      "tokens": {
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 2376
+      }
+    },
+    {
+      "id": "skill-index.txt",
+      "kind": "hook",
+      "path": "hooks/skill-index.txt",
+      "tokens": {
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 987
+      }
+    }
+  ],
+  "references": [
+    {
+      "path": "skills/optional/agent-memory-vault/scripts/memory.py",
+      "skill": "agent-memory-vault"
+    },
+    {
+      "path": "skills/optional/agent-team-standards/scripts/ats.py",
+      "skill": "agent-team-standards"
+    },
+    {
+      "path": "skills/core/api-design/references/details.md",
+      "skill": "api-design"
+    },
+    {
+      "path": "skills/core/automation-pick/references/details.md",
+      "skill": "automation-pick"
+    },
+    {
+      "path": "skills/optional/autonomous-briefing/scripts/autonomous_briefing.py",
+      "skill": "autonomous-briefing"
+    },
+    {
+      "path": "skills/optional/book-to-skill/scripts/book_to_skill.py",
+      "skill": "book-to-skill"
+    },
+    {
+      "path": "skills/core/budget-guard/references/fields.md",
+      "skill": "budget-guard"
+    },
+    {
+      "path": "skills/core/cache-identity/references/key.md",
+      "skill": "cache-identity"
+    },
+    {
+      "path": "skills/core/cron-troubleshoot/references/details.md",
+      "skill": "cron-troubleshoot"
+    },
+    {
+      "path": "skills/core/e2e-test-strategy/references/details.md",
+      "skill": "e2e-test-strategy"
+    },
+    {
+      "path": "skills/core/execution-observability/references/fields.md",
+      "skill": "execution-observability"
+    },
+    {
+      "path": "skills/core/fallback-model-routing/references/capabilities.md",
+      "skill": "fallback-model-routing"
+    },
+    {
+      "path": "skills/core/feedback-loop/references/details.md",
+      "skill": "feedback-loop"
+    },
+    {
+      "path": "skills/optional/funnel-pr-guard/references/details.md",
+      "skill": "funnel-pr-guard"
+    },
+    {
+      "path": "skills/core/judge-integrity/references/status.md",
+      "skill": "judge-integrity"
+    },
+    {
+      "path": "skills/core/knowledge-extract/references/details.md",
+      "skill": "knowledge-extract"
+    },
+    {
+      "path": "skills/core/measure-first/references/benchmark.md",
+      "skill": "measure-first"
+    },
+    {
+      "path": "skills/core/quality-protocol/references/details.md",
+      "skill": "quality-protocol"
+    },
+    {
+      "path": "skills/core/session-distill/references/details.md",
+      "skill": "session-distill"
+    },
+    {
+      "path": "skills/core/structured-output-contract/references/precedence.md",
+      "skill": "structured-output-contract"
+    },
+    {
+      "path": "skills/core/workflow-decompose/references/details.md",
+      "skill": "workflow-decompose"
+    }
+  ],
+  "schema_version": 1,
+  "scripts": [
+    {
+      "id": "activate.bat",
+      "kind": "script",
+      "path": "scripts/activate.bat",
+      "tokens": {
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 154
+      }
+    },
+    {
+      "id": "activate.ps1",
+      "kind": "script",
+      "path": "scripts/activate.ps1",
+      "tokens": {
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 413
+      }
+    },
+    {
+      "id": "activate.sh",
+      "kind": "script",
+      "path": "scripts/activate.sh",
+      "tokens": {
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 570
+      }
+    },
+    {
+      "id": "auto-extract.sh",
+      "kind": "script",
+      "path": "scripts/auto-extract.sh",
+      "tokens": {
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 1023
+      }
+    },
+    {
+      "id": "bench.py",
+      "kind": "script",
+      "path": "scripts/bench.py",
+      "tokens": {
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 2626
+      }
+    },
+    {
+      "id": "catalog-audit.py",
+      "kind": "script",
+      "path": "scripts/catalog-audit.py",
+      "tokens": {
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 513
+      }
+    },
+    {
+      "id": "check-catalog.py",
+      "kind": "script",
+      "path": "scripts/check-catalog.py",
+      "tokens": {
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 1580
+      }
+    },
+    {
+      "id": "check-claims.py",
+      "kind": "script",
+      "path": "scripts/check-claims.py",
+      "tokens": {
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 4526
+      }
+    },
+    {
+      "id": "check-docs.py",
+      "kind": "script",
+      "path": "scripts/check-docs.py",
+      "tokens": {
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 3582
+      }
+    },
+    {
+      "id": "check-identity.py",
+      "kind": "script",
+      "path": "scripts/check-identity.py",
+      "tokens": {
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 4028
+      }
+    },
+    {
+      "id": "check-package.py",
+      "kind": "script",
+      "path": "scripts/check-package.py",
+      "tokens": {
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 2680
+      }
+    },
+    {
+      "id": "check-web.py",
+      "kind": "script",
+      "path": "scripts/check-web.py",
+      "tokens": {
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 4726
+      }
+    },
+    {
+      "id": "check.py",
+      "kind": "script",
+      "path": "scripts/check.py",
+      "tokens": {
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 2886
+      }
+    },
+    {
+      "id": "check_artifacts.py",
+      "kind": "script",
+      "path": "scripts/check_artifacts.py",
+      "tokens": {
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 2900
+      }
+    },
+    {
+      "id": "cost-report.py",
+      "kind": "script",
+      "path": "scripts/cost-report.py",
+      "tokens": {
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 1001
+      }
+    },
+    {
+      "id": "fix-text-encoding.py",
+      "kind": "script",
+      "path": "scripts/fix-text-encoding.py",
+      "tokens": {
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 1046
+      }
+    },
+    {
+      "id": "foundry-activation-eval.py",
+      "kind": "script",
+      "path": "scripts/foundry-activation-eval.py",
+      "tokens": {
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 4732
+      }
+    },
+    {
+      "id": "foundry-baseline.py",
+      "kind": "script",
+      "path": "scripts/foundry-baseline.py",
+      "tokens": {
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 6697
+      }
+    },
+    {
+      "id": "foundry-bench.py",
+      "kind": "script",
+      "path": "scripts/foundry-bench.py",
+      "tokens": {
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 2934
+      }
+    },
+    {
+      "id": "foundry-eval.py",
+      "kind": "script",
+      "path": "scripts/foundry-eval.py",
+      "tokens": {
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 294
+      }
+    },
+    {
+      "id": "foundry-lint.py",
+      "kind": "script",
+      "path": "scripts/foundry-lint.py",
+      "tokens": {
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 8456
+      }
+    },
+    {
+      "id": "foundry-route-eval.py",
+      "kind": "script",
+      "path": "scripts/foundry-route-eval.py",
+      "tokens": {
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 16412
+      }
+    },
+    {
+      "id": "frontmatter_lite.py",
+      "kind": "script",
+      "path": "scripts/frontmatter_lite.py",
+      "tokens": {
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 485
+      }
+    },
+    {
+      "id": "gen-docs.py",
+      "kind": "script",
+      "path": "scripts/gen-docs.py",
+      "tokens": {
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 2402
+      }
+    },
+    {
+      "id": "gen-metrics.py",
+      "kind": "script",
+      "path": "scripts/gen-metrics.py",
+      "tokens": {
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 3162
+      }
+    },
+    {
+      "id": "gen-sbom.py",
+      "kind": "script",
+      "path": "scripts/gen-sbom.py",
+      "tokens": {
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 2133
+      }
+    },
+    {
+      "id": "gen-site-data.py",
+      "kind": "script",
+      "path": "scripts/gen-site-data.py",
+      "tokens": {
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 19785
+      }
+    },
+    {
+      "id": "gen-skill-evidence.py",
+      "kind": "script",
+      "path": "scripts/gen-skill-evidence.py",
+      "tokens": {
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 5123
+      }
+    },
+    {
+      "id": "gen-skill-index.py",
+      "kind": "script",
+      "path": "scripts/gen-skill-index.py",
+      "tokens": {
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 910
+      }
+    },
+    {
+      "id": "graphify-run.py",
+      "kind": "script",
+      "path": "scripts/graphify-run.py",
+      "tokens": {
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 2400
+      }
+    },
+    {
+      "id": "host-capabilities.py",
+      "kind": "script",
+      "path": "scripts/host-capabilities.py",
+      "tokens": {
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 514
+      }
+    },
+    {
+      "id": "indexer.py",
+      "kind": "script",
+      "path": "scripts/indexer.py",
+      "tokens": {
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 1423
+      }
+    },
+    {
+      "id": "install.bat",
+      "kind": "script",
+      "path": "scripts/install.bat",
+      "tokens": {
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 365
+      }
+    },
+    {
+      "id": "install.js",
+      "kind": "script",
+      "path": "scripts/install.js",
+      "tokens": {
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 8184
+      }
+    },
+    {
+      "id": "install.ps1",
+      "kind": "script",
+      "path": "scripts/install.ps1",
+      "tokens": {
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 479
+      }
+    },
+    {
+      "id": "install.sh",
+      "kind": "script",
+      "path": "scripts/install.sh",
+      "tokens": {
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 326
+      }
+    },
+    {
+      "id": "new-skill.py",
+      "kind": "script",
+      "path": "scripts/new-skill.py",
+      "tokens": {
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 1383
+      }
+    },
+    {
+      "id": "nox.sh",
+      "kind": "script",
+      "path": "scripts/nox.sh",
+      "tokens": {
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 442
+      }
+    },
+    {
+      "id": "package-release.py",
+      "kind": "script",
+      "path": "scripts/package-release.py",
+      "tokens": {
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 2896
+      }
+    },
+    {
+      "id": "portable-package.py",
+      "kind": "script",
+      "path": "scripts/portable-package.py",
+      "tokens": {
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 955
+      }
+    },
+    {
+      "id": "provenance-audit.py",
+      "kind": "script",
+      "path": "scripts/provenance-audit.py",
+      "tokens": {
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 1633
+      }
+    },
+    {
+      "id": "publish-mcp.sh",
+      "kind": "script",
+      "path": "scripts/publish-mcp.sh",
+      "tokens": {
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 686
+      }
+    },
+    {
+      "id": "publish.sh",
+      "kind": "script",
+      "path": "scripts/publish.sh",
+      "tokens": {
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 1748
+      }
+    },
+    {
+      "id": "release_state.py",
+      "kind": "script",
+      "path": "scripts/release_state.py",
+      "tokens": {
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 7498
+      }
+    },
+    {
+      "id": "smoke-test.py",
+      "kind": "script",
+      "path": "scripts/smoke-test.py",
+      "tokens": {
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 1611
+      }
+    },
+    {
+      "id": "sync-version.py",
+      "kind": "script",
+      "path": "scripts/sync-version.py",
+      "tokens": {
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 680
+      }
+    },
+    {
+      "id": "test-install.js",
+      "kind": "script",
+      "path": "scripts/test-install.js",
+      "tokens": {
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 6280
+      }
+    },
+    {
+      "id": "validate.sh",
+      "kind": "script",
+      "path": "scripts/validate.sh",
+      "tokens": {
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 127
+      }
+    },
+    {
+      "id": "wheel-contents.txt",
+      "kind": "script",
+      "path": "scripts/wheel-contents.txt",
+      "tokens": {
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 332
+      }
+    }
+  ],
+  "skills": [
+    {
+      "broken_references": [],
+      "category": "optional",
+      "compatibility": {
+        "adapter_version": "0.6.0",
+        "native_discovery_targets": [
+          "antigravity",
+          "claude-code",
+          "claude-project",
+          "codebuddy",
+          "codex",
+          "cursor",
+          "gemini-cli",
+          "hermes",
+          "joycode",
+          "kimi",
+          "openclaw",
+          "opencode",
+          "qwen",
+          "zed"
+        ]
+      },
+      "dependencies": [],
+      "evidence": {
+        "body_sha256": "72cb7ca03b9a52d8b1c1be0fdf4e24127f5e0ae447229d5fcc94668fd753e2af",
+        "present": true,
+        "stale": false,
+        "tier": 2
+      },
+      "executable_resources": [
+        "scripts/memory.py"
+      ],
+      "flags": [
+        "executable_resources"
+      ],
+      "id": "agent-memory-vault",
+      "kind": "skill",
+      "maturity": "verified",
+      "overlap_with": [],
+      "path": "skills/optional/agent-memory-vault/SKILL.md",
+      "purpose": "Use when durable facts that outlive a single session, structured file-backed memory vault, structured file memory, recall preferences and past decisions or stru",
+      "recommendation": "improve",
+      "references": [
+        "scripts/memory.py"
+      ],
+      "source": "local",
+      "status": "active",
+      "tags": [
+        "agent-foundry",
+        "agent",
+        "memory",
+        "persistent",
+        "autonomous",
+        "cron",
+        "state"
+      ],
+      "tokens": {
+        "body": 691,
+        "frontmatter": 133,
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 825
+      },
+      "trigger_clauses": [
+        "durable facts that outlive a single session, structured file-backed memory vault, structured file memory, recall preferences and past decisions or structured files"
+      ],
+      "trust": "trusted-local",
+      "version": "1.0.0"
+    },
+    {
+      "broken_references": [],
+      "category": "optional",
+      "compatibility": {
+        "adapter_version": "0.6.0",
+        "native_discovery_targets": [
+          "antigravity",
+          "claude-code",
+          "claude-project",
+          "codebuddy",
+          "codex",
+          "cursor",
+          "gemini-cli",
+          "hermes",
+          "joycode",
+          "kimi",
+          "openclaw",
+          "opencode",
+          "qwen",
+          "zed"
+        ]
+      },
+      "dependencies": [],
+      "evidence": {
+        "body_sha256": "1cb923d84e187b049681e8574b8f9918831e79912da81afde44e722e233489b2",
+        "present": true,
+        "stale": false,
+        "tier": 2
+      },
+      "executable_resources": [
+        "scripts/ats.py"
+      ],
+      "flags": [
+        "executable_resources"
+      ],
+      "id": "agent-team-standards",
+      "kind": "skill",
+      "maturity": "verified",
+      "overlap_with": [],
+      "path": "skills/optional/agent-team-standards/SKILL.md",
+      "purpose": "Use when reproducible skill versions, approved skill names, versions in a manifest, report drift or developer machines.",
+      "recommendation": "improve",
+      "references": [
+        "scripts/ats.py"
+      ],
+      "source": "local",
+      "status": "active",
+      "tags": [
+        "agent-foundry",
+        "agent",
+        "team",
+        "standards",
+        "lockfile",
+        "governance",
+        "reproducible"
+      ],
+      "tokens": {
+        "body": 652,
+        "frontmatter": 126,
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 780
+      },
+      "trigger_clauses": [
+        "reproducible skill versions, approved skill names, versions in a manifest, report drift or developer machines"
+      ],
+      "trust": "trusted-local",
+      "version": "1.0.0"
+    },
+    {
+      "broken_references": [],
+      "category": "core",
+      "compatibility": {
+        "adapter_version": "0.6.0",
+        "native_discovery_targets": [
+          "antigravity",
+          "claude-code",
+          "claude-project",
+          "codebuddy",
+          "codex",
+          "cursor",
+          "gemini-cli",
+          "hermes",
+          "joycode",
+          "kimi",
+          "openclaw",
+          "opencode",
+          "qwen",
+          "zed"
+        ]
+      },
+      "dependencies": [],
+      "evidence": {
+        "body_sha256": "3a470044130806d4649b25cce59b8574edd0d367f5610bc7ca96a7978a1a6fd6",
+        "present": true,
+        "stale": false,
+        "tier": 2
+      },
+      "executable_resources": [],
+      "flags": [],
+      "id": "anti-slop",
+      "kind": "skill",
+      "maturity": "core",
+      "overlap_with": [],
+      "path": "skills/core/anti-slop/SKILL.md",
+      "purpose": "Use when generic patterns, filler prose, defensive over-engineering, emoji headers or unnecessary abstractions.",
+      "recommendation": "retain",
+      "references": [],
+      "source": "local",
+      "status": "active",
+      "tags": [],
+      "tokens": {
+        "body": 601,
+        "frontmatter": 91,
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 693
+      },
+      "trigger_clauses": [
+        "generic patterns, filler prose, defensive over-engineering, emoji headers or unnecessary abstractions"
+      ],
+      "trust": "trusted-local",
+      "version": "0.1.0"
+    },
+    {
+      "broken_references": [],
+      "category": "core",
+      "compatibility": {
+        "adapter_version": "0.6.0",
+        "native_discovery_targets": [
+          "antigravity",
+          "claude-code",
+          "claude-project",
+          "codebuddy",
+          "codex",
+          "cursor",
+          "gemini-cli",
+          "hermes",
+          "joycode",
+          "kimi",
+          "openclaw",
+          "opencode",
+          "qwen",
+          "zed"
+        ]
+      },
+      "dependencies": [],
+      "evidence": {
+        "body_sha256": "ed98a5fa539bfcc877195eb3bce345f748dba73d2f44a77436fc2dfa4ed13737",
+        "present": true,
+        "stale": false,
+        "tier": 2
+      },
+      "executable_resources": [],
+      "flags": [],
+      "id": "api-design",
+      "kind": "skill",
+      "maturity": "core",
+      "overlap_with": [],
+      "path": "skills/core/api-design/SKILL.md",
+      "purpose": "Use when designing a new API endpoint or checking API consistency around URL conventions, idempotency keys or error contracts.",
+      "recommendation": "retain",
+      "references": [
+        "references/details.md"
+      ],
+      "source": "local",
+      "status": "active",
+      "tags": [],
+      "tokens": {
+        "body": 475,
+        "frontmatter": 90,
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 566
+      },
+      "trigger_clauses": [
+        "designing a new API endpoint or checking API consistency around URL conventions, idempotency keys or error contracts"
+      ],
+      "trust": "trusted-local",
+      "version": "0.1.0"
+    },
+    {
+      "broken_references": [],
+      "category": "core",
+      "compatibility": {
+        "adapter_version": "0.6.0",
+        "native_discovery_targets": [
+          "antigravity",
+          "claude-code",
+          "claude-project",
+          "codebuddy",
+          "codex",
+          "cursor",
+          "gemini-cli",
+          "hermes",
+          "joycode",
+          "kimi",
+          "openclaw",
+          "opencode",
+          "qwen",
+          "zed"
+        ]
+      },
+      "dependencies": [],
+      "evidence": {
+        "body_sha256": "e7bdcbc987fce4820b6dd562eced1f8982e3cb468a6b6fd34663706c727af992",
+        "present": true,
+        "stale": false,
+        "tier": 2
+      },
+      "executable_resources": [],
+      "flags": [],
+      "id": "automation-pick",
+      "kind": "skill",
+      "maturity": "core",
+      "overlap_with": [],
+      "path": "skills/core/automation-pick/SKILL.md",
+      "purpose": "Use when volume is low, errors are reversible or before automating.",
+      "recommendation": "retain",
+      "references": [
+        "references/details.md"
+      ],
+      "source": "local",
+      "status": "active",
+      "tags": [],
+      "tokens": {
+        "body": 609,
+        "frontmatter": 84,
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 694
+      },
+      "trigger_clauses": [
+        "volume is low, errors are reversible or before automating"
+      ],
+      "trust": "trusted-local",
+      "version": "0.1.0"
+    },
+    {
+      "broken_references": [],
+      "category": "optional",
+      "compatibility": {
+        "adapter_version": "0.6.0",
+        "native_discovery_targets": [
+          "antigravity",
+          "claude-code",
+          "claude-project",
+          "codebuddy",
+          "codex",
+          "cursor",
+          "gemini-cli",
+          "hermes",
+          "joycode",
+          "kimi",
+          "openclaw",
+          "opencode",
+          "qwen",
+          "zed"
+        ]
+      },
+      "dependencies": [],
+      "evidence": {
+        "body_sha256": "5169292a87aaaab6ef5a219d11e71d670639484328b099eeffba188191bdd33c",
+        "present": true,
+        "stale": false,
+        "tier": 2
+      },
+      "executable_resources": [
+        "scripts/autonomous_briefing.py"
+      ],
+      "flags": [
+        "executable_resources"
+      ],
+      "id": "autonomous-briefing",
+      "kind": "skill",
+      "maturity": "verified",
+      "overlap_with": [],
+      "path": "skills/optional/autonomous-briefing/SKILL.md",
+      "purpose": "Use when dated briefing, repeatable morning scan, research feeds, each morning or unavailable sections.",
+      "recommendation": "improve",
+      "references": [
+        "scripts/autonomous_briefing.py"
+      ],
+      "source": "local",
+      "status": "active",
+      "tags": [
+        "agent-foundry",
+        "briefing",
+        "orchestration",
+        "cron",
+        "daily",
+        "scaffold"
+      ],
+      "tokens": {
+        "body": 645,
+        "frontmatter": 117,
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 764
+      },
+      "trigger_clauses": [
+        "dated briefing, repeatable morning scan, research feeds, each morning or unavailable sections"
+      ],
+      "trust": "trusted-local",
+      "version": "1.0.0"
+    },
+    {
+      "broken_references": [],
+      "category": "optional",
+      "compatibility": {
+        "adapter_version": "0.6.0",
+        "native_discovery_targets": [
+          "antigravity",
+          "claude-code",
+          "claude-project",
+          "codebuddy",
+          "codex",
+          "cursor",
+          "gemini-cli",
+          "hermes",
+          "joycode",
+          "kimi",
+          "openclaw",
+          "opencode",
+          "qwen",
+          "zed"
+        ]
+      },
+      "dependencies": [],
+      "evidence": {
+        "body_sha256": "eaa4fe6822f6aeff969c18cb6c2a7e3b768c7e06ab8f41320e9a73af7353bd66",
+        "present": true,
+        "stale": false,
+        "tier": 2
+      },
+      "executable_resources": [
+        "scripts/book_to_skill.py"
+      ],
+      "flags": [
+        "executable_resources"
+      ],
+      "id": "book-to-skill",
+      "kind": "skill",
+      "maturity": "verified",
+      "overlap_with": [],
+      "path": "skills/optional/book-to-skill/SKILL.md",
+      "purpose": "Use when book PDF, long article, skill draft with reference chapters, reviewable skill draft or reference chapters.",
+      "recommendation": "improve",
+      "references": [
+        "scripts/book_to_skill.py"
+      ],
+      "source": "local",
+      "status": "active",
+      "tags": [
+        "agent-foundry",
+        "skill-authoring",
+        "book",
+        "pdf",
+        "extraction",
+        "knowledge-base"
+      ],
+      "tokens": {
+        "body": 611,
+        "frontmatter": 121,
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 733
+      },
+      "trigger_clauses": [
+        "book PDF, long article, skill draft with reference chapters, reviewable skill draft or reference chapters"
+      ],
+      "trust": "trusted-local",
+      "version": "1.0.0"
+    },
+    {
+      "broken_references": [],
+      "category": "core",
+      "compatibility": {
+        "adapter_version": "0.6.0",
+        "native_discovery_targets": [
+          "antigravity",
+          "claude-code",
+          "claude-project",
+          "codebuddy",
+          "codex",
+          "cursor",
+          "gemini-cli",
+          "hermes",
+          "joycode",
+          "kimi",
+          "openclaw",
+          "opencode",
+          "qwen",
+          "zed"
+        ]
+      },
+      "dependencies": [],
+      "evidence": {
+        "body_sha256": "8d628032e0f9c71ab724f0585eaa1e05a7bdcb21f9968b979a9197ac8bdda1c9",
+        "present": true,
+        "stale": false,
+        "tier": 2
+      },
+      "executable_resources": [],
+      "flags": [],
+      "id": "bottleneck-gating",
+      "kind": "skill",
+      "maturity": "core",
+      "overlap_with": [],
+      "path": "skills/core/bottleneck-gating/SKILL.md",
+      "purpose": "Use when planning a multi-phase project, measured bottleneck, gate condition or metric to move.",
+      "recommendation": "retain",
+      "references": [],
+      "source": "local",
+      "status": "active",
+      "tags": [],
+      "tokens": {
+        "body": 576,
+        "frontmatter": 80,
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 657
+      },
+      "trigger_clauses": [
+        "planning a multi-phase project, measured bottleneck, gate condition or metric to move"
+      ],
+      "trust": "trusted-local",
+      "version": "0.1.0"
+    },
+    {
+      "broken_references": [],
+      "category": "core",
+      "compatibility": {
+        "adapter_version": "0.6.0",
+        "native_discovery_targets": [
+          "antigravity",
+          "claude-code",
+          "claude-project",
+          "codebuddy",
+          "codex",
+          "cursor",
+          "gemini-cli",
+          "hermes",
+          "joycode",
+          "kimi",
+          "openclaw",
+          "opencode",
+          "qwen",
+          "zed"
+        ]
+      },
+      "dependencies": [],
+      "evidence": {
+        "body_sha256": "5b4a9ca70670c7738cd0a4624530248126c7309fdbfc487f7f007ed3ace13b33",
+        "present": true,
+        "stale": false,
+        "tier": 2
+      },
+      "executable_resources": [],
+      "flags": [],
+      "id": "budget-guard",
+      "kind": "skill",
+      "maturity": "core",
+      "overlap_with": [],
+      "path": "skills/core/budget-guard/SKILL.md",
+      "purpose": "Use when hard spend ceiling, hard dollar ceiling, token budget is spent or dollar limit.",
+      "recommendation": "retain",
+      "references": [
+        "references/fields.md"
+      ],
+      "source": "local",
+      "status": "active",
+      "tags": [],
+      "tokens": {
+        "body": 870,
+        "frontmatter": 85,
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 957
+      },
+      "trigger_clauses": [
+        "hard spend ceiling, hard dollar ceiling, token budget is spent or dollar limit"
+      ],
+      "trust": "trusted-local",
+      "version": "0.1.0"
+    },
+    {
+      "broken_references": [],
+      "category": "core",
+      "compatibility": {
+        "adapter_version": "0.6.0",
+        "native_discovery_targets": [
+          "antigravity",
+          "claude-code",
+          "claude-project",
+          "codebuddy",
+          "codex",
+          "cursor",
+          "gemini-cli",
+          "hermes",
+          "joycode",
+          "kimi",
+          "openclaw",
+          "opencode",
+          "qwen",
+          "zed"
+        ]
+      },
+      "dependencies": [],
+      "evidence": {
+        "body_sha256": "dcfab5a8273c2983e0f71b2ef64fbc8033002cbd0bafd417105e83117deecd8d",
+        "present": true,
+        "stale": false,
+        "tier": 2
+      },
+      "executable_resources": [],
+      "flags": [],
+      "id": "cache-identity",
+      "kind": "skill",
+      "maturity": "core",
+      "overlap_with": [],
+      "path": "skills/core/cache-identity/SKILL.md",
+      "purpose": "Use when versioned key, versioned cache key, bounded store, atomic publish or model version.",
+      "recommendation": "retain",
+      "references": [
+        "references/key.md"
+      ],
+      "source": "local",
+      "status": "active",
+      "tags": [],
+      "tokens": {
+        "body": 564,
+        "frontmatter": 82,
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 647
+      },
+      "trigger_clauses": [
+        "versioned key, versioned cache key, bounded store, atomic publish or model version"
+      ],
+      "trust": "trusted-local",
+      "version": "0.1.0"
+    },
+    {
+      "broken_references": [],
+      "category": "optional",
+      "compatibility": {
+        "adapter_version": "0.6.0",
+        "native_discovery_targets": [
+          "antigravity",
+          "claude-code",
+          "claude-project",
+          "codebuddy",
+          "codex",
+          "cursor",
+          "gemini-cli",
+          "hermes",
+          "joycode",
+          "kimi",
+          "openclaw",
+          "opencode",
+          "qwen",
+          "zed"
+        ]
+      },
+      "dependencies": [],
+      "evidence": {
+        "body_sha256": "93a9aabeca8a99f878f61a61dbb057b07991d3802228eaba9839469a7daf9d56",
+        "present": true,
+        "stale": false,
+        "tier": 2
+      },
+      "executable_resources": [],
+      "flags": [],
+      "id": "chrome-devtools-mcp-bridge",
+      "kind": "skill",
+      "maturity": "verified",
+      "overlap_with": [],
+      "path": "skills/optional/chrome-devtools-mcp-bridge/SKILL.md",
+      "purpose": "Use when web page must be inspected, DevTools Protocol, network trace, console errors or performance audit.",
+      "recommendation": "retain",
+      "references": [],
+      "source": "external",
+      "status": "active",
+      "tags": [],
+      "tokens": {
+        "body": 699,
+        "frontmatter": 124,
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 824
+      },
+      "trigger_clauses": [
+        "web page must be inspected, DevTools Protocol, network trace, console errors or performance audit"
+      ],
+      "trust": "external",
+      "version": "0.2.0"
+    },
+    {
+      "broken_references": [],
+      "category": "core",
+      "compatibility": {
+        "adapter_version": "0.6.0",
+        "native_discovery_targets": [
+          "antigravity",
+          "claude-code",
+          "claude-project",
+          "codebuddy",
+          "codex",
+          "cursor",
+          "gemini-cli",
+          "hermes",
+          "joycode",
+          "kimi",
+          "openclaw",
+          "opencode",
+          "qwen",
+          "zed"
+        ]
+      },
+      "dependencies": [],
+      "evidence": {
+        "body_sha256": "c076b1ae5d7a18b6b0eb3d8905c68f3b1009beea5046a3b6733204ccc746c7e3",
+        "present": true,
+        "stale": false,
+        "tier": 2
+      },
+      "executable_resources": [],
+      "flags": [],
+      "id": "constraint-then-solve",
+      "kind": "skill",
+      "maturity": "core",
+      "overlap_with": [],
+      "path": "skills/core/constraint-then-solve/SKILL.md",
+      "purpose": "Use when a non-trivial reasoning task, restating the problem, listing the unknowns or cataloging every constraint.",
+      "recommendation": "retain",
+      "references": [],
+      "source": "local",
+      "status": "active",
+      "tags": [],
+      "tokens": {
+        "body": 534,
+        "frontmatter": 89,
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 624
+      },
+      "trigger_clauses": [
+        "a non-trivial reasoning task, restating the problem, listing the unknowns or cataloging every constraint"
+      ],
+      "trust": "trusted-local",
+      "version": "0.2.0"
+    },
+    {
+      "broken_references": [],
+      "category": "core",
+      "compatibility": {
+        "adapter_version": "0.6.0",
+        "native_discovery_targets": [
+          "antigravity",
+          "claude-code",
+          "claude-project",
+          "codebuddy",
+          "codex",
+          "cursor",
+          "gemini-cli",
+          "hermes",
+          "joycode",
+          "kimi",
+          "openclaw",
+          "opencode",
+          "qwen",
+          "zed"
+        ]
+      },
+      "dependencies": [],
+      "evidence": {
+        "body_sha256": "0624f796c16ee5fa326ae55bae77b8f42bac99e0aa1139e0160105f28b65d949",
+        "present": true,
+        "stale": false,
+        "tier": 2
+      },
+      "executable_resources": [],
+      "flags": [],
+      "id": "context-optimization",
+      "kind": "skill",
+      "maturity": "core",
+      "overlap_with": [],
+      "path": "skills/core/context-optimization/SKILL.md",
+      "purpose": "Use when keeping tool outputs small, sandboxing large files, avoiding re-reading or using bounded context references.",
+      "recommendation": "retain",
+      "references": [],
+      "source": "local",
+      "status": "active",
+      "tags": [],
+      "tokens": {
+        "body": 766,
+        "frontmatter": 89,
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 857
+      },
+      "trigger_clauses": [
+        "keeping tool outputs small, sandboxing large files, avoiding re-reading or using bounded context references"
+      ],
+      "trust": "trusted-local",
+      "version": "0.1.0"
+    },
+    {
+      "broken_references": [],
+      "category": "core",
+      "compatibility": {
+        "adapter_version": "0.6.0",
+        "native_discovery_targets": [
+          "antigravity",
+          "claude-code",
+          "claude-project",
+          "codebuddy",
+          "codex",
+          "cursor",
+          "gemini-cli",
+          "hermes",
+          "joycode",
+          "kimi",
+          "openclaw",
+          "opencode",
+          "qwen",
+          "zed"
+        ]
+      },
+      "dependencies": [],
+      "evidence": {
+        "body_sha256": "39ea2c03761797b2d365d42948bff74d4a4cade7081213a2e0468fb1cc07d63f",
+        "present": true,
+        "stale": false,
+        "tier": 2
+      },
+      "executable_resources": [],
+      "flags": [],
+      "id": "cron-troubleshoot",
+      "kind": "skill",
+      "maturity": "core",
+      "overlap_with": [],
+      "path": "skills/core/cron-troubleshoot/SKILL.md",
+      "purpose": "Use when cron job drift, scheduled job is missing, runs twice, timezone changes or cron schedule issues.",
+      "recommendation": "retain",
+      "references": [
+        "references/details.md"
+      ],
+      "source": "local",
+      "status": "active",
+      "tags": [],
+      "tokens": {
+        "body": 513,
+        "frontmatter": 80,
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 595
+      },
+      "trigger_clauses": [
+        "cron job drift, scheduled job is missing, runs twice, timezone changes or cron schedule issues"
+      ],
+      "trust": "trusted-local",
+      "version": "0.1.0"
+    },
+    {
+      "broken_references": [],
+      "category": "optional",
+      "compatibility": {
+        "adapter_version": "0.6.0",
+        "native_discovery_targets": [
+          "antigravity",
+          "claude-code",
+          "claude-project",
+          "codebuddy",
+          "codex",
+          "cursor",
+          "gemini-cli",
+          "hermes",
+          "joycode",
+          "kimi",
+          "openclaw",
+          "opencode",
+          "qwen",
+          "zed"
+        ]
+      },
+      "dependencies": [],
+      "evidence": {
+        "body_sha256": "0523af139f7c382fd971947d5642107b4568002a8762c018f48955a0aa8c3cd2",
+        "present": true,
+        "stale": false,
+        "tier": 2
+      },
+      "executable_resources": [],
+      "flags": [],
+      "id": "design-language",
+      "kind": "skill",
+      "maturity": "verified",
+      "overlap_with": [],
+      "path": "skills/optional/design-language/SKILL.md",
+      "purpose": "Use when generating UI, Apple-grade polish, restraint, intentional motion or negative space.",
+      "recommendation": "retain",
+      "references": [],
+      "source": "local",
+      "status": "active",
+      "tags": [],
+      "tokens": {
+        "body": 700,
+        "frontmatter": 86,
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 787
+      },
+      "trigger_clauses": [
+        "generating UI, Apple-grade polish, restraint, intentional motion or negative space"
+      ],
+      "trust": "trusted-local",
+      "version": "0.1.0"
+    },
+    {
+      "broken_references": [],
+      "category": "core",
+      "compatibility": {
+        "adapter_version": "0.6.0",
+        "native_discovery_targets": [
+          "antigravity",
+          "claude-code",
+          "claude-project",
+          "codebuddy",
+          "codex",
+          "cursor",
+          "gemini-cli",
+          "hermes",
+          "joycode",
+          "kimi",
+          "openclaw",
+          "opencode",
+          "qwen",
+          "zed"
+        ]
+      },
+      "dependencies": [],
+      "evidence": {
+        "body_sha256": "4efb343d319b6bdfd47bb81c4fbd0968f7a0559b7afbf9e87fa6247996547b76",
+        "present": true,
+        "stale": false,
+        "tier": 2
+      },
+      "executable_resources": [],
+      "flags": [],
+      "id": "e2e-test-strategy",
+      "kind": "skill",
+      "maturity": "core",
+      "overlap_with": [],
+      "path": "skills/core/e2e-test-strategy/SKILL.md",
+      "purpose": "Use when designing test coverage for a web app, checkout flows, end-to-end tests, seed data or avoiding flakes.",
+      "recommendation": "retain",
+      "references": [
+        "references/details.md"
+      ],
+      "source": "local",
+      "status": "active",
+      "tags": [],
+      "tokens": {
+        "body": 849,
+        "frontmatter": 86,
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 936
+      },
+      "trigger_clauses": [
+        "designing test coverage for a web app, checkout flows, end-to-end tests, seed data or avoiding flakes"
+      ],
+      "trust": "trusted-local",
+      "version": "0.1.0"
+    },
+    {
+      "broken_references": [],
+      "category": "core",
+      "compatibility": {
+        "adapter_version": "0.6.0",
+        "native_discovery_targets": [
+          "antigravity",
+          "claude-code",
+          "claude-project",
+          "codebuddy",
+          "codex",
+          "cursor",
+          "gemini-cli",
+          "hermes",
+          "joycode",
+          "kimi",
+          "openclaw",
+          "opencode",
+          "qwen",
+          "zed"
+        ]
+      },
+      "dependencies": [],
+      "evidence": {
+        "body_sha256": "47e2c5d526956a82200a519cfe21032fd3109a9c5b6873ab96754c9811e6da91",
+        "present": true,
+        "stale": false,
+        "tier": 2
+      },
+      "executable_resources": [],
+      "flags": [],
+      "id": "engram-routing",
+      "kind": "skill",
+      "maturity": "core",
+      "overlap_with": [],
+      "path": "skills/core/engram-routing/SKILL.md",
+      "purpose": "Use when prompt pattern recurs, same prompt repeats, prompt repeats every hour, routing instinct or hash-keyed routing instinct.",
+      "recommendation": "retain",
+      "references": [],
+      "source": "local",
+      "status": "active",
+      "tags": [],
+      "tokens": {
+        "body": 731,
+        "frontmatter": 88,
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 820
+      },
+      "trigger_clauses": [
+        "prompt pattern recurs, same prompt repeats, prompt repeats every hour, routing instinct or hash-keyed routing instinct"
+      ],
+      "trust": "trusted-local",
+      "version": "0.2.0"
+    },
+    {
+      "broken_references": [],
+      "category": "core",
+      "compatibility": {
+        "adapter_version": "0.6.0",
+        "native_discovery_targets": [
+          "antigravity",
+          "claude-code",
+          "claude-project",
+          "codebuddy",
+          "codex",
+          "cursor",
+          "gemini-cli",
+          "hermes",
+          "joycode",
+          "kimi",
+          "openclaw",
+          "opencode",
+          "qwen",
+          "zed"
+        ]
+      },
+      "dependencies": [],
+      "evidence": {
+        "body_sha256": "8a1b27fa3728e08bf4a0af555b9c1626edcd55e64c807b6e5bc944f2741d15a7",
+        "present": true,
+        "stale": false,
+        "tier": 2
+      },
+      "executable_resources": [],
+      "flags": [],
+      "id": "execution-observability",
+      "kind": "skill",
+      "maturity": "core",
+      "overlap_with": [],
+      "path": "skills/core/execution-observability/SKILL.md",
+      "purpose": "Use when execution log, audit trail per run, log what ran, whether it succeeded or success flag.",
+      "recommendation": "retain",
+      "references": [
+        "references/fields.md"
+      ],
+      "source": "local",
+      "status": "active",
+      "tags": [],
+      "tokens": {
+        "body": 966,
+        "frontmatter": 93,
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 1060
+      },
+      "trigger_clauses": [
+        "execution log, audit trail per run, log what ran, whether it succeeded or success flag"
+      ],
+      "trust": "trusted-local",
+      "version": "0.1.0"
+    },
+    {
+      "broken_references": [],
+      "category": "core",
+      "compatibility": {
+        "adapter_version": "0.6.0",
+        "native_discovery_targets": [
+          "antigravity",
+          "claude-code",
+          "claude-project",
+          "codebuddy",
+          "codex",
+          "cursor",
+          "gemini-cli",
+          "hermes",
+          "joycode",
+          "kimi",
+          "openclaw",
+          "opencode",
+          "qwen",
+          "zed"
+        ]
+      },
+      "dependencies": [],
+      "evidence": {
+        "body_sha256": "1a07db59756c8968ec71a5f9451b2b525fe20c515ca98030465dc6c3099977fe",
+        "present": true,
+        "stale": false,
+        "tier": 2
+      },
+      "executable_resources": [],
+      "flags": [],
+      "id": "fallback-model-routing",
+      "kind": "skill",
+      "maturity": "core",
+      "overlap_with": [],
+      "path": "skills/core/fallback-model-routing/SKILL.md",
+      "purpose": "Use when model call can fail, work must continue, bounded budget, fall back in order or which model answered.",
+      "recommendation": "retain",
+      "references": [
+        "references/capabilities.md"
+      ],
+      "source": "local",
+      "status": "active",
+      "tags": [],
+      "tokens": {
+        "body": 887,
+        "frontmatter": 83,
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 971
+      },
+      "trigger_clauses": [
+        "model call can fail, work must continue, bounded budget, fall back in order or which model answered"
+      ],
+      "trust": "trusted-local",
+      "version": "0.1.0"
+    },
+    {
+      "broken_references": [],
+      "category": "core",
+      "compatibility": {
+        "adapter_version": "0.6.0",
+        "native_discovery_targets": [
+          "antigravity",
+          "claude-code",
+          "claude-project",
+          "codebuddy",
+          "codex",
+          "cursor",
+          "gemini-cli",
+          "hermes",
+          "joycode",
+          "kimi",
+          "openclaw",
+          "opencode",
+          "qwen",
+          "zed"
+        ]
+      },
+      "dependencies": [],
+      "evidence": {
+        "body_sha256": "d14e231ebc5c622aeb2a7bc693b320540423223473b4bb05a2c298ced1247ed6",
+        "present": true,
+        "stale": false,
+        "tier": 2
+      },
+      "executable_resources": [],
+      "flags": [],
+      "id": "feedback-loop",
+      "kind": "skill",
+      "maturity": "core",
+      "overlap_with": [],
+      "path": "skills/core/feedback-loop/SKILL.md",
+      "purpose": "Use when shipping a feature, launched the pricing page, measure weekly, weekly review or feedback loop setup.",
+      "recommendation": "retain",
+      "references": [
+        "references/details.md"
+      ],
+      "source": "local",
+      "status": "active",
+      "tags": [],
+      "tokens": {
+        "body": 615,
+        "frontmatter": 83,
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 700
+      },
+      "trigger_clauses": [
+        "shipping a feature, launched the pricing page, measure weekly, weekly review or feedback loop setup"
+      ],
+      "trust": "trusted-local",
+      "version": "0.1.0"
+    },
+    {
+      "broken_references": [],
+      "category": "optional",
+      "compatibility": {
+        "adapter_version": "0.6.0",
+        "native_discovery_targets": [
+          "antigravity",
+          "claude-code",
+          "claude-project",
+          "codebuddy",
+          "codex",
+          "cursor",
+          "gemini-cli",
+          "hermes",
+          "joycode",
+          "kimi",
+          "openclaw",
+          "opencode",
+          "qwen",
+          "zed"
+        ]
+      },
+      "dependencies": [],
+      "evidence": {
+        "body_sha256": "abf2062084442ad432029e2f591e1ca9bdf43e9e2dafd61ae06a84f23f246698",
+        "present": true,
+        "stale": false,
+        "tier": 2
+      },
+      "executable_resources": [],
+      "flags": [],
+      "id": "funnel-pr-guard",
+      "kind": "skill",
+      "maturity": "verified",
+      "overlap_with": [],
+      "path": "skills/optional/funnel-pr-guard/SKILL.md",
+      "purpose": "Use when reviewing a change, conversion-critical paths, funnel step, which funnel step or pricing pages.",
+      "recommendation": "retain",
+      "references": [
+        "references/details.md"
+      ],
+      "source": "local",
+      "status": "active",
+      "tags": [],
+      "tokens": {
+        "body": 612,
+        "frontmatter": 81,
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 694
+      },
+      "trigger_clauses": [
+        "reviewing a change, conversion-critical paths, funnel step, which funnel step or pricing pages"
+      ],
+      "trust": "trusted-local",
+      "version": "0.1.0"
+    },
+    {
+      "broken_references": [],
+      "category": "core",
+      "compatibility": {
+        "adapter_version": "0.6.0",
+        "native_discovery_targets": [
+          "antigravity",
+          "claude-code",
+          "claude-project",
+          "codebuddy",
+          "codex",
+          "cursor",
+          "gemini-cli",
+          "hermes",
+          "joycode",
+          "kimi",
+          "openclaw",
+          "opencode",
+          "qwen",
+          "zed"
+        ]
+      },
+      "dependencies": [],
+      "evidence": {
+        "body_sha256": "75d27da69ef0731d3842fd84dd526c68cb37abd77be78de7fdfad0243fd295ad",
+        "present": true,
+        "stale": false,
+        "tier": 2
+      },
+      "executable_resources": [],
+      "flags": [],
+      "id": "judge-integrity",
+      "kind": "skill",
+      "maturity": "core",
+      "overlap_with": [],
+      "path": "skills/core/judge-integrity/SKILL.md",
+      "purpose": "Use when model judges model output, separate judge failure from a low score, scoring separate from generation, deterministic checks or LLM judge scores are nois",
+      "recommendation": "retain",
+      "references": [
+        "references/status.md"
+      ],
+      "source": "local",
+      "status": "active",
+      "tags": [],
+      "tokens": {
+        "body": 595,
+        "frontmatter": 97,
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 693
+      },
+      "trigger_clauses": [
+        "model judges model output, separate judge failure from a low score, scoring separate from generation, deterministic checks or LLM judge scores are noisy"
+      ],
+      "trust": "trusted-local",
+      "version": "0.1.0"
+    },
+    {
+      "broken_references": [],
+      "category": "core",
+      "compatibility": {
+        "adapter_version": "0.6.0",
+        "native_discovery_targets": [
+          "antigravity",
+          "claude-code",
+          "claude-project",
+          "codebuddy",
+          "codex",
+          "cursor",
+          "gemini-cli",
+          "hermes",
+          "joycode",
+          "kimi",
+          "openclaw",
+          "opencode",
+          "qwen",
+          "zed"
+        ]
+      },
+      "dependencies": [],
+      "evidence": {
+        "body_sha256": "62fed06b80e012287e60236eed423e17b899145ce123428b410f38e3e568b594",
+        "present": true,
+        "stale": false,
+        "tier": 2
+      },
+      "executable_resources": [],
+      "flags": [],
+      "id": "knowledge-extract",
+      "kind": "skill",
+      "maturity": "core",
+      "overlap_with": [],
+      "path": "skills/core/knowledge-extract/SKILL.md",
+      "purpose": "Use when the same correction, workflow has appeared at least three times, a repeated correction, skill draft or repeated workflow.",
+      "recommendation": "retain",
+      "references": [
+        "references/details.md"
+      ],
+      "source": "local",
+      "status": "active",
+      "tags": [],
+      "tokens": {
+        "body": 699,
+        "frontmatter": 87,
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 788
+      },
+      "trigger_clauses": [
+        "the same correction, workflow has appeared at least three times, a repeated correction, skill draft or repeated workflow"
+      ],
+      "trust": "trusted-local",
+      "version": "0.2.0"
+    },
+    {
+      "broken_references": [],
+      "category": "core",
+      "compatibility": {
+        "adapter_version": "0.6.0",
+        "native_discovery_targets": [
+          "antigravity",
+          "claude-code",
+          "claude-project",
+          "codebuddy",
+          "codex",
+          "cursor",
+          "gemini-cli",
+          "hermes",
+          "joycode",
+          "kimi",
+          "openclaw",
+          "opencode",
+          "qwen",
+          "zed"
+        ]
+      },
+      "dependencies": [],
+      "evidence": {
+        "body_sha256": "3fa947efb0c69c23476911f93ddf1544f343cf4799281b6c67786f1a6ed955e0",
+        "present": true,
+        "stale": false,
+        "tier": 2
+      },
+      "executable_resources": [],
+      "flags": [],
+      "id": "landscape-first",
+      "kind": "skill",
+      "maturity": "core",
+      "overlap_with": [],
+      "path": "skills/core/landscape-first/SKILL.md",
+      "purpose": "Use when before building anything, starting a feature, five competitors, competitor weaknesses or UX patterns.",
+      "recommendation": "retain",
+      "references": [],
+      "source": "local",
+      "status": "active",
+      "tags": [],
+      "tokens": {
+        "body": 691,
+        "frontmatter": 86,
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 778
+      },
+      "trigger_clauses": [
+        "before building anything, starting a feature, five competitors, competitor weaknesses or UX patterns"
+      ],
+      "trust": "trusted-local",
+      "version": "0.1.0"
+    },
+    {
+      "broken_references": [],
+      "category": "core",
+      "compatibility": {
+        "adapter_version": "0.6.0",
+        "native_discovery_targets": [
+          "antigravity",
+          "claude-code",
+          "claude-project",
+          "codebuddy",
+          "codex",
+          "cursor",
+          "gemini-cli",
+          "hermes",
+          "joycode",
+          "kimi",
+          "openclaw",
+          "opencode",
+          "qwen",
+          "zed"
+        ]
+      },
+      "dependencies": [],
+      "evidence": {
+        "body_sha256": "625f7384e103e773d9ada77fbb8b9e4b67bfd7a3e1c1c50d0138afeea6823c90",
+        "present": true,
+        "stale": false,
+        "tier": 2
+      },
+      "executable_resources": [],
+      "flags": [],
+      "id": "measure-first",
+      "kind": "skill",
+      "maturity": "core",
+      "overlap_with": [],
+      "path": "skills/core/measure-first/SKILL.md",
+      "purpose": "Use when before planning any, live data, live logs and metrics, actual bottleneck or routing latency.",
+      "recommendation": "retain",
+      "references": [
+        "references/benchmark.md"
+      ],
+      "source": "local",
+      "status": "active",
+      "tags": [],
+      "tokens": {
+        "body": 809,
+        "frontmatter": 83,
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 894
+      },
+      "trigger_clauses": [
+        "before planning any, live data, live logs and metrics, actual bottleneck or routing latency"
+      ],
+      "trust": "trusted-local",
+      "version": "0.1.0"
+    },
+    {
+      "broken_references": [],
+      "category": "optional",
+      "compatibility": {
+        "adapter_version": "0.6.0",
+        "native_discovery_targets": [
+          "antigravity",
+          "claude-code",
+          "claude-project",
+          "codebuddy",
+          "codex",
+          "cursor",
+          "gemini-cli",
+          "hermes",
+          "joycode",
+          "kimi",
+          "openclaw",
+          "opencode",
+          "qwen",
+          "zed"
+        ]
+      },
+      "dependencies": [],
+      "evidence": {
+        "body_sha256": "c34d6244d3cca73ff1a8ebfe7396fe88573055409d9689ee677de95a26e64cad",
+        "present": true,
+        "stale": false,
+        "tier": 2
+      },
+      "executable_resources": [],
+      "flags": [],
+      "id": "persistent-memory",
+      "kind": "skill",
+      "maturity": "verified",
+      "overlap_with": [],
+      "path": "skills/optional/persistent-memory/SKILL.md",
+      "purpose": "Use when cross-session memory, long-lived memory backend, memory backend, retention and redaction or injection limits.",
+      "recommendation": "retain",
+      "references": [],
+      "source": "local",
+      "status": "active",
+      "tags": [],
+      "tokens": {
+        "body": 623,
+        "frontmatter": 120,
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 744
+      },
+      "trigger_clauses": [
+        "cross-session memory, long-lived memory backend, memory backend, retention and redaction or injection limits"
+      ],
+      "trust": "trusted-local",
+      "version": "0.2.0"
+    },
+    {
+      "broken_references": [],
+      "category": "core",
+      "compatibility": {
+        "adapter_version": "0.6.0",
+        "native_discovery_targets": [
+          "antigravity",
+          "claude-code",
+          "claude-project",
+          "codebuddy",
+          "codex",
+          "cursor",
+          "gemini-cli",
+          "hermes",
+          "joycode",
+          "kimi",
+          "openclaw",
+          "opencode",
+          "qwen",
+          "zed"
+        ]
+      },
+      "dependencies": [],
+      "evidence": {
+        "body_sha256": "6a8792f697a6d2f417d5862b95b61b4ce5a6c891911709af0e5420d3bbfceaa0",
+        "present": true,
+        "stale": false,
+        "tier": 2
+      },
+      "executable_resources": [],
+      "flags": [],
+      "id": "plan-before-code",
+      "kind": "skill",
+      "maturity": "core",
+      "overlap_with": [],
+      "path": "skills/core/plan-before-code/SKILL.md",
+      "purpose": "Use when any feature, component, behavior change, more than one reasonable approach or no implementation without agreed spec.",
+      "recommendation": "retain",
+      "references": [],
+      "source": "local",
+      "status": "active",
+      "tags": [],
+      "tokens": {
+        "body": 708,
+        "frontmatter": 86,
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 796
+      },
+      "trigger_clauses": [
+        "any feature, component, behavior change, more than one reasonable approach or no implementation without agreed spec"
+      ],
+      "trust": "trusted-local",
+      "version": "0.2.0"
+    },
+    {
+      "broken_references": [],
+      "category": "core",
+      "compatibility": {
+        "adapter_version": "0.6.0",
+        "native_discovery_targets": [
+          "antigravity",
+          "claude-code",
+          "claude-project",
+          "codebuddy",
+          "codex",
+          "cursor",
+          "gemini-cli",
+          "hermes",
+          "joycode",
+          "kimi",
+          "openclaw",
+          "opencode",
+          "qwen",
+          "zed"
+        ]
+      },
+      "dependencies": [],
+      "evidence": {
+        "body_sha256": "463720aa93dcdb49d703b75d6c9921fea205b5619240b85eea84e4c42eb9aa9d",
+        "present": true,
+        "stale": false,
+        "tier": 2
+      },
+      "executable_resources": [],
+      "flags": [],
+      "id": "plan-then-act",
+      "kind": "skill",
+      "maturity": "core",
+      "overlap_with": [],
+      "path": "skills/core/plan-then-act/SKILL.md",
+      "purpose": "Use when task has multiple steps, the order matters, a one-sentence plan, before the first tool call or bounded step-by-step action.",
+      "recommendation": "retain",
+      "references": [],
+      "source": "local",
+      "status": "active",
+      "tags": [],
+      "tokens": {
+        "body": 598,
+        "frontmatter": 78,
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 677
+      },
+      "trigger_clauses": [
+        "task has multiple steps, the order matters, a one-sentence plan, before the first tool call or bounded step-by-step action"
+      ],
+      "trust": "trusted-local",
+      "version": "0.2.0"
+    },
+    {
+      "broken_references": [],
+      "category": "core",
+      "compatibility": {
+        "adapter_version": "0.6.0",
+        "native_discovery_targets": [
+          "antigravity",
+          "claude-code",
+          "claude-project",
+          "codebuddy",
+          "codex",
+          "cursor",
+          "gemini-cli",
+          "hermes",
+          "joycode",
+          "kimi",
+          "openclaw",
+          "opencode",
+          "qwen",
+          "zed"
+        ]
+      },
+      "dependencies": [],
+      "evidence": {
+        "body_sha256": "2c12c87b9323e1e5c999317ca7cac0cecb67cfe813d803e08bc0f25be0a4039d",
+        "present": true,
+        "stale": false,
+        "tier": 2
+      },
+      "executable_resources": [],
+      "flags": [],
+      "id": "prompt-discipline",
+      "kind": "skill",
+      "maturity": "core",
+      "overlap_with": [],
+      "path": "skills/core/prompt-discipline/SKILL.md",
+      "purpose": "Use when four coding rules, think before acting, minimum viable change, surgical edit or stay on the stated goal.",
+      "recommendation": "retain",
+      "references": [],
+      "source": "local",
+      "status": "active",
+      "tags": [],
+      "tokens": {
+        "body": 658,
+        "frontmatter": 85,
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 744
+      },
+      "trigger_clauses": [
+        "four coding rules, think before acting, minimum viable change, surgical edit or stay on the stated goal"
+      ],
+      "trust": "trusted-local",
+      "version": "0.1.0"
+    },
+    {
+      "broken_references": [],
+      "category": "core",
+      "compatibility": {
+        "adapter_version": "0.6.0",
+        "native_discovery_targets": [
+          "antigravity",
+          "claude-code",
+          "claude-project",
+          "codebuddy",
+          "codex",
+          "cursor",
+          "gemini-cli",
+          "hermes",
+          "joycode",
+          "kimi",
+          "openclaw",
+          "opencode",
+          "qwen",
+          "zed"
+        ]
+      },
+      "dependencies": [],
+      "evidence": {
+        "body_sha256": "a11caffb8cc34b737583f95a1631e4e88a48c3731b3214c3bf2448994d048df7",
+        "present": true,
+        "stale": false,
+        "tier": 2
+      },
+      "executable_resources": [],
+      "flags": [],
+      "id": "pushback-when-wrong",
+      "kind": "skill",
+      "maturity": "core",
+      "overlap_with": [],
+      "path": "skills/core/pushback-when-wrong/SKILL.md",
+      "purpose": "Use when assertion that smells off, push back with evidence, evidence says otherwise, what the plan misses or brief contradicts.",
+      "recommendation": "retain",
+      "references": [],
+      "source": "local",
+      "status": "active",
+      "tags": [],
+      "tokens": {
+        "body": 629,
+        "frontmatter": 90,
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 720
+      },
+      "trigger_clauses": [
+        "assertion that smells off, push back with evidence, evidence says otherwise, what the plan misses or brief contradicts"
+      ],
+      "trust": "trusted-local",
+      "version": "0.1.0"
+    },
+    {
+      "broken_references": [],
+      "category": "core",
+      "compatibility": {
+        "adapter_version": "0.6.0",
+        "native_discovery_targets": [
+          "antigravity",
+          "claude-code",
+          "claude-project",
+          "codebuddy",
+          "codex",
+          "cursor",
+          "gemini-cli",
+          "hermes",
+          "joycode",
+          "kimi",
+          "openclaw",
+          "opencode",
+          "qwen",
+          "zed"
+        ]
+      },
+      "dependencies": [],
+      "evidence": {
+        "body_sha256": "3de488ae70652fa5e0b51bcd277bcbb356924b1db15e2ea9393862ac8135a99e",
+        "present": true,
+        "stale": false,
+        "tier": 2
+      },
+      "executable_resources": [],
+      "flags": [],
+      "id": "quality-protocol",
+      "kind": "skill",
+      "maturity": "core",
+      "overlap_with": [],
+      "path": "skills/core/quality-protocol/SKILL.md",
+      "purpose": "Use when the routing protocol, constraint restatement, verified increments, non-trivial task or completion discipline.",
+      "recommendation": "retain",
+      "references": [
+        "references/details.md"
+      ],
+      "source": "local",
+      "status": "active",
+      "tags": [],
+      "tokens": {
+        "body": 811,
+        "frontmatter": 115,
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 927
+      },
+      "trigger_clauses": [
+        "the routing protocol, constraint restatement, verified increments, non-trivial task or completion discipline"
+      ],
+      "trust": "trusted-local",
+      "version": "0.3.0"
+    },
+    {
+      "broken_references": [],
+      "category": "core",
+      "compatibility": {
+        "adapter_version": "0.6.0",
+        "native_discovery_targets": [
+          "antigravity",
+          "claude-code",
+          "claude-project",
+          "codebuddy",
+          "codex",
+          "cursor",
+          "gemini-cli",
+          "hermes",
+          "joycode",
+          "kimi",
+          "openclaw",
+          "opencode",
+          "qwen",
+          "zed"
+        ]
+      },
+      "dependencies": [],
+      "evidence": {
+        "body_sha256": "feb5b272748608e76ce1c5b6664896cb04645191f6298adea48c795ac9e3ee73",
+        "present": true,
+        "stale": false,
+        "tier": 2
+      },
+      "executable_resources": [],
+      "flags": [],
+      "id": "re-verify-findings",
+      "kind": "skill",
+      "maturity": "core",
+      "overlap_with": [
+        "verify-first"
+      ],
+      "path": "skills/core/re-verify-findings/SKILL.md",
+      "purpose": "Use when before executing any, audit finding, reported bug, live repo or live sources.",
+      "recommendation": "merge",
+      "references": [],
+      "source": "local",
+      "status": "active",
+      "tags": [],
+      "tokens": {
+        "body": 582,
+        "frontmatter": 78,
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 661
+      },
+      "trigger_clauses": [
+        "before executing any, audit finding, reported bug, live repo or live sources"
+      ],
+      "trust": "trusted-local",
+      "version": "0.1.0"
+    },
+    {
+      "broken_references": [],
+      "category": "core",
+      "compatibility": {
+        "adapter_version": "0.6.0",
+        "native_discovery_targets": [
+          "antigravity",
+          "claude-code",
+          "claude-project",
+          "codebuddy",
+          "codex",
+          "cursor",
+          "gemini-cli",
+          "hermes",
+          "joycode",
+          "kimi",
+          "openclaw",
+          "opencode",
+          "qwen",
+          "zed"
+        ]
+      },
+      "dependencies": [],
+      "evidence": {
+        "body_sha256": "03e655a6aedfb1c6fca511558ac140e960be292e702691835491c695b165bd45",
+        "present": true,
+        "stale": false,
+        "tier": 2
+      },
+      "executable_resources": [],
+      "flags": [],
+      "id": "read-before-build",
+      "kind": "skill",
+      "maturity": "core",
+      "overlap_with": [],
+      "path": "skills/core/read-before-build/SKILL.md",
+      "purpose": "Use when design doc, plan design document or actual source files are claims to check before writing any code.",
+      "recommendation": "retain",
+      "references": [],
+      "source": "local",
+      "status": "active",
+      "tags": [],
+      "tokens": {
+        "body": 574,
+        "frontmatter": 117,
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 693
+      },
+      "trigger_clauses": [
+        "design doc, plan design document or actual source files are claims to check before writing any code"
+      ],
+      "trust": "trusted-local",
+      "version": "0.2.0"
+    },
+    {
+      "broken_references": [],
+      "category": "core",
+      "compatibility": {
+        "adapter_version": "0.6.0",
+        "native_discovery_targets": [
+          "antigravity",
+          "claude-code",
+          "claude-project",
+          "codebuddy",
+          "codex",
+          "cursor",
+          "gemini-cli",
+          "hermes",
+          "joycode",
+          "kimi",
+          "openclaw",
+          "opencode",
+          "qwen",
+          "zed"
+        ]
+      },
+      "dependencies": [],
+      "evidence": {
+        "body_sha256": "03642bb7a55b218fa3e0a34ffd6c2b21c8f814ccdc73233a72786c675ce64e9e",
+        "present": true,
+        "stale": false,
+        "tier": 2
+      },
+      "executable_resources": [],
+      "flags": [],
+      "id": "session-closeout",
+      "kind": "skill",
+      "maturity": "core",
+      "overlap_with": [],
+      "path": "skills/core/session-closeout/SKILL.md",
+      "purpose": "Use when ending session, changed files, changelog updates, documentation updates or loose ends and a handoff note.",
+      "recommendation": "retain",
+      "references": [],
+      "source": "local",
+      "status": "active",
+      "tags": [],
+      "tokens": {
+        "body": 712,
+        "frontmatter": 80,
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 793
+      },
+      "trigger_clauses": [
+        "ending session, changed files, changelog updates, documentation updates or loose ends and a handoff note"
+      ],
+      "trust": "trusted-local",
+      "version": "0.1.0"
+    },
+    {
+      "broken_references": [],
+      "category": "core",
+      "compatibility": {
+        "adapter_version": "0.6.0",
+        "native_discovery_targets": [
+          "antigravity",
+          "claude-code",
+          "claude-project",
+          "codebuddy",
+          "codex",
+          "cursor",
+          "gemini-cli",
+          "hermes",
+          "joycode",
+          "kimi",
+          "openclaw",
+          "opencode",
+          "qwen",
+          "zed"
+        ]
+      },
+      "dependencies": [],
+      "evidence": {
+        "body_sha256": "4b89418af0181298c70a02a283403d2e4d60699b3df877b69a50512ff6eb2046",
+        "present": true,
+        "stale": false,
+        "tier": 2
+      },
+      "executable_resources": [],
+      "flags": [],
+      "id": "session-distill",
+      "kind": "skill",
+      "maturity": "core",
+      "overlap_with": [],
+      "path": "skills/core/session-distill/SKILL.md",
+      "purpose": "Use when wrapping up a session, working session, structured artifact, open questions or next agent.",
+      "recommendation": "retain",
+      "references": [
+        "references/details.md"
+      ],
+      "source": "local",
+      "status": "active",
+      "tags": [],
+      "tokens": {
+        "body": 689,
+        "frontmatter": 82,
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 772
+      },
+      "trigger_clauses": [
+        "wrapping up a session, working session, structured artifact, open questions or next agent"
+      ],
+      "trust": "trusted-local",
+      "version": "0.2.0"
+    },
+    {
+      "broken_references": [],
+      "category": "core",
+      "compatibility": {
+        "adapter_version": "0.6.0",
+        "native_discovery_targets": [
+          "antigravity",
+          "claude-code",
+          "claude-project",
+          "codebuddy",
+          "codex",
+          "cursor",
+          "gemini-cli",
+          "hermes",
+          "joycode",
+          "kimi",
+          "openclaw",
+          "opencode",
+          "qwen",
+          "zed"
+        ]
+      },
+      "dependencies": [],
+      "evidence": {
+        "body_sha256": "628394242b73ab9690e34ab35c46bff8a730397861aed03a0a1f5ab85d84beff",
+        "present": true,
+        "stale": false,
+        "tier": 2
+      },
+      "executable_resources": [],
+      "flags": [],
+      "id": "show-your-work",
+      "kind": "skill",
+      "maturity": "core",
+      "overlap_with": [],
+      "path": "skills/core/show-your-work/SKILL.md",
+      "purpose": "Use when explaining a decision, publish the evidence, rejected alternatives, open uncertainties or architecture choice.",
+      "recommendation": "retain",
+      "references": [],
+      "source": "local",
+      "status": "active",
+      "tags": [],
+      "tokens": {
+        "body": 680,
+        "frontmatter": 98,
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 779
+      },
+      "trigger_clauses": [
+        "explaining a decision, publish the evidence, rejected alternatives, open uncertainties or architecture choice"
+      ],
+      "trust": "trusted-local",
+      "version": "0.2.0"
+    },
+    {
+      "broken_references": [],
+      "category": "optional",
+      "compatibility": {
+        "adapter_version": "0.6.0",
+        "native_discovery_targets": [
+          "antigravity",
+          "claude-code",
+          "claude-project",
+          "codebuddy",
+          "codex",
+          "cursor",
+          "gemini-cli",
+          "hermes",
+          "joycode",
+          "kimi",
+          "openclaw",
+          "opencode",
+          "qwen",
+          "zed"
+        ]
+      },
+      "dependencies": [],
+      "evidence": {
+        "body_sha256": "9875614e46ed7d0d88ad31c143acf1f39d7e8fa0466375e536a2dc5b30afdbd2",
+        "present": true,
+        "stale": false,
+        "tier": 2
+      },
+      "executable_resources": [],
+      "flags": [],
+      "id": "sql-migration-trio",
+      "kind": "skill",
+      "maturity": "verified",
+      "overlap_with": [],
+      "path": "skills/optional/sql-migration-trio/SKILL.md",
+      "purpose": "Use when SQL migration, Postgres project, Postgres migration, down script or schema.sql sync.",
+      "recommendation": "retain",
+      "references": [],
+      "source": "local",
+      "status": "active",
+      "tags": [],
+      "tokens": {
+        "body": 610,
+        "frontmatter": 81,
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 693
+      },
+      "trigger_clauses": [
+        "SQL migration, Postgres project, Postgres migration, down script or schema.sql sync"
+      ],
+      "trust": "trusted-local",
+      "version": "0.1.0"
+    },
+    {
+      "broken_references": [],
+      "category": "core",
+      "compatibility": {
+        "adapter_version": "0.6.0",
+        "native_discovery_targets": [
+          "antigravity",
+          "claude-code",
+          "claude-project",
+          "codebuddy",
+          "codex",
+          "cursor",
+          "gemini-cli",
+          "hermes",
+          "joycode",
+          "kimi",
+          "openclaw",
+          "opencode",
+          "qwen",
+          "zed"
+        ]
+      },
+      "dependencies": [],
+      "evidence": {
+        "body_sha256": "42dcba4bf9d4d8cb501c7f1bafacea35dfb1979e56e254f89c40a7841f0e16a0",
+        "present": true,
+        "stale": false,
+        "tier": 2
+      },
+      "executable_resources": [],
+      "flags": [],
+      "id": "structured-output-contract",
+      "kind": "skill",
+      "maturity": "core",
+      "overlap_with": [],
+      "path": "skills/core/structured-output-contract/SKILL.md",
+      "purpose": "Use when model output feeds a program, JSON schema, tool arguments, one repair or required fields.",
+      "recommendation": "retain",
+      "references": [
+        "references/precedence.md"
+      ],
+      "source": "local",
+      "status": "active",
+      "tags": [],
+      "tokens": {
+        "body": 805,
+        "frontmatter": 82,
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 888
+      },
+      "trigger_clauses": [
+        "model output feeds a program, JSON schema, tool arguments, one repair or required fields"
+      ],
+      "trust": "trusted-local",
+      "version": "0.1.0"
+    },
+    {
+      "broken_references": [],
+      "category": "optional",
+      "compatibility": {
+        "adapter_version": "0.6.0",
+        "native_discovery_targets": [
+          "antigravity",
+          "claude-code",
+          "claude-project",
+          "codebuddy",
+          "codex",
+          "cursor",
+          "gemini-cli",
+          "hermes",
+          "joycode",
+          "kimi",
+          "openclaw",
+          "opencode",
+          "qwen",
+          "zed"
+        ]
+      },
+      "dependencies": [],
+      "evidence": {
+        "body_sha256": "d39cf55b51fea75c1962d01f199db0d85b7e50e64fef5db98d3d4abbcff0f84b",
+        "present": true,
+        "stale": false,
+        "tier": 2
+      },
+      "executable_resources": [],
+      "flags": [],
+      "id": "token-compression",
+      "kind": "skill",
+      "maturity": "verified",
+      "overlap_with": [],
+      "path": "skills/optional/token-compression/SKILL.md",
+      "purpose": "Use when tool result is large enough, bulky output dominates the working context, crowding out the task context or large tool output.",
+      "recommendation": "retain",
+      "references": [],
+      "source": "local",
+      "status": "active",
+      "tags": [],
+      "tokens": {
+        "body": 690,
+        "frontmatter": 95,
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 786
+      },
+      "trigger_clauses": [
+        "tool result is large enough, bulky output dominates the working context, crowding out the task context or large tool output"
+      ],
+      "trust": "trusted-local",
+      "version": "0.2.0"
+    },
+    {
+      "broken_references": [],
+      "category": "core",
+      "compatibility": {
+        "adapter_version": "0.6.0",
+        "native_discovery_targets": [
+          "antigravity",
+          "claude-code",
+          "claude-project",
+          "codebuddy",
+          "codex",
+          "cursor",
+          "gemini-cli",
+          "hermes",
+          "joycode",
+          "kimi",
+          "openclaw",
+          "opencode",
+          "qwen",
+          "zed"
+        ]
+      },
+      "dependencies": [],
+      "evidence": {
+        "body_sha256": "98ac0bee01f6fd270b27478965bbb2b93295d64d52cec4d5939ac76673e0102a",
+        "present": true,
+        "stale": false,
+        "tier": 2
+      },
+      "executable_resources": [],
+      "flags": [],
+      "id": "verify-first",
+      "kind": "skill",
+      "maturity": "core",
+      "overlap_with": [
+        "re-verify-findings"
+      ],
+      "path": "skills/core/verify-first/SKILL.md",
+      "purpose": "Use when a hypothesis, live sources, a primary source or live behavior before committing must be checked.",
+      "recommendation": "merge",
+      "references": [],
+      "source": "local",
+      "status": "active",
+      "tags": [],
+      "tokens": {
+        "body": 720,
+        "frontmatter": 82,
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 804
+      },
+      "trigger_clauses": [
+        "a hypothesis, live sources, a primary source or live behavior before committing must be checked"
+      ],
+      "trust": "trusted-local",
+      "version": "0.1.0"
+    },
+    {
+      "broken_references": [],
+      "category": "core",
+      "compatibility": {
+        "adapter_version": "0.6.0",
+        "native_discovery_targets": [
+          "antigravity",
+          "claude-code",
+          "claude-project",
+          "codebuddy",
+          "codex",
+          "cursor",
+          "gemini-cli",
+          "hermes",
+          "joycode",
+          "kimi",
+          "openclaw",
+          "opencode",
+          "qwen",
+          "zed"
+        ]
+      },
+      "dependencies": [],
+      "evidence": {
+        "body_sha256": "474f37451dc03e1951a75791a40c6141068be33db75679ba163b3d483ed6937b",
+        "present": true,
+        "stale": false,
+        "tier": 2
+      },
+      "executable_resources": [],
+      "flags": [],
+      "id": "workflow-decompose",
+      "kind": "skill",
+      "maturity": "core",
+      "overlap_with": [],
+      "path": "skills/core/workflow-decompose/SKILL.md",
+      "purpose": "Use when workflow into trigger, map this automation, we're debugging an automation, automation as trigger or where it fails.",
+      "recommendation": "retain",
+      "references": [
+        "references/details.md"
+      ],
+      "source": "local",
+      "status": "active",
+      "tags": [],
+      "tokens": {
+        "body": 609,
+        "frontmatter": 98,
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 708
+      },
+      "trigger_clauses": [
+        "workflow into trigger, map this automation, we're debugging an automation, automation as trigger or where it fails"
+      ],
+      "trust": "trusted-local",
+      "version": "0.1.0"
+    }
+  ],
+  "summary": {
+    "agents": 3,
+    "broken_references": 0,
+    "conflicts": 7,
+    "core_skills": 31,
+    "executable_resources": 4,
+    "flagged_skills": [
+      "agent-memory-vault",
+      "agent-team-standards",
+      "autonomous-briefing",
+      "book-to-skill"
+    ],
+    "hooks": 7,
+    "maturity": {
+      "core": 31,
+      "verified": 10
+    },
+    "optional_skills": 10,
+    "overlapping_pairs": 1,
+    "recommendations": {
+      "deprecate": [],
+      "improve": [
+        "agent-memory-vault",
+        "agent-team-standards",
+        "autonomous-briefing",
+        "book-to-skill"
+      ],
+      "merge": [
+        "re-verify-findings",
+        "verify-first"
+      ],
+      "retain": [
+        "anti-slop",
+        "api-design",
+        "automation-pick",
+        "bottleneck-gating",
+        "budget-guard",
+        "cache-identity",
+        "chrome-devtools-mcp-bridge",
+        "constraint-then-solve",
+        "context-optimization",
+        "cron-troubleshoot",
+        "design-language",
+        "e2e-test-strategy",
+        "engram-routing",
+        "execution-observability",
+        "fallback-model-routing",
+        "feedback-loop",
+        "funnel-pr-guard",
+        "judge-integrity",
+        "knowledge-extract",
+        "landscape-first",
+        "measure-first",
+        "persistent-memory",
+        "plan-before-code",
+        "plan-then-act",
+        "prompt-discipline",
+        "pushback-when-wrong",
+        "quality-protocol",
+        "read-before-build",
+        "session-closeout",
+        "session-distill",
+        "show-your-work",
+        "sql-migration-trio",
+        "structured-output-contract",
+        "token-compression",
+        "workflow-decompose"
+      ],
+      "split": []
+    },
+    "references": 21,
+    "scripts": 49,
+    "skills": 41,
+    "token_method": "bytes/4 (APPROXIMATE)",
+    "workflows": 2
+  },
+  "token_note": "Token counts are byte/4 approximations; see foundry-baseline for cl100k_base APPROXIMATE counts.",
+  "workflows": [
+    {
+      "id": "ci",
+      "kind": "workflow",
+      "path": ".github/workflows/ci.yml",
+      "tokens": {
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 1417
+      }
+    },
+    {
+      "id": "release",
+      "kind": "workflow",
+      "path": ".github/workflows/release.yml",
+      "tokens": {
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 9100
+      }
+    }
+  ]
+}
