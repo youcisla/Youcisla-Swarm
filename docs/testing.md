@@ -268,6 +268,30 @@ catalog.
   clarification/abstention rates, false-load tokens/events (including wrong
   positive loads) and a separate opt-in body-rerank experiment.
 
+## S4 orchestration, delegation and verification commands
+
+Pure offline deterministic modules (no provider call, no agent/process spawn,
+no host worktree mutation):
+
+- `agent_foundry/strategy.py` (`docs/strategy.md`) — strategy selection, simple
+  bypass, capability/depth/budget fallbacks and cancellation; exercised by
+  `tests/test_sprint4.py`.
+- `agent_foundry/workflow.py` (`docs/workflow.md`) — versioned DAG validation
+  and transitions, partial/retry/budget/deadline/cancellation handling and
+  compact checkpoint persistence via `CheckpointStore`.
+- `agent_foundry/delegation.py` (`docs/delegation.md`) — role/model/budget/
+  fan-out/depth validation, authority attenuation and advisory/risky denial
+  when host enforcement is unavailable.
+- `agent_foundry/verification.py` (`docs/verification.md`) — spec →
+  deterministic → independent review → opt-in model judge, bounded fix loops,
+  fabricated-success and reviewer-disagreement handling; `registry_check`
+  wraps existing `agent_foundry.verifiers`.
+- Run: `python -m pytest tests/test_sprint4.py -q` (20 tests). Results here are
+  deterministic unit evidence only; S4-04 `deterministic_baseline_report`
+  measures three synthetic deterministic fixtures against synthetic
+  host-only/existing-Foundry baselines, which is not a live benchmark and no
+  provider/network call is made in tests.
+
 ## Public claims and generated metrics
 
 Every public numeric or absolute claim in README and the hand-maintained web

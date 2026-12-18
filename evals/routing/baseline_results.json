@@ -24,7 +24,7 @@
   },
   "router_source_sha256": {
     "agent_foundry/planner.py": "b52a5c06ef84f52c73d50a58907e654efa69514b024773583f4aeee78f3d0996",
-    "agent_foundry/catalog.py": "db6bc03c65fc1b09a86d9731ecbe55bf202b45ff888259c8fb8fca899a00e40e",
+    "agent_foundry/catalog.py": "ca20653b9b65ecd9573f06c3befe27e329df658e1170df81f39d8ef5d9b26e54",
     "agent_foundry/indexer.py": "6efc5850f3d2c1dac2f1b1cd9451b672d80dec07d1c8fcde22ede9a534947919",
     "agent_foundry/models.py": "3ccf668b8fa9720af8dcfcf16b5b0e4f695cc417b8f61325abbc20a186528a73",
     "agent_foundry/config.py": "38a024313916617b7fbeaffadb81b190626e866126d9e195434c2ad87f429a5e"
@@ -3281,5 +3281,5 @@
     "Metrics per request; ambiguous cases accept abstention or declared acceptable set; negatives require abstention.",
     "Latency is machine-dependent diagnostic evidence; regression gate uses the declared tolerance in gates.json."
   ],
-  "update_reason": "AF-005: refresh reviewed dev baseline after natural-language trigger-only descriptions (no quoted keyword bags); legacy top-1 100%, dev benchmark top-1 94.5% and all regression metrics retained or improved"
+  "update_reason": "S4 gate refresh: update agent_foundry/catalog.py source hash after Sprint 2 review fix; router predictions, metrics and qualification unchanged; frozen benchmark test reproduces"
 }

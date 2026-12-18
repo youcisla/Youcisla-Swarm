@@ -40,8 +40,8 @@
       "role": "AF-001 frozen regression and qualification gates"
     },
     "evals/routing/baseline_results.json": {
-      "sha256": "352e543d37d76df701797433cb97a4b452b9dc695c20370c7dd559b7608f7dbb",
-      "bytes": 84600,
+      "sha256": "d4276c9d504ff6a9f1152c32648f29c9e452244928ea53f756013a15bdfaa7ad",
+      "bytes": 84572,
       "role": "AF-001 unmodified-router development baseline"
     }
   },
@@ -76,6 +76,21 @@
         "benchmark_dev_protected_failures": 8
       },
       "review": "independent code-quality/security and spec-compliance reviews completed; blockers resolved before refresh"
+    },
+    {
+      "date": "2026-12-18",
+      "task": "S4 gate refresh",
+      "files": [
+        "evals/routing/baseline_results.json"
+      ],
+      "reason": "S4 checkpoint: refresh router_source_sha256 catalog.py db6bc03c65fc1b09a86d9731ecbe55bf202b45ff888259c8fb8fca899a00e40e -> ca20653b9b65ecd9573f06c3befe27e329df658e1170df81f39d8ef5d9b26e54 after Sprint 2 review fix; predictions/metrics unchanged",
+      "before": {
+        "router_source_sha256.catalog.py": "db6bc03c65fc1b09a86d9731ecbe55bf202b45ff888259c8fb8fca899a00e40e"
+      },
+      "after": {
+        "router_source_sha256.catalog.py": "ca20653b9b65ecd9573f06c3befe27e329df658e1170df81f39d8ef5d9b26e54"
+      },
+      "review": "Sprint 2 independent review fix committed in 7ff83ae; frozen benchmark reproduction test passed"
     }
   ]
 }

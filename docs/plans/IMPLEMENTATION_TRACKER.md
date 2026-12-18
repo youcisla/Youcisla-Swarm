@@ -276,12 +276,33 @@ is independent of qualification status (`PASS`, `FAIL`, `BLOCKED`, `NOT_RUN`,
 - **Rollback:** additive modules/scripts/artifacts/tests/docs; revert this
   closure commit and S3 commits; artifacts reproducible via `--out`.
 
-## Sprint 4–10 task stubs (proposed; expand before entry)
+## Sprint 4 — adaptive orchestration, delegation and verification (DONE offline)
+
+| ID | Status | Commit | Evidence |
+|---|---|---|---|
+| S4-01 strategy selection | DONE | closure commit | EV-017 |
+| S4-02 workflow contract | DONE | closure commit | EV-017 |
+| S4-03 delegation | DONE | closure commit | EV-017 |
+| S4-04 verification | DONE | closure commit | EV-017 |
+
+- **Scope delivered:** deterministic fail-closed strategy selection with host
+  capability/native-planning handling; versioned workflow DAG transitions,
+  budgets/deadlines/cancellation/idempotent retry and compact checkpoint
+  stores; bounded role/model/authority delegation planning with advisory
+  enforcement semantics; phased verification with strict verdicts, independent
+  review, bounded fix loops, synthetic baseline fixture measurement.
+- **Review disposition:** two independent reviewers; no blockers; all
+  majors/minors fixed and regression-tested (EV-017).
+- **NOT RUN / limits:** no live provider/model calls, real subagent spawn,
+  worktree mutation/merge or durable crash recovery; synthetic baseline
+  fixtures only; S4 modules are not wired into executor/loop.
+- **Rollback:** additive modules/docs/tests; revert this closure commit.
+
+## Sprint 5–10 task stubs (proposed; expand before entry)
 
 | Sprint | Tasks | Status | Notes |
 |---|---|---|---|
-| 4 | S4-01 strategy selection, S4-02 workflow contract, S4-03 delegation, S4-04 verification | IN PROGRESS (offline modules/tests; docs/review pending) | Policy boundary from S6 before risky managed execution; plan in SPRINT4_PLAN.md |
-| 5 | S5-01 context budget, S5-02 retrieval, S5-03 cache/compression, S5-04 tool exposure | TODO | Reuse `perf_cache.py`, `spill.py`, timing tests |
+| 5 | S5-01 context budget, S5-02 retrieval, S5-03 cache/compression, S5-04 tool exposure | IN PROGRESS (offline modules drafted; tests/docs/review pending) | Reuse `perf_cache.py`, `spill.py`, timing tests; plan in SPRINT5_PLAN.md |
 | 6 | S6-01 threat/enforcement, S6-02 adversarial fixtures, S6-03 durable state, S6-04 audit/supply chain | TODO | Start security early |
 | 7 | S7-01 memory model, S7-02 confidence evolution, S7-03 retrieval, S7-04 promotion | TODO | Depends 5, 6; investigate ECC confidence defect |
 | 8 | S8-01 evaluation platform, S8-02 candidate optimization, S8-03 efficacy/calibration | TODO | Depends 3–7 |
@@ -290,15 +311,13 @@ is independent of qualification status (`PASS`, `FAIL`, `BLOCKED`, `NOT_RUN`,
 
 ## Next action queue
 
-1. Finish Sprint 4 docs/independent review/fix/evidence/commit, then run full
-   `scripts/check.py --all` at the Sprint 4 checkpoint; do not push `main`;
+1. Run full `scripts/check.py --all` and record result; do not push `main`;
    keep `RELEASE_ENABLED` unset.
-2. Human owner still owns AF-009 trusted-publisher runbook actions and GitHub
+2. Complete Sprint 5 offline modules (context budget/retrieval/cache/tool
+   exposure), tests/docs, independent review/fix/evidence/commit.
+3. Human owner still owns AF-009 trusted-publisher runbook actions and GitHub
    `release`/`pypi` environment protections; live release remains `NOT_RUN`
    until authorized.
-3. Expand Sprint 5 (context budget/retrieval/cache/tool exposure) against
-   actual source, implement offline, review and commit; then Sprints 6–10 per
-   master plan, deferring only on documented prerequisites.
-4. Before each later sprint: inspect actual source, expand tasks, implement,
-   test, review, resolve findings, record evidence, commit; never fabricate
-   live or qualification evidence.
+4. Continue Sprints 6–10 per master plan, expanding each against source,
+   implementing offline, reviewing/fixing, recording evidence and committing;
+   never fabricate live or qualification evidence.

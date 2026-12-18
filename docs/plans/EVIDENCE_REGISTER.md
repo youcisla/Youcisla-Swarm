@@ -581,3 +581,56 @@ Status vocabulary for qualification: `PASS`, `FAIL`, `BLOCKED`, `NOT_RUN`,
   no live provider calls, no external routing, no production data; S3-02
   latency nondeterministic and excluded from drift check; full
   `scripts/check.py --all` result recorded at the Sprint 4 checkpoint.
+
+
+## EV-017 — Sprint 4 orchestration, delegation, verification and review closure
+
+- **Tasks:** S4-01 strategy selection (`agent_foundry/strategy.py`);
+  S4-02 workflow contract/checkpoints (`agent_foundry/workflow.py`);
+  S4-03 delegation planning (`agent_foundry/delegation.py`);
+  S4-04 verification (`agent_foundry/verification.py`); docs
+  `docs/strategy.md`, `docs/workflow.md`, `docs/delegation.md`,
+  `docs/verification.md`; tests `tests/test_sprint4.py`.
+- **Independent review:** two fresh reviewers (spec compliance; quality and
+  security) reviewed the uncommitted Sprint 4 files. No blocker findings;
+  majors/minors resolved in this commit:
+  - **verification:** per-attempt unresolved defects now clear after a
+    successful fix/review (no fabricated/disagreement flags on succeeded
+    results; attempt history retains failed-attempt flags); strict verdict
+    coercion rejects truthy strings/malformed dicts/tuples; fix exceptions
+    after model-judge failure record `FIX_FAILED`; deterministic synthetic
+    baseline fixture report added (`deterministic_baseline_report`) alongside
+    `compare_with_baseline`.
+  - **delegation:** unknown or non-boolean authority keys/values are rejected
+    (`UNAUTHORIZED_ESCALATION`) and never forwarded; duplicate task IDs are
+    tracked even if the first instance was rejected; tests cover both.
+  - **strategy:** omitted/unknown capabilities now fail closed for
+    review/parallel/managed; unknown/malicious assessment strategies are
+    validated fail-closed (`managed` gated by `allow_managed`, unsafe `direct`
+    escalated); `native_planning=True` prefers native planning with zero extra
+    planning calls and `planning_source="native"`.
+  - **workflow:** nonzero per-task budgets and workflow budgets fail closed;
+    partial completions accumulate cost; `retry_task`/`fail_task` honor
+    workflow cancellation and `cancel_workflow` is idempotent; failed
+    `start_task` deadline/budget attempts increment attempts so retry limits
+    apply; checkpoint restore validates task-definition digest/task set,
+    rejects stale older revisions, missing runs, malformed attempts/cost/
+    flags/timestamps; pluggable `CheckpointStore`/`InMemoryCheckpointStore` with
+    save/load wrappers added; task-checkpoint fields include cost/timestamps.
+  - **tests/docs:** regression tests added (20 passed); docs align with
+    post-review semantics, including ordered shared-file chains and synthetic
+    baseline limits.
+- **Verification (offline):** `tests/test_sprint4.py` 20 passed; `ruff check`
+  and format clean; `mypy agent_foundry` clean; site data regenerated; catalog
+  audit `--check` current. First full `scripts/check.py --all` run at this
+  checkpoint: 7/9 gates passed; `pytest`/`coverage` failed only on a stale
+  frozen routing source hash for `catalog.py` (refreshed in this commit with
+  manifest history and verified by the frozen benchmark test) and a
+  load-sensitive bench identical-environment test that passed on targeted
+  rerun. Full rerun is scheduled at the Sprint 5 checkpoint and will be
+  recorded there; no full green is claimed yet.
+- **NOT_RUN / limits:** no provider/model call, no real subagent/process spawn,
+  no host worktree mutation or merge, no durable crash recovery/test (S6-03),
+  baseline fixture numbers are synthetic deterministic placeholders, not a
+  live task-success/cost benchmark. S4 components remain offline planning/
+  state/verification helpers not wired into executor/loop.
