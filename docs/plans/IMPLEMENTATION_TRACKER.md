@@ -321,25 +321,49 @@ is independent of qualification status (`PASS`, `FAIL`, `BLOCKED`, `NOT_RUN`,
 - **Rollback:** additive modules/docs/tests; `spill.py` helper addition; revert
   this closure commit.
 
-## Sprint 6–10 task stubs (proposed; expand before entry)
+## Sprint 6 — governance, security and durable execution (DONE offline)
+
+| ID | Status | Commit | Evidence |
+|---|---|---|---|
+| S6-01 governance/threat enforcement | DONE | closure commit | EV-019 |
+| S6-02 adversarial fixtures | DONE | closure commit | EV-019 |
+| S6-03 durable execution state | DONE | closure commit | EV-019 |
+| S6-04 audit/supply chain | DONE | closure commit | EV-019 |
+
+- **Scope delivered:** execution scopes/effects with fail-closed authorization,
+  bounded approvals and untrusted data classification; isolated synthetic
+  adversarial fixtures with redacted HMAC audit chain evidence; additive
+  schema v11 durable claims/idempotency/unknown-outcome recovery/cancel safety
+  with backup/restore migration rehearsal; authenticated HMAC audit chain with
+  head/anchor metadata, key rotation/revocation, bounded retention and local
+  artifact verification wrapper.
+- **Review disposition:** two independent reviewers; no blocker persisted;
+  all majors/minors fixed and regression-tested (EV-019).
+- **NOT RUN / limits:** no live provider/external attack/publish, no OS
+  sandbox, modules not wired into executor/loop; full gate check not completed
+  since Sprint 1.
+- **Rollback:** additive modules/docs/tests/schema v11 tables; revert closure
+  commit.
+
+## Sprint 7–10 task stubs (proposed; expand before entry)
 
 | Sprint | Tasks | Status | Notes |
 |---|---|---|---|
-| 6 | S6-01 threat/enforcement, S6-02 adversarial fixtures, S6-03 durable state, S6-04 audit/supply chain | IN PROGRESS (modules/tests drafted; docs/review pending) | Schema v11 additive durable/audit tables; plan in SPRINT6_PLAN.md |
-| 7 | S7-01 memory model, S7-02 confidence evolution, S7-03 retrieval, S7-04 promotion | TODO | Depends 5, 6; investigate ECC confidence defect |
+| 7 | S7-01 memory model, S7-02 confidence evolution, S7-03 retrieval, S7-04 promotion | IN PROGRESS (modules/tests drafted; docs/review pending) | Schema v12 memory tables; plan in SPRINT7_PLAN.md |
 | 8 | S8-01 evaluation platform, S8-02 candidate optimization, S8-03 efficacy/calibration | TODO | Depends 3–7 |
 | 9 | S9-01 work map, S9-02 UX, S9-03 distribution | TODO | AF-006 revisit here |
 | 10 | G0–G13 qualification gates against exact release candidate | TODO | Declare profile/gates before running |
 
 ## Next action queue
 
-1. Finish Sprint 6 docs/independent review/fix/evidence/commit; record
-   schema v11 migration backup/restore evidence.
-2. Run full `scripts/check.py --all` and record honest result at the Sprint 6
-   checkpoint; do not push `main`; keep `RELEASE_ENABLED` unset.
+1. Finish Sprint 7 docs/independent review/fix/evidence/commit; add schema v12
+   memory/promotion tables and migration tests.
+2. Run full `scripts/check.py --all` and record honest result at a checkpoint
+   (not completed since Sprint 1; do not claim green until run); do not push
+   `main`; keep `RELEASE_ENABLED` unset.
 3. Human owner still owns AF-009 trusted-publisher runbook actions and GitHub
    `release`/`pypi` environment protections; live release remains `NOT_RUN`
    until authorized.
-4. Continue Sprints 7–10 per master plan, expanding each against source,
+4. Continue Sprints 8–10 per master plan, expanding each against source,
    implementing offline, reviewing/fixing, recording evidence and committing;
    never fabricate live or qualification evidence.

@@ -13,7 +13,7 @@
 <meta property="og:image" content="https://youcisla-agents.vercel.app/social-preview.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0a0a0b">
-<meta name="af-revision" content="e2503daa">
+<meta name="af-revision" content="7e525462">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -63,6 +63,6 @@ Sources: [DB query / API / logs]</code></pre>
 <h3>Benchmark Gate</h3>
 <ul><li>Record samples as JSONL with the workload config beside them. A trace without its config is not reproducible.</li><li>Warm up first, drop the first measured sample, and separate wall time from provider-reported time.</li><li>A regression requires both a ratio above 1.05 and an absolute delta of at least 0.8 ms. Either alone fails on noise.</li><li>Keep the refresh command explicit. Never let a candidate baseline overwrite the committed one silently.</li><li>Store success and failure latency separately; a slow failure must not inflate the success estimate.</li><li>Key every measurement by model, load bucket, and format version. Pooling across any of them is meaningless.</li></ul></article></section><p class="source-link"><a href="https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/measure-first/SKILL.md" rel="noopener">View the source on GitHub</a></p><p class="back-link"><a href="/catalog">&larr; Back to all skills and agents</a></p></div>
 </main>
-<footer class="site-footer"><div class="wrap"><p>Agent Foundry is MIT-licensed, independent open-source work. Build revision <code>e2503daa</code>.</p><p class="footer-links"><a href="/catalog">Skills</a> <a href="/docs">Docs</a> <a href="/architecture">Architecture</a> <a href="https://github.com/youcisla/Youcisla-Swarm" rel="noopener">GitHub</a> <a href="https://www.npmjs.com/package/@youcisla/agent-foundry" rel="noopener">npm</a> <a href="https://pypi.org/project/agent-foundry-runtime/" rel="noopener">PyPI</a></p></div></footer>
+<footer class="site-footer"><div class="wrap"><p>Agent Foundry is MIT-licensed, independent open-source work. Build revision <code>7e525462</code>.</p><p class="footer-links"><a href="/catalog">Skills</a> <a href="/docs">Docs</a> <a href="/architecture">Architecture</a> <a href="https://github.com/youcisla/Youcisla-Swarm" rel="noopener">GitHub</a> <a href="https://www.npmjs.com/package/@youcisla/agent-foundry" rel="noopener">npm</a> <a href="https://pypi.org/project/agent-foundry-runtime/" rel="noopener">PyPI</a></p></div></footer>
 </body>
 </html>

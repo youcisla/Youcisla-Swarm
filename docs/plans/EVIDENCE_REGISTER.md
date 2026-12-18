@@ -684,3 +684,58 @@ Status vocabulary for qualification: `PASS`, `FAIL`, `BLOCKED`, `NOT_RUN`,
   benchmark; cold/warm latency and memory are environment-dependent diagnostic
   measurements; no raw secret persistence in reference store, but inline
   truncated previews are not redacted (governance layer owns that).
+
+
+## EV-019 — Sprint 6 governance, adversarial, durable state, audit and review closure
+
+- **Tasks:** S6-01 governance (`agent_foundry/governance.py`); S6-02
+  adversarial (`agent_foundry/adversarial.py`); S6-03 durable state
+  (`agent_foundry/durable.py`, schema v11 tables); S6-04 audit/supply chain
+  (`agent_foundry/audit.py`, schema v11 tables); docs `docs/governance.md`,
+  `docs/adversarial.md`, `docs/durable-state.md`, `docs/audit.md`; tests
+  `tests/test_sprint6.py`; `tests/test_retention.py` schema expectation.
+- **Independent review:** two fresh reviewers (spec compliance; quality and
+  security). No blocker persisted after fixes; findings resolved in this
+  commit:
+  - **audit fail-closed/integrity:** added authenticated metadata MAC over
+    anchor/head/revocation list; verify no longer calls `init_db` before
+    schema check; missing DB/schema, empty chain, tail deletion and forged
+    front anchor fail closed; append updates authenticated head; prune requires
+    active key and re-signs anchor/head; durable `revoke_audit_key` prevents
+    revoked-key appends and is verified; `governed_authorize` uses current
+    clock (not epoch 0); `verify_local_artifact` wrapper distinguishes local
+    HMAC from publisher auth.
+  - **durable safety/idempotency:** corrupt rows fail closed in cancel/
+    reconcile/interrupt as well as claim/start/record/commit/recover;
+    `recover_run` refuses live claims for `effect_recorded`, resets explicit
+    `idempotent=True` started steps safely (`RECOVERED_IDEMPOTENT_RETRY`) and
+    marks non-idempotent (new default) unknown; idempotency keys unique per
+    project with `IDEMPOTENCY_KEY_CONFLICT` and `lookup_idempotency`;
+    `reconcile_run` supports `resolution="idempotency"` via external lookup;
+    `cancel_run` refuses in-flight/effect-recorded unknown work; rollback
+    helper avoids masking BEGIN/COMMIT errors.
+  - **governance boundary:** read actions enforce project-root/workspace
+    containment; approvals bound to scoped action digest (base scope excluding
+    approval set, effect, value, workspace); network exfiltration checks both
+    policy and governance secret patterns (short/generic synthetic secrets);
+    allowed reads expose `advisory_only` when policy unavailable; attenuation
+    allows nested child roots inside parent roots.
+  - **adversarial fixtures:** every non-skipped fixture now appends redacted
+    decision evidence to a temporary HMAC audit chain (verified at end), `ok`
+    requires expected code and classification checks, malicious hooks tests
+    policy confirmation (`APPROVAL_REQUIRED`), and dependency compromise uses
+    `verify_local_artifact`.
+  - **schema/tests/docs:** durable idempotency unique constraint in v11 DDL;
+    regression tests expanded to 17 S6 tests (combined db/retention/identity
+    suite 46 passed, 1 skipped where Windows symlink unavailable); docs align.
+- **Verification (offline):** `tests/test_sprint6.py` 17 passed; combined S6 +
+  db lifecycle/migrations/retention/layout/request identity 46 passed, 1
+  skipped; `ruff check`/format clean; `mypy agent_foundry` clean; schema v11
+  additive migration/backup/restore covered in temp fixtures. Full
+  `scripts/check.py --all` has not been completed since Sprint 1 and will be
+  run/recorded at a later checkpoint; not claimed here.
+- **NOT_RUN / limits:** no live provider, external attack, real subagent,
+  publish, signing/provenance verification beyond local HMAC attestation, or
+  destructive production migration. `policy.py` remains a heuristic speed
+  bump; governance/durable/audit are offline modules not wired into executor/
+  loop or host sandbox enforcement.

@@ -5,7 +5,7 @@ numbered upgrade list applied on top of SCHEMA to existing databases."""
 
 from __future__ import annotations
 
-SCHEMA_VERSION = 10
+SCHEMA_VERSION = 11
 
 
 SCHEMA = """
@@ -167,6 +167,56 @@ CREATE TABLE IF NOT EXISTS request_keys (
     updated DATETIME NOT NULL,
     UNIQUE(project_id, request_id)
 );
+
+CREATE TABLE IF NOT EXISTS durable_runs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    project_id TEXT NOT NULL,
+    run_id TEXT NOT NULL,
+    payload_digest TEXT NOT NULL,
+    state TEXT NOT NULL,
+    claim_id TEXT,
+    claim_expires TEXT,
+    revision INTEGER NOT NULL DEFAULT 0,
+    error TEXT,
+    created TEXT NOT NULL,
+    updated TEXT NOT NULL,
+    UNIQUE(project_id, run_id)
+);
+CREATE TABLE IF NOT EXISTS durable_steps (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    project_id TEXT NOT NULL,
+    run_id TEXT NOT NULL,
+    step_key TEXT NOT NULL,
+    idempotent INTEGER NOT NULL DEFAULT 0,
+    idempotency_key TEXT NOT NULL,
+    state TEXT NOT NULL DEFAULT 'pending',
+    effect_result TEXT,
+    revision INTEGER NOT NULL DEFAULT 0,
+    updated TEXT NOT NULL,
+    UNIQUE(project_id, run_id, step_key),
+    UNIQUE(project_id, idempotency_key)
+);
+CREATE TABLE IF NOT EXISTS audit_entries (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    sequence INTEGER NOT NULL,
+    timestamp TEXT NOT NULL,
+    key_id TEXT NOT NULL,
+    scope_digest TEXT NOT NULL,
+    action_digest TEXT NOT NULL,
+    effect TEXT NOT NULL,
+    decision TEXT NOT NULL,
+    code TEXT NOT NULL,
+    policy_rule TEXT,
+    redacted_value TEXT NOT NULL,
+    redacted_detail TEXT NOT NULL,
+    prev_hmac TEXT NOT NULL,
+    entry_hmac TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_audit_entries_seq ON audit_entries(sequence);
+CREATE TABLE IF NOT EXISTS audit_meta (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+);
 """
 
 
@@ -265,6 +315,71 @@ MIGRATIONS: list[tuple[int, str]] = [
             "created DATETIME NOT NULL,"
             "updated DATETIME NOT NULL,"
             "UNIQUE(project_id, request_id))"
+        ),
+    ),
+    (
+        11,
+        (
+            "CREATE TABLE IF NOT EXISTS durable_runs ("
+            "id INTEGER PRIMARY KEY AUTOINCREMENT,"
+            "project_id TEXT NOT NULL,"
+            "run_id TEXT NOT NULL,"
+            "payload_digest TEXT NOT NULL,"
+            "state TEXT NOT NULL,"
+            "claim_id TEXT,"
+            "claim_expires TEXT,"
+            "revision INTEGER NOT NULL DEFAULT 0,"
+            "error TEXT,"
+            "created TEXT NOT NULL,"
+            "updated TEXT NOT NULL,"
+            "UNIQUE(project_id, run_id))"
+        ),
+    ),
+    (
+        11,
+        (
+            "CREATE TABLE IF NOT EXISTS durable_steps ("
+            "id INTEGER PRIMARY KEY AUTOINCREMENT,"
+            "project_id TEXT NOT NULL,"
+            "run_id TEXT NOT NULL,"
+            "step_key TEXT NOT NULL,"
+            "idempotent INTEGER NOT NULL DEFAULT 0,"
+            "idempotency_key TEXT NOT NULL,"
+            "state TEXT NOT NULL DEFAULT 'pending',"
+            "effect_result TEXT,"
+            "revision INTEGER NOT NULL DEFAULT 0,"
+            "updated TEXT NOT NULL,"
+            "UNIQUE(project_id, run_id, step_key),"
+            "UNIQUE(project_id, idempotency_key))"
+        ),
+    ),
+    (
+        11,
+        (
+            "CREATE TABLE IF NOT EXISTS audit_entries ("
+            "id INTEGER PRIMARY KEY AUTOINCREMENT,"
+            "sequence INTEGER NOT NULL,"
+            "timestamp TEXT NOT NULL,"
+            "key_id TEXT NOT NULL,"
+            "scope_digest TEXT NOT NULL,"
+            "action_digest TEXT NOT NULL,"
+            "effect TEXT NOT NULL,"
+            "decision TEXT NOT NULL,"
+            "code TEXT NOT NULL,"
+            "policy_rule TEXT,"
+            "redacted_value TEXT NOT NULL,"
+            "redacted_detail TEXT NOT NULL,"
+            "prev_hmac TEXT NOT NULL,"
+            "entry_hmac TEXT NOT NULL)"
+        ),
+    ),
+    (11, "CREATE INDEX IF NOT EXISTS idx_audit_entries_seq ON audit_entries(sequence)"),
+    (
+        11,
+        (
+            "CREATE TABLE IF NOT EXISTS audit_meta ("
+            "key TEXT PRIMARY KEY,"
+            "value TEXT NOT NULL)"
         ),
     ),
 ]

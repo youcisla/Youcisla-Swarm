@@ -317,6 +317,33 @@ database, no generated-code execution):
   Windows symlink creation is unavailable). No live LSP/MCP/server/provider or
   sandboxed code execution is claimed.
 
+## S6 governance, adversarial, durable state and audit commands
+
+Offline deterministic modules (no live provider, real attack, publish or
+destructive migration):
+
+- `agent_foundry/governance.py` (`docs/governance.md`) — explicit execution
+  scopes/effects, fail-closed authorization, approvals by action digest,
+  attenuation, untrusted data classification and redaction.
+- `agent_foundry/adversarial.py` (`docs/adversarial.md`) — isolated synthetic
+  fixtures covering tool/prompt/memory poisoning, duplicate tools, malicious
+  hooks, traversal/symlink, synthetic secret exfiltration, approval forgery,
+  budget exhaustion and dependency attestation; no network (tests patch
+  `socket.socket` to raise).
+- `agent_foundry/durable.py` (`docs/durable-state.md`, schema v11 additive
+  tables) — transactional claims, revision/claim checks, crash-before-plan,
+  crash-during-call, effect-recorded-before-commit recovery, provider
+  interruption, unknown-outcome blocking/reconciliation, corruption fail-closed
+  and backup/restore migration rehearsal.
+- `agent_foundry/audit.py` (`docs/audit.md`, schema v11) — redacted HMAC audit
+  chain, tamper/rotation/revocation/prune-anchor verification and fail-closed
+  audit for protected governed calls.
+- Run: `python -m pytest tests/test_sprint6.py tests/test_db_lifecycle.py
+  tests/test_migrations.py tests/test_retention.py tests/test_logging_db_layout.py
+  tests/test_request_identity.py -q` (43 passed, 1 skipped in the Sprint 6
+  verification run). No live provider, external attack, publish or destructive
+  migration is claimed.
+
 ## Public claims and generated metrics
 
 Every public numeric or absolute claim in README and the hand-maintained web
