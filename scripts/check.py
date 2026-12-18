@@ -69,6 +69,12 @@ def build_gates() -> list[Gate]:
     return [
         _gate("version", [*_script("sync-version.py"), "--check"], (FAST,)),
         _gate("catalog", _script("check-catalog.py"), (FAST,)),
+        _gate(
+            "identity",
+            _script("check-identity.py"),
+            (FAST,),
+            detail="offline legacy repository slug check",
+        ),
         _gate("encoding", [*_script("fix-text-encoding.py"), "--check"], (FAST,)),
         _gate(
             "content-lint",

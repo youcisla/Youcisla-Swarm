@@ -34,7 +34,7 @@ REPO = Path(__file__).resolve().parent.parent
 WEB = REPO / "web"
 STAGE = REPO / ".site-stage"
 BASE_URL = "https://youcisla-agents.vercel.app"
-REPO_URL = "https://github.com/youcisla/Agent-Foundry"
+REPO_URL = "https://github.com/youcisla/Youcisla-Swarm"
 NPM_URL = "https://www.npmjs.com/package/@youcisla/agent-foundry"
 PYPI_URL = "https://pypi.org/project/agent-foundry-runtime/"
 TICK = chr(96)
@@ -181,12 +181,12 @@ INSTALL_COMMANDS = {
     "skills": "npx --yes --package @youcisla/agent-foundry agent-foundry-install",
     "npm": "npm install -g @youcisla/agent-foundry",
     "git": (
-        "git clone https://github.com/youcisla/Agent-Foundry.git && cd "
-        "Agent-Foundry && node scripts/install.js --harness=claude-code"
+        "git clone https://github.com/youcisla/Youcisla-Swarm.git && cd "
+        "Youcisla-Swarm && node scripts/install.js --harness=claude-code"
     ),
     "pip": "pip install agent-foundry-runtime",
     "mcp": "uvx agent-foundry-runtime mcp",
-    "claude": "/plugin marketplace add youcisla/Agent-Foundry",
+    "claude": "/plugin marketplace add youcisla/Youcisla-Swarm",
 }
 
 

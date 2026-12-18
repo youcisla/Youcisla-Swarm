@@ -4,7 +4,7 @@
   "description": "Skill orchestrator: plan, execute, verify skills over MCP stdio.",
   "version": "0.6.0",
   "repository": {
-    "url": "https://github.com/youcisla/Agent-Foundry",
+    "url": "https://github.com/youcisla/Youcisla-Swarm",
     "source": "github"
   },
   "packages": [

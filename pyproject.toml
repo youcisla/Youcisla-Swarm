@@ -57,9 +57,9 @@ dependencies = [
 
 [project.urls]
 Homepage = "https://youcisla-agents.vercel.app/"
-Repository = "https://github.com/youcisla/Agent-Foundry"
-Issues = "https://github.com/youcisla/Agent-Foundry/issues"
-Changelog = "https://github.com/youcisla/Agent-Foundry/blob/main/CHANGELOG.md"
+Repository = "https://github.com/youcisla/Youcisla-Swarm"
+Issues = "https://github.com/youcisla/Youcisla-Swarm/issues"
+Changelog = "https://github.com/youcisla/Youcisla-Swarm/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 semantic = ["sentence-transformers>=2.7"]

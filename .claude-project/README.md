@@ -23,7 +23,7 @@ under a shared parent folder is not supported.
 Run from the target project root:
 
 ```bash
-node /path/to/Agent-Foundry/scripts/install.js --harness=claude-project
+node /path/to/Youcisla-Swarm/scripts/install.js --harness=claude-project
 ```
 
 Re-runs replace only skills recorded in `.agent-foundry-installed.json`;

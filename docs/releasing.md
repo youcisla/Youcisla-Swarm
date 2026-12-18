@@ -31,7 +31,7 @@ The existing PyPI trusted publisher is registered for workflow
 `publish-pypi.yml` and environment `pypi`. Change it to:
 
 - Owner: `youcisla`
-- Repository: `Agent-Foundry`
+- Repository: `Youcisla-Swarm`
 - Workflow: `release.yml`
 - Environment: `pypi`
 
@@ -43,7 +43,7 @@ an OIDC claim mismatch.
 Register a trusted publisher for the public npm package
 `@youcisla/agent-foundry`:
 
-- Repository: `youcisla/Agent-Foundry`
+- Repository: `youcisla/Youcisla-Swarm`
 - Workflow: `release.yml`
 - Environment: leave empty unless a `release` environment is configured and
   the npm publisher entry names it.
@@ -55,7 +55,7 @@ a separate target and uses the workflow-scoped `GITHUB_TOKEN`.
 
 The package is already published at:
 
-`https://github.com/youcisla/Agent-Foundry/pkgs/npm/agent-foundry`
+`https://github.com/youcisla/Youcisla-Swarm/pkgs/npm/agent-foundry`
 
 The `npm-github` job needs `packages: write`. Confirm the package settings
 allow the repository workflow to publish. This job does not use a personal npm

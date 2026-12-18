@@ -11,7 +11,7 @@ Do not open a public issue for a suspected vulnerability.
 
 Use GitHub's private vulnerability reporting:
 
-https://github.com/youcisla/Agent-Foundry/security/advisories/new
+https://github.com/youcisla/Youcisla-Swarm/security/advisories/new
 
 Include:
 

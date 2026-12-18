@@ -7,4 +7,4 @@ description: Agent Foundry skills for Codebuddy.
 
 Plan before code. Verify first. Run the judge.
 
-See https://github.com/youcisla/Agent-Foundry
+See https://github.com/youcisla/Youcisla-Swarm

@@ -6,8 +6,8 @@ description: Agent Foundry skills — MIT-licensed, original, quality-gated.
 # Agent Foundry
 
 See the full catalog at:
-- https://github.com/youcisla/Agent-Foundry/tree/main/skills/core
-- https://github.com/youcisla/Agent-Foundry/tree/main/skills/optional
+- https://github.com/youcisla/Youcisla-Swarm/tree/main/skills/core
+- https://github.com/youcisla/Youcisla-Swarm/tree/main/skills/optional
 
 ## Quick start
 

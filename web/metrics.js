@@ -23,6 +23,10 @@ window.AF_METRICS = {
       "scope": "fast"
     },
     {
+      "name": "identity",
+      "scope": "fast"
+    },
+    {
       "name": "encoding",
       "scope": "fast"
     },
@@ -95,6 +99,6 @@ window.AF_METRICS = {
       "scope": "release"
     }
   ],
-  "generated_at": "2026-10-25T19:21:08+00:00",
-  "revision": "03615c7"
+  "generated_at": "2026-12-18T17:08:51+00:00",
+  "revision": "6edd90a"
 };
