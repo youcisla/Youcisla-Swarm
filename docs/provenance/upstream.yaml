@@ -1,0 +1,408 @@
+schema_version: 1
+verified_at: "2026-12-18"
+verified_by: "Claude Code (AF-004 upstream research subagent)"
+mechanisms:
+  - id: superpowers
+    mechanism: "trigger-only skill descriptions, session bootstrap, per-harness mappings, spec/quality review"
+    repo: obra/superpowers
+    url: https://github.com/obra/superpowers
+    commit: 522986dabe61efd8bee711a6ffe30df679cf6195
+    paths:
+      - skills/writing-skills/SKILL.md
+      - skills/using-superpowers/SKILL.md
+      - skills/using-superpowers/references/
+      - skills/requesting-code-review/SKILL.md
+      - skills/receiving-code-review/SKILL.md
+      - skills/verification-before-completion/SKILL.md
+      - hooks/hooks.json
+      - hooks/session-start
+      - hooks/run-hook.cmd
+      - docs/porting-to-a-new-harness.md
+      - .claude-plugin/plugin.json
+    symbols:
+      - "writing-skills/SKILL.md: description says only when to use it, starts with 'Use when...', trigger conditions and symptoms only; checklist requires 'Use when...' and specific triggers"
+      - "using-superpowers skill + skills/using-superpowers/references/*-tools.md: 7 harness tool maps (antigravity, claude-code, codex, gemini, hermes, muse, pi)"
+      - "hooks/session-start: SessionStart bootstrap emits additionalContext/hookSpecificOutput per harness env (CURSOR_PLUGIN_ROOT, CLAUDE_PLUGIN_ROOT, MUSE_PLUGIN_ROOT, COPILOT_CLI)"
+      - "requesting-code-review, receiving-code-review, verification-before-completion: review/spec quality gates"
+      - "docs/porting-to-a-new-harness.md: invariants and procedure for per-harness delivery"
+    tests:
+      - tests/hooks/test-session-start.sh
+      - tests/hooks/test-run-hook-cmd-windows.sh
+      - tests/explicit-skill-requests/run-all.sh
+      - tests/explicit-skill-requests/run-test.sh
+      - tests/skill-layout/test-no-dev-files-in-skills.sh
+      - tests/skill-size/test-skill-size.sh
+      - tests/writing-skills/test-render-graphs.sh
+      - tests/codex/test-marketplace-manifest.sh
+      - tests/devin/test-devin-plugin.sh
+      - tests/antigravity/test-plugin-manifest.sh
+    license_spdx: MIT
+    license_file: LICENSE
+    reused_code: false
+    attribution_required: false
+    known_limitations:
+      - "Trigger discipline is prompt guidance plus scripted prompt evaluations (tests/explicit-skill-requests), not deterministic routing enforcement in the core skills."
+      - "Harness support is documented reference mappings plus per-harness manifests and shell tests; there is no shared runtime adapter library and docs/porting-to-a-new-harness.md requires a per-harness implementation."
+      - "SessionStart bootstrap output shape depends on harness environment variables; behavior is validated by shell tests per harness."
+    local_equivalent:
+      - "agent_foundry/catalog.py: trigger_clauses(), trigger_pieces(), derive_triggers()"
+      - "scripts/foundry-lint.py: AF-002 Description Trap check for trigger-only-enough description (test_foundry_lint.py)"
+      - "docs/authoring.md: description contract; docs/harness-compatibility.md and docs/adapters/: harness mappings"
+      - "hooks/hooks.json, hooks/session-start.sh, hooks/skill-index.txt: compact index bootstrap"
+      - "scripts/install.js: harness install adapters"
+      - "agents/af-critic/AGENT.md, agent_foundry/verifiers.py, agent_foundry/judge_rubric.md: review/spec quality checks"
+    adaptation_choice: improve-existing
+    expected_benefit: "Tighten trigger-only description lint and harness mapping docs against an established reference, and keep review gates explicit without changing runtime behavior."
+    expected_cost: "Low: docs/lint/test updates only; no new dependency or copied code."
+    acceptance_tests:
+      - "python -m pytest tests/test_foundry_lint.py tests/test_frontmatter.py tests/test_catalog_parity.py tests/test_skill_index.py -q"
+      - "python scripts/check.py --gate content-lint --gate catalog"
+    rollback: "Revert the adaptation commit; no upstream code or runtime dependency is imported."
+    verified_by: "Claude Code (AF-004 upstream research subagent)"
+    verified_at: "2026-12-18"
+    verification_status: verified
+    notes: "GitHub API reports default_branch=main and license spdx MIT; raw LICENSE at pinned SHA is 'MIT License, Copyright (c) 2025 Jesse Vincent'. HEAD SHA confirmed with git ls-remote and shallow clone at the pinned commit. No upstream files were executed and no code was copied."
+    evidence_urls:
+      - https://api.github.com/repos/obra/superpowers
+      - https://github.com/obra/superpowers/tree/522986dabe61efd8bee711a6ffe30df679cf6195
+      - https://raw.githubusercontent.com/obra/superpowers/522986dabe61efd8bee711a6ffe30df679cf6195/LICENSE
+      - https://github.com/obra/superpowers/blob/522986dabe61efd8bee711a6ffe30df679cf6195/skills/writing-skills/SKILL.md
+      - https://github.com/obra/superpowers/blob/522986dabe61efd8bee711a6ffe30df679cf6195/docs/porting-to-a-new-harness.md
+
+  - id: reverse-skill
+    mechanism: "structured positive/negative routing rules and versioned regression fixtures"
+    repo: zhaoxuya520/reverse-skill
+    url: https://github.com/zhaoxuya520/reverse-skill
+    commit: b972ad0e90f26d8f044828f004da22a4a585da12
+    paths:
+      - RULES.md
+      - skills/config/routing.json
+      - skills/MASTER-ROUTING.md
+      - skills/routing.md
+      - skills/tests/routing-benchmark.json
+      - skills/scripts/master-route.ps1
+      - skills/scripts/master-route.sh
+      - skills/scripts/test-routing.ps1
+      - skills/scripts/test-routing.sh
+      - skills/scripts/verify-routing-coherence.ps1
+    symbols:
+      - "skills/config/routing.json: schemaVersion 1.0, routes (44), priority order; keyword entries with must, mustAll, exclude, note"
+      - "skills/tests/routing-benchmark.json: meta (runner skills/scripts/test-routing.ps1, generated 2026-08-02) and 221 cases of {hint, expect, quick}"
+      - "skills/tests/routing-benchmark.json meta records the 20261016 CJK-adjacent ASCII regression: .NET regex treated Han characters as word characters so \\b keyword boundaries silently failed"
+      - "RULES.md: Trigger Keywords, Routing Entry, Completion Checklist, Prohibited Behaviors, Bootstrap Command"
+      - "skills/scripts/verify-routing-coherence.ps1: checks benchmark ids exist in routing.json, every route has a benchmark case, and case count >= 100"
+    tests:
+      - skills/scripts/test-routing.ps1
+      - skills/scripts/test-routing.sh
+      - skills/scripts/verify-routing-coherence.ps1
+      - skills/scripts/tests/test_verify_doc_links.py
+      - skills/case-review/tests/test_review_case.py
+    license_spdx: MIT
+    license_file: LICENSE
+    reused_code: false
+    attribution_required: false
+    known_limitations:
+      - "Primary router runner is PowerShell (master-route.ps1/test-routing.ps1) with a parallel Bash runner; benchmark meta documents a language-runtime regex boundary defect (.NET word-boundary handling of CJK-adjacent keywords) that motivated dedicated regression cases."
+      - "skills/routing.md is explicitly advisory; config/routing.json is the source of truth and route task must start from master-route.ps1."
+      - "Rules are regex keyword/exclusion routing only; fixture meta states the benchmark is a hint/expect pair and requires manual case additions for new routes."
+    local_equivalent:
+      - "evals/activation/fixtures.json: frozen v1.0.0 activation fixtures with per-skill positive/negative/borderline counts and independence disclosure"
+      - "evals/routing/prompts.jsonl, evals/routing/gates.json, evals/routing/frozen_manifest.json, evals/routing/baseline_results.json, evals/routing/thresholds.json"
+      - "scripts/foundry-route-eval.py: BENCHMARK_KINDS positive/ambiguous/negative, hard_negatives, dev/holdout splits with 0.20-0.35 holdout bounds, SPLITS"
+      - "scripts/foundry-activation-eval.py: paired cluster-bootstrap non-inferiority with delta_Q/delta_B margins"
+      - "tests/test_route_eval.py, tests/test_af001_fixtures.py, tests/test_activation_eval.py"
+    adaptation_choice: improve-existing
+    expected_benefit: "Use structured positive/negative/exclusion rule metadata and versioned frozen regression fixtures to strengthen local routing and activation gates."
+    expected_cost: "Low: extend existing fixtures, validators, and gate scripts; no runtime dependency."
+    acceptance_tests:
+      - "python -m pytest tests/test_route_eval.py tests/test_af001_fixtures.py tests/test_activation_eval.py -q"
+      - "python scripts/check.py --gate content-lint"
+      - "Injected rule/fixture regression fails the gate; reverting passes."
+    rollback: "Revert fixture and validator changes; baseline updates remain separate reviewed commits."
+    verified_by: "Claude Code (AF-004 upstream research subagent)"
+    verified_at: "2026-12-18"
+    verification_status: verified
+    notes: "GitHub API reports default_branch=main and license spdx MIT; raw LICENSE at pinned SHA is 'MIT License, Copyright (c) 2026 zhaoxuya520'. VERSION file is 1.0.1. HEAD SHA confirmed with git ls-remote and shallow clone at the pinned commit. No upstream files were executed and no code was copied."
+    evidence_urls:
+      - https://api.github.com/repos/zhaoxuya520/reverse-skill
+      - https://github.com/zhaoxuya520/reverse-skill/tree/b972ad0e90f26d8f044828f004da22a4a585da12
+      - https://raw.githubusercontent.com/zhaoxuya520/reverse-skill/b972ad0e90f26d8f044828f004da22a4a585da12/LICENSE
+      - https://github.com/zhaoxuya520/reverse-skill/blob/b972ad0e90f26d8f044828f004da22a4a585da12/skills/config/routing.json
+      - https://github.com/zhaoxuya520/reverse-skill/blob/b972ad0e90f26d8f044828f004da22a4a585da12/skills/tests/routing-benchmark.json
+
+  - id: lot-map
+    mechanism: "event map / replay / visualizer mechanism for live agent activity"
+    repo: alexeyw/lot-map
+    url: https://github.com/alexeyw/lot-map
+    commit: 55768fe68a5fcb04785f99094bbfbfed1ccf04ac
+    paths:
+      - README.md
+      - PRINCIPLES.md
+      - PRIVACY.md
+      - hooks/hooks.json
+      - hooks/register.tsx
+      - hooks/setup.ts
+      - hooks/classify.ts
+      - hooks/feed.ts
+      - hooks/draw.ts
+      - hooks/map.ts
+      - hooks/scene.ts
+      - hooks/pane.tsx
+      - hooks/closed.ts
+      - hooks/terminal.tsx
+      - hooks/braille.ts
+      - hooks/raster.ts
+      - hooks/png.ts
+    symbols:
+      - "hooks/register.tsx: register() subscribes to session.start, session.attach, turn.start, turn.step, turn.complete, tool.call, agent.spawn, prompt.submit, skill.prompt, session.compact, classic.PreToolUse, ui.render"
+      - "hooks/setup.ts: STATIONS, FRAME_RATE, setupFrom()"
+      - "hooks/map.ts exports: STATIONS, drawMap, routeOf, classify, clean, memoryIds, foldRows, LIST_ROWS"
+      - "hooks/feed.ts: foldRows(), LIST_ROWS (bounded newest rows, running calls retained)"
+      - "hooks/scene.ts: parseMap(), progress(), valueAt(), endlessEvery(), nextChangeIn()"
+      - "hooks/closed.ts: OFF_KEPT, idsOf(), isOff(), openUnlessOff()"
+      - "PRINCIPLES.md/PRIVACY.md: watches and changes nothing; labels hold names not content; bounded local state"
+    tests:
+      - hooks/principles.test.tsx
+      - hooks/lot-map.test.tsx
+      - hooks/braille.test.tsx
+      - hooks/context.test.tsx
+      - hooks/terminal.test.tsx
+    license_spdx: MIT
+    license_file: LICENSE
+    reused_code: false
+    attribution_required: false
+    known_limitations:
+      - "Live in-memory session board only; no on-disk event log, deterministic replay tool, or run-vs-run diff found in hooks/scripts. README line 9 describes the demo as a made-up session replayed through the mod's own drawing code."
+      - "Claude Code-specific plugin API: hooks import claude-code/claude-code testing types and hooks/hooks.json lists modules ['./register.tsx']; README says built and tested on Claude Code 2.1.321 on macOS."
+      - "On Team or Enterprise logins, classic hooks can be skipped; README documents guardedHooks=false as a workaround and notes loss of the Hooks station, hook-added records, slash-command row, and compaction mark."
+      - "Privacy constraint: hooks are handed each tool call whole and the mod keeps only names/labels; between sessions it stores only a folder-hash model name (PRIVACY.md)."
+    local_equivalent:
+      - "agent_foundry/daemon.py: /events SSE endpoint with site fingerprint for local dev; /site-data"
+      - "agent_foundry/replay.py: canonical_messages(), canonical_json(), trace_digest(), request_metadata(), run_config()"
+      - "agent_foundry/logging_db/executions.py and schema.py: executions, observations, policy_decisions, attempts tables"
+      - "agent_foundry/reporting.py: read-only cost/reliability reporting"
+      - "No local live work-map renderer exists; AF-006 is the pilot consumer."
+    adaptation_choice: independent-implementation
+    expected_benefit: "Guide an original event-map/replay design using station naming, bounded in-memory rows, fault isolation tests, and privacy/redaction lessons, without adopting a Claude Code-specific plugin or duplicating /context."
+    expected_cost: "Medium: capped by AF-006 at <= 1 working day and one renderer; requires redaction, escaping, retention, and deterministic replay tests."
+    acceptance_tests:
+      - "python -m pytest tests/test_determinism.py tests/test_request_identity.py tests/test_reporting.py -q"
+      - "AF-006 acceptance: sentinel secret absent from persisted events; deterministic replay; renderer exception does not change tool-call success; CPU and storage bounded."
+    rollback: "Keep the pilot opt-in; remove the new renderer/event module in a single revert commit; no upstream code or dependency is imported."
+    verified_by: "Claude Code (AF-004 upstream research subagent)"
+    verified_at: "2026-12-18"
+    verification_status: verified
+    notes: "Resolved via GitHub repository search (exact repo name lot-map plus description matching the live map beside chat for Claude Code; fork=false). GitHub API reports default_branch=main and license spdx MIT; raw LICENSE at pinned SHA is 'MIT License, Copyright (c) 2026 Aleksei Volodin'. HEAD SHA confirmed with git ls-remote and shallow clone at the pinned commit. No upstream files were executed and no code was copied."
+    evidence_urls:
+      - https://api.github.com/repos/alexeyw/lot-map
+      - https://github.com/alexeyw/lot-map/tree/55768fe68a5fcb04785f99094bbfbfed1ccf04ac
+      - https://raw.githubusercontent.com/alexeyw/lot-map/55768fe68a5fcb04785f99094bbfbfed1ccf04ac/LICENSE
+      - https://github.com/alexeyw/lot-map/blob/55768fe68a5fcb04785f99094bbfbfed1ccf04ac/hooks/register.tsx
+      - https://github.com/alexeyw/lot-map/blob/55768fe68a5fcb04785f99094bbfbfed1ccf04ac/PRINCIPLES.md
+
+  - id: fast-anything
+    mechanism: "record / replay / holdout / A-A optimization method"
+    repo: EL4CTEO/fast-anything
+    url: https://github.com/EL4CTEO/fast-anything
+    commit: 1a92c861aacc48b86edebd914efb034bfeec771e
+    paths:
+      - README.md
+      - docs/languages.md
+      - docs/validation.md
+      - crates/fa-measure/src/capture.rs
+      - crates/fa-measure/src/capture/spool.rs
+      - crates/fa-measure/src/profile.rs
+      - crates/fa-worker/src/verify.rs
+      - crates/fa-stats/src/schedule.rs
+      - crates/fa-stats/src/verdict.rs
+      - crates/fa-stats/src/bootstrap.rs
+      - crates/fa-stats/src/describe.rs
+      - src/report.ts
+    symbols:
+      - "crates/fa-stats/src/schedule.rs: Side (Base, Candidate, Control), interleave(), interleave_seeded(); counterbalanced six-round ABC/CBA/BCA/ACB/CAB/BAC schedule"
+      - "crates/fa-stats/src/verdict.rs: MIN_RUNS=3, Decision, decide(); bootstrap 95% CI of speedup, noise from Base vs Control; verdict thresholds ci_low > max(1+noise, 1/(1-min_gain)) and ci_high < 1/(1+noise); inconclusive/more_runs_may_decide"
+      - "crates/fa-measure/src/capture.rs: capture(), split(), holdout_count(), seeded visible.jsonl/held-out.jsonl; at least one held out when there are three or more cases"
+      - "crates/fa-worker/src/verify.rs: Counts (recorded, held_out, generated, skipped, witness, mutants, caught); replay of visible.jsonl and held-out.jsonl, generated boundary cases, planted-bug sensitivity"
+      - "src/report.ts: counts.recorded, counts.heldOut, counts.generated display"
+      - "README.md: inconclusive timing prevents patch application"
+    tests:
+      - tests/workflow.test.mjs
+      - tests/core.test.mjs
+      - tests/benchmark-evidence.test.mjs
+      - crates/fa-stats/src/verdict.rs
+      - crates/fa-stats/src/schedule.rs
+      - crates/fa-measure/src/capture/tests.rs
+    license_spdx: "MIT OR Apache-2.0"
+    license_file: "LICENSE-APACHE, LICENSE-MIT"
+    reused_code: false
+    attribution_required: false
+    known_limitations:
+      - "Record/replay call reconstruction is limited to Python and Node.js JavaScript/TypeScript with supported probes; other languages use profiling or --whole workload runs (docs/languages.md)."
+      - "--whole requires deterministic output; source extension recognition does not prove a compiler is installed or a function was measured (docs/languages.md)."
+      - "Upstream optimizes code performance with runtime/output/planted-bug checks and timing statistics; it does not provide skill/prompt quality graders, so AF-007 must map holdout and checks to local eval graders."
+      - "Per-call replay cannot be claimed through the profiler adapter interface; interface cannot dictate a winner, control the judge, or claim per-call replay (docs/languages.md)."
+    local_equivalent:
+      - "agent_foundry/eval.py: run_eval(), _run_arm(), _evaluate_arm(), build_artifact()"
+      - "agent_foundry/judge.py and agent_foundry/calibration.py: rubric judging, score normalisation, calibration_report()"
+      - "scripts/foundry-activation-eval.py: paired cluster bootstrap non-inferiority margins"
+      - "scripts/foundry-route-eval.py: dev/holdout splits and frozen benchmark baseline"
+      - "agent_foundry/replay.py: trace digest and canonical run config"
+    adaptation_choice: improve-existing
+    expected_benefit: "Add record-replay-holdout-A/A control discipline to existing local eval gates so AF-007 can reject noise or holdout regressions and never auto-promote."
+    expected_cost: "Medium: extends existing offline eval scripts and tests; no new dependency or copied code."
+    acceptance_tests:
+      - "python -m pytest tests/test_eval_harness.py tests/test_activation_eval.py tests/test_route_eval.py tests/test_judge_contract.py tests/test_determinism.py -q"
+      - "AF-007 acceptance: A/A inconclusive or no improvement; deliberately worsened candidate rejected; holdout failure rejected; default lane offline."
+    rollback: "Keep the added check opt-in/offline; revert the adaptation commit; no upstream runtime dependency is imported."
+    verified_by: "Claude Code (AF-004 upstream research subagent)"
+    verified_at: "2026-12-18"
+    verification_status: verified
+    notes: "Resolved via GitHub repository search (exact repo name fast-anything plus description matching private-copy optimization and proven time saved; fork=false). GitHub API reports default_branch=main and license Apache-2.0; repository contains LICENSE-APACHE and LICENSE-MIT, package.json license is 'MIT OR Apache-2.0', Cargo.toml workspace license is 'MIT OR Apache-2.0', and README states dual Apache-2.0 or MIT; raw MIT LICENSE header is Copyright (c) 2026 EL4CTEO. HEAD SHA confirmed with git ls-remote and shallow clone at the pinned commit. No upstream files were executed and no code was copied."
+    evidence_urls:
+      - https://api.github.com/repos/EL4CTEO/fast-anything
+      - https://github.com/EL4CTEO/fast-anything/tree/1a92c861aacc48b86edebd914efb034bfeec771e
+      - https://raw.githubusercontent.com/EL4CTEO/fast-anything/1a92c861aacc48b86edebd914efb034bfeec771e/LICENSE-APACHE
+      - https://raw.githubusercontent.com/EL4CTEO/fast-anything/1a92c861aacc48b86edebd914efb034bfeec771e/LICENSE-MIT
+      - https://github.com/EL4CTEO/fast-anything/blob/1a92c861aacc48b86edebd914efb034bfeec771e/crates/fa-stats/src/verdict.rs
+      - https://github.com/EL4CTEO/fast-anything/blob/1a92c861aacc48b86edebd914efb034bfeec771e/crates/fa-measure/src/capture.rs
+
+  - id: ECC
+    mechanism: "atomic scoped instincts, confidence/promotion, hooks"
+    repo: affaan-m/ECC
+    url: https://github.com/affaan-m/ECC
+    commit: f9e4626919db9630002f7f36bd5012960e059130
+    paths:
+      - skills/continuous-learning-v2/SKILL.md
+      - skills/continuous-learning-v2/config.json
+      - skills/continuous-learning-v2/scripts/instinct-cli.py
+      - skills/continuous-learning-v2/agents/observer.md
+      - skills/continuous-learning-v2/agents/observer-loop.sh
+      - skills/continuous-learning-v2/hooks/observe.sh
+      - hooks/hooks.json
+      - hooks/memory-persistence/hooks.json
+      - scripts/hooks/observe-runner.js
+      - .claude/homunculus/instincts/inherited/ecc-instincts.yaml
+      - commands/promote.md
+    symbols:
+      - "instinct-cli.py: parse_instinct_file(), load_all_instincts() project precedence, _load_instincts_from_dir(), PROMOTE_CONFIDENCE_THRESHOLD=0.8, PROMOTE_MIN_PROJECTS=2, _write_text_atomic() via tempfile+fsync+os.replace"
+      - "instinct-cli.py: _promote_specific(), _promote_auto(), _find_cross_project_instincts(), cmd_status/import/export/evolve/promote, _validate_file_path() path guard"
+      - "observer.md: initial confidence 0.3/0.5/0.7/0.85 by observation count; +0.05 confirming, -0.1 contradicting, -0.02/week decay; promotion requires same pattern in 2+ projects, avg confidence >= 0.8, global-friendly domain"
+      - "hooks/observe.sh: PreToolUse/PostToolUse observation capture; observe-runner.js invokes observe.sh with phase, stdin, plugin root"
+      - "config.json: version 2.1, observer.enabled false, min_observations_to_analyze 20, run_interval_minutes 5"
+      - "ecc-instincts.yaml: id/trigger/confidence/domain/source/scope fields"
+    tests:
+      - skills/continuous-learning-v2/scripts/test_parse_instinct.py
+      - tests/hooks/continuous-learning-observe-runner.test.js
+      - tests/hooks/continuous-learning-shebang-consistency.test.js
+      - tests/docs/continuous-learning-v2-docs.test.js
+      - tests/plugin-manifest.test.js
+      - scripts/ci/validate-hooks.js
+      - scripts/ci/check-hooks-schema-keys.js
+    license_spdx: MIT
+    license_file: LICENSE
+    reused_code: false
+    attribution_required: false
+    known_limitations:
+      - "Confidence adjustment rules (+0.05 confirming, -0.1 contradicting, -0.02/week decay) exist only as instructions to the observer agent in agents/observer.md; non-markdown code in skills/continuous-learning-v2 parses/validates confidence and filters/promotes but has no automatic incremental confidence update or decay implementation."
+      - "Observer analysis is disabled by default (config.json observer.enabled=false) and needs 20 observations; SKILL.md says it requires Claude Code >= 2.1.314 and skips analysis on older CLI or disallowed instinct path layouts."
+      - "Observer permission boundary is a CLI tool-permission boundary (restricted mode), not an OS sandbox (SKILL.md)."
+      - "Documented promotion domain gate (observer.md global-friendly domains) is not enforced by _promote_auto(): candidate filter checks only cross-project presence >= 2, avg confidence >= 0.8, and not already global."
+      - "Manual duplication of observe.sh in settings.json alongside the plugin hook causes double execution and CLAUDE_PLUGIN_ROOT resolution errors (SKILL.md)."
+    local_equivalent:
+      - "agent_foundry/logging_db/instincts.py: explain_instinct() and instinct fields scope/project_id/confidence/samples/successes/failures/evidence_count"
+      - "agent_foundry/logging_db/learning.py: learn(), learn_scoped(), update_skill_weights(); confidence formula (successes + 1) / (successes + failures + 2)"
+      - "docs/auto-learning.md: session artifact, on-demand extraction, manual promotion only, explicit limitations"
+      - "hooks/hooks.json and hooks/session-start.sh: bootstrap hook; hooks/session-end.sh opt-in transcript artifact"
+      - "agent_foundry/logging_db/schema.py: instincts/observations/policy_decisions tables and migrations"
+    adaptation_choice: improve-existing
+    expected_benefit: "Strengthen local scoped instinct learning with explicit promotion gates, atomic writes, bounded observation hooks, and documented confidence limits while keeping human approval."
+    expected_cost: "Medium: schema/CLI/tests and opt-in hook documentation; no new dependency or copied code."
+    acceptance_tests:
+      - "python -m pytest tests/test_logging_db_layout.py tests/test_migrations.py tests/test_db_lifecycle.py tests/test_config_roundtrip.py tests/test_retention.py -q"
+      - "Promotion and scoped-learning tests cover project isolation, confidence bounds, and no automatic skill promotion."
+    rollback: "Revert the adaptation commit; additive schema columns can remain unused without destructive migration; no upstream code is imported."
+    verified_by: "Claude Code (AF-004 upstream research subagent)"
+    verified_at: "2026-12-18"
+    verification_status: verified
+    notes: "GitHub API reports default_branch=main and license spdx MIT; raw LICENSE at pinned SHA is 'MIT License, Copyright (c) 2026 Affaan Mustafa'. Plugin version 2.2.3. HEAD SHA confirmed with git ls-remote and shallow clone at the pinned commit; full pinned tree inspected from git archive objects. No upstream files were executed and no code was copied."
+    evidence_urls:
+      - https://api.github.com/repos/affaan-m/ECC
+      - https://github.com/affaan-m/ECC/tree/f9e4626919db9630002f7f36bd5012960e059130
+      - https://raw.githubusercontent.com/affaan-m/ECC/f9e4626919db9630002f7f36bd5012960e059130/LICENSE
+      - https://github.com/affaan-m/ECC/blob/f9e4626919db9630002f7f36bd5012960e059130/skills/continuous-learning-v2/scripts/instinct-cli.py
+      - https://github.com/affaan-m/ECC/blob/f9e4626919db9630002f7f36bd5012960e059130/skills/continuous-learning-v2/agents/observer.md
+      - https://github.com/affaan-m/ECC/blob/f9e4626919db9630002f7f36bd5012960e059130/hooks/hooks.json
+
+  - id: deepseek-harness
+    mechanism: "layered registry, lazy loading, plugin composition"
+    repo: deepseek-ai/deepseek-harness
+    url: https://github.com/deepseek-ai/deepseek-harness
+    commit: 9e7a0955611d0ce6ad198b8b750cbb90ee1d120b
+    paths:
+      - .agents/notes/archived/architecture/2026-08-09-layered-skill-registry.md
+      - packages/skill/skill/src/index.ts
+      - packages/skill/skill-filesystem/src/discover.ts
+      - packages/util/lazy-require/src/index.ts
+      - vendor/loader/src/index.ts
+      - vendor/cordis/src/registry.ts
+      - packages/preset/agent-preset-registry/src/composition-inventory.ts
+      - packages/preset/agent-preset-registry/src/mount.ts
+      - packages/boot/plugin-manager/src/index.ts
+      - packages/boot/plugin-manager/src/registry.ts
+      - packages/boot/app-boot/src/profile-plugins.ts
+    symbols:
+      - "packages/skill/skill/src/index.ts: SkillRegistry extends Service; ScopedLayers<SkillLayer>; registerProvider() and register() file into calling context's scope layer; collectFresh() merges global then chain layers farthest-to-nearest so nearest layer wins same-name regardless of rank; rank orders duplicates only within a layer"
+      - "SkillProvider: list() returns candidates lazily and load() loads full body for a winning candidate; SkillRegistration/SkillCandidate/SkillViewOptions/SkillCatalogSnapshot"
+      - "packages/skill/skill-filesystem/src/discover.ts: scanSkillRoots(), SkillDiscoveryRootSpec, FileSystemSkillSource; bounded entry admission"
+      - "packages/util/lazy-require/src/index.ts: createLazyRequire(specifier, parentURL) caches successful require, does not cache failed load"
+      - "vendor/loader/src/index.ts: Loader extends EntryTree; loader entry tree imports configured plugins; loader/config-update, loader/entry-init, loader/partial-dispose hooks"
+      - "vendor/cordis/src/registry.ts: Plugin/Runtime/fiber records, Inject declarations, ctx.plugin composition"
+      - "packages/preset/agent-preset-registry/src/composition-inventory.ts and mount.ts: definitionComposition(), activeCompositionModules(), mountedCompositionRows(), PresetMount, auditRows(), leakedServices()"
+      - "packages/boot/plugin-manager/src/index.ts: plugin/bundle management over dsh plugin operations; packages/boot/app-boot/src/profile-plugins.ts: readProfilePlugins(), reconcileProfilePlugins()"
+    tests:
+      - packages/skill/skill/tests/skill.spec.ts
+      - packages/skill/skill-filesystem/tests/skill-filesystem.spec.ts
+      - packages/util/lazy-require/tests/index.spec.ts
+      - packages/preset/agent-preset-registry/tests/composition-inventory.spec.ts
+      - packages/preset/agent-preset-registry/tests/mount.spec.ts
+      - packages/preset/agent-preset-registry/tests/registry.spec.ts
+      - packages/boot/plugin-manager/tests/manager.spec.ts
+      - packages/boot/plugin-manager/tests/patch.spec.ts
+      - packages/boot/plugin-manager/tests/operations.spec.ts
+      - packages/boot/plugin-manager/tests/package-reload.spec.ts
+      - packages/boot/hmr/tests/modules.spec.ts
+    license_spdx: MIT
+    license_file: LICENSE
+    reused_code: false
+    attribution_required: false
+    known_limitations:
+      - "createLazyRequire is explicitly for CommonJS-compatible Host dependencies via Node createRequire; it is not an ESM dynamic-import loader and retries failed loads."
+      - "Layered registry semantics are fixed: providers are unique per layer, runtime provider name is reserved, and nearest scope layer shadows farther same-name entries regardless of rank (rank only breaks duplicates within one layer)."
+      - "Archived design note records the prior per-preset isolated skill registry causing gateway listing to depend on a live agent and cold session slash popup to lack a registry; the host-held ScopedLayers design is the fix."
+      - "packages/boot/plugin-manager/src/registry.ts refers to npm/pnpm package registry URLs (OFFICIAL_NPM_REGISTRY, NPMMIRROR_REGISTRY, registryPlan), not skill/plugin registration; composition uses vendor/loader + vendor/cordis + preset registry."
+      - "TypeScript pnpm/vitest monorepo with 29,776 tree entries; not a drop-in Python dependency."
+    local_equivalent:
+      - "agent_foundry/indexer.py: build_index(), write_index(), read_index(), SkillManifest/trigger extraction"
+      - "agent_foundry/catalog.py: parse_frontmatter(), trigger_clauses(), derive_triggers()"
+      - "agent_foundry/planner.py: rank_skills() over descriptions/triggers, graph and semantic reranking"
+      - "agent_foundry/executor.py: find_skill_path(), _verify_integrity(), reads full skill body only at complete()/execution time"
+      - "No local scoped layered registry or plugin loader/composition framework exists."
+    adaptation_choice: independent-implementation
+    expected_benefit: "Inform a scoped layered registry, manifest-first skill discovery with lazy body load, and composable plugin/preset boundaries without adopting the Cordis/TypeScript runtime."
+    expected_cost: "High for a full registry/plugin system; low for manifest-first discovery and explicit lazy body-load improvements."
+    acceptance_tests:
+      - "python -m pytest tests/test_skill_index.py tests/test_catalog_parity.py tests/test_frontmatter.py tests/test_import_budget.py tests/test_contracts.py tests/test_core.py -q"
+      - "Registry/index tests verify scope precedence, duplicate-name shadowing, lazy body load, and deterministic index output."
+    rollback: "No dependency added and no upstream code imported; revert the adaptation commit and keep the flat index behavior."
+    verified_by: "Claude Code (AF-004 upstream research subagent)"
+    verified_at: "2026-12-18"
+    verification_status: verified
+    notes: "GitHub API reports default_branch=master and license spdx MIT; raw LICENSE at pinned SHA is 'MIT License, Copyright (c) 2026 DeepSeek'. HEAD SHA confirmed with git ls-remote at the pinned commit; tree inspected via GitHub API recursive tree at the pinned SHA and key files fetched from raw.githubusercontent.com at that SHA because a shallow clone exceeded the timeout. No upstream files were executed and no code was copied."
+    evidence_urls:
+      - https://api.github.com/repos/deepseek-ai/deepseek-harness
+      - https://github.com/deepseek-ai/deepseek-harness/tree/9e7a0955611d0ce6ad198b8b750cbb90ee1d120b
+      - https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/9e7a0955611d0ce6ad198b8b750cbb90ee1d120b/LICENSE
+      - https://github.com/deepseek-ai/deepseek-harness/blob/9e7a0955611d0ce6ad198b8b750cbb90ee1d120b/packages/skill/skill/src/index.ts
+      - https://github.com/deepseek-ai/deepseek-harness/blob/9e7a0955611d0ce6ad198b8b750cbb90ee1d120b/packages/util/lazy-require/src/index.ts
+      - https://github.com/deepseek-ai/deepseek-harness/blob/9e7a0955611d0ce6ad198b8b750cbb90ee1d120b/vendor/loader/src/index.ts
+      - https://github.com/deepseek-ai/deepseek-harness/blob/9e7a0955611d0ce6ad198b8b750cbb90ee1d120b/.agents/notes/archived/architecture/2026-08-09-layered-skill-registry.md
