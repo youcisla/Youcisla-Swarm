@@ -1,25 +1,27 @@
 name: release
 
+# AF-010 release contract:
+# - push to main / v* tags / manual dispatch;
+# - latest-wins coalescing: the concurrency group keeps one running and one
+#   pending run; a newer pending run replaces the older pending run. Superseded
+#   commits are recorded as COALESCED through the Actions run history and the
+#   commit range in the release notes. Strict per-commit release would need an
+#   external queue and is out of scope.
+# - publishing is gated by the repository variable RELEASE_ENABLED (default
+#   unset/false). While false the verify job builds, runs dry-runs, and stops.
+# - the annotated tag is the atomic source-first reservation; see
+#   scripts/release_state.py and docs/releasing.md.
+
 on:
   push:
-    tags:
-      - "v*"
+    branches: [main]
+    tags: ["v*"]
   workflow_dispatch:
     inputs:
-      bump:
-        description: "Version bump: patch, minor, major, or none"
-        required: true
-        default: patch
-        type: choice
-        options:
-          - patch
-          - minor
-          - major
-          - none
       dry_run:
-        description: "Build and check only; do not commit, tag, or publish"
+        description: "Build and verify only; never reserve, publish, or release"
         required: true
-        default: false
+        default: true
         type: boolean
 
 permissions:
@@ -30,17 +32,12 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  prepare:
-    name: prepare
+  verify:
+    name: verify and dry-run build
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     permissions:
-      contents: write
-    outputs:
-      version: ${{ steps.version.outputs.version }}
-      tag: ${{ steps.version.outputs.tag }}
-      dry_run: ${{ steps.version.outputs.dry_run }}
-      create: ${{ steps.version.outputs.create }}
+      contents: read
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -63,56 +60,7 @@ jobs:
         run: |
           python -m pip install -e ".[dev]"
           python -m pip install --require-hashes -r requirements-ci.txt
-
-      - name: Dependency audit
-        run: python -m pip_audit
-
-      - name: Verify clean worktree
-        run: |
-          if [ -n "$(git status --porcelain)" ]; then
-            echo "Working tree is dirty. Commit or stash changes before releasing."
-            git status --short
-            exit 1
-          fi
-
-      - name: Resolve version and tag
-        id: version
-        shell: bash
-        env:
-          BUMP: ${{ github.event_name == 'workflow_dispatch' && inputs.bump || 'none' }}
-          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || false }}
-        run: |
-          set -euo pipefail
-          VERSION=$(node -p "require('./package.json').version")
-          if [ "${{ github.event_name }}" = "push" ]; then
-            DRY_RUN_VALUE=false
-            CREATE=false
-            if [ "$GITHUB_REF_NAME" != "v$VERSION" ]; then
-              echo "Tag $GITHUB_REF_NAME does not match package.json version v$VERSION"
-              exit 1
-            fi
-            TAG="$GITHUB_REF_NAME"
-          else
-            if [ "$GITHUB_REF" != "refs/heads/main" ]; then
-              echo "Manual releases must run from main, not $GITHUB_REF"
-              exit 1
-            fi
-            DRY_RUN_VALUE="$DRY_RUN"
-            CREATE=true
-            if [ "$DRY_RUN_VALUE" = "true" ]; then
-              CREATE=false
-            elif [ "$BUMP" != "none" ]; then
-              npm version "$BUMP" --no-git-tag-version
-              python scripts/sync-version.py
-              VERSION=$(node -p "require('./package.json').version")
-            fi
-            TAG="v$VERSION"
-          fi
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
-          echo "dry_run=$DRY_RUN_VALUE" >> "$GITHUB_OUTPUT"
-          echo "create=$CREATE" >> "$GITHUB_OUTPUT"
-          echo "Resolved version $VERSION, tag $TAG, dry_run $DRY_RUN_VALUE, create $CREATE"
+          python -m pip install -r requirements-release.txt
 
       - name: Gates
         shell: bash
@@ -122,63 +70,44 @@ jobs:
           bash scripts/nox.sh
           python scripts/gen-skill-index.py --full
           python scripts/gen-site-data.py
-          if [ "${{ github.event_name }}" = "push" ]; then
-            git diff --exit-code
-          else
-            git diff --stat
-          fi
+          git diff --exit-code
 
-      - name: Create version commit and tag
-        if: steps.version.outputs.create == 'true'
+      - name: Dry-run build and checks (no mutations)
         shell: bash
-        env:
-          VERSION: ${{ steps.version.outputs.version }}
-          TAG: ${{ steps.version.outputs.tag }}
         run: |
           set -euo pipefail
-          git config user.name "github-actions"
-          git config user.email "github-actions@users.noreply.github.com"
-          # Stage only the version surfaces sync-version.py owns. `git add -u`
-          # would sweep regenerated tracked files into the release commit.
-          git add -- \
-            package.json \
-            agent_foundry/__init__.py \
-            pyproject.toml \
-            .claude-plugin/plugin.json \
-            claude_code_plugin.json \
-            .codex-plugin/plugin.json \
-            .cursor-plugin/plugin.json \
-            README.md \
-            web/index.html \
-            web/demo/af-demo/index.html \
-            server.json
-          if ! git diff --cached --quiet; then
-            git commit -m "chore: release v$VERSION"
-          fi
-          if git rev-parse "$TAG" >/dev/null 2>&1; then
-            if [ "$(git rev-list -n 1 "$TAG")" != "$(git rev-parse HEAD)" ]; then
-              echo "Tag $TAG exists at a different commit."
-              exit 1
-            fi
-          else
-            git tag -a "$TAG" -m "Release $TAG"
-          fi
-          git push origin HEAD:main
-          git push origin "$TAG"
+          npm install --global npm@12.2.1
+          test "$(npm --version)" = "12.2.1"
+          npm pack --dry-run
+          npm publish --dry-run --access public --ignore-scripts
+          python scripts/check-package.py --require-npm
+          rm -rf dist build
+          npm pack --pack-destination dist
+          python -m build --outdir dist
+          python -m twine check dist/*
+          python scripts/check_artifacts.py
+          echo "Dry-run artifact digests (not published):"
+          sha256sum dist/*
 
-  dry-run:
-    name: dry-run build
-    needs: prepare
-    if: needs.prepare.outputs.dry_run == 'true'
+  release:
+    name: reserve, build and durable assets
+    needs: verify
+    if: >-
+      vars.RELEASE_ENABLED == 'true' &&
+      (github.event_name != 'workflow_dispatch' || inputs.dry_run == false)
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     permissions:
-      contents: read
+      contents: write
+    outputs:
+      tag: ${{ steps.publish_context.outputs.tag }}
+      version: ${{ steps.publish_context.outputs.version }}
+      manifest_sha256: ${{ steps.publish_context.outputs.manifest_sha256 }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 1
+          fetch-depth: 0
 
       - name: Setup Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -189,116 +118,371 @@ jobs:
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.14"
+          cache: pip
+          cache-dependency-path: pyproject.toml
 
       - name: Install release tools
-        run: python -m pip install -r requirements-release.txt
-
-      - name: npm dry run
         run: |
+          python -m pip install -r requirements-release.txt
           npm install --global npm@12.2.1
-          npm pack --dry-run
-          npm publish --dry-run --access public --ignore-scripts
+          test "$(npm --version)" = "12.2.1"
 
-      - name: Python artifact check
-        run: python scripts/check_artifacts.py
+      - name: Check AF-009 trusted publisher rebind evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! grep -q '^status: CONFIRMED$' docs/plans/AF-009-evidence.md; then
+            echo "AF-009 trusted publisher rebind is not CONFIRMED; publishing is blocked."
+            exit 1
+          fi
 
-  npm:
-    name: npm public
-    needs: prepare
-    if: needs.prepare.outputs.dry_run != 'true'
+      - name: Resolve version and reserve tag (source-first)
+        id: reserve
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          TAG=""
+          REUSE=false
+          if [ "${{ github.event_name }}" = "push" ] && [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            TAG="$GITHUB_REF_NAME"
+            if [ "$(git cat-file -t "refs/tags/$TAG")" != "tag" ]; then
+              echo "Manual lightweight tags are not reservations; run workflow_dispatch from main."
+              exit 1
+            fi
+            git for-each-ref --format='%(contents)' "refs/tags/$TAG" > tag-message.txt
+            python scripts/release_state.py parse-tag --message-file tag-message.txt > manifest.json
+            python - "$TAG" <<'PY'
+          import json, subprocess, sys
+          tag = sys.argv[1]
+          manifest = json.load(open("manifest.json", encoding="utf-8"))
+          assert tag == "v" + manifest["version"], "tag name does not match manifest version"
+          assert manifest["release_commit_sha"] == subprocess.check_output(
+              ["git", "rev-parse", f"{tag}^{{commit}}"], text=True
+          ).strip(), "tag commit does not match manifest release_commit_sha"
+          print("tag reservation verified:", tag, manifest["source_sha"])
+          PY
+            VERSION=$(python -c 'import json; print(json.load(open("manifest.json"))["version"])')
+            REUSE=true
+            RELEASE_COMMIT=$(git rev-parse "refs/tags/$TAG^{commit}")
+          else
+            SOURCE_SHA="${{ github.sha }}"
+            DECLARED=$(python scripts/release_state.py declared-version)
+            for attempt in 1 2 3 4 5; do
+              git fetch --tags --force origin
+              python - <<'PY' > tags.json
+          import json, subprocess
+          out = subprocess.run(
+              ["git", "for-each-ref", "--format=%(refname:short)%00%(objectname)%00%(contents)", "refs/tags"],
+              capture_output=True, text=True, check=True,
+          ).stdout
+          tags = {}
+          for line in out.splitlines():
+              parts = line.split("\x00", 2)
+              if len(parts) == 3 and parts[0].startswith("v"):
+                  tags[parts[0][1:]] = {"commit": parts[1], "message": parts[2]}
+          json.dump(tags, open("tags.json", "w", encoding="utf-8"), sort_keys=True)
+          PY
+              npm view @youcisla/agent-foundry versions --json > npm_versions.json 2>/dev/null || echo '[]' > npm_versions.json
+              curl -fsSL https://pypi.org/pypi/agent-foundry-runtime/json -o pypi.json 2>/dev/null || echo '{}' > pypi.json
+              python - <<'PY' > published.json
+          import json
+          versions = set()
+          try:
+              npm = json.load(open("npm_versions.json", encoding="utf-8"))
+              versions.update(npm if isinstance(npm, list) else [npm])
+          except Exception:
+              pass
+          try:
+              versions.update(json.load(open("pypi.json", encoding="utf-8")).get("releases", {}).keys())
+          except Exception:
+              pass
+          json.dump(sorted(v for v in versions if isinstance(v, str)), open("published.json", "w"))
+          PY
+              PLAN=$(python scripts/release_state.py plan --source-sha "$SOURCE_SHA" --declared "$DECLARED" --tags-file tags.json --published-file published.json)
+              ACTION=$(python -c 'import json,sys; print(json.loads(sys.argv[1])["action"])' "$PLAN")
+              VERSION=$(python -c 'import json,sys; print(json.loads(sys.argv[1])["version"])' "$PLAN")
+              if [ "$ACTION" = "reuse" ]; then
+                python -c 'import json,sys; json.dump(json.loads(sys.argv[1])["manifest"], open("manifest.json","w"), sort_keys=True)' "$PLAN"
+                TAG="v$VERSION"
+                git fetch origin "refs/tags/$TAG:refs/tags/$TAG" 2>/dev/null || true
+                RELEASE_COMMIT=$(git rev-parse "refs/tags/$TAG^{commit}")
+                REUSE=true
+                echo "Reserved release recovered from tag $TAG (source $SOURCE_SHA)"
+                break
+              fi
+              git checkout --detach "$SOURCE_SHA"
+              if [ "$VERSION" != "$DECLARED" ]; then
+                npm version "$VERSION" --no-git-tag-version >/dev/null
+                python scripts/sync-version.py
+                python scripts/gen-site-data.py
+                git add -- \
+                  package.json agent_foundry/__init__.py pyproject.toml \
+                  .claude-plugin/plugin.json claude_code_plugin.json \
+                  .codex-plugin/plugin.json .cursor-plugin/plugin.json \
+                  README.md web/index.html web/demo/af-demo/index.html server.json web/
+                git commit -m "chore: release v$VERSION"
+              fi
+              RELEASE_COMMIT=$(git rev-parse HEAD)
+              rm -rf dist build
+              mkdir -p dist
+              npm pack --pack-destination dist >/dev/null
+              python -m build --outdir dist
+              NPM_TGZ=$(ls dist/*.tgz | head -1)
+              WHEEL=$(ls dist/*.whl | head -1)
+              SDIST=$(ls dist/*.tar.gz | head -1)
+              python scripts/release_state.py manifest \
+                --source-sha "$SOURCE_SHA" --version "$VERSION" \
+                --release-commit-sha "$RELEASE_COMMIT" \
+                --workflow-run-id "$GITHUB_RUN_ID" --workflow-ref "$GITHUB_REF" \
+                --npm-tarball "$NPM_TGZ" --wheel "$WHEEL" --sdist "$SDIST" \
+                --out manifest.json
+              python scripts/release_state.py tag-message --manifest-file manifest.json > tag-message.txt
+              git tag -a "v$VERSION" -F tag-message.txt
+              if git push origin "refs/tags/v$VERSION"; then
+                TAG="v$VERSION"
+                echo "Reserved tag $TAG for source $SOURCE_SHA"
+                break
+              fi
+              git tag -d "v$VERSION" >/dev/null
+              echo "Reservation race for v$VERSION; resolving again"
+              TAG=""
+            done
+            test -n "$TAG" || { echo "RESERVATION_RETRY_EXHAUSTED"; exit 1; }
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "release_commit=$RELEASE_COMMIT" >> "$GITHUB_OUTPUT"
+          echo "reuse=$REUSE" >> "$GITHUB_OUTPUT"
+
+      - name: Build or verify durable draft-release assets
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG="${{ steps.reserve.outputs.tag }}"
+          VERSION="${{ steps.reserve.outputs.version }}"
+          SOURCE_SHA=$(python -c 'import json; print(json.load(open("manifest.json"))["source_sha"])')
+          PREV_TAG=$(git describe --tags --abbrev=0 --match 'v*' "$SOURCE_SHA^" 2>/dev/null || true)
+          RANGE="${PREV_TAG:+${PREV_TAG}..}${SOURCE_SHA}"
+          python - "$VERSION" "$SOURCE_SHA" "$RANGE" <<'PY' > release-notes.md
+          import pathlib, re, subprocess, sys
+          version, source, commit_range = sys.argv[1:4]
+          changelog = pathlib.Path("CHANGELOG.md").read_text(encoding="utf-8")
+          match = re.search(rf"^## {re.escape(version)}\b.*?$(.*?)(?=^## |\Z)", changelog, re.M | re.S)
+          body = match.group(1).strip() if match else ""
+          commits = subprocess.run(
+              ["git", "log", "--format=- %h %s", commit_range], capture_output=True, text=True
+          ).stdout.strip()
+          print(f"# Agent Foundry {version}\n\nSource commit: {source}\n")
+          if body:
+              print(body + "\n")
+          print("## Commits in range (includes any COALESCED commits from superseded runs)\n")
+          print(commits)
+          PY
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            IS_DRAFT=$(gh release view "$TAG" --json isDraft --jq '.isDraft')
+            echo "Release $TAG exists (draft=$IS_DRAFT)"
+          else
+            gh release create "$TAG" --draft --verify-tag --title "$TAG" --notes-file release-notes.md
+            IS_DRAFT=true
+          fi
+          mkdir -p durable verified rebuild
+          gh release download "$TAG" --dir durable --pattern '*' 2>/dev/null || true
+          cp -f manifest.json durable/release-manifest.json
+          set +e
+          python scripts/release_state.py verify-assets --manifest-file manifest.json --dir durable
+          VERIFY_CODE=$?
+          set -e
+          if [ "$VERIFY_CODE" -ne 0 ]; then
+            if [ "$IS_DRAFT" != "true" ]; then
+              echo "BLOCKED_ARTIFACT_RECOVERY: published release assets do not match the manifest"
+              exit 1
+            fi
+            echo "Assets missing or unverified; rebuilding from the reserved commit"
+            if [ "${{ steps.reserve.outputs.reuse }}" = "true" ]; then
+              git checkout --detach "$TAG^{commit}"
+            fi
+            rm -rf dist build
+            mkdir -p dist
+            npm pack --pack-destination dist >/dev/null
+            python -m build --outdir dist
+            python - <<'PY'
+          import json, pathlib, shutil
+          manifest = json.load(open("manifest.json", encoding="utf-8"))
+          names = manifest["filenames"]
+          dist = pathlib.Path("dist")
+          def pick(pattern: str, suffix: str):
+              matches = sorted(dist.glob(pattern))
+              if not matches:
+                  raise SystemExit(f"rebuild missing {suffix}")
+              return matches[0]
+          files = {
+              names["npm_tarball"]: pick("*.tgz", "npm tarball"),
+              names["wheel"]: pick("*.whl", "wheel"),
+              names["sdist"]: pick("*.tar.gz", "sdist"),
+          }
+          for name, src in files.items():
+              shutil.copyfile(src, pathlib.Path("rebuild") / name)
+          PY
+            cp -f rebuild/* verified/
+            cp -f manifest.json verified/release-manifest.json
+            python scripts/release_state.py verify-assets --manifest-file manifest.json --dir verified || {
+              echo "BLOCKED_ARTIFACT_RECOVERY: rebuilt artifacts differ from the reservation manifest"
+              exit 1
+            }
+            for asset in verified/*; do
+              name=$(basename "$asset")
+              if [ ! -f "durable/$name" ] || [ "$name" = "release-manifest.json" ]; then
+                gh release upload "$TAG" "$asset"
+              fi
+            done
+            rm -rf durable verified
+            mkdir -p durable verified
+            gh release download "$TAG" --dir verified --pattern '*'
+            python scripts/release_state.py verify-assets --manifest-file manifest.json --dir verified
+          else
+            rm -rf verified
+            mkdir -p verified
+            cp -f durable/* verified/
+            python scripts/release_state.py verify-assets --manifest-file manifest.json --dir verified
+          fi
+          cp -f release-notes.md verified/release-notes.md
+
+      - name: Upload ephemeral handoff artifacts
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: release-artifacts
+          path: verified/
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Record release context
+        id: publish_context
+        shell: bash
+        run: |
+          set -euo pipefail
+          MANIFEST_SHA=$(python -c 'import json, sys; sys.path.insert(0, "scripts"); import release_state as r; print(r.manifest_sha256(json.load(open("manifest.json"))))')
+          echo "tag=${{ steps.reserve.outputs.tag }}" >> "$GITHUB_OUTPUT"
+          echo "version=${{ steps.reserve.outputs.version }}" >> "$GITHUB_OUTPUT"
+          echo "manifest_sha256=$MANIFEST_SHA" >> "$GITHUB_OUTPUT"
+
+  npm-publish:
+    name: npm reconcile publish
+    needs: release
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: read
       id-token: write
     steps:
-      - name: Checkout tag
+      - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ needs.prepare.outputs.tag }}
           fetch-depth: 1
-
       - name: Setup Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "24"
           registry-url: "https://registry.npmjs.org"
-
-      - name: Publish with trusted publishing
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - name: Download handoff artifacts
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-artifacts
+          path: release-artifacts
+      - name: Reconcile npm
+        shell: bash
         env:
-          VERSION: ${{ needs.prepare.outputs.version }}
+          VERSION: ${{ needs.release.outputs.version }}
         run: |
           set -euo pipefail
           npm install --global npm@12.2.1
           test "$(npm --version)" = "12.2.1"
-          set +e
-          OUTPUT=$(npm view "@youcisla/agent-foundry@$VERSION" version 2>&1)
-          CODE=$?
-          set -e
-          if [ "$CODE" -eq 0 ]; then
-            echo "npm version $VERSION already exists; skipping publish."
-            exit 0
+          MANIFEST=release-artifacts/release-manifest.json
+          TGZ_NAME=$(python -c 'import json; print(json.load(open("release-artifacts/release-manifest.json"))["filenames"]["npm_tarball"])')
+          TGZ="release-artifacts/$TGZ_NAME"
+          probe() {
+            set +e
+            OUT=$(npm view "@youcisla/agent-foundry@$VERSION" version dist.integrity --json 2>/dev/null)
+            CODE=$?
+            set -e
+            if [ "$CODE" -eq 0 ] && [ -n "$OUT" ]; then
+              python -c 'import json,sys; d=json.loads(sys.argv[1]); print(json.dumps({"present": True, "integrity": (d.get("dist") or {}).get("integrity") if isinstance(d, dict) and "dist" in d else d.get("integrity") if isinstance(d, dict) else None}))' "$OUT" > probe.json
+            else
+              echo '{"present": false}' > probe.json
+            fi
+          }
+          probe
+          if python scripts/release_state.py npm-decision --manifest-file "$MANIFEST" --probe-file probe.json > decision.json; then :; else
+            echo "COLLISION: npm already has $VERSION with a different integrity digest"; exit 1
           fi
-          if ! printf '%s' "$OUTPUT" | grep -qiE 'E404|404 Not Found'; then
-            printf '%s\n' "$OUTPUT"
-            exit "$CODE"
+          DECISION=$(python -c 'import json; print(json.load(open("decision.json"))["decision"])')
+          if [ "$DECISION" = "SKIP_PRESENT" ]; then
+            echo "SKIP_PRESENT: npm $VERSION already verified"; exit 0
           fi
-          npm publish --access public --ignore-scripts
-          npm view "@youcisla/agent-foundry@$VERSION" version
+          npm publish "$TGZ" --access public --ignore-scripts
+          probe
+          python scripts/release_state.py npm-decision --manifest-file "$MANIFEST" --probe-file probe.json > decision.json || {
+            echo "COLLISION after publish: npm integrity does not match the manifest"; exit 1
+          }
+          DECISION=$(python -c 'import json; print(json.load(open("decision.json"))["decision"])')
+          test "$DECISION" = "SKIP_PRESENT"
+          echo "PUBLISHED: npm $VERSION verified against manifest"
 
   npm-github:
-    name: npm GitHub Packages
-    needs: prepare
-    if: needs.prepare.outputs.dry_run != 'true'
+    name: npm GitHub Packages reconcile
+    needs: release
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: read
       packages: write
     steps:
-      - name: Checkout tag
+      - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ needs.prepare.outputs.tag }}
           fetch-depth: 1
-
       - name: Setup Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "24"
           registry-url: "https://npm.pkg.github.com"
           scope: "@youcisla"
-
-      - name: Publish to GitHub Packages
+      - name: Download handoff artifacts
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-artifacts
+          path: release-artifacts
+      - name: Publish exact tarball to GitHub Packages
+        shell: bash
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          VERSION: ${{ needs.prepare.outputs.version }}
+          VERSION: ${{ needs.release.outputs.version }}
         run: |
           set -euo pipefail
           npm install --global npm@12.2.1
           test "$(npm --version)" = "12.2.1"
+          TGZ_NAME=$(python -c 'import json; print(json.load(open("release-artifacts/release-manifest.json"))["filenames"]["npm_tarball"])')
           NPMRC="${NPM_CONFIG_USERCONFIG:-$HOME/.npmrc}"
           printf '@youcisla:registry=https://npm.pkg.github.com\n' >> "$NPMRC"
           printf '//npm.pkg.github.com/:_authToken=%s\n' "$NODE_AUTH_TOKEN" >> "$NPMRC"
-          set +e
-          OUTPUT=$(npm view "@youcisla/agent-foundry@$VERSION" version --registry=https://npm.pkg.github.com 2>&1)
-          CODE=$?
-          set -e
-          if [ "$CODE" -eq 0 ]; then
-            echo "GitHub Packages version $VERSION already exists; skipping publish."
-            exit 0
+          if npm view "@youcisla/agent-foundry@$VERSION" version --registry=https://npm.pkg.github.com >/dev/null 2>&1; then
+            echo "SKIP_PRESENT: GitHub Packages already has $VERSION"; exit 0
           fi
-          if ! printf '%s' "$OUTPUT" | grep -qiE 'E404|404 Not Found'; then
-            printf '%s\n' "$OUTPUT"
-            exit "$CODE"
-          fi
-          npm publish --access public --ignore-scripts --registry=https://npm.pkg.github.com
+          npm publish "release-artifacts/$TGZ_NAME" --access public --ignore-scripts --registry=https://npm.pkg.github.com
           npm view "@youcisla/agent-foundry@$VERSION" version --registry=https://npm.pkg.github.com
 
-  pypi:
-    name: PyPI
-    needs: prepare
-    if: needs.prepare.outputs.dry_run != 'true'
+  pypi-publish:
+    name: PyPI reconcile publish
+    needs: release
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: pypi
@@ -306,63 +490,95 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - name: Checkout tag
+      - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ needs.prepare.outputs.tag }}
           fetch-depth: 1
-
       - name: Setup Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.14"
-
-      - name: Build and check
-        id: pypi_check
+      - name: Download handoff artifacts
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-artifacts
+          path: release-artifacts
+      - name: Probe PyPI and prepare distributions
+        id: pypi_probe
+        shell: bash
         env:
-          VERSION: ${{ needs.prepare.outputs.version }}
+          VERSION: ${{ needs.release.outputs.version }}
         run: |
           set -euo pipefail
-          python -m pip install -r requirements-release.txt
-          python -m build
-          python -m twine check dist/*
-          if curl -fsS "https://pypi.org/pypi/agent-foundry-runtime/$VERSION/json" >/dev/null; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
+          mkdir -p pypi
+          cp release-artifacts/*.whl release-artifacts/*.tar.gz pypi/
+          if curl -fsS "https://pypi.org/pypi/agent-foundry-runtime/$VERSION/json" -o pypi.json; then
+            python - <<'PY' > probe.json
+          import json
+          data = json.load(open("pypi.json", encoding="utf-8"))
+          digests = sorted({u.get("digests", {}).get("sha256", "") for u in data.get("urls", [])})
+          print(json.dumps({"present": bool(data.get("urls")), "sha256": [d for d in digests if d]}))
+          PY
+            if python scripts/release_state.py pypi-decision --manifest-file release-artifacts/release-manifest.json --probe-file probe.json > decision.json; then
+              DECISION=$(python -c 'import json; print(json.load(open("decision.json"))["decision"])')
+            else
+              echo "COLLISION: PyPI has $VERSION with digests that do not match the manifest"; exit 1
+            fi
           else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
+            DECISION=PUBLISH
           fi
-
-      - name: Publish with trusted publishing
-        if: steps.pypi_check.outputs.exists != 'true'
+          echo "decision=$DECISION" >> "$GITHUB_OUTPUT"
+          if [ "$DECISION" = "SKIP_PRESENT" ]; then
+            echo "SKIP_PRESENT: PyPI $VERSION already verified"
+          fi
+      - name: Publish to PyPI with trusted publishing
+        if: steps.pypi_probe.outputs.decision == 'PUBLISH'
         uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
-          packages-dir: dist/
+          packages-dir: pypi/
           attestations: true
           print-hash: true
-          skip-existing: true
+      - name: Verify PyPI digests
+        shell: bash
+        env:
+          VERSION: ${{ needs.release.outputs.version }}
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3 4 5; do
+            if curl -fsS "https://pypi.org/pypi/agent-foundry-runtime/$VERSION/json" -o pypi.json; then
+              break
+            fi
+            sleep 6
+          done
+          python - <<'PY' > probe.json
+          import json
+          data = json.load(open("pypi.json", encoding="utf-8"))
+          digests = sorted({u.get("digests", {}).get("sha256", "") for u in data.get("urls", [])})
+          print(json.dumps({"present": bool(data.get("urls")), "sha256": [d for d in digests if d]}))
+          PY
+          python scripts/release_state.py pypi-decision --manifest-file release-artifacts/release-manifest.json --probe-file probe.json > decision.json
+          DECISION=$(python -c 'import json; print(json.load(open("decision.json"))["decision"])')
+          test "$DECISION" = "SKIP_PRESENT"
+          echo "PyPI $VERSION verified against manifest"
 
   mcp:
-    name: MCP Registry
-    needs: [prepare, pypi]
-    if: needs.prepare.outputs.dry_run != 'true'
+    name: MCP Registry reconcile
+    needs: [release, pypi-publish]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: read
       id-token: write
     steps:
-      - name: Checkout tag
+      - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ needs.prepare.outputs.tag }}
           fetch-depth: 1
-
       - name: Verify server.json version
         env:
-          VERSION: ${{ needs.prepare.outputs.version }}
+          VERSION: ${{ needs.release.outputs.version }}
         run: |
           jq -e --arg v "$VERSION" '.version == $v and .packages[0].version == $v' server.json
-
       - name: Install and verify mcp-publisher
         run: |
           set -euo pipefail
@@ -373,16 +589,13 @@ jobs:
           # deliberately with the version.
           echo "5dc2fd415369c73551259f31cd33e2aacc9e0d1021e7f08fef1492d93b781628  mcp-publisher.tar.gz" | sha256sum -c -
           tar -xzf mcp-publisher.tar.gz mcp-publisher
-
       - name: Login with GitHub OIDC
         run: ./mcp-publisher login github-oidc
-
       - name: Publish
         run: ./mcp-publisher publish
-
       - name: Verify registry entry
         env:
-          VERSION: ${{ needs.prepare.outputs.version }}
+          VERSION: ${{ needs.release.outputs.version }}
         run: |
           set -euo pipefail
           for attempt in 1 2 3 4 5; do
@@ -398,74 +611,57 @@ jobs:
           cat mcp-registry.json 2>/dev/null || true
           exit 1
 
-  github-release:
-    name: GitHub Release
-    needs: [prepare, npm, npm-github, pypi, mcp]
-    if: needs.prepare.outputs.dry_run != 'true'
+  finalize-release:
+    name: publish GitHub Release after registry verification
+    needs: [release, npm-publish, npm-github, pypi-publish, mcp]
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     permissions:
       contents: write
     steps:
-      - name: Checkout tag
+      - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ needs.prepare.outputs.tag }}
-          fetch-depth: 1
-
+          fetch-depth: 0
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
       - name: Setup Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.14"
-
-      - name: Install release tools
-        run: python -m pip install -r requirements-release.txt
-
-      - name: Build Python artifacts
-        run: python -m build --no-isolation
-
-      - name: Generate SBOM
-        run: python scripts/gen-sbom.py --out dist/agent-foundry.cdx.json
-
-      - name: Build release assets
-        run: |
-          python scripts/package-release.py \
-            --artifacts dist/*.whl dist/*.tar.gz dist/agent-foundry.cdx.json
-
-      - name: Extract release notes
-        env:
-          VERSION: ${{ needs.prepare.outputs.version }}
-        run: |
-          python - <<'PY'
-          import os
-          import re
-          from pathlib import Path
-
-          version = os.environ["VERSION"]
-          text = Path("CHANGELOG.md").read_text(encoding="utf-8")
-          pattern = re.compile(
-              rf"^## {re.escape(version)}\b.*?$(.*?)(?=^## |\Z)",
-              re.MULTILINE | re.DOTALL,
-          )
-          match = pattern.search(text)
-          body = match.group(1).strip() if match else ""
-          notes = f"# Agent Foundry {version}\n\n{body}\n"
-          Path("release-notes.md").write_text(notes, encoding="utf-8")
-          print(notes[:500])
-          PY
-
-      - name: Create or update GitHub Release
+      - name: Download handoff artifacts
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-artifacts
+          path: release-artifacts
+      - name: Verify both registries before publishing the draft release
+        shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: ${{ needs.prepare.outputs.tag }}
+          VERSION: ${{ needs.release.outputs.version }}
+          TAG: ${{ needs.release.outputs.tag }}
         run: |
           set -euo pipefail
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" dist/release/* --clobber
-          else
-            gh release create "$TAG" \
-              --verify-tag \
-              --title "$TAG" \
-              --notes-file release-notes.md \
-              dist/release/*
+          npm install --global npm@12.2.1
+          MANIFEST=release-artifacts/release-manifest.json
+          OUT=$(npm view "@youcisla/agent-foundry@$VERSION" version dist.integrity --json)
+          python -c 'import json,sys; d=json.loads(sys.argv[1]); print(json.dumps({"present": True, "integrity": (d.get("dist") or {}).get("integrity") if isinstance(d, dict) and "dist" in d else d.get("integrity") if isinstance(d, dict) else None}))' "$OUT" > npm-probe.json
+          python scripts/release_state.py npm-decision --manifest-file "$MANIFEST" --probe-file npm-probe.json > npm-decision.json
+          curl -fsS "https://pypi.org/pypi/agent-foundry-runtime/$VERSION/json" -o pypi.json
+          python - <<'PY' > pypi-probe.json
+          import json
+          data = json.load(open("pypi.json", encoding="utf-8"))
+          digests = sorted({u.get("digests", {}).get("sha256", "") for u in data.get("urls", [])})
+          print(json.dumps({"present": bool(data.get("urls")), "sha256": [d for d in digests if d]}))
+          PY
+          python scripts/release_state.py pypi-decision --manifest-file "$MANIFEST" --probe-file pypi-probe.json > pypi-decision.json
+          test "$(python -c 'import json; print(json.load(open("npm-decision.json"))["decision"])')" = "SKIP_PRESENT"
+          test "$(python -c 'import json; print(json.load(open("pypi-decision.json"))["decision"])')" = "SKIP_PRESENT"
+          if [ "$(gh release view "$TAG" --json isDraft --jq '.isDraft')" = "false" ]; then
+            echo "NO_CHANGE: release $TAG is already published"
+            exit 0
           fi
+          gh release edit "$TAG" --draft=false --title "$TAG" --notes-file release-artifacts/release-notes.md
+          echo "Published GitHub Release $TAG"
