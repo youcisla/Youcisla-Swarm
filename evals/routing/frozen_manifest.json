@@ -20,8 +20,8 @@
       "role": "existing frozen routing corpus v1"
     },
     "evals/routing/baseline.json": {
-      "sha256": "0a40e33b1b72806596be04a353d340438b36caee69946abaed1496e30081322b",
-      "bytes": 5650,
+      "sha256": "dbf724ba960603ea8be21c09a56be367e4b325cf5624b69b1ba63a14c781ac6a",
+      "bytes": 4875,
       "role": "existing routing baseline v1"
     },
     "evals/routing/thresholds.json": {
@@ -40,8 +40,8 @@
       "role": "AF-001 frozen regression and qualification gates"
     },
     "evals/routing/baseline_results.json": {
-      "sha256": "32d31e2f7cc3ef3c87369c2b1f0b1be5ab20dd31442ec27c2abea39a421c7a91",
-      "bytes": 85411,
+      "sha256": "352e543d37d76df701797433cb97a4b452b9dc695c20370c7dd559b7608f7dbb",
+      "bytes": 84600,
       "role": "AF-001 unmodified-router development baseline"
     }
   },
@@ -51,7 +51,31 @@
     "isolation": "DEVELOPMENT-VISIBLE",
     "dev_cases": 130,
     "holdout_cases": 36,
-    "fraction": 0.216867
+    "fraction": 0.216867,
+    "sha256": "27a532aa40106e29078f057d2f04e4fe6fb9da98ecd66ea15cfa2e58048ebb2a",
+    "hash_method": "sha256 over canonical JSON (sort_keys, compact separators) of split==holdout cases"
   },
-  "hash_normalization": "sha256 over UTF-8 bytes with CRLF normalized to LF"
+  "hash_normalization": "sha256 over UTF-8 bytes with CRLF normalized to LF",
+  "refresh_history": [
+    {
+      "date": "2026-12-18",
+      "task": "AF-005",
+      "files": [
+        "evals/routing/baseline.json",
+        "evals/routing/baseline_results.json"
+      ],
+      "reason": "AF-005: refresh reviewed dev baseline after natural-language trigger-only descriptions (no quoted keyword bags); legacy top-1 100%, dev benchmark top-1 94.5% and all regression metrics retained or improved",
+      "before": {
+        "legacy_top1_rate": 0.858,
+        "benchmark_dev_top1_rate": 0.879
+      },
+      "after": {
+        "legacy_top1_rate": 1.0,
+        "benchmark_dev_top1_rate": 0.9449,
+        "benchmark_dev_false_activation_rate": 0.6667,
+        "benchmark_dev_protected_failures": 8
+      },
+      "review": "independent code-quality/security and spec-compliance reviews completed; blockers resolved before refresh"
+    }
+  ]
 }

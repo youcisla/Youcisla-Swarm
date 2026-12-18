@@ -167,8 +167,22 @@ def resolve_current_slug(root: Path, override: str | None = None) -> str:
 def _is_ignored_occurrence(line: str, match: re.Match[str]) -> bool:
     prefix = line[: match.start()]
     if prefix.endswith("@"):
-        return True
-    return prefix.lower().endswith("io.github.")
+        before = prefix[-2] if len(prefix) >= 2 else ""
+        lowered_prefix = prefix.lower()
+        npm_url = before == "/" and any(
+            marker in lowered_prefix
+            for marker in ("npmjs.com/package/@", "registry.npmjs.org/@", "npm.im/@")
+        )
+        is_package = not prefix.lower().endswith("git@") and (
+            not before or before.isspace() or before in "\"'`([{=,:;>"
+        )
+        return bool(is_package or npm_url)
+    lowered = prefix.lower()
+    if lowered.endswith("io.github."):
+        head = prefix[: -len("io.github.")]
+        if not head or head[-1].isspace() or head[-1] in "\"'`([{=,:;>":
+            return True
+    return False
 
 
 def _classify_variant(url_prefix: str) -> str:
@@ -298,7 +312,28 @@ def scan_repository(
     for rel_path in scan_paths:
         file_path = root / rel_path
         try:
-            data = file_path.read_bytes()
+            resolved = file_path.resolve(strict=True)
+            resolved.relative_to(root)
+        except OSError:
+            continue
+        except ValueError:
+            violations.append(
+                {
+                    "path": rel_path,
+                    "line": 0,
+                    "column": 1,
+                    "matched": "",
+                    "variant": "symlink-escape",
+                    "flags": ["symlink"],
+                    "host": "",
+                    "url_path": "",
+                    "line_text": "symlink resolves outside the repository",
+                    "allowlisted": rel_path in normalized_allowlist,
+                }
+            )
+            continue
+        try:
+            data = resolved.read_bytes()
         except OSError:
             continue
         if b"\0" in data:

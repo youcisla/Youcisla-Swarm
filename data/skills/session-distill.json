@@ -1,5 +1,5 @@
 {
-  "body_sha256": "e670063b173ea5b9c7eeeb119564b68f0c0e2769a36b3c49b8ab36fe727e6461",
+  "body_sha256": "4b89418af0181298c70a02a283403d2e4d60699b3df877b69a50512ff6eb2046",
   "category": "core",
   "caveats": [
     "Routing evidence proves skill selection only; it is not task efficacy.",
@@ -35,8 +35,8 @@
         "session-closeout"
       ],
       "note": "top-1 evidence present",
-      "top1": 2,
-      "top1_rate": 0.666667,
+      "top1": 3,
+      "top1_rate": 1.0,
       "top3": 3,
       "top3_rate": 1.0
     },

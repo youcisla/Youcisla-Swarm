@@ -1,6 +1,6 @@
 ---
 name: pushback-when-wrong
-description: Use when "assertion that smells off", "push back with evidence", "evidence says otherwise", "what the plan misses", "brief contradicts", "reviewing an assertion", for pushing back when a brief contradicts verified reality with evidence and what the brief missed.
+description: Use when assertion that smells off, push back with evidence, evidence says otherwise, what the plan misses or brief contradicts. Covers pushing back on a brief that contradicts verified reality and naming what the brief missed.
 version: 0.1.0
 license: MIT
 author: Agent Foundry Contributors

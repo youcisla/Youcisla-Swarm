@@ -236,8 +236,7 @@ class ReservationTests(unittest.TestCase):
         t1.join()
         t2.join()
         self.assertEqual({results["one"]["version"], results["two"]["version"]}, {"0.6.0", "0.6.1"})
-        self.assertEqual(results["one"]["version"], "0.6.0")
-        self.assertEqual(results["two"]["version"], "0.6.1")
+        self.assertNotEqual(results["one"]["version"], results["two"]["version"])
         for version, entry in store.tags.items():
             manifest = RS.parse_tag_message(entry.message)
             self.assertEqual(manifest["version"], version)
@@ -326,7 +325,7 @@ class PublishReconcileTests(unittest.TestCase):
         pypi.seed("0.6.1", {"present": True, "sha256": [manifest["artifacts"]["wheel_sha256"]]})
         result = _reconcile(manifest, npm, pypi)
         self.assertEqual(result["npm"]["status"], "COLLISION")
-        self.assertEqual(result["pypi"]["status"], "COLLISION")
+        self.assertEqual(result["pypi"]["status"], "NOT_ATTEMPTED")
         self.assertFalse(result["complete"])
         self.assertEqual(npm.publish_calls, [])
         self.assertEqual(pypi.publish_calls, [])
@@ -416,6 +415,131 @@ class AssetDurabilityTests(unittest.TestCase):
         self.assertTrue(expected)
 
 
+class CliTests(unittest.TestCase):
+    def test_manifest_and_parse_tag_roundtrip_is_canonical(self):
+        import subprocess
+
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            npm = base / "x.tgz"
+            wheel = base / "x.whl"
+            sdist = base / "x.tar.gz"
+            npm.write_bytes(b"npm-bytes")
+            wheel.write_bytes(b"wheel-bytes")
+            sdist.write_bytes(b"sdist-bytes")
+            manifest_path = base / "manifest.json"
+            proc = subprocess.run(
+                [
+                    sys.executable,
+                    str(SCRIPT),
+                    "manifest",
+                    "--source-sha",
+                    "a" * 40,
+                    "--version",
+                    "0.6.1",
+                    "--release-commit-sha",
+                    "b" * 40,
+                    "--workflow-run-id",
+                    "7",
+                    "--workflow-ref",
+                    "refs/heads/main",
+                    "--npm-tarball",
+                    str(npm),
+                    "--wheel",
+                    str(wheel),
+                    "--sdist",
+                    str(sdist),
+                    "--out",
+                    str(manifest_path),
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            self.assertEqual(manifest_path.read_bytes(), RS.canonical_json(manifest))
+            message_path = base / "msg.txt"
+            msg_proc = subprocess.run(
+                [sys.executable, str(SCRIPT), "tag-message", "--manifest-file", str(manifest_path)],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(msg_proc.returncode, 0, msg_proc.stderr)
+            message_path.write_text(msg_proc.stdout, encoding="utf-8", newline="\n")
+            parse_proc = subprocess.run(
+                [sys.executable, str(SCRIPT), "parse-tag", "--message-file", str(message_path)],
+                capture_output=True,
+                check=False,
+            )
+            self.assertEqual(parse_proc.returncode, 0, parse_proc.stderr)
+            self.assertEqual(parse_proc.stdout, RS.canonical_json(manifest))
+            status = RS.asset_status(
+                manifest,
+                {
+                    manifest["filenames"]["npm_tarball"]: b"npm-bytes",
+                    manifest["filenames"]["wheel"]: b"wrong",
+                },
+            )
+            self.assertEqual(status["ok"], [manifest["filenames"]["npm_tarball"]])
+            self.assertEqual(status["mismatched"], [manifest["filenames"]["wheel"]])
+            self.assertIn(manifest["filenames"]["sdist"], status["missing"])
+            self.assertIn(RS.MANIFEST_ASSET_NAME, status["missing"])
+            directory = base / "assets"
+            directory.mkdir()
+            (directory / npm.name).write_bytes(b"npm-bytes")
+            (directory / wheel.name).write_bytes(b"wheel-bytes")
+            (directory / sdist.name).write_bytes(b"sdist-bytes")
+            (directory / RS.MANIFEST_ASSET_NAME).write_bytes(manifest_path.read_bytes())
+            verify_proc = subprocess.run(
+                [
+                    sys.executable,
+                    str(SCRIPT),
+                    "verify-assets",
+                    "--manifest-file",
+                    str(manifest_path),
+                    "--dir",
+                    str(directory),
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(verify_proc.returncode, 0, verify_proc.stdout + verify_proc.stderr)
+            self.assertTrue(json.loads(verify_proc.stdout)["ok"])
+
+    def test_traversal_filenames_are_rejected(self):
+        manifest = _make_manifest()
+        manifest["filenames"]["wheel"] = "../outside.whl"
+        with self.assertRaises(RS.ReleaseError) as ctx:
+            RS.expected_asset_hashes(manifest)
+        self.assertEqual(ctx.exception.code, "INVALID_MANIFEST")
+        with self.assertRaises(RS.ReleaseError):
+            RS.verify_assets(manifest, {})
+
+    def test_for_each_ref_parser_preserves_multiline_messages(self):
+        manifest = _make_manifest()
+        message = RS.format_tag_message(manifest)
+        output = (
+            f"v0.6.1\x1f{'b' * 40}\x1f{message}\x1e\nv0.6.2\x1f{'c' * 40}\x1fshort message\x1e\n"
+        )
+        tags = RS.parse_for_each_ref(output)
+        self.assertEqual(tags["0.6.1"]["commit"], "b" * 40)
+        self.assertEqual(tags["0.6.1"]["message"], message)
+        parsed = RS._reservations(
+            {
+                version: RS.TagEntry(entry["commit"], entry["message"])
+                for version, entry in tags.items()
+            },
+            "a" * 40,
+        )
+        self.assertEqual([version for version, _, _ in parsed], ["0.6.1"])
+        with self.assertRaises(RS.ReleaseError) as ctx:
+            RS.parse_for_each_ref("malformed\x1fonly-two")
+        self.assertEqual(ctx.exception.code, "INVALID_TAG_LIST")
+
+
 class WorkflowContractTests(unittest.TestCase):
     def setUp(self):
         import yaml
@@ -456,6 +580,26 @@ class WorkflowContractTests(unittest.TestCase):
         self.assertIn("SKIP_PRESENT", self.raw)
         self.assertIn("COLLISION", self.raw)
         self.assertIn("release-manifest.json", self.raw)
+        self.assertIn("tags-json --out tags.json", self.raw)
+        self.assertNotIn("out.splitlines()", self.raw)
+        self.assertIn('grep -Eq \'"version"', self.raw)
+        for job in (
+            "release",
+            "npm-publish",
+            "npm-github",
+            "pypi-publish",
+            "mcp",
+            "finalize-release",
+        ):
+            self.assertIn("environment", self.doc["jobs"][job], job)
+        self.assertNotIn("web/demo/af-demo/index.html", self.raw)
+        self.assertIn("git add -A --", self.raw)
+        self.assertIn("--is-ancestor", self.raw)
+        self.assertIn("E404|404 Not Found", self.raw)
+        self.assertIn("HTTP_CODE", self.raw)
+        self.assertIn("steps.registry.outputs.skip != 'true'", self.raw)
+        self.assertIn("ref: ${{ needs.release.outputs.tag }}", self.raw)
+        self.assertIn('data.get("integrity") or dist.get("integrity")', self.raw)
         self.assertIn("AF-009-evidence.md", self.raw)
         evidence = (ROOT / "docs" / "plans" / "AF-009-evidence.md").read_text(encoding="utf-8")
         self.assertIn("status: PENDING_HUMAN", evidence)

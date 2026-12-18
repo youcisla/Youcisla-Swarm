@@ -1,6 +1,6 @@
 ---
 name: context-optimization
-description: Use when "keep tool outputs small", "keep the tool output small", "sandbox large files", "sandbox the large files", "stop re-reading", "point at the file path", for context optimization covering bulky tool output and large files and bounded context references.
+description: Use when keeping tool outputs small, sandboxing large files, avoiding re-reading or using bounded context references. Covers handling large files and bulky tool output without crowding the working context.
 version: 0.1.0
 license: MIT
 author: Agent Foundry Contributors

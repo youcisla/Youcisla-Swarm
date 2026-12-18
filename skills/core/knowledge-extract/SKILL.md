@@ -1,6 +1,6 @@
 ---
 name: knowledge-extract
-description: Use when "the same correction", "write it up as a skill", "workflow has appeared at least three times", "a repeated correction", "turn the repeated correction", "skill draft", for knowledge extraction into a skill draft covering triggers and procedures and anti-patterns and checks.
+description: Use when the same correction, workflow has appeared at least three times, a repeated correction, skill draft or repeated workflow. Covers extracting triggers, procedures, anti-patterns, and checks into a skill draft.
 version: 0.2.0
 license: MIT
 author: Agent Foundry Contributors
@@ -63,7 +63,7 @@ Create `plans/skills/drafts/<name>/SKILL.md` with:
 ```yaml
 ---
 name: <kebab-name>
-description: Use when "the same correction", "write it up as a skill", "workflow has appeared at least three times", "a repeated correction", "turn the repeated correction", "skill draft", for knowledge extraction into a skill draft covering triggers and procedures and anti-patterns and checks.
+description: "<what it does>. Use when <specific situation>."
 version: 0.1.0
 license: MIT
 author: Agent Foundry Contributors

@@ -211,6 +211,23 @@ def revision_info() -> tuple[str, str]:
     return "local", ""
 
 
+def committed_revision_info() -> tuple[str, str] | None:
+    path = WEB / "site-manifest.json"
+    if not path.is_file():
+        return None
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    if not isinstance(data, dict):
+        return None
+    revision = data.get("revision")
+    generated = data.get("generated")
+    if isinstance(revision, str) and revision and isinstance(generated, str):
+        return revision, generated
+    return None
+
+
 def is_excluded(rel: Path) -> bool:
     if rel.as_posix() in EXCLUDED_FILES:
         return True
@@ -1942,7 +1959,10 @@ def main(argv: list[str] | None = None) -> int:
     skills, agents = load_records()
     fallback = load_claims(load_metrics_fallback(skills, agents))
     metrics, metrics_present = load_metrics(fallback)
-    revision, generated = revision_info()
+    if args.check:
+        revision, generated = committed_revision_info() or revision_info()
+    else:
+        revision, generated = revision_info()
     files = render_site(skills, agents, metrics, metrics_present, revision, generated)
     entries = stage_outputs(files)
     manifest = build_site_manifest(entries, metrics, revision, generated)

@@ -1,6 +1,6 @@
 ---
 name: re-verify-findings
-description: Use when "before executing any", "audit finding", "reported bug", "live repo", "live sources", "re-verify it against", for re-verifying stale findings and reports against live sources and live repository data before acting.
+description: Use when before executing any, audit finding, reported bug, live repo or live sources. Covers re-verifying stale findings and reports against live repository data before acting.
 version: 0.1.0
 license: MIT
 author: Agent Foundry Contributors

@@ -68,9 +68,8 @@ jobs:
           set -euo pipefail
           python scripts/check.py --all
           bash scripts/nox.sh
-          python scripts/gen-skill-index.py --full
-          python scripts/gen-site-data.py
-          git diff --exit-code
+          python scripts/gen-skill-index.py --full --check
+          python scripts/gen-site-data.py --check
 
       - name: Dry-run build and checks (no mutations)
         shell: bash
@@ -97,6 +96,7 @@ jobs:
       (github.event_name != 'workflow_dispatch' || inputs.dry_run == false)
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    environment: release
     permissions:
       contents: write
     outputs:
@@ -141,14 +141,66 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EVENT_NAME: ${{ github.event_name }}
+          SOURCE_SHA_EVENT: ${{ github.sha }}
         run: |
           set -euo pipefail
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
           TAG=""
           REUSE=false
-          if [ "${{ github.event_name }}" = "push" ] && [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+          validate_tag() {
+            local tag="$1"
+            if [[ ! "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              echo "Invalid release tag: $tag"
+              exit 1
+            fi
+          }
+          publish_probe() {
+            set +e
+            npm view "@youcisla/agent-foundry" versions --json > npm_versions.json 2> npm_probe.err
+            NPM_CODE=$?
+            set -e
+            if [ "$NPM_CODE" -ne 0 ]; then
+              if grep -qE 'E404|404 Not Found' npm_probe.err; then
+                echo '[]' > npm_versions.json
+              else
+                echo "npm registry probe failed:"
+                cat npm_probe.err
+                exit 1
+              fi
+            fi
+            PYPI_CODE=$(curl -sS -o pypi.json -w '%{http_code}' https://pypi.org/pypi/agent-foundry-runtime/json) || PYPI_CODE="000"
+            if [ "$PYPI_CODE" = "404" ]; then
+              echo '{}' > pypi.json
+            elif [ "$PYPI_CODE" != "200" ]; then
+              echo "PyPI registry probe failed with HTTP $PYPI_CODE"
+              exit 1
+            fi
+            python - <<'PY' > published.json
+          import json
+          npm = json.load(open("npm_versions.json", encoding="utf-8"))
+          if isinstance(npm, str):
+              npm = [npm]
+          if not isinstance(npm, list):
+              raise SystemExit("npm versions probe returned unexpected JSON")
+          pypi = json.load(open("pypi.json", encoding="utf-8"))
+          if not isinstance(pypi, dict):
+              raise SystemExit("PyPI probe returned non-object JSON")
+          releases = pypi.get("releases", {})
+          if not isinstance(releases, dict):
+              raise SystemExit("PyPI probe releases field is not an object")
+          versions = {v for v in npm if isinstance(v, str)} | {v for v in releases if isinstance(v, str)}
+          json.dump(sorted(versions), open("published.json", "w", encoding="utf-8"))
+          PY
+          }
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "Manual releases must run from main, not $GITHUB_REF"
+            exit 1
+          fi
+          if [ "$EVENT_NAME" = "push" ] && [[ "$GITHUB_REF" == refs/tags/* ]]; then
             TAG="$GITHUB_REF_NAME"
+            validate_tag "$TAG"
             if [ "$(git cat-file -t "refs/tags/$TAG")" != "tag" ]; then
               echo "Manual lightweight tags are not reservations; run workflow_dispatch from main."
               exit 1
@@ -160,54 +212,44 @@ jobs:
           tag = sys.argv[1]
           manifest = json.load(open("manifest.json", encoding="utf-8"))
           assert tag == "v" + manifest["version"], "tag name does not match manifest version"
-          assert manifest["release_commit_sha"] == subprocess.check_output(
-              ["git", "rev-parse", f"{tag}^{{commit}}"], text=True
-          ).strip(), "tag commit does not match manifest release_commit_sha"
-          print("tag reservation verified:", tag, manifest["source_sha"])
+          target = subprocess.check_output(["git", "rev-parse", f"{tag}^{{commit}}"], text=True).strip()
+          source = manifest["source_sha"]
+          assert manifest["release_commit_sha"] == target, "tag commit does not match manifest release_commit_sha"
+          subprocess.run(["git", "merge-base", "--is-ancestor", source, target], check=True)
+          if target != source:
+              parent = subprocess.check_output(["git", "rev-parse", f"{tag}^{{commit}}^"], text=True).strip()
+              assert parent == source, "release commit parent is not the source SHA"
+          print("tag reservation verified:", tag, source)
           PY
             VERSION=$(python -c 'import json; print(json.load(open("manifest.json"))["version"])')
+            SOURCE_SHA=$(python -c 'import json; print(json.load(open("manifest.json"))["source_sha"])')
+            git fetch --tags --force origin
+            python scripts/release_state.py tags-json --out tags.json
+            publish_probe
+            PLAN=$(python scripts/release_state.py plan --source-sha "$SOURCE_SHA" --declared "$VERSION" --tags-file tags.json --published-file published.json)
+            python - "$PLAN" "$TAG" "$VERSION" <<'PY'
+          import json, sys
+          plan = json.loads(sys.argv[1])
+          tag, version = sys.argv[2], sys.argv[3]
+          if plan.get("action") != "reuse" or plan.get("version") != version or tag != "v" + version:
+              raise SystemExit(f"tag reservation failed source-first conflict lookup: {plan}")
+          PY
             REUSE=true
             RELEASE_COMMIT=$(git rev-parse "refs/tags/$TAG^{commit}")
           else
-            SOURCE_SHA="${{ github.sha }}"
+            SOURCE_SHA="$SOURCE_SHA_EVENT"
             DECLARED=$(python scripts/release_state.py declared-version)
             for attempt in 1 2 3 4 5; do
               git fetch --tags --force origin
-              python - <<'PY' > tags.json
-          import json, subprocess
-          out = subprocess.run(
-              ["git", "for-each-ref", "--format=%(refname:short)%00%(objectname)%00%(contents)", "refs/tags"],
-              capture_output=True, text=True, check=True,
-          ).stdout
-          tags = {}
-          for line in out.splitlines():
-              parts = line.split("\x00", 2)
-              if len(parts) == 3 and parts[0].startswith("v"):
-                  tags[parts[0][1:]] = {"commit": parts[1], "message": parts[2]}
-          json.dump(tags, open("tags.json", "w", encoding="utf-8"), sort_keys=True)
-          PY
-              npm view @youcisla/agent-foundry versions --json > npm_versions.json 2>/dev/null || echo '[]' > npm_versions.json
-              curl -fsSL https://pypi.org/pypi/agent-foundry-runtime/json -o pypi.json 2>/dev/null || echo '{}' > pypi.json
-              python - <<'PY' > published.json
-          import json
-          versions = set()
-          try:
-              npm = json.load(open("npm_versions.json", encoding="utf-8"))
-              versions.update(npm if isinstance(npm, list) else [npm])
-          except Exception:
-              pass
-          try:
-              versions.update(json.load(open("pypi.json", encoding="utf-8")).get("releases", {}).keys())
-          except Exception:
-              pass
-          json.dump(sorted(v for v in versions if isinstance(v, str)), open("published.json", "w"))
-          PY
+              python scripts/release_state.py tags-json --out tags.json
+              publish_probe
               PLAN=$(python scripts/release_state.py plan --source-sha "$SOURCE_SHA" --declared "$DECLARED" --tags-file tags.json --published-file published.json)
               ACTION=$(python -c 'import json,sys; print(json.loads(sys.argv[1])["action"])' "$PLAN")
               VERSION=$(python -c 'import json,sys; print(json.loads(sys.argv[1])["version"])' "$PLAN")
               if [ "$ACTION" = "reuse" ]; then
-                python -c 'import json,sys; json.dump(json.loads(sys.argv[1])["manifest"], open("manifest.json","w"), sort_keys=True)' "$PLAN"
+                python -c 'import json,sys; sys.path.insert(0,"scripts"); import release_state as r; m=json.loads(sys.argv[1])["manifest"]; open("manifest.json","wb").write(r.canonical_json(m))' "$PLAN"
                 TAG="v$VERSION"
+                validate_tag "$TAG"
                 git fetch origin "refs/tags/$TAG:refs/tags/$TAG" 2>/dev/null || true
                 RELEASE_COMMIT=$(git rev-parse "refs/tags/$TAG^{commit}")
                 REUSE=true
@@ -219,27 +261,20 @@ jobs:
                 npm version "$VERSION" --no-git-tag-version >/dev/null
                 python scripts/sync-version.py
                 python scripts/gen-site-data.py
-                git add -- \
-                  package.json agent_foundry/__init__.py pyproject.toml \
-                  .claude-plugin/plugin.json claude_code_plugin.json \
-                  .codex-plugin/plugin.json .cursor-plugin/plugin.json \
-                  README.md web/index.html web/demo/af-demo/index.html server.json web/
+                git add -A --                   package.json pyproject.toml agent_foundry .claude-plugin                   claude_code_plugin.json .codex-plugin .cursor-plugin                   README.md server.json web
                 git commit -m "chore: release v$VERSION"
               fi
               RELEASE_COMMIT=$(git rev-parse HEAD)
+              validate_tag "v$VERSION"
               rm -rf dist build
               mkdir -p dist
               npm pack --pack-destination dist >/dev/null
               python -m build --outdir dist
+              python -m twine check dist/*
               NPM_TGZ=$(ls dist/*.tgz | head -1)
               WHEEL=$(ls dist/*.whl | head -1)
               SDIST=$(ls dist/*.tar.gz | head -1)
-              python scripts/release_state.py manifest \
-                --source-sha "$SOURCE_SHA" --version "$VERSION" \
-                --release-commit-sha "$RELEASE_COMMIT" \
-                --workflow-run-id "$GITHUB_RUN_ID" --workflow-ref "$GITHUB_REF" \
-                --npm-tarball "$NPM_TGZ" --wheel "$WHEEL" --sdist "$SDIST" \
-                --out manifest.json
+              python scripts/release_state.py manifest                 --source-sha "$SOURCE_SHA" --version "$VERSION"                 --release-commit-sha "$RELEASE_COMMIT"                 --workflow-run-id "$GITHUB_RUN_ID" --workflow-ref "$GITHUB_REF"                 --npm-tarball "$NPM_TGZ" --wheel "$WHEEL" --sdist "$SDIST"                 --out manifest.json
               python scripts/release_state.py tag-message --manifest-file manifest.json > tag-message.txt
               git tag -a "v$VERSION" -F tag-message.txt
               if git push origin "refs/tags/v$VERSION"; then
@@ -262,10 +297,11 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.reserve.outputs.tag }}
+          VERSION: ${{ steps.reserve.outputs.version }}
+          REUSE: ${{ steps.reserve.outputs.reuse }}
         run: |
           set -euo pipefail
-          TAG="${{ steps.reserve.outputs.tag }}"
-          VERSION="${{ steps.reserve.outputs.version }}"
           SOURCE_SHA=$(python -c 'import json; print(json.load(open("manifest.json"))["source_sha"])')
           PREV_TAG=$(git describe --tags --abbrev=0 --match 'v*' "$SOURCE_SHA^" 2>/dev/null || true)
           RANGE="${PREV_TAG:+${PREV_TAG}..}${SOURCE_SHA}"
@@ -291,67 +327,75 @@ jobs:
             gh release create "$TAG" --draft --verify-tag --title "$TAG" --notes-file release-notes.md
             IS_DRAFT=true
           fi
-          mkdir -p durable verified rebuild
+          rm -rf durable verified rebuilt final
+          mkdir -p durable verified rebuilt final
           gh release download "$TAG" --dir durable --pattern '*' 2>/dev/null || true
-          cp -f manifest.json durable/release-manifest.json
           set +e
-          python scripts/release_state.py verify-assets --manifest-file manifest.json --dir durable
-          VERIFY_CODE=$?
+          python scripts/release_state.py asset-status --manifest-file manifest.json --dir durable > status.json
+          STATUS_CODE=$?
           set -e
-          if [ "$VERIFY_CODE" -ne 0 ]; then
+          if [ "$STATUS_CODE" -ne 0 ]; then
+            echo "BLOCKED_ARTIFACT_RECOVERY: a draft release asset does not match the manifest"
+            cat status.json
+            exit 1
+          fi
+          MISSING=$(python -c 'import json; print("\n".join(json.load(open("status.json"))["missing"]))')
+          if [ -n "$MISSING" ]; then
             if [ "$IS_DRAFT" != "true" ]; then
-              echo "BLOCKED_ARTIFACT_RECOVERY: published release assets do not match the manifest"
+              echo "BLOCKED_ARTIFACT_RECOVERY: published release assets are missing"
               exit 1
             fi
-            echo "Assets missing or unverified; rebuilding from the reserved commit"
-            if [ "${{ steps.reserve.outputs.reuse }}" = "true" ]; then
-              git checkout --detach "$TAG^{commit}"
+            echo "Missing release assets: $MISSING"
+            if [ "$REUSE" = "true" ] || [ ! -d dist ]; then
+              if [ "$REUSE" = "true" ]; then
+                git checkout --detach "$TAG^{commit}"
+              fi
+              rm -rf dist build
+              mkdir -p dist
+              npm pack --pack-destination dist >/dev/null
+              python -m build --outdir dist
+              python -m twine check dist/*
             fi
-            rm -rf dist build
-            mkdir -p dist
-            npm pack --pack-destination dist >/dev/null
-            python -m build --outdir dist
             python - <<'PY'
           import json, pathlib, shutil
           manifest = json.load(open("manifest.json", encoding="utf-8"))
           names = manifest["filenames"]
-          dist = pathlib.Path("dist")
-          def pick(pattern: str, suffix: str):
-              matches = sorted(dist.glob(pattern))
-              if not matches:
-                  raise SystemExit(f"rebuild missing {suffix}")
-              return matches[0]
-          files = {
-              names["npm_tarball"]: pick("*.tgz", "npm tarball"),
-              names["wheel"]: pick("*.whl", "wheel"),
-              names["sdist"]: pick("*.tar.gz", "sdist"),
+          expected = {
+              names["npm_tarball"]: "*.tgz",
+              names["wheel"]: "*.whl",
+              names["sdist"]: "*.tar.gz",
           }
-          for name, src in files.items():
-              shutil.copyfile(src, pathlib.Path("rebuild") / name)
+          rebuilt = pathlib.Path("rebuilt")
+          for name, pattern in expected.items():
+              candidates = sorted(pathlib.Path("dist").glob(pattern))
+              if candidates:
+                  shutil.copyfile(candidates[0], rebuilt / name)
           PY
-            cp -f rebuild/* verified/
-            cp -f manifest.json verified/release-manifest.json
+            cp -f durable/* verified/ 2>/dev/null || true
+            for name in $MISSING; do
+              if [ "$name" = "release-manifest.json" ]; then
+                cp -f manifest.json "verified/release-manifest.json"
+              elif [ -f "rebuilt/$name" ]; then
+                cp -f "rebuilt/$name" "verified/$name"
+              fi
+            done
             python scripts/release_state.py verify-assets --manifest-file manifest.json --dir verified || {
               echo "BLOCKED_ARTIFACT_RECOVERY: rebuilt artifacts differ from the reservation manifest"
               exit 1
             }
-            for asset in verified/*; do
-              name=$(basename "$asset")
-              if [ ! -f "durable/$name" ] || [ "$name" = "release-manifest.json" ]; then
-                gh release upload "$TAG" "$asset"
-              fi
+            for name in $MISSING; do
+              gh release upload "$TAG" "verified/$name"
             done
-            rm -rf durable verified
-            mkdir -p durable verified
-            gh release download "$TAG" --dir verified --pattern '*'
-            python scripts/release_state.py verify-assets --manifest-file manifest.json --dir verified
+            rm -rf final
+            mkdir -p final
+            gh release download "$TAG" --dir final --pattern '*'
+            python scripts/release_state.py verify-assets --manifest-file manifest.json --dir final
+            cp -f final/release-notes.md verified/release-notes.md 2>/dev/null || cp -f release-notes.md verified/release-notes.md
           else
-            rm -rf verified
-            mkdir -p verified
+            python scripts/release_state.py verify-assets --manifest-file manifest.json --dir durable
             cp -f durable/* verified/
-            python scripts/release_state.py verify-assets --manifest-file manifest.json --dir verified
+            cp -f release-notes.md verified/release-notes.md
           fi
-          cp -f release-notes.md verified/release-notes.md
 
       - name: Upload ephemeral handoff artifacts
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -364,11 +408,14 @@ jobs:
       - name: Record release context
         id: publish_context
         shell: bash
+        env:
+          TAG: ${{ steps.reserve.outputs.tag }}
+          VERSION: ${{ steps.reserve.outputs.version }}
         run: |
           set -euo pipefail
           MANIFEST_SHA=$(python -c 'import json, sys; sys.path.insert(0, "scripts"); import release_state as r; print(r.manifest_sha256(json.load(open("manifest.json"))))')
-          echo "tag=${{ steps.reserve.outputs.tag }}" >> "$GITHUB_OUTPUT"
-          echo "version=${{ steps.reserve.outputs.version }}" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "manifest_sha256=$MANIFEST_SHA" >> "$GITHUB_OUTPUT"
 
   npm-publish:
@@ -376,6 +423,7 @@ jobs:
     needs: release
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    environment: release
     permissions:
       contents: read
       id-token: write
@@ -411,13 +459,26 @@ jobs:
           TGZ="release-artifacts/$TGZ_NAME"
           probe() {
             set +e
-            OUT=$(npm view "@youcisla/agent-foundry@$VERSION" version dist.integrity --json 2>/dev/null)
+            OUT=$(npm view "@youcisla/agent-foundry@$VERSION" version dist.integrity --json 2> npm_probe.err)
             CODE=$?
             set -e
-            if [ "$CODE" -eq 0 ] && [ -n "$OUT" ]; then
-              python -c 'import json,sys; d=json.loads(sys.argv[1]); print(json.dumps({"present": True, "integrity": (d.get("dist") or {}).get("integrity") if isinstance(d, dict) and "dist" in d else d.get("integrity") if isinstance(d, dict) else None}))' "$OUT" > probe.json
-            else
+            if [ "$CODE" -eq 0 ]; then
+              test -n "$OUT" || { echo "npm probe returned empty output"; exit 1; }
+              python - "$OUT" <<'PY' > probe.json
+          import json, sys
+          data = json.loads(sys.argv[1])
+          if not isinstance(data, dict):
+              raise SystemExit("npm probe returned unexpected JSON")
+          dist = data.get("dist") if isinstance(data.get("dist"), dict) else {}
+          integrity = data.get("integrity") or dist.get("integrity")
+          print(json.dumps({"present": True, "integrity": integrity}))
+          PY
+            elif grep -qE 'E404|404 Not Found' npm_probe.err; then
               echo '{"present": false}' > probe.json
+            else
+              echo "npm probe failed:"
+              cat npm_probe.err
+              exit 1
             fi
           }
           probe
@@ -442,6 +503,7 @@ jobs:
     needs: release
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    environment: release
     permissions:
       contents: read
       packages: write
@@ -474,11 +536,47 @@ jobs:
           NPMRC="${NPM_CONFIG_USERCONFIG:-$HOME/.npmrc}"
           printf '@youcisla:registry=https://npm.pkg.github.com\n' >> "$NPMRC"
           printf '//npm.pkg.github.com/:_authToken=%s\n' "$NODE_AUTH_TOKEN" >> "$NPMRC"
-          if npm view "@youcisla/agent-foundry@$VERSION" version --registry=https://npm.pkg.github.com >/dev/null 2>&1; then
-            echo "SKIP_PRESENT: GitHub Packages already has $VERSION"; exit 0
+          probe() {
+            set +e
+            OUT=$(npm view "@youcisla/agent-foundry@$VERSION" version dist.integrity --registry=https://npm.pkg.github.com --json 2> gh_probe.err)
+            CODE=$?
+            set -e
+            if [ "$CODE" -eq 0 ]; then
+              test -n "$OUT" || { echo "GitHub Packages probe returned empty output"; exit 1; }
+              python - "$OUT" <<'PY' > github_probe.json
+          import json, sys
+          data = json.loads(sys.argv[1])
+          if not isinstance(data, dict):
+              raise SystemExit("GitHub Packages probe returned unexpected JSON")
+          dist = data.get("dist") if isinstance(data.get("dist"), dict) else {}
+          integrity = data.get("integrity") or dist.get("integrity")
+          print(json.dumps({"present": True, "integrity": integrity}))
+          PY
+            elif grep -qE 'E404|404 Not Found' gh_probe.err; then
+              echo '{"present": false}' > github_probe.json
+            else
+              echo "GitHub Packages probe failed:"
+              cat gh_probe.err
+              exit 1
+            fi
+          }
+          probe
+          if python scripts/release_state.py npm-decision --manifest-file release-artifacts/release-manifest.json --probe-file github_probe.json > decision.json; then
+            echo "SKIP_PRESENT: GitHub Packages already has $VERSION verified"; exit 0
+          else
+            PRESENT=$(python -c 'import json; print(json.load(open("github_probe.json"))["present"])')
+            if [ "$PRESENT" = "true" ]; then
+              echo "COLLISION: GitHub Packages has $VERSION with a different integrity digest"; exit 1
+            fi
           fi
           npm publish "release-artifacts/$TGZ_NAME" --access public --ignore-scripts --registry=https://npm.pkg.github.com
-          npm view "@youcisla/agent-foundry@$VERSION" version --registry=https://npm.pkg.github.com
+          probe
+          python scripts/release_state.py npm-decision --manifest-file release-artifacts/release-manifest.json --probe-file github_probe.json > decision.json || {
+            echo "COLLISION after publish: GitHub Packages integrity does not match the manifest"; exit 1
+          }
+          DECISION=$(python -c 'import json; print(json.load(open("decision.json"))["decision"])')
+          test "$DECISION" = "SKIP_PRESENT"
+          echo "PUBLISHED: GitHub Packages $VERSION verified against manifest"
 
   pypi-publish:
     name: PyPI reconcile publish
@@ -512,20 +610,26 @@ jobs:
           set -euo pipefail
           mkdir -p pypi
           cp release-artifacts/*.whl release-artifacts/*.tar.gz pypi/
-          if curl -fsS "https://pypi.org/pypi/agent-foundry-runtime/$VERSION/json" -o pypi.json; then
+          HTTP_CODE=$(curl -sS -o pypi.json -w '%{http_code}' "https://pypi.org/pypi/agent-foundry-runtime/$VERSION/json") || HTTP_CODE="000"
+          if [ "$HTTP_CODE" = "200" ]; then
             python - <<'PY' > probe.json
           import json
           data = json.load(open("pypi.json", encoding="utf-8"))
-          digests = sorted({u.get("digests", {}).get("sha256", "") for u in data.get("urls", [])})
-          print(json.dumps({"present": bool(data.get("urls")), "sha256": [d for d in digests if d]}))
+          urls = data.get("urls", [])
+          if not isinstance(urls, list):
+              raise SystemExit("PyPI probe returned unexpected JSON")
+          digests = sorted({u.get("digests", {}).get("sha256", "") for u in urls})
+          print(json.dumps({"present": bool(urls), "sha256": [d for d in digests if d]}))
           PY
             if python scripts/release_state.py pypi-decision --manifest-file release-artifacts/release-manifest.json --probe-file probe.json > decision.json; then
               DECISION=$(python -c 'import json; print(json.load(open("decision.json"))["decision"])')
             else
               echo "COLLISION: PyPI has $VERSION with digests that do not match the manifest"; exit 1
             fi
-          else
+          elif [ "$HTTP_CODE" = "404" ]; then
             DECISION=PUBLISH
+          else
+            echo "PyPI probe failed with HTTP $HTTP_CODE"; exit 1
           fi
           echo "decision=$DECISION" >> "$GITHUB_OUTPUT"
           if [ "$DECISION" = "SKIP_PRESENT" ]; then
@@ -544,17 +648,24 @@ jobs:
           VERSION: ${{ needs.release.outputs.version }}
         run: |
           set -euo pipefail
+          FETCHED=false
           for attempt in 1 2 3 4 5; do
-            if curl -fsS "https://pypi.org/pypi/agent-foundry-runtime/$VERSION/json" -o pypi.json; then
+            HTTP_CODE=$(curl -sS -o pypi.json -w '%{http_code}' "https://pypi.org/pypi/agent-foundry-runtime/$VERSION/json") || HTTP_CODE="000"
+            if [ "$HTTP_CODE" = "200" ]; then
+              FETCHED=true
               break
             fi
             sleep 6
           done
+          [ "$FETCHED" = "true" ] || { echo "PyPI probe failed"; exit 1; }
           python - <<'PY' > probe.json
           import json
           data = json.load(open("pypi.json", encoding="utf-8"))
-          digests = sorted({u.get("digests", {}).get("sha256", "") for u in data.get("urls", [])})
-          print(json.dumps({"present": bool(data.get("urls")), "sha256": [d for d in digests if d]}))
+          urls = data.get("urls", [])
+          if not isinstance(urls, list):
+              raise SystemExit("PyPI probe returned unexpected JSON")
+          digests = sorted({u.get("digests", {}).get("sha256", "") for u in urls})
+          print(json.dumps({"present": bool(urls), "sha256": [d for d in digests if d]}))
           PY
           python scripts/release_state.py pypi-decision --manifest-file release-artifacts/release-manifest.json --probe-file probe.json > decision.json
           DECISION=$(python -c 'import json; print(json.load(open("decision.json"))["decision"])')
@@ -566,6 +677,7 @@ jobs:
     needs: [release, pypi-publish]
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    environment: release
     permissions:
       contents: read
       id-token: write
@@ -574,6 +686,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
+          ref: ${{ needs.release.outputs.tag }}
       - name: Verify server.json version
         env:
           VERSION: ${{ needs.release.outputs.version }}
@@ -591,7 +704,22 @@ jobs:
           tar -xzf mcp-publisher.tar.gz mcp-publisher
       - name: Login with GitHub OIDC
         run: ./mcp-publisher login github-oidc
+      - name: Check registry entry
+        id: registry
+        shell: bash
+        env:
+          VERSION: ${{ needs.release.outputs.version }}
+        run: |
+          set -euo pipefail
+          curl -fsS "https://registry.modelcontextprotocol.io/v0/servers?search=io.github.youcisla/agent-foundry" -o mcp-registry.json
+          SKIP=false
+          if grep -Eq '"version"[[:space:]]*:[[:space:]]*"'"$VERSION"'"' mcp-registry.json; then
+            SKIP=true
+            echo "SKIP_PRESENT: registry already has $VERSION"
+          fi
+          echo "skip=$SKIP" >> "$GITHUB_OUTPUT"
       - name: Publish
+        if: steps.registry.outputs.skip != 'true'
         run: ./mcp-publisher publish
       - name: Verify registry entry
         env:
@@ -600,7 +728,7 @@ jobs:
           set -euo pipefail
           for attempt in 1 2 3 4 5; do
             if curl -fsS "https://registry.modelcontextprotocol.io/v0/servers?search=io.github.youcisla/agent-foundry" -o mcp-registry.json; then
-              if grep -q "\"version\": \"$VERSION\"" mcp-registry.json; then
+              if grep -Eq '"version"[[:space:]]*:[[:space:]]*"'"$VERSION"'"' mcp-registry.json; then
                 echo "registry entry $VERSION present"
                 exit 0
               fi
@@ -616,6 +744,7 @@ jobs:
     needs: [release, npm-publish, npm-github, pypi-publish, mcp]
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    environment: release
     permissions:
       contents: write
     steps:
@@ -647,14 +776,26 @@ jobs:
           npm install --global npm@12.2.1
           MANIFEST=release-artifacts/release-manifest.json
           OUT=$(npm view "@youcisla/agent-foundry@$VERSION" version dist.integrity --json)
-          python -c 'import json,sys; d=json.loads(sys.argv[1]); print(json.dumps({"present": True, "integrity": (d.get("dist") or {}).get("integrity") if isinstance(d, dict) and "dist" in d else d.get("integrity") if isinstance(d, dict) else None}))' "$OUT" > npm-probe.json
+          test -n "$OUT"
+          python - "$OUT" <<'PY' > npm-probe.json
+          import json, sys
+          data = json.loads(sys.argv[1])
+          if not isinstance(data, dict):
+              raise SystemExit("npm probe returned unexpected JSON")
+          dist = data.get("dist") if isinstance(data.get("dist"), dict) else {}
+          integrity = data.get("integrity") or dist.get("integrity")
+          print(json.dumps({"present": True, "integrity": integrity}))
+          PY
           python scripts/release_state.py npm-decision --manifest-file "$MANIFEST" --probe-file npm-probe.json > npm-decision.json
           curl -fsS "https://pypi.org/pypi/agent-foundry-runtime/$VERSION/json" -o pypi.json
           python - <<'PY' > pypi-probe.json
           import json
           data = json.load(open("pypi.json", encoding="utf-8"))
-          digests = sorted({u.get("digests", {}).get("sha256", "") for u in data.get("urls", [])})
-          print(json.dumps({"present": bool(data.get("urls")), "sha256": [d for d in digests if d]}))
+          urls = data.get("urls", [])
+          if not isinstance(urls, list):
+              raise SystemExit("PyPI probe returned unexpected JSON")
+          digests = sorted({u.get("digests", {}).get("sha256", "") for u in urls})
+          print(json.dumps({"present": bool(urls), "sha256": [d for d in digests if d]}))
           PY
           python scripts/release_state.py pypi-decision --manifest-file "$MANIFEST" --probe-file pypi-probe.json > pypi-decision.json
           test "$(python -c 'import json; print(json.load(open("npm-decision.json"))["decision"])')" = "SKIP_PRESENT"

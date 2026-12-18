@@ -1,6 +1,6 @@
 ---
 name: judge-integrity
-description: Use when "model judges model output", "separate judge failure from a low score", "scoring separate from generation", "deterministic checks", "LLM judge scores are noisy", "judge crashed", for judge integrity separating judge failure from low scores and keeping scoring separate from generation when a grader returns zero and a judge crashed versus scored low.
+description: Use when model judges model output, separate judge failure from a low score, scoring separate from generation, deterministic checks or LLM judge scores are noisy. Covers separating judge failure from low scores and isolating scorer errors.
 version: 0.1.0
 license: MIT
 author: Agent Foundry Contributors

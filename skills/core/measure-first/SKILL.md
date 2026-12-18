@@ -1,6 +1,6 @@
 ---
 name: measure-first
-description: Use when "before planning any", "query live data", "live logs and metrics", "actual bottleneck", "measure the real", "routing latency", for measuring live data and logs and metrics to find the actual bottleneck before optimizing and refactoring.
+description: Use when before planning any, live data, live logs and metrics, actual bottleneck or routing latency. Covers measuring real logs and metrics to find the actual bottleneck before optimizing or refactoring.
 version: 0.1.0
 license: MIT
 author: Agent Foundry Contributors

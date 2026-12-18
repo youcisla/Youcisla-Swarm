@@ -1,6 +1,6 @@
 ---
 name: quality-protocol
-description: Use when "the routing protocol", "restate", "catalog constraints", "verify each increment", "verify increments", "non-trivial task", for the quality protocol covering constraint restatement and one discipline and verified increments before completion.
+description: Use when the routing protocol, constraint restatement, verified increments, non-trivial task or completion discipline. Covers restating constraints, one discipline, and verified increments before completion.
 version: 0.3.0
 license: MIT
 author: Agent Foundry Contributors

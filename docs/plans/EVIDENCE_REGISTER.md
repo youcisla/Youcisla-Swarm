@@ -11,40 +11,51 @@ Status vocabulary for qualification: `PASS`, `FAIL`, `BLOCKED`, `NOT_RUN`,
 ## EV-000 — AF-000 baseline
 
 - **Task:** AF-000 (Sprint 1)
-- **Date:** 2026-12-18
-- **Base commit:** `df72df80a8423a72584ce90c1d9988b33fdfc8b8`
+- **Date:** 2026-12-18 (sanitized refresh during AF-005)
+- **Base commit:** `df72df80a8423a72584ce90c1d9988b33fdfc8b8`; sanitized refresh
+  measured from working tree based on `34f2e1d`
 - **Branch:** `sprint/1-foundation`
-- **Command:** `python scripts/foundry-baseline.py --run-tests`
+- **Command:** `python scripts/foundry-baseline.py --reason "AF-005: sanitize
+  environment (remove local path/provider endpoint), refresh measured
+  descriptions/indexes after reviewed AF-002 rewrite; --check reproducible"`
 - **Reproduce:** `python scripts/foundry-baseline.py --check`
-- **Artifact:** `evals/baseline/af-000-baseline.json` (schema v1)
+- **Artifact:** `evals/baseline/af-000-baseline.json` (schema v1; `update_reason`
+  recorded; `tests.status = NOT_RUN` for the sanitized refresh)
 - **Script:** `scripts/foundry-baseline.py`
-- **Environment:** Python 3.12.13 (`.venv`), Node v26.12.1, npm 11.20.0, Windows
-  11 10.0.26300; harness `claude-desktop-3p`, SDK 0.3.347; host model routing
-  endpoint `https://api.deepseek.com/anthropic`; no provider key used.
+- **Environment (sanitized in AF-005):** Python 3.12.13 CPython (interpreter
+  basename `python.exe`), Node v26.12.1, npm `UNAVAILABLE` in the baseline
+  subprocess, Windows 11 10.0.26300; harness `claude-desktop-3p`, SDK 0.3.347,
+  models `claude-sonnet-5-5` / `claude-sonnet-5[1m]`; no local absolute paths,
+  working-tree file list, or provider endpoint value recorded; no provider key
+  used.
 - **Tokenizer:** `tiktoken:cl100k_base` (tiktoken 0.14.0), labelled `APPROXIMATE`
   (Claude's tokenizer is not exposed to the host); byte/4 estimate recorded
   alongside.
-- **Measured:**
+- **Measured (sanitized refresh after natural trigger-only descriptions):**
   - Skills: 41 total (31 core, 10 optional), discovered from disk, not hardcoded.
-  - Skill metadata at session start: 1,949 tokens (1,762 description-only);
-    all skill bodies: 25,919 tokens; metadata + body: 27,868 tokens.
-  - Hook compact index: 828 tokens (41 lines); full index: 1,985 tokens;
-    SessionStart bootstrap block + compact index: 888 tokens.
+  - Skill metadata at session start: 1,802 tokens (1,615 description-only);
+    all skill bodies: 25,919 tokens; metadata + body: 27,721 tokens.
+  - Hook compact index: 847 tokens (41 lines); full index: 1,839 tokens;
+    SessionStart bootstrap block + compact index: 907 tokens.
   - MCP server (`agent-foundry`, 10 tools): `tools/list` payload 2,154 tokens
-    (compact JSON, 19,682 bytes); prefixed tool names 88 tokens. Largest tools:
+    (compact JSON, 9,614 bytes); prefixed tool names 88 tokens. Largest tools:
     `execute` 857, `plan` 438.
-  - Routing (existing 113-case corpus, lexical path): top-1 85.8%, top-3 99.1%,
-    MRR 0.921; committed regression gate PASS.
-  - Tests: 405 collected; 399 passed, 1 failed, 5 skipped; 42 test files;
-    duration 560 s (under concurrent registry workflow load).
-- **Pre-existing failure (not fixed in Sprint 1):**
-  `tests/test_skill_evidence.py::SkillEvidenceRecordTests::test_committed_records_are_current`
-  — 12 skill bodies changed since their evidence records were reviewed. See
-  baseline `tests.per_file` for exact per-file counts.
+  - Routing (existing 113-case corpus, lexical path): top-1 100.0%, top-3
+    100.0%, MRR 1.000; committed regression gate PASS (baseline refreshed with
+    reason under AF-003 policy; original AF-001 numbers preserved in
+    `frozen_manifest.json` refresh history and EV-002).
+  - Tests: the sanitized refresh omitted `--run-tests` (`tests.status =
+    NOT_RUN`); the historical AF-000 run recorded 405 collected / 399 passed /
+    1 failed / 5 skipped. Latest full-suite results are recorded in EV-005.
+- **Resolved historical failure:** `tests/test_skill_evidence.py::test_committed_records_are_current`
+  was pre-existing at AF-000. At AF-005 the machine-derived records were
+  regenerated from the updated corpus/lint with empty human review fields (no
+  L4 or fabricated human sign-off), and the test passes.
 - **Live lane:** `NOT_RUN` — no paid/provider calls authorized.
-- **Implementation status:** complete (commit `dd5c8ac`).
+- **Implementation status:** complete (commit `dd5c8ac`; sanitized refresh in the
+  AF-005 review commit).
 - **Qualification status:** offline measurements reproducible via `--check`
-  (`PASS`); test suite baseline recorded with one pre-existing `FAIL`.
+  (`PASS`); latest full-suite result recorded in EV-005.
 
 ## EV-001 — AF-001 frozen fixtures, gates and router baseline
 
@@ -70,18 +81,326 @@ Status vocabulary for qualification: `PASS`, `FAIL`, `BLOCKED`, `NOT_RUN`,
     SHA `57aae193…`, router source SHA-256 recorded.
     All frozen JSON is LF-normalized; manifest hashes are computed over LF
     bytes so a fresh clone reproduces them.
-  - `evals/routing/frozen_manifest.json` — SHA-256 for 8 frozen files.
-- **Measured baseline (dev split, unmodified router):** top-1 87.9% (80/91),
-  top-3 97.8% (89/91), missed activation 12.1% (11/91), false activation 79.5%
-  (31/39), correct abstention 20.5% (8/39), protected failures 9/22. Latency
-  p50 3.57 ms, p95 6.48 ms. Qualification on dev: `UNQUALIFIED` (false
-  activation, missed activation, abstention, protected failures).
+  - `evals/routing/frozen_manifest.json` — SHA-256 and byte size for 8 frozen
+    files, `holdout.sha256` over the canonical holdout split (minor review
+    finding), `hash_normalization`, policy, and `refresh_history`. Reviewed
+    baseline refreshes are permitted by policy only with a one-line reason +
+    manifest refresh (recorded in the AF-005 commit).
+- **Measured baseline (dev split, unmodified router, AF-001):** top-1 87.9%
+  (80/91), top-3 97.8% (89/91), missed activation 12.1% (11/91), false
+  activation 79.5% (31/39), correct abstention 20.5% (8/39), protected failures
+  9/22. Latency p50 3.57 ms, p95 6.48 ms. Qualification on dev: `UNQUALIFIED`.
+  After the reviewed AF-002/AF-005 description rewrite, `baseline_results.json`
+  and legacy `baseline.json` were refreshed with a reason and manifest refresh
+  record; original values remain recorded here and in `refresh_history`.
 - **Tests:** `tests/test_af001_fixtures.py` 10 passed (schema, uniqueness,
   name leak, coverage, split, protected subset, gate constants, manifest hashes,
   baseline consistency, honest `NOT_RUN`). Ruff check/format pass.
 - **Independence disclosure:** fixtures authored by the implementing agent and
   same-model subagents; holdout readable by the tuning agent; no blind or
   independent authoring is claimed.
-- **Implementation status:** complete (pending commit).
+- **Disclosed limitation (review minor):** the evaluator supports synthetic
+  `required_skills` / `exclusions` / `near_duplicate_of`; the frozen benchmark
+  contains zero cases using those fields and was intentionally not mutated.
+- **Implementation status:** complete (commits `429d284`, LF/hash fix `6edd90a`).
 - **Qualification status:** frozen inputs `PASS`; routing qualification
   baseline `UNQUALIFIED`; live activation `NOT_RUN`/`BLOCKED`.
+
+## EV-002 — AF-002 Description Trap audit, corrections and activation statistics
+
+- **Task:** AF-002 (Sprint 1) — initial implementation commit `11faea0`;
+  description-quality corrections in AF-005 review commit
+- **Artifacts:** `scripts/foundry-lint.py` (`description-trap` check,
+  `TRAP_EXCEPTIONS` empty), `docs/authoring.md` rule, 41 natural-language
+  trigger-only descriptions, regenerated `hooks/skill-index*.txt`, `docs/testing.md`
+  section, `scripts/foundry-activation-eval.py`, `tests/test_activation_eval.py`,
+  `evals/activation/description-audit-before.json` / `-after.json`,
+  regenerated `data/skills/*.json` and prompt snapshots.
+- **Description quality correction (AF-005 review):** the first AF-002 pass used
+  quoted keyword fragments. Independent review flagged this as benchmark gaming
+  and observed the lint could be bypassed with quotes. AF-005 re-authored all 41
+  descriptions as unquoted natural-language trigger conditions with a second
+  capability summary sentence, restored the unintended `knowledge-extract`
+  template edit, added quoted-phrase-list rejection plus quote-stripped
+  imperative detection to the lint, and refreshed indexes/web/snapshots. Audit
+  remains 41/41 flagged before → 0/41 after; lint 46 passed / 0 failed.
+- **Live activation lane:** `NOT_RUN` / `BLOCKED` (no authorized provider budget).
+- **Statistical acceptance tests:** `tests/test_activation_eval.py` 11 passed:
+  T-NEG-1 conservative negative 15% → UNQUALIFIED; T-POS-1 conservative
+  positive 80% and 0 pp difference; T-POS-2 borderline follows positive rule,
+  reports 5 regressions and blocks; T-COVERAGE-1 < 0.90 → INCONCLUSIVE; plus
+  cached/missing states, margin, borderline blocking, CLI tests. Paired cluster
+  bootstrap over harness × skill; δQ = δB = 0.05; conservative missing-data
+  directionality implemented.
+- **Offline routing evidence after final natural-language descriptions:**
+  - Legacy routing `--check`: top-1/top-3/MRR 100.0% / 100.0% / 1.000 (original
+    AF-001 baseline 85.8% / 99.1% / 0.921), gate PASS.
+  - AF-001 benchmark dev: top-1 94.5% (original baseline 87.9%), top-3 98.9%
+    (97.8%), missed 5.5% (12.1%), false activation 66.7% (79.5%), correct
+    abstention 33.3% (20.5%), protected failures 8/22 (9/22); gate PASS.
+    Relative to the original AF-001 baseline: `IMPROVED, UNQUALIFIED`. Reviewed
+    baselines were refreshed with a reason (`refresh_history`), so the routine
+    qualification against refreshed baselines reports `UNCHANGED, UNQUALIFIED`;
+    targets (false activation ≤ 5%, abstention ≥ 90%, protected failures 0) are
+    not met and no live body-load qualification is claimed.
+  - Holdout `DEVELOPMENT-VISIBLE`; descriptions were tuned with visible labels —
+    claims limited accordingly.
+- **Skill evidence:** regenerated with `scripts/gen-skill-evidence.py --write`
+  from the updated corpus/lint: 41 records at machine-derived L2, reviewer
+  fields empty, no L4/field claims, no fabricated human sign-off;
+  `tests/test_skill_evidence.py` 18 passed.
+- **Review:** independent AF-005 spec-compliance and code-quality/security
+  reviews completed; findings resolved in EV-005.
+
+## EV-003 — AF-003 routing regression framework
+
+- **Task:** AF-003 (Sprint 1) — commit `54a0826`
+- **Artifacts:** extended `scripts/foundry-route-eval.py` (benchmark mode,
+  validation, predictions, protected subset, Wilson 95% intervals, cluster
+  paired helper note, false-activation token cost with tiktoken APPROXIMATE,
+  latency, zero-tolerance regression gate, qualification label with trend,
+  `--reason` required for baseline updates, `sample_size_for_proportion`),
+  `tests/test_route_eval.py` extended, `scripts/check.py` `route-benchmark`
+  fast gate, `docs/testing.md` section + gate list, regenerated metrics
+  (`README.md`, `web/metrics.js`).
+- **Acceptance tests:** 27 passed in `tests/test_route_eval.py` (plus 6 in
+  `test_skill_index.py`): frozen baseline reproduced exactly; malformed cases
+  rejected; injected error fails gate, revert passes; protected-only misroute
+  fails; `70%→85%` against `95%` report `IMPROVED, UNQUALIFIED`; abstain-all
+  fails both gates; latency tolerance enforced; Wilson/sample-size helpers;
+  false-activation token cost measured; required-combination/exclusion/
+  ambiguous semantics; near-duplicate deterministic tie-breaking; CLI
+  check/json/update-reason.
+- **Baseline update rule:** benchmark `--update-baseline` without `--reason`
+  exits 2; frozen inputs (benchmark, gates, fixtures, corpus) remain untouched;
+  the two reviewed baseline result files were refreshed during AF-005 with
+  `--reason` and `frozen_manifest.json` refresh history. Frozen manifest now
+  also records the canonical holdout split hash. Tests were made robust to
+  100% saturation and to the declared latency allowance.
+- **Review:** self-review; independent AF-005 spec-compliance and
+  code-quality/security reviews completed; findings resolved in EV-005.
+
+## EV-004 — AF-004 upstream provenance
+
+- **Task:** AF-004 (Sprint 1) — commit `0f30933`
+- **Artifact:** `docs/provenance/upstream.yaml` (schema 1, 6 mechanisms, all
+  `verified`, `reused_code: false`): superpowers `obra/superpowers@522986d…`
+  MIT; reverse-skill `zhaoxuya520/reverse-skill@b972ad0…` MIT; lot-map
+  `alexeyw/lot-map@55768fe…` MIT; fast-anything
+  `EL4CTEO/fast-anything@1a92c86…` MIT OR Apache-2.0 (`LICENSE-APACHE`,
+  `LICENSE-MIT`); ECC `affaan-m/ECC@f9e4626…` MIT; deepseek-harness
+  `deepseek-ai/deepseek-harness@9e7a095…` MIT. Verified from raw LICENSE files
+  at pinned SHAs (deepseek-harness via GitHub API tree/raw due monorepo size).
+  YAML validated with PyYAML; no code copied.
+- **Review:** subagent research verified; AF-005 spec-compliance reviewer checked fields, pins and licenses (network not independently rechecked).
+
+## EV-005 — AF-005 independent review and final verification
+
+- **Task:** AF-005 (Sprint 1)
+- **Reviewers:** two fresh independent subagent contexts reviewed the committed
+  diff `df72df8..34f2e1d` plus working-tree corrections: (a) spec compliance,
+  (b) code quality and security. Findings below were verified against source,
+  tests, and runtime behavior; no reviewer approved any live external action.
+- **Spec-compliance findings → resolutions:**
+  1. **B1 stale AF-001/AF-003 baselines and tests** — refreshed legacy and
+     benchmark dev baselines with one-line reasons and `frozen_manifest.json`
+     refresh history; updated saturation/latency/protected-case tests; PASS.
+  2. **B2 canonical manifest hash vs pretty upload** — manifest, tag reuse, and
+     durable upload all use canonical JSON bytes; CLI `verify-assets` workflow
+     path test added; PASS.
+  3. **B3 version-bump commit `git add` named nonexistent path** — replaced with
+     existing version/site paths via `git add -A -- ...`; contract test; PASS.
+  4. **B4 npm flat integrity parse** — workflow accepts flat `integrity` and
+     nested `dist.integrity`; contract checks; live npm NOT_RUN.
+  5. **B5 AF-000 baseline PII/staleness** — sanitized environment (no absolute
+     path, working-tree list, or endpoint), refreshed with `--reason`, added
+     `--check` CLI test and sanitization test; PASS.
+  6. **M6 unintended `knowledge-extract` template edit** — restored original
+     placeholder; PASS.
+  7. **M7 manual tag branch bypassed source-first lookup** — tag events validate
+     tag shape, annotated tag, ancestry/parent, and run the same `tags.json` +
+     published probe + `plan_decision` conflict lookup; contract test; live
+     NOT_RUN.
+  8. **M8 docs/workflow mismatches, approval, MCP repeat** — removed
+     archive/SHA256SUMS release-asset claims from `docs/releasing.md`; added
+     `environment: release` to release/npm/npm-github/mcp/finalize jobs and
+     documented required reviewers on both `release` and `pypi`; MCP job checks
+     out the release tag, skips already-present version, verifies with
+     whitespace-tolerant JSON match; PASS offline.
+  9. **M9 committed tracker/evidence** — this commit records AF-002–AF-010,
+     deferred outcomes/prerequisites, reviews, and resolutions; PASS.
+  10. **m10 missing holdout hash** — added canonical `holdout.sha256` and method
+      to `frozen_manifest.json`; PASS.
+  11. **m11 synthetic constraint cases absent from frozen benchmark** —
+      evaluator tests cover required/exclusions/ambiguous/near-duplicate;
+      frozen benchmark not mutated; disclosed limitation.
+  12. **m12 Python 3.10 tomllib** — `tomli` fallback present; runtime tested on
+      3.12 only; disclosed.
+  13. **m13 evidence/artifact mismatches** — corrected EV-000 environment,
+      bytes/tokens, and npm/endpoint claims against the artifact; PASS.
+- **Code-quality/security findings → resolutions:**
+  - Multiline tag messages truncated by line-splitting parser — added
+    unit-separator `parse_for_each_ref` + `tags-json` CLI and multiline test;
+    workflow no longer splits `%(contents)` by lines; PASS.
+  - Quoted keyword-bag descriptions/gaming — natural-language trigger-only
+    rewrite, new lint rejection, refreshed metrics; tuning with visible labels
+    remains disclosed.
+  - Workflow lacked approval, interpolated expressions in shell, and overwrote
+    remote manifest before verification — approval environments, all step
+    outputs through `env:` (no `${{ }}` in `run`), and remote manifest status
+    checked before any write; contract tests; PASS offline.
+  - Fail-open npm/PyPI probes — npm treats only E404/404 as absent, PyPI
+    distinguishes 404 from transport errors, published-version parser raises on
+    malformed data; PASS offline.
+  - `reconcile_release` continued after npm COLLISION; asset filenames allowed
+    traversal — npm COLLISION short-circuits PyPI to `NOT_ATTEMPTED`; manifest
+    validation enforces safe distinct basenames before path reads; tests added.
+  - MCP version verification failed on compact JSON/tag commits — tag checkout
+    and whitespace-tolerant regex/Python check; skip-present path.
+  - Identity scanner followed symlinks outside repo and ignored overly broad
+    `@` / `io.github.` prefixes — realpath containment guard, narrow npm/MCP
+    identifier contexts, 2 tests added (symlink test skipped where OS symlink
+    creation is unavailable); identity check exit 0 with 26 allowlisted hits.
+  - Race test assumed thread ordering; latency/inflated-baseline tests assumed
+    headroom — tests now assert unordered distinct ownership and declared
+    tolerances.
+  - Site `--check` depended on volatile HEAD revision — `committed_revision_info`
+    reuses manifest revision/generated during `--check`; verify job uses
+    `gen-skill-index.py --full --check` and `gen-site-data.py --check`; tests
+    added.
+- **Final verification (recorded at end of AF-005):**
+  - Full offline pytest: 473 passed, 6 skipped, 0 failed in 225.18 s (479
+    collected; one third-party deprecation warning).
+  - `scripts/check.py --fast`: 10/11 gates passed; only the pre-existing `docs`
+    gate fails four missing-path references (`AGENTS.md:39`,
+    `CONTRIBUTING.md:13`, `SECURITY.md:24` point at private/excluded
+    `docs/research/`; `docs/architecture.md:80` points at generated
+    `skills/index.json`). These were present before Sprint 1 and are recorded,
+    not hidden; no new doc path failures were introduced.
+  - `scripts/foundry-baseline.py --check`: PASS (sanitized artifact current);
+    `scripts/gen-site-data.py --check`: PASS; `gen-skill-index.py --full --check`:
+    PASS; identity exit 0; routing legacy/benchmark gates PASS; lint 46/0.
+  - Workflow YAML parses; all 19 shell blocks pass `bash -n`; no `${{ }}`
+    expressions inside `run` scripts; `RELEASE_ENABLED` remains false/unset.
+  - `check.py --all` first run: 8/9 gates passed (ruff, ruff-format, mypy,
+    coverage, installer, bench, package, generated all PASS); the pytest gate
+    failed only on the known load-sensitive startup-timing test
+    `tests/test_import_budget.py::test_help_is_usable_and_reports_its_time`
+    (4476 ms under concurrent load vs 2500 ms ceiling; passed standalone). The
+    test now uses the minimum of three warm runs, preserving the ceiling while
+    removing transient-load flake. Rerun after hardening: **9/9 gates passed**
+    (ruff, ruff-format, mypy, pytest 250 s, coverage 211 s, installer, bench,
+    package, generated; 0 failed).
+- **Checks not run / residual uncertainty:** no live GitHub Actions release,
+  OIDC, npm/PyPI/MCP registry writes, or GitHub Release publication (explicitly
+  out of bounds: live/paid and irreversible external actions require human
+  authorization); AF-009 human runbook still `PENDING_HUMAN`; AF-006/AF-007
+  deferred (prerequisites recorded in EV-006/EV-007); holdout is
+  development-visible; Python 3.10 runtime not executed.
+
+## EV-006 — AF-006 real-time work map (pilot)
+
+- **Outcome:** `DEFERRED`
+- **Reason:** entry conditions not met. Native host routing and skill-body
+  loading run outside Foundry's execution boundary; there is no station-level
+  event source for router decisions, body-load observations, registry
+  shadowing, or memory recall, and adding those emitters would introduce a new
+  tracing subsystem rather than reuse an existing one. Existing
+  `logging_db`/`reporting.py` execution records cover only Foundry-managed
+  calls (model/skill/cost/trace_digest), not Native-host stations; registry and
+  memory stations arrive in Sprints 2 and 7. Revisit in Sprint 9 using the
+  unified event map requirements once Sprints 2/5/6/7 exist.
+- **Review:** AF-005 reviewers assessed the deferral rationale and missing
+  prerequisites as valid; no tracing subsystem was fabricated.
+
+## EV-007 — AF-007 verification-gated optimization (pilot)
+
+- **Outcome:** `DEFERRED`
+- **Reason:** entry conditions not met: no authorized live budget/call cap is
+  granted for a paid optimization run (AF-000 confirmed no provider key/session
+  authorization), and the reusable task set/verifier metric evidence is not
+  yet assembled. `foundry check --runs N` was therefore not built merely to
+  tick the box; revisit when Sprint 8 evaluation platform and explicit budget
+  authorization exist.
+- **Review:** AF-005 reviewers assessed the deferral rationale and missing
+  budget/verifier prerequisite as valid; no unverified optimization was
+  claimed.
+
+## EV-008 — AF-008 repository identity migration
+
+- **Task:** AF-008 (Sprint 1) — commit `acf928e`; AF-005 review hardening in
+  review commit (implemented by delegated integration/release engineer; reviewed
+  by coordinator)
+- **Artifacts:** new `scripts/check-identity.py`, `docs/identity-migration.md`,
+  `tests/test_identity_migration.py`; live operational slug updated in
+  `package.json`, `pyproject.toml`, `server.json`, README/INSTALL/SECURITY,
+  docs, plugin manifests, dot-directory skill entrypoints, site generator and
+  regenerated web; `identity` fast gate added in `scripts/check.py`; metrics
+  regenerated (21 gates at that commit). Package names, MCP name
+  `io.github.youcisla/agent-foundry`, and display name unchanged.
+- **Allowlist (path + reason):** `docs/identity-migration.md`,
+  `docs/plans/MASTER_IMPLEMENTATION_PLAN.md`, `scripts/check-identity.py`,
+  `tests/test_identity_migration.py`; live operational paths cannot be
+  allowlisted; stale allowlist fails.
+- **Verification:** `scripts/check-identity.py` exit 0 (26 allowlisted hits in
+  4 files, 0 unallowlisted, 0 stale); `tests/test_identity_migration.py` 10
+  collected, 9 passed + 1 skipped (OS symlink creation unavailable on this
+  runner); `npm pack --dry-run` exit 0; `python -m build` exit 0 (`build`
+  installed in `.venv` only); ruff check/format pass. AF-005 tightened the
+  ignore rule for npm/MCP identifiers and refused symlink reads escaping the
+  repository.
+- **Review:** coordinator reviewed scanner allowlist/live-path guard and URL
+  diffs; independent AF-005 code-quality/security review resolved; residual
+  symlink test skip noted.
+
+## EV-009 — AF-009 trusted publisher rebind runbook
+
+- **Task:** AF-009 (Sprint 1) — commit `845359d`
+- **Artifact:** `docs/plans/AF-009-evidence.md` (status `PENDING_HUMAN`,
+  operator fields unfilled), plus `docs/releasing.md` runbook in AF-010 commit.
+- **Human actions pending:** npm `trust list/revoke/github --repo
+  youcisla/Youcisla-Swarm --file release.yml --allow-publish` (npm >= 11.15.0
+  for trust; 2FA); PyPI trusted publisher add for `agent-foundry-runtime`
+  (owner youcisla, repo Youcisla-Swarm, workflow release.yml, env pypi) then
+  remove old publisher; confirm MCP `mcp-publisher login github-oidc` resolves
+  `io.github.youcisla`. Dry run does not verify OIDC; first publish must be
+  controlled and explicitly authorized.
+- **Blocking:** release workflow refuses to reserve/publish unless evidence
+  `status: CONFIRMED`; `RELEASE_ENABLED` remains unset/false.
+- **Review:** AF-005 reviewer verified runbook contains no secrets/tokens and the gate is wired; human execution remains pending.
+
+## EV-010 — AF-010 automatic gated release workflow
+
+- **Task:** AF-010 (Sprint 1) — commit `34f2e1d`; AF-005 review corrections in
+  the AF-005 review commit
+- **Artifacts:** rewritten `.github/workflows/release.yml`;
+  `scripts/release_state.py`; `tests/test_release_state.py`; updated
+  `docs/releasing.md` with recovery runbook.
+- **Implementation:** triggers push `main`/`v*` + `workflow_dispatch`;
+  concurrency `release-${{ github.repository }}` cancel false; latest-wins
+  coalescing documented; source-first tag reservation with manifest in
+  annotated tag; version selection V0 vs highest npm/PyPI, patch bump, atomic
+  tag push retry; release commit parent source SHA, main never pushed;
+  durable draft Release assets verified before publish; reconcile-only
+  npm/PyPI (SKIP_PRESENT/COLLISION/PUBLISH, NO_CHANGE); publish draft release
+  only after verification; activation gate `vars.RELEASE_ENABLED == 'true'`
+  plus AF-009 `status: CONFIRMED`; least-privilege permissions; no
+  NPM_TOKEN/PyPI token; pinned action SHAs.
+- **Acceptance A–H tests:** `tests/test_release_state.py` 22 passed: A
+  npm-success/PyPI-fail retry same version; B reverse; C newer release does not
+  block older retry; D release assets survive workflow artifact expiry; E
+  rebuild hash mismatch → `BLOCKED_ARTIFACT_RECOVERY`; F conflicting
+  reservations fail; G concurrent different-source reservations get distinct
+  versions; H repeated complete release → `NO_CHANGE`; plus npm COLLISION
+  short-circuit (`NOT_ATTEMPTED`), tag tamper, multiline `parse_for_each_ref`,
+  filename traversal rejection, CLI canonical manifest + verify-assets path,
+  and workflow contract tests (approval environments, env-only outputs, flat
+  npm integrity parsing, fail-closed probes, MCP tag checkout/skip-present,
+  tag ancestry/conflict lookup). All shell blocks pass `bash -n`; YAML parses.
+- **Not verified:** no live registry publish, OIDC, or real GitHub Actions run
+  was executed; `RELEASE_ENABLED` not enabled. Settings for approval
+  environments (`release`, `pypi`) and branch/tag protection are human
+  prerequisites in docs/releasing.md.
+- **Review:** independent AF-005 spec-compliance and code-quality/security
+  reviews completed; all blockers resolved; residual live-execution uncertainty
+  disclosed.

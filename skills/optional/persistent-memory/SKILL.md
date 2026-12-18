@@ -1,6 +1,6 @@
 ---
 name: persistent-memory
-description: Use when "cross-session memory", "long-lived memory backend", "memory backend", "retention and redaction", "injection limits", "worth adopting", for persistent memory adoption covering capture and retention and redaction and injection limits before enabling a backend.
+description: Use when cross-session memory, long-lived memory backend, memory backend, retention and redaction or injection limits. Covers capture, retention, redaction, and injection limits before adopting a persistent memory backend.
 version: 0.2.0
 license: Apache-2.0
 author: Agent Foundry Contributors

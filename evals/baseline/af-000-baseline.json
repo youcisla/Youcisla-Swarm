@@ -21,11 +21,10 @@
         "uvicorn": "0.58.0"
       }
     },
-    "generated_at": "2026-12-18T15:44:30+00:00",
+    "generated_at": "2026-12-18T18:47:20+00:00",
     "harness": {
       "agent_foundry_default_model": "claude-sonnet-5-5",
       "observed_env": {
-        "ANTHROPIC_BASE_URL": "https://api.deepseek.com/anthropic",
         "ANTHROPIC_DEFAULT_SONNET_MODEL": "claude-sonnet-5[1m]",
         "CLAUDE_AGENT_SDK_VERSION": "0.3.347",
         "CLAUDE_CODE_EFFORT_LEVEL": "medium",
@@ -42,24 +41,19 @@
       "version": "10.0.26300"
     },
     "python": {
-      "executable": "C:\\Users\\Y.CHEHBOUB\\PERSONAL__DO_NOT_TOUCH\\Youcisla-Swarm\\.venv\\Scripts\\python.exe",
+      "executable": "python.exe",
       "implementation": "CPython",
       "version": "3.12.13"
     },
     "remote_slug": "https://github.com/youcisla/Youcisla-Swarm.git",
-    "source_commit": "df72df80a8423a72584ce90c1d9988b33fdfc8b8",
-    "source_commit_short": "df72df8",
+    "source_commit": "34f2e1db5ef62b146252bac03e0335a3c333213a",
+    "source_commit_short": "34f2e1d",
     "version": {
       "package_json": "0.6.0",
       "pyproject": "0.6.0"
     },
     "working_tree": {
-      "clean": false,
-      "porcelain": [
-        "?? .claude-flow/",
-        "?? docs/plans/IMPLEMENTATION_TRACKER.md",
-        "?? scripts/foundry-baseline.py"
-      ]
+      "clean": false
     }
   },
   "mcp_schema": {
@@ -164,58 +158,7 @@
       "rerank_enabled": false,
       "semantic_enabled": false
     },
-    "confusions": [
-      [
-        "execution-observability",
-        "cache-identity",
-        2
-      ],
-      [
-        "token-compression",
-        "context-optimization",
-        2
-      ],
-      [
-        "anti-slop",
-        "plan-before-code",
-        1
-      ],
-      [
-        "book-to-skill",
-        "knowledge-extract",
-        1
-      ],
-      [
-        "bottleneck-gating",
-        "budget-guard",
-        1
-      ],
-      [
-        "cron-troubleshoot",
-        "agent-team-standards",
-        1
-      ],
-      [
-        "fallback-model-routing",
-        "budget-guard",
-        1
-      ],
-      [
-        "measure-first",
-        "cache-identity",
-        1
-      ],
-      [
-        "persistent-memory",
-        "agent-memory-vault",
-        1
-      ],
-      [
-        "plan-then-act",
-        "verify-first",
-        1
-      ]
-    ],
+    "confusions": [],
     "corpus": {
       "cases": 113,
       "core_skills_covered": 31,
@@ -230,319 +173,27 @@
       }
     },
     "evaluator": "scripts/foundry-route-eval.py",
-    "failures": [
-      {
-        "acceptable_top3": [
-          "anti-slop"
-        ],
-        "expected": "anti-slop",
-        "hard_negative_hit": false,
-        "id": "anti-slop-3",
-        "predicted": "plan-before-code",
-        "prompt": "Strip the emoji headers and unnecessary abstractions from this component; the code is over-commented and reads like AI slop.",
-        "rank": 2,
-        "ranked_top3": [
-          "plan-before-code",
-          "anti-slop",
-          "api-design"
-        ]
-      },
-      {
-        "acceptable_top3": [
-          "bottleneck-gating"
-        ],
-        "expected": "bottleneck-gating",
-        "hard_negative_hit": false,
-        "id": "bottleneck-gating-3",
-        "predicted": "budget-guard",
-        "prompt": "Stop monetizing a loop that does not complete: phase this plan by measured bottleneck and put a gate condition on each phase.",
-        "rank": 2,
-        "ranked_top3": [
-          "budget-guard",
-          "bottleneck-gating",
-          "plan-then-act"
-        ]
-      },
-      {
-        "acceptable_top3": [
-          "cron-troubleshoot"
-        ],
-        "expected": "cron-troubleshoot",
-        "hard_negative_hit": false,
-        "id": "cron-troubleshoot-2",
-        "predicted": "agent-team-standards",
-        "prompt": "Our nightly scheduled job runs twice and misses timezone changes; debug the cron schedule and check the logs.",
-        "rank": 2,
-        "ranked_top3": [
-          "agent-team-standards",
-          "cron-troubleshoot",
-          "context-optimization"
-        ]
-      },
-      {
-        "acceptable_top3": [
-          "execution-observability"
-        ],
-        "expected": "execution-observability",
-        "hard_negative_hit": false,
-        "id": "execution-observability-2",
-        "predicted": "cache-identity",
-        "prompt": "We need an audit trail per run: which model, which skill, cost, latency, and whether it succeeded.",
-        "rank": 3,
-        "ranked_top3": [
-          "cache-identity",
-          "cron-troubleshoot",
-          "execution-observability"
-        ]
-      },
-      {
-        "acceptable_top3": [
-          "execution-observability"
-        ],
-        "expected": "execution-observability",
-        "hard_negative_hit": false,
-        "id": "execution-observability-3",
-        "predicted": "cache-identity",
-        "prompt": "Add an execution log row per call with skill, model, cost, latency, and success flag - no prompts stored.",
-        "rank": 3,
-        "ranked_top3": [
-          "cache-identity",
-          "cron-troubleshoot",
-          "execution-observability"
-        ]
-      },
-      {
-        "acceptable_top3": [
-          "fallback-model-routing"
-        ],
-        "expected": "fallback-model-routing",
-        "hard_negative_hit": true,
-        "id": "fallback-model-routing-3",
-        "predicted": "budget-guard",
-        "prompt": "Provider rate limits are breaking the batch; try the declared fallbacks in order and report the switch instead of hiding it.",
-        "rank": 2,
-        "ranked_top3": [
-          "budget-guard",
-          "fallback-model-routing",
-          "api-design"
-        ]
-      },
-      {
-        "acceptable_top3": [
-          "measure-first",
-          "bottleneck-gating"
-        ],
-        "expected": "measure-first",
-        "hard_negative_hit": false,
-        "id": "measure-first-3",
-        "predicted": "cache-identity",
-        "prompt": "Measure the real routing latency from live data before changing the planner - static analysis cannot tell us the bottleneck.",
-        "rank": 4,
-        "ranked_top3": [
-          "cache-identity",
-          "cron-troubleshoot",
-          "engram-routing"
-        ]
-      },
-      {
-        "acceptable_top3": [
-          "plan-then-act"
-        ],
-        "expected": "plan-then-act",
-        "hard_negative_hit": false,
-        "id": "plan-then-act-2",
-        "predicted": "verify-first",
-        "prompt": "State the plan in one sentence before the first tool call, then act step by step without wandering.",
-        "rank": 3,
-        "ranked_top3": [
-          "verify-first",
-          "plan-before-code",
-          "plan-then-act"
-        ]
-      },
-      {
-        "acceptable_top3": [
-          "quality-protocol"
-        ],
-        "expected": "quality-protocol",
-        "hard_negative_hit": false,
-        "id": "quality-protocol-2",
-        "predicted": "plan-before-code",
-        "prompt": "This is a non-trivial task: restate it, catalog constraints, choose one discipline, and verify each increment.",
-        "rank": 3,
-        "ranked_top3": [
-          "plan-before-code",
-          "plan-then-act",
-          "quality-protocol"
-        ]
-      },
-      {
-        "acceptable_top3": [
-          "read-before-build"
-        ],
-        "expected": "read-before-build",
-        "hard_negative_hit": false,
-        "id": "read-before-build-2",
-        "predicted": "sql-migration-trio",
-        "prompt": "The design doc claims the cache is missing, but read the actual files before writing any code.",
-        "rank": 2,
-        "ranked_top3": [
-          "sql-migration-trio",
-          "read-before-build",
-          "anti-slop"
-        ]
-      },
-      {
-        "acceptable_top3": [
-          "verify-first"
-        ],
-        "expected": "verify-first",
-        "hard_negative_hit": true,
-        "id": "verify-first-2",
-        "predicted": "re-verify-findings",
-        "prompt": "Before committing to this market claim, verify it against a primary source - it is only a hypothesis right now.",
-        "rank": 2,
-        "ranked_top3": [
-          "re-verify-findings",
-          "verify-first",
-          "constraint-then-solve"
-        ]
-      },
-      {
-        "acceptable_top3": [
-          "book-to-skill"
-        ],
-        "expected": "book-to-skill",
-        "hard_negative_hit": true,
-        "id": "book-to-skill-1",
-        "predicted": "knowledge-extract",
-        "prompt": "Turn this book PDF into a skill draft with reference chapters and a glossary.",
-        "rank": 2,
-        "ranked_top3": [
-          "knowledge-extract",
-          "book-to-skill",
-          "context-optimization"
-        ]
-      },
-      {
-        "acceptable_top3": [
-          "token-compression",
-          "context-optimization"
-        ],
-        "expected": "token-compression",
-        "hard_negative_hit": true,
-        "id": "token-compression-2",
-        "predicted": "context-optimization",
-        "prompt": "The logs are crowding out the task context; summarize the bulky output but keep the decision-bearing lines.",
-        "rank": 2,
-        "ranked_top3": [
-          "context-optimization",
-          "token-compression",
-          "plan-then-act"
-        ]
-      },
-      {
-        "acceptable_top3": [
-          "persistent-memory",
-          "agent-memory-vault"
-        ],
-        "expected": "persistent-memory",
-        "hard_negative_hit": true,
-        "id": "amb-memory-adopt",
-        "predicted": "agent-memory-vault",
-        "prompt": "Should we adopt a cross-session memory backend or keep a file store? Set retention and redaction limits before enabling anything.",
-        "rank": 2,
-        "ranked_top3": [
-          "agent-memory-vault",
-          "persistent-memory",
-          "landscape-first"
-        ]
-      },
-      {
-        "acceptable_top3": [
-          "session-distill"
-        ],
-        "expected": "session-distill",
-        "hard_negative_hit": false,
-        "id": "amb-distill-vs-close",
-        "predicted": "agent-memory-vault",
-        "prompt": "Turn this working session into a structured artifact for another agent - decisions, open questions, patterns.",
-        "rank": 2,
-        "ranked_top3": [
-          "agent-memory-vault",
-          "session-distill",
-          "persistent-memory"
-        ]
-      },
-      {
-        "acceptable_top3": [
-          "token-compression",
-          "context-optimization"
-        ],
-        "expected": "token-compression",
-        "hard_negative_hit": true,
-        "id": "amb-compress-vs-context",
-        "predicted": "context-optimization",
-        "prompt": "This tool result is huge and eating the context; compress the large tool output, keeping decision lines.",
-        "rank": 2,
-        "ranked_top3": [
-          "context-optimization",
-          "token-compression",
-          "show-your-work"
-        ]
-      }
-    ],
+    "failures": [],
     "fallback_skill": "generic-reasoning",
-    "hard_negative_hits": [
-      {
-        "expected": "fallback-model-routing",
-        "id": "fallback-model-routing-3",
-        "predicted": "budget-guard"
-      },
-      {
-        "expected": "verify-first",
-        "id": "verify-first-2",
-        "predicted": "re-verify-findings"
-      },
-      {
-        "expected": "book-to-skill",
-        "id": "book-to-skill-1",
-        "predicted": "knowledge-extract"
-      },
-      {
-        "expected": "token-compression",
-        "id": "token-compression-2",
-        "predicted": "context-optimization"
-      },
-      {
-        "expected": "persistent-memory",
-        "id": "amb-memory-adopt",
-        "predicted": "agent-memory-vault"
-      },
-      {
-        "expected": "token-compression",
-        "id": "amb-compress-vs-context",
-        "predicted": "context-optimization"
-      }
-    ],
+    "hard_negative_hits": [],
     "index_warnings": [],
     "indexed_skills": 42,
     "metrics": {
       "all": {
         "cases": 113,
-        "mrr": 0.921091,
-        "top1": 97,
-        "top1_rate": 0.858407,
-        "top3": 112,
-        "top3_rate": 0.99115,
-        "top3_strict": 112,
-        "top3_strict_rate": 0.99115
+        "mrr": 1.0,
+        "top1": 113,
+        "top1_rate": 1.0,
+        "top3": 113,
+        "top3_rate": 1.0,
+        "top3_strict": 113,
+        "top3_strict_rate": 1.0
       },
       "dev": {
         "cases": 82,
-        "mrr": 0.947154,
-        "top1": 74,
-        "top1_rate": 0.902439,
+        "mrr": 1.0,
+        "top1": 82,
+        "top1_rate": 1.0,
         "top3": 82,
         "top3_rate": 1.0,
         "top3_strict": 82,
@@ -550,13 +201,13 @@
       },
       "holdout": {
         "cases": 31,
-        "mrr": 0.852151,
-        "top1": 23,
-        "top1_rate": 0.741935,
-        "top3": 30,
-        "top3_rate": 0.967742,
-        "top3_strict": 30,
-        "top3_strict_rate": 0.967742
+        "mrr": 1.0,
+        "top1": 31,
+        "top1_rate": 1.0,
+        "top3": 31,
+        "top3_rate": 1.0,
+        "top3_strict": 31,
+        "top3_strict_rate": 1.0
       }
     },
     "per_skill": {
@@ -574,10 +225,8 @@
       },
       "anti-slop": {
         "cases": 4,
-        "failures": [
-          "anti-slop-3"
-        ],
-        "top1": 3,
+        "failures": [],
+        "top1": 4,
         "top3": 4
       },
       "api-design": {
@@ -600,18 +249,14 @@
       },
       "book-to-skill": {
         "cases": 2,
-        "failures": [
-          "book-to-skill-1"
-        ],
-        "top1": 1,
+        "failures": [],
+        "top1": 2,
         "top3": 2
       },
       "bottleneck-gating": {
         "cases": 4,
-        "failures": [
-          "bottleneck-gating-3"
-        ],
-        "top1": 3,
+        "failures": [],
+        "top1": 4,
         "top3": 4
       },
       "budget-guard": {
@@ -646,10 +291,8 @@
       },
       "cron-troubleshoot": {
         "cases": 2,
-        "failures": [
-          "cron-troubleshoot-2"
-        ],
-        "top1": 1,
+        "failures": [],
+        "top1": 2,
         "top3": 2
       },
       "design-language": {
@@ -672,19 +315,14 @@
       },
       "execution-observability": {
         "cases": 4,
-        "failures": [
-          "execution-observability-2",
-          "execution-observability-3"
-        ],
-        "top1": 2,
+        "failures": [],
+        "top1": 4,
         "top3": 4
       },
       "fallback-model-routing": {
         "cases": 4,
-        "failures": [
-          "fallback-model-routing-3"
-        ],
-        "top1": 3,
+        "failures": [],
+        "top1": 4,
         "top3": 4
       },
       "feedback-loop": {
@@ -719,18 +357,14 @@
       },
       "measure-first": {
         "cases": 4,
-        "failures": [
-          "measure-first-3"
-        ],
-        "top1": 3,
-        "top3": 3
+        "failures": [],
+        "top1": 4,
+        "top3": 4
       },
       "persistent-memory": {
         "cases": 3,
-        "failures": [
-          "amb-memory-adopt"
-        ],
-        "top1": 2,
+        "failures": [],
+        "top1": 3,
         "top3": 3
       },
       "plan-before-code": {
@@ -741,10 +375,8 @@
       },
       "plan-then-act": {
         "cases": 3,
-        "failures": [
-          "plan-then-act-2"
-        ],
-        "top1": 2,
+        "failures": [],
+        "top1": 3,
         "top3": 3
       },
       "prompt-discipline": {
@@ -761,10 +393,8 @@
       },
       "quality-protocol": {
         "cases": 3,
-        "failures": [
-          "quality-protocol-2"
-        ],
-        "top1": 2,
+        "failures": [],
+        "top1": 3,
         "top3": 3
       },
       "re-verify-findings": {
@@ -775,10 +405,8 @@
       },
       "read-before-build": {
         "cases": 2,
-        "failures": [
-          "read-before-build-2"
-        ],
-        "top1": 1,
+        "failures": [],
+        "top1": 2,
         "top3": 2
       },
       "session-closeout": {
@@ -789,10 +417,8 @@
       },
       "session-distill": {
         "cases": 3,
-        "failures": [
-          "amb-distill-vs-close"
-        ],
-        "top1": 2,
+        "failures": [],
+        "top1": 3,
         "top3": 3
       },
       "show-your-work": {
@@ -815,19 +441,14 @@
       },
       "token-compression": {
         "cases": 3,
-        "failures": [
-          "token-compression-2",
-          "amb-compress-vs-context"
-        ],
-        "top1": 1,
+        "failures": [],
+        "top1": 3,
         "top3": 3
       },
       "verify-first": {
         "cases": 4,
-        "failures": [
-          "verify-first-2"
-        ],
-        "top1": 3,
+        "failures": [],
+        "top1": 4,
         "top3": 4
       },
       "workflow-decompose": {
@@ -853,29 +474,29 @@
       "tokens": 0
     },
     "compact_index": {
-      "approx_byte_div4": 957,
+      "approx_byte_div4": 987,
       "lines": 41,
       "path": "hooks/skill-index.txt",
       "present": true,
-      "tokens": 828
+      "tokens": 847
     },
     "full_index": {
-      "approx_byte_div4": 2427,
+      "approx_byte_div4": 2376,
       "lines": 41,
       "path": "hooks/skill-index-full.txt",
       "present": true,
-      "tokens": 1985
+      "tokens": 1839
     },
     "note": "SessionStart hook injects the bootstrap block plus compact index; Claude Code also lists every skill name and description in the Skill tool metadata.",
     "session_start_bootstrap": {
-      "approx_byte_div4": 1023,
+      "approx_byte_div4": 1054,
       "includes_compact_index": true,
       "present": true,
-      "tokens": 888
+      "tokens": 907
     },
     "skill_count": 41,
-    "skill_description_tokens": 1762,
-    "skill_metadata_tokens": 1949
+    "skill_description_tokens": 1615,
+    "skill_metadata_tokens": 1802
   },
   "skills": {
     "core_count": 31,
@@ -883,10 +504,10 @@
     "optional_count": 10,
     "skills": [
       {
-        "activation_total_tokens": 678,
+        "activation_total_tokens": 694,
         "approx_byte_div4": {
           "body": 691,
-          "session_metadata": 50
+          "session_metadata": 72
         },
         "body_bytes": 2764,
         "body_chars": 2764,
@@ -896,25 +517,29 @@
         "declared_triggers": [],
         "dependencies": [],
         "derived_triggers": [
-          "\\ba\\ workflow\\ needs\\ durable\\ facts\\ that\\ outlive\\ a\\ single\\ session",
-          "\\bstructured\\s+file\\-backed\\s+memory"
+          "\\bdurable\\ facts\\ that\\ outlive\\ a\\ single\\ session",
+          "\\bstructured\\ file\\-backed\\ memory\\ vault",
+          "\\bstructured\\ file\\ memory",
+          "\\brecall\\ preferences\\ and\\ past\\ decisions",
+          "\\bstructured\\ files",
+          "\\buse\\s+when\\s+durable"
         ],
-        "description": "Structured, file-backed memory for autonomous agents that must recall decisions and preferences across runs. Use when a workflow needs durable facts that outlive a single session.",
-        "description_chars": 179,
-        "description_tokens": 31,
-        "frontmatter_tokens": 105,
+        "description": "Use when durable facts that outlive a single session, structured file-backed memory vault, structured file memory, recall preferences and past decisions or structured files. Covers an agent memory vault of durable facts, preferences, and decisions recalled across runs.",
+        "description_chars": 269,
+        "description_tokens": 47,
+        "frontmatter_tokens": 120,
         "id": "agent-memory-vault",
         "name": "agent-memory-vault",
         "name_tokens": 4,
         "path": "skills/optional/agent-memory-vault/SKILL.md",
-        "session_metadata_tokens": 36,
+        "session_metadata_tokens": 52,
         "trigger_clauses": 1
       },
       {
-        "activation_total_tokens": 702,
+        "activation_total_tokens": 707,
         "approx_byte_div4": {
           "body": 652,
-          "session_metadata": 54
+          "session_metadata": 64
         },
         "body_bytes": 2607,
         "body_chars": 2607,
@@ -924,27 +549,29 @@
         "declared_triggers": [],
         "dependencies": [],
         "derived_triggers": [
-          "\\ba\\ team\\ needs\\ reproducible\\ skill\\ versions\\ across\\ ci",
-          "\\bcron",
-          "\\band\\ developer\\ machines",
-          "\\block\\s+project\\s+agent"
+          "\\breproducible\\ skill\\ versions",
+          "\\bapproved\\ skill\\ names",
+          "\\bversions\\ in\\ a\\ manifest",
+          "\\breport\\ drift",
+          "\\bdeveloper\\ machines",
+          "\\buse\\s+when\\s+reproducible"
         ],
-        "description": "Lock a project's agent skill names and versions in a manifest, then report drift against that manifest. Use when a team needs reproducible skill versions across CI, cron, and developer machines.",
-        "description_chars": 194,
-        "description_tokens": 38,
-        "frontmatter_tokens": 115,
+        "description": "Use when reproducible skill versions, approved skill names, versions in a manifest, report drift or developer machines. Covers locking skill names and versions in a manifest and reporting drift across CI, cron, and developer machines.",
+        "description_chars": 234,
+        "description_tokens": 43,
+        "frontmatter_tokens": 119,
         "id": "agent-team-standards",
         "name": "agent-team-standards",
         "name_tokens": 5,
         "path": "skills/optional/agent-team-standards/SKILL.md",
-        "session_metadata_tokens": 44,
+        "session_metadata_tokens": 49,
         "trigger_clauses": 1
       },
       {
-        "activation_total_tokens": 637,
+        "activation_total_tokens": 632,
         "approx_byte_div4": {
           "body": 601,
-          "session_metadata": 62
+          "session_metadata": 58
         },
         "body_bytes": 2402,
         "body_chars": 2388,
@@ -954,28 +581,29 @@
         "declared_triggers": [],
         "dependencies": [],
         "derived_triggers": [
-          "\\bany\\ ui",
-          "\\bcopy",
-          "\\bor\\ code\\ that\\ will\\ be\\ read\\ by\\ a\\ human",
-          "\\bincluding\\ comments\\ and\\ readmes",
-          "\\bkill\\s+generic\\s+patterns"
+          "\\bgeneric\\ patterns",
+          "\\bfiller\\ prose",
+          "\\bdefensive\\ over\\-engineering",
+          "\\bemoji\\ headers",
+          "\\bunnecessary\\ abstractions",
+          "\\buse\\s+when\\s+generic"
         ],
-        "description": "Kill generic AI patterns before they ship \u2014 filler prose, over-commenting, defensive over-engineering, unnecessary abstractions, emoji headers. Apply on any UI, copy, or code that will be read by a human, including comments and READMEs.",
-        "description_chars": 236,
-        "description_tokens": 50,
-        "frontmatter_tokens": 96,
+        "description": "Use when generic patterns, filler prose, defensive over-engineering, emoji headers or unnecessary abstractions. Covers an anti-slop pass over generic AI patterns in UI copy, README prose, comments, and over-commented code.",
+        "description_chars": 222,
+        "description_tokens": 45,
+        "frontmatter_tokens": 88,
         "id": "anti-slop",
         "name": "anti-slop",
         "name_tokens": 3,
         "path": "skills/core/anti-slop/SKILL.md",
-        "session_metadata_tokens": 54,
+        "session_metadata_tokens": 49,
         "trigger_clauses": 1
       },
       {
-        "activation_total_tokens": 522,
+        "activation_total_tokens": 524,
         "approx_byte_div4": {
           "body": 475,
-          "session_metadata": 56
+          "session_metadata": 61
         },
         "body_bytes": 1898,
         "body_chars": 1898,
@@ -985,26 +613,28 @@
         "declared_triggers": [],
         "dependencies": [],
         "derived_triggers": [
-          "\\bcreating\\ a\\ new\\ api\\ endpoint",
-          "\\breviewing\\ api\\ consistency",
-          "\\bdesign\\s+rest\\s+graphql"
+          "\\bdesigning\\ a\\ new\\ api\\ endpoint",
+          "\\bchecking\\ api\\ consistency\\ around\\ url\\ conventions",
+          "\\bidempotency\\ keys",
+          "\\berror\\ contracts",
+          "\\buse\\s+when\\s+designing"
         ],
-        "description": "Design REST or GraphQL APIs: resource modeling, URL conventions, error contracts, versioning, pagination, idempotency keys, rate-limit headers. Use when creating a new API endpoint or reviewing API consistency.",
-        "description_chars": 210,
-        "description_tokens": 42,
-        "frontmatter_tokens": 84,
+        "description": "Use when designing a new API endpoint or checking API consistency around URL conventions, idempotency keys or error contracts. Covers REST and GraphQL API design with resource modeling, versioning, pagination, and rate-limit headers.",
+        "description_chars": 233,
+        "description_tokens": 44,
+        "frontmatter_tokens": 81,
         "id": "api-design",
         "name": "api-design",
         "name_tokens": 2,
         "path": "skills/core/api-design/SKILL.md",
-        "session_metadata_tokens": 45,
+        "session_metadata_tokens": 47,
         "trigger_clauses": 1
       },
       {
-        "activation_total_tokens": 656,
+        "activation_total_tokens": 646,
         "approx_byte_div4": {
           "body": 609,
-          "session_metadata": 57
+          "session_metadata": 52
         },
         "body_bytes": 2433,
         "body_chars": 2413,
@@ -1014,26 +644,27 @@
         "declared_triggers": [],
         "dependencies": [],
         "derived_triggers": [
-          "\\bsomeone\\ says\\ 'we\\ should\\ automate\\ this",
-          "\\blet's\\ build\\ a\\ script\\ for\\ that",
-          "\\bbefore\\s+automating\\s+task"
+          "\\bvolume\\ is\\ low",
+          "\\berrors\\ are\\ reversible",
+          "\\bbefore\\ automating",
+          "\\buse\\s+when\\s+volume"
         ],
-        "description": "Before automating a task, decide whether to automate. Decision tree based on volume, frequency, error cost, and reversibility. Use when someone says 'we should automate this' or 'let's build a script for that'.",
-        "description_chars": 210,
-        "description_tokens": 46,
-        "frontmatter_tokens": 93,
+        "description": "Use when volume is low, errors are reversible or before automating. Covers deciding whether to automate a script, bot or reporting step by weighing frequency, manual cost and reversibility.",
+        "description_chars": 189,
+        "description_tokens": 36,
+        "frontmatter_tokens": 79,
         "id": "automation-pick",
         "name": "automation-pick",
         "name_tokens": 3,
         "path": "skills/core/automation-pick/SKILL.md",
-        "session_metadata_tokens": 50,
+        "session_metadata_tokens": 40,
         "trigger_clauses": 1
       },
       {
-        "activation_total_tokens": 635,
+        "activation_total_tokens": 632,
         "approx_byte_div4": {
           "body": 645,
-          "session_metadata": 60
+          "session_metadata": 58
         },
         "body_bytes": 2578,
         "body_chars": 2578,
@@ -1043,25 +674,29 @@
         "declared_triggers": [],
         "dependencies": [],
         "derived_triggers": [
-          "\\byou\\ want\\ a\\ repeatable\\ morning\\ scan\\ rather\\ than\\ an\\ open\\-ended\\ research\\ session",
-          "\\bassemble\\s+dated\\s+briefing"
+          "\\bdated\\ briefing",
+          "\\brepeatable\\ morning\\ scan",
+          "\\bresearch\\ feeds",
+          "\\beach\\ morning",
+          "\\bunavailable\\ sections",
+          "\\buse\\s+when\\s+dated"
         ],
-        "description": "Assemble a dated briefing from external research and dataset scripts, labeling unavailable sections instead of inventing content. Use when you want a repeatable morning scan rather than an open-ended research session.",
-        "description_chars": 217,
-        "description_tokens": 38,
-        "frontmatter_tokens": 111,
+        "description": "Use when dated briefing, repeatable morning scan, research feeds, each morning or unavailable sections. Covers assembling dated morning scans from external research and dataset scripts without inventing content.",
+        "description_chars": 211,
+        "description_tokens": 35,
+        "frontmatter_tokens": 107,
         "id": "autonomous-briefing",
         "name": "autonomous-briefing",
         "name_tokens": 5,
         "path": "skills/optional/autonomous-briefing/SKILL.md",
-        "session_metadata_tokens": 44,
+        "session_metadata_tokens": 41,
         "trigger_clauses": 1
       },
       {
-        "activation_total_tokens": 637,
+        "activation_total_tokens": 643,
         "approx_byte_div4": {
           "body": 611,
-          "session_metadata": 52
+          "session_metadata": 60
         },
         "body_bytes": 2442,
         "body_chars": 2442,
@@ -1071,24 +706,29 @@
         "declared_triggers": [],
         "dependencies": [],
         "derived_triggers": [
-          "\\bturn\\s+book\\s+pdf"
+          "\\bbook\\ pdf",
+          "\\blong\\ article",
+          "\\bskill\\ draft\\ with\\ reference\\ chapters",
+          "\\breviewable\\ skill\\ draft",
+          "\\breference\\ chapters",
+          "\\buse\\s+when\\s+book"
         ],
-        "description": "Turn a book, PDF, or long article into a skill draft with reference chapters and a glossary. Use when converting long-form source material into a reviewable draft rather than a finished skill.",
-        "description_chars": 192,
-        "description_tokens": 39,
-        "frontmatter_tokens": 114,
+        "description": "Use when book PDF, long article, skill draft with reference chapters, reviewable skill draft or reference chapters. Covers converting books, PDFs, and long articles into a reviewable skill draft with chapters and a glossary.",
+        "description_chars": 224,
+        "description_tokens": 45,
+        "frontmatter_tokens": 119,
         "id": "book-to-skill",
         "name": "book-to-skill",
         "name_tokens": 4,
         "path": "skills/optional/book-to-skill/SKILL.md",
-        "session_metadata_tokens": 44,
+        "session_metadata_tokens": 50,
         "trigger_clauses": 1
       },
       {
-        "activation_total_tokens": 593,
+        "activation_total_tokens": 573,
         "approx_byte_div4": {
           "body": 576,
-          "session_metadata": 74
+          "session_metadata": 52
         },
         "body_bytes": 2303,
         "body_chars": 2275,
@@ -1098,25 +738,28 @@
         "declared_triggers": [],
         "dependencies": [],
         "derived_triggers": [
-          "\\bplanning\\ a\\ multi\\-phase\\ project\\ where\\ phases\\ haven't\\ been\\ ordered\\ by\\ measurement",
-          "\\bphase\\s+plans\\s+measured"
+          "\\bplanning\\ a\\ multi\\-phase\\ project",
+          "\\bmeasured\\ bottleneck",
+          "\\bgate\\ condition",
+          "\\bmetric\\ to\\ move",
+          "\\buse\\s+when\\s+planning"
         ],
-        "description": "Phase plans by measured bottleneck, not by requested order. Each phase has a gate condition (metric must move before proceeding). Never monetize or beautify a loop that doesn't complete. Use when planning a multi-phase project where phases haven't been ordered by measurement.",
-        "description_chars": 276,
-        "description_tokens": 53,
-        "frontmatter_tokens": 97,
+        "description": "Use when planning a multi-phase project, measured bottleneck, gate condition or metric to move. Covers bottleneck gating for multi-phase roadmaps with ordered phases and measurable gates.",
+        "description_chars": 187,
+        "description_tokens": 33,
+        "frontmatter_tokens": 71,
         "id": "bottleneck-gating",
         "name": "bottleneck-gating",
         "name_tokens": 5,
         "path": "skills/core/bottleneck-gating/SKILL.md",
-        "session_metadata_tokens": 59,
+        "session_metadata_tokens": 39,
         "trigger_clauses": 1
       },
       {
-        "activation_total_tokens": 863,
+        "activation_total_tokens": 852,
         "approx_byte_div4": {
           "body": 870,
-          "session_metadata": 59
+          "session_metadata": 53
         },
         "body_bytes": 3480,
         "body_chars": 3464,
@@ -1126,27 +769,28 @@
         "declared_triggers": [],
         "dependencies": [],
         "derived_triggers": [
-          "\\bany\\ agent\\ loop",
-          "\\bbatch",
-          "\\bor\\ retry\\ policy\\ that\\ spends\\ money",
-          "\\bset\\s+hard\\s+spend"
+          "\\bhard\\ spend\\ ceiling",
+          "\\bhard\\ dollar\\ ceiling",
+          "\\btoken\\ budget\\ is\\ spent",
+          "\\bdollar\\ limit",
+          "\\buse\\s+when\\s+hard"
         ],
-        "description": "Set a hard spend ceiling before a paid loop starts, measure each call, and stop at the limit with a report. Covers tokens, dollars, retries, and wall clock. Use for any agent loop, batch, or retry policy that spends money.",
-        "description_chars": 222,
-        "description_tokens": 50,
-        "frontmatter_tokens": 96,
+        "description": "Use when hard spend ceiling, hard dollar ceiling, token budget is spent or dollar limit. Covers token and dollar budgets, stopping at the limit to report spend, and guarded agent loops and retries.",
+        "description_chars": 197,
+        "description_tokens": 39,
+        "frontmatter_tokens": 81,
         "id": "budget-guard",
         "name": "budget-guard",
         "name_tokens": 2,
         "path": "skills/core/budget-guard/SKILL.md",
-        "session_metadata_tokens": 53,
+        "session_metadata_tokens": 42,
         "trigger_clauses": 1
       },
       {
-        "activation_total_tokens": 578,
+        "activation_total_tokens": 583,
         "approx_byte_div4": {
           "body": 564,
-          "session_metadata": 43
+          "session_metadata": 50
         },
         "body_bytes": 2253,
         "body_chars": 2247,
@@ -1156,29 +800,29 @@
         "declared_triggers": [],
         "dependencies": [],
         "derived_triggers": [
-          "\\bcaching\\ model\\ results",
-          "\\blatency",
-          "\\bor\\ artifacts:\\ build\\ a\\ versioned\\ key",
-          "\\bbound\\ the\\ store",
-          "\\bpublish\\ atomically",
-          "\\band\\ never\\ trust\\ an\\ unvalidated\\ cache\\ path"
+          "\\bversioned\\ key",
+          "\\bversioned\\ cache\\ key",
+          "\\bbounded\\ store",
+          "\\batomic\\ publish",
+          "\\bmodel\\ version",
+          "\\buse\\s+when\\s+versioned"
         ],
-        "description": "Use when caching model results, latency, or artifacts: build a versioned key, bound the store, publish atomically, and never trust an unvalidated cache path.",
-        "description_chars": 157,
-        "description_tokens": 34,
-        "frontmatter_tokens": 78,
+        "description": "Use when versioned key, versioned cache key, bounded store, atomic publish or model version. Covers cache keys, invalidation, validated cache paths, bounded stores, and LLM judgments.",
+        "description_chars": 183,
+        "description_tokens": 39,
+        "frontmatter_tokens": 82,
         "id": "cache-identity",
         "name": "cache-identity",
         "name_tokens": 3,
         "path": "skills/core/cache-identity/SKILL.md",
-        "session_metadata_tokens": 38,
+        "session_metadata_tokens": 43,
         "trigger_clauses": 1
       },
       {
-        "activation_total_tokens": 646,
+        "activation_total_tokens": 645,
         "approx_byte_div4": {
           "body": 699,
-          "session_metadata": 64
+          "session_metadata": 65
         },
         "body_bytes": 2793,
         "body_chars": 2793,
@@ -1188,26 +832,29 @@
         "declared_triggers": [],
         "dependencies": [],
         "derived_triggers": [
-          "\\ba\\ web\\ page\\ must\\ be\\ inspected",
-          "\\bexercised\\ through\\ the\\ devtools\\ protocol\\ instead\\ of\\ a\\ headless\\ script",
-          "\\bdrive\\s+chrome\\s+devtools"
+          "\\bweb\\ page\\ must\\ be\\ inspected",
+          "\\bdevtools\\ protocol",
+          "\\bnetwork\\ trace",
+          "\\bconsole\\ errors",
+          "\\bperformance\\ audit",
+          "\\buse\\s+when\\s+web"
         ],
-        "description": "Drive a Chrome DevTools MCP server for browser automation, network traces, console capture, and performance audits. Use when a web page must be inspected or exercised through the DevTools Protocol instead of a headless script.",
-        "description_chars": 226,
-        "description_tokens": 43,
-        "frontmatter_tokens": 112,
+        "description": "Use when web page must be inspected, DevTools Protocol, network trace, console errors or performance audit. Covers browser automation through a Chrome DevTools MCP bridge with console capture, network traces, and performance audits.",
+        "description_chars": 232,
+        "description_tokens": 42,
+        "frontmatter_tokens": 110,
         "id": "chrome-devtools-mcp-bridge",
         "name": "chrome-devtools-mcp-bridge",
         "name_tokens": 7,
         "path": "skills/optional/chrome-devtools-mcp-bridge/SKILL.md",
-        "session_metadata_tokens": 51,
+        "session_metadata_tokens": 50,
         "trigger_clauses": 1
       },
       {
-        "activation_total_tokens": 515,
+        "activation_total_tokens": 513,
         "approx_byte_div4": {
           "body": 534,
-          "session_metadata": 57
+          "session_metadata": 60
         },
         "body_bytes": 2136,
         "body_chars": 2136,
@@ -1217,25 +864,28 @@
         "declared_triggers": [],
         "dependencies": [],
         "derived_triggers": [
-          "\\bany\\ non\\-trivial\\ reasoning\\ task\\ before\\ jumping\\ to\\ a\\ solution",
-          "\\bbefore\\s+solving\\s+restate"
+          "\\ba\\ non\\-trivial\\ reasoning\\ task",
+          "\\brestating\\ the\\ problem",
+          "\\blisting\\ the\\ unknowns",
+          "\\bcataloging\\ every\\ constraint",
+          "\\buse\\s+when\\s+non\\-trivial"
         ],
-        "description": "Before solving, restate the problem, list unknowns, and catalog every constraint. Verify the solution against every constraint at the end. Use on any non-trivial reasoning task before jumping to a solution.",
-        "description_chars": 206,
-        "description_tokens": 41,
-        "frontmatter_tokens": 85,
+        "description": "Use when a non-trivial reasoning task, restating the problem, listing the unknowns or cataloging every constraint. Covers constraint-first reasoning that checks the final design against every constraint before solving.",
+        "description_chars": 218,
+        "description_tokens": 39,
+        "frontmatter_tokens": 79,
         "id": "constraint-then-solve",
         "name": "constraint-then-solve",
         "name_tokens": 5,
         "path": "skills/core/constraint-then-solve/SKILL.md",
-        "session_metadata_tokens": 47,
+        "session_metadata_tokens": 45,
         "trigger_clauses": 1
       },
       {
-        "activation_total_tokens": 782,
+        "activation_total_tokens": 784,
         "approx_byte_div4": {
           "body": 766,
-          "session_metadata": 49
+          "session_metadata": 57
         },
         "body_bytes": 3064,
         "body_chars": 3056,
@@ -1245,27 +895,28 @@
         "declared_triggers": [],
         "dependencies": [],
         "derived_triggers": [
-          "\\bany\\ task\\ that\\ produces\\ bulky\\ tool\\ output",
-          "\\btouches\\ large\\ files",
-          "\\bor\\ runs\\ longer\\ than\\ a\\ few\\ minutes",
-          "\\bkeep\\s+tool\\s+outputs"
+          "\\bkeeping\\ tool\\ outputs\\ small",
+          "\\bsandboxing\\ large\\ files",
+          "\\bavoiding\\ re\\-reading",
+          "\\busing\\ bounded\\ context\\ references",
+          "\\buse\\s+when\\s+keeping"
         ],
-        "description": "Keep tool outputs small, sandbox large files, reference not repeat. Use on any task that produces bulky tool output, touches large files, or runs longer than a few minutes.",
-        "description_chars": 172,
-        "description_tokens": 35,
-        "frontmatter_tokens": 83,
+        "description": "Use when keeping tool outputs small, sandboxing large files, avoiding re-reading or using bounded context references. Covers handling large files and bulky tool output without crowding the working context.",
+        "description_chars": 205,
+        "description_tokens": 37,
+        "frontmatter_tokens": 81,
         "id": "context-optimization",
         "name": "context-optimization",
         "name_tokens": 4,
         "path": "skills/core/context-optimization/SKILL.md",
-        "session_metadata_tokens": 40,
+        "session_metadata_tokens": 42,
         "trigger_clauses": 1
       },
       {
-        "activation_total_tokens": 577,
+        "activation_total_tokens": 575,
         "approx_byte_div4": {
           "body": 513,
-          "session_metadata": 49
+          "session_metadata": 52
         },
         "body_bytes": 2051,
         "body_chars": 2035,
@@ -1275,27 +926,29 @@
         "declared_triggers": [],
         "dependencies": [],
         "derived_triggers": [
-          "\\ba\\ scheduled\\ job\\ is\\ missing",
-          "\\blate",
-          "\\bor\\ producing\\ wrong\\ results",
-          "\\bdebug\\s+cron\\s+job"
+          "\\bcron\\ job\\ drift",
+          "\\bscheduled\\ job\\ is\\ missing",
+          "\\bruns\\ twice",
+          "\\btimezone\\ changes",
+          "\\bcron\\ schedule\\ issues",
+          "\\buse\\s+when\\s+cron"
         ],
-        "description": "Debug a cron job that failed or didn''t run: timezone, drift, overlap, missing logs, dependency failure. Use when a scheduled job is missing, late, or producing wrong results.",
-        "description_chars": 175,
-        "description_tokens": 39,
-        "frontmatter_tokens": 82,
+        "description": "Use when cron job drift, scheduled job is missing, runs twice, timezone changes or cron schedule issues. Covers missing logs, late jobs, overlap, and dependency failures in scheduled work.",
+        "description_chars": 188,
+        "description_tokens": 37,
+        "frontmatter_tokens": 76,
         "id": "cron-troubleshoot",
         "name": "cron-troubleshoot",
         "name_tokens": 4,
         "path": "skills/core/cron-troubleshoot/SKILL.md",
-        "session_metadata_tokens": 44,
+        "session_metadata_tokens": 42,
         "trigger_clauses": 1
       },
       {
-        "activation_total_tokens": 775,
+        "activation_total_tokens": 771,
         "approx_byte_div4": {
           "body": 700,
-          "session_metadata": 57
+          "session_metadata": 54
         },
         "body_bytes": 2798,
         "body_chars": 2788,
@@ -1306,27 +959,28 @@
         "dependencies": [],
         "derived_triggers": [
           "\\bgenerating\\ ui",
-          "\\bdesign\\ systems",
-          "\\bcomponents",
-          "\\bor\\ marketing\\ surfaces",
-          "\\bapply\\s+apple\\-grade\\s+polish"
+          "\\bapple\\-grade\\ polish",
+          "\\brestraint",
+          "\\bintentional\\ motion",
+          "\\bnegative\\ space",
+          "\\buse\\s+when\\s+generating"
         ],
-        "description": "Apply Apple-grade UI polish principles \u2014 restraint, coherence, intention, hierarchy through scale, negative space, motion that means. Use when generating UI, design systems, components, or marketing surfaces.",
-        "description_chars": 208,
-        "description_tokens": 38,
-        "frontmatter_tokens": 83,
+        "description": "Use when generating UI, Apple-grade polish, restraint, intentional motion or negative space. Covers design language polish with hierarchy, coherence, meaningful motion, and hierarchy through scale.",
+        "description_chars": 197,
+        "description_tokens": 34,
+        "frontmatter_tokens": 76,
         "id": "design-language",
         "name": "design-language",
         "name_tokens": 2,
         "path": "skills/optional/design-language/SKILL.md",
-        "session_metadata_tokens": 41,
+        "session_metadata_tokens": 37,
         "trigger_clauses": 1
       },
       {
-        "activation_total_tokens": 878,
+        "activation_total_tokens": 870,
         "approx_byte_div4": {
           "body": 849,
-          "session_metadata": 60
+          "session_metadata": 57
         },
         "body_bytes": 3396,
         "body_chars": 3276,
@@ -1337,24 +991,28 @@
         "dependencies": [],
         "derived_triggers": [
           "\\bdesigning\\ test\\ coverage\\ for\\ a\\ web\\ app",
-          "\\bplan\\s+end\\-to\\-end\\s+test"
+          "\\bcheckout\\ flows",
+          "\\bend\\-to\\-end\\ tests",
+          "\\bseed\\ data",
+          "\\bavoiding\\ flakes",
+          "\\buse\\s+when\\s+designing"
         ],
-        "description": "Plan an end-to-end test pyramid: which flows to E2E, which to integration, which to unit. Seeding strategy, auth state handling, flake mitigation, parallel execution. Use when designing test coverage for a web app or API.",
-        "description_chars": 221,
-        "description_tokens": 50,
-        "frontmatter_tokens": 95,
+        "description": "Use when designing test coverage for a web app, checkout flows, end-to-end tests, seed data or avoiding flakes. Covers a testing pyramid, seeding, authentication state, flake mitigation, and parallel execution.",
+        "description_chars": 210,
+        "description_tokens": 42,
+        "frontmatter_tokens": 83,
         "id": "e2e-test-strategy",
         "name": "e2e-test-strategy",
         "name_tokens": 6,
         "path": "skills/core/e2e-test-strategy/SKILL.md",
-        "session_metadata_tokens": 57,
+        "session_metadata_tokens": 49,
         "trigger_clauses": 1
       },
       {
-        "activation_total_tokens": 715,
+        "activation_total_tokens": 721,
         "approx_byte_div4": {
           "body": 731,
-          "session_metadata": 49
+          "session_metadata": 59
         },
         "body_bytes": 2924,
         "body_chars": 2924,
@@ -1364,25 +1022,29 @@
         "declared_triggers": [],
         "dependencies": [],
         "derived_triggers": [
-          "\\ba\\ prompt\\ pattern\\ recurs\\ and\\ routing\\ should\\ reuse\\ prior\\ evidence",
-          "\\buse\\s+approved\\s+hash\\-keyed"
+          "\\bprompt\\ pattern\\ recurs",
+          "\\bsame\\ prompt\\ repeats",
+          "\\bprompt\\ repeats\\ every\\ hour",
+          "\\brouting\\ instinct",
+          "\\bhash\\-keyed\\ routing\\ instinct",
+          "\\buse\\s+when\\s+prompt"
         ],
-        "description": "Use an approved, hash-keyed routing instinct to annotate a repeated prompt before the planner ranks skills. Use when a prompt pattern recurs and routing should reuse prior evidence.",
-        "description_chars": 181,
-        "description_tokens": 33,
-        "frontmatter_tokens": 72,
+        "description": "Use when prompt pattern recurs, same prompt repeats, prompt repeats every hour, routing instinct or hash-keyed routing instinct. Covers annotating repeated prompts with approved hash-keyed evidence before planner ranking.",
+        "description_chars": 221,
+        "description_tokens": 39,
+        "frontmatter_tokens": 77,
         "id": "engram-routing",
         "name": "engram-routing",
         "name_tokens": 3,
         "path": "skills/core/engram-routing/SKILL.md",
-        "session_metadata_tokens": 37,
+        "session_metadata_tokens": 43,
         "trigger_clauses": 1
       },
       {
-        "activation_total_tokens": 976,
+        "activation_total_tokens": 971,
         "approx_byte_div4": {
           "body": 966,
-          "session_metadata": 64
+          "session_metadata": 60
         },
         "body_bytes": 3862,
         "body_chars": 3852,
@@ -1392,26 +1054,29 @@
         "declared_triggers": [],
         "dependencies": [],
         "derived_triggers": [
-          "\\badding\\ execution\\ paths",
-          "\\bwhen\\ a\\ run\\ must\\ be\\ auditable",
-          "\\blog\\s+what\\s+ran"
+          "\\bexecution\\ log",
+          "\\baudit\\ trail\\ per\\ run",
+          "\\blog\\ what\\ ran",
+          "\\bwhether\\ it\\ succeeded",
+          "\\bsuccess\\ flag",
+          "\\buse\\s+when\\s+execution"
         ],
-        "description": "Log what ran, on which model, with which skill, at what cost, and whether it succeeded, without storing prompts or secrets. Query history to debug routing and spend. Use after adding execution paths or when a run must be auditable.",
-        "description_chars": 231,
-        "description_tokens": 49,
-        "frontmatter_tokens": 98,
+        "description": "Use when execution log, audit trail per run, log what ran, whether it succeeded or success flag. Covers model, skill, cost, latency, outcome, routing, and spend debugging without storing prompts or exposing secrets.",
+        "description_chars": 215,
+        "description_tokens": 44,
+        "frontmatter_tokens": 88,
         "id": "execution-observability",
         "name": "execution-observability",
         "name_tokens": 4,
         "path": "skills/core/execution-observability/SKILL.md",
-        "session_metadata_tokens": 54,
+        "session_metadata_tokens": 49,
         "trigger_clauses": 1
       },
       {
-        "activation_total_tokens": 837,
+        "activation_total_tokens": 827,
         "approx_byte_div4": {
           "body": 887,
-          "session_metadata": 68
+          "session_metadata": 55
         },
         "body_bytes": 3545,
         "body_chars": 3529,
@@ -1421,25 +1086,29 @@
         "declared_triggers": [],
         "dependencies": [],
         "derived_triggers": [
-          "\\ba\\ model\\ call\\ can\\ fail\\ and\\ work\\ must\\ continue",
-          "\\broute\\s+around\\s+provider"
+          "\\bmodel\\ call\\ can\\ fail",
+          "\\bwork\\ must\\ continue",
+          "\\bbounded\\ budget",
+          "\\bfall\\ back\\ in\\ order",
+          "\\bwhich\\ model\\ answered",
+          "\\buse\\s+when\\s+model"
         ],
-        "description": "Route around provider overload, rate limits, and timeouts without hiding the switch. Retry the primary within a bounded budget, try declared fallbacks in order, and report which model answered. Use when a model call can fail and work must continue.",
-        "description_chars": 248,
-        "description_tokens": 48,
-        "frontmatter_tokens": 93,
+        "description": "Use when model call can fail, work must continue, bounded budget, fall back in order or which model answered. Covers provider overload, rate limits, and timeouts while reporting the serving model.",
+        "description_chars": 196,
+        "description_tokens": 38,
+        "frontmatter_tokens": 76,
         "id": "fallback-model-routing",
         "name": "fallback-model-routing",
         "name_tokens": 3,
         "path": "skills/core/fallback-model-routing/SKILL.md",
-        "session_metadata_tokens": 52,
+        "session_metadata_tokens": 42,
         "trigger_clauses": 1
       },
       {
-        "activation_total_tokens": 620,
+        "activation_total_tokens": 623,
         "approx_byte_div4": {
           "body": 615,
-          "session_metadata": 46
+          "session_metadata": 55
         },
         "body_bytes": 2460,
         "body_chars": 2446,
@@ -1450,26 +1119,28 @@
         "dependencies": [],
         "derived_triggers": [
           "\\bshipping\\ a\\ feature",
-          "\\blaunching\\ a\\ product",
-          "\\bor\\ noticing\\ nobody\\ acts\\ on\\ data",
-          "\\bafter\\s+shipping\\s+set"
+          "\\blaunched\\ the\\ pricing\\ page",
+          "\\bmeasure\\ weekly",
+          "\\bweekly\\ review",
+          "\\bfeedback\\ loop\\ setup",
+          "\\buse\\s+when\\s+shipping"
         ],
-        "description": "After shipping, set up the loop: instrument \u2192 measure \u2192 review weekly \u2192 adjust. Use when shipping a feature, launching a product, or noticing nobody acts on data.",
-        "description_chars": 162,
-        "description_tokens": 34,
-        "frontmatter_tokens": 76,
+        "description": "Use when shipping a feature, launched the pricing page, measure weekly, weekly review or feedback loop setup. Covers instrumentation, measurement, weekly review, adjustment, and acting on dashboard data.",
+        "description_chars": 203,
+        "description_tokens": 37,
+        "frontmatter_tokens": 74,
         "id": "feedback-loop",
         "name": "feedback-loop",
         "name_tokens": 2,
         "path": "skills/core/feedback-loop/SKILL.md",
-        "session_metadata_tokens": 37,
+        "session_metadata_tokens": 40,
         "trigger_clauses": 1
       },
       {
-        "activation_total_tokens": 646,
+        "activation_total_tokens": 628,
         "approx_byte_div4": {
           "body": 612,
-          "session_metadata": 73
+          "session_metadata": 53
         },
         "body_bytes": 2445,
         "body_chars": 2423,
@@ -1479,29 +1150,29 @@
         "declared_triggers": [],
         "dependencies": [],
         "derived_triggers": [
-          "\\breviewing\\ a\\ change\\ that\\ touches\\ conversion\\-critical\\ paths",
-          "\\blanding",
-          "\\bauth",
-          "\\bonboarding",
-          "\\bor\\ pricing\\ pages",
-          "\\bevery\\s+that\\s+touches"
+          "\\breviewing\\ a\\ change",
+          "\\bconversion\\-critical\\ paths",
+          "\\bfunnel\\ step",
+          "\\bwhich\\ funnel\\ step",
+          "\\bpricing\\ pages",
+          "\\buse\\s+when\\s+reviewing"
         ],
-        "description": "Every PR that touches the front door must state which funnel step it changes and by how much. PR review discipline for landing, auth, onboarding, and signup flows. Use when reviewing a change that touches conversion-critical paths, landing, auth, onboarding, or pricing pages.",
-        "description_chars": 276,
-        "description_tokens": 57,
-        "frontmatter_tokens": 100,
+        "description": "Use when reviewing a change, conversion-critical paths, funnel step, which funnel step or pricing pages. Covers PR review guarding landing, auth, onboarding, signup, and pricing conversion paths.",
+        "description_chars": 195,
+        "description_tokens": 39,
+        "frontmatter_tokens": 77,
         "id": "funnel-pr-guard",
         "name": "funnel-pr-guard",
         "name_tokens": 4,
         "path": "skills/optional/funnel-pr-guard/SKILL.md",
-        "session_metadata_tokens": 62,
+        "session_metadata_tokens": 44,
         "trigger_clauses": 1
       },
       {
-        "activation_total_tokens": 605,
+        "activation_total_tokens": 617,
         "approx_byte_div4": {
           "body": 595,
-          "session_metadata": 47
+          "session_metadata": 64
         },
         "body_bytes": 2379,
         "body_chars": 2373,
@@ -1511,28 +1182,29 @@
         "declared_triggers": [],
         "dependencies": [],
         "derived_triggers": [
-          "\\ba\\ model\\ judges\\ model\\ output:\\ separate\\ judge\\ failure\\ from\\ a\\ low\\ score",
-          "\\brun\\ deterministic\\ checks\\ first",
-          "\\bgate\\ escalation",
-          "\\band\\ keep\\ scoring\\ separate\\ from\\ generation",
+          "\\bmodel\\ judges\\ model\\ output",
+          "\\bseparate\\ judge\\ failure\\ from\\ a\\ low\\ score",
+          "\\bscoring\\ separate\\ from\\ generation",
+          "\\bdeterministic\\ checks",
+          "\\bllm\\ judge\\ scores\\ are\\ noisy",
           "\\buse\\s+when\\s+model"
         ],
-        "description": "Use when a model judges model output: separate judge failure from a low score, run deterministic checks first, gate escalation, and keep scoring separate from generation.",
-        "description_chars": 170,
-        "description_tokens": 31,
-        "frontmatter_tokens": 75,
+        "description": "Use when model judges model output, separate judge failure from a low score, scoring separate from generation, deterministic checks or LLM judge scores are noisy. Covers separating judge failure from low scores and isolating scorer errors.",
+        "description_chars": 239,
+        "description_tokens": 43,
+        "frontmatter_tokens": 86,
         "id": "judge-integrity",
         "name": "judge-integrity",
         "name_tokens": 3,
         "path": "skills/core/judge-integrity/SKILL.md",
-        "session_metadata_tokens": 35,
+        "session_metadata_tokens": 47,
         "trigger_clauses": 1
       },
       {
-        "activation_total_tokens": 736,
+        "activation_total_tokens": 741,
         "approx_byte_div4": {
           "body": 699,
-          "session_metadata": 51
+          "session_metadata": 59
         },
         "body_bytes": 2796,
         "body_chars": 2796,
@@ -1544,24 +1216,27 @@
         "derived_triggers": [
           "\\bthe\\ same\\ correction",
           "\\bworkflow\\ has\\ appeared\\ at\\ least\\ three\\ times",
-          "\\bturn\\s+repeatedly\\s+observed"
+          "\\ba\\ repeated\\ correction",
+          "\\bskill\\ draft",
+          "\\brepeated\\ workflow",
+          "\\buse\\s+when\\s+the"
         ],
-        "description": "Turn a repeatedly observed behavior into a skill draft with a trigger, procedure, anti-patterns, and checks. Use when the same correction or workflow has appeared at least three times.",
-        "description_chars": 184,
-        "description_tokens": 36,
-        "frontmatter_tokens": 75,
+        "description": "Use when the same correction, workflow has appeared at least three times, a repeated correction, skill draft or repeated workflow. Covers extracting triggers, procedures, anti-patterns, and checks into a skill draft.",
+        "description_chars": 216,
+        "description_tokens": 41,
+        "frontmatter_tokens": 79,
         "id": "knowledge-extract",
         "name": "knowledge-extract",
         "name_tokens": 3,
         "path": "skills/core/knowledge-extract/SKILL.md",
-        "session_metadata_tokens": 40,
+        "session_metadata_tokens": 45,
         "trigger_clauses": 1
       },
       {
-        "activation_total_tokens": 715,
+        "activation_total_tokens": 695,
         "approx_byte_div4": {
           "body": 691,
-          "session_metadata": 73
+          "session_metadata": 53
         },
         "body_bytes": 2761,
         "body_chars": 2743,
@@ -1571,25 +1246,29 @@
         "declared_triggers": [],
         "dependencies": [],
         "derived_triggers": [
-          "\\bstarting\\ a\\ feature\\ in\\ a\\ competitive\\ space",
-          "\\bbefore\\s+building\\s+anything"
+          "\\bbefore\\ building\\ anything",
+          "\\bstarting\\ a\\ feature",
+          "\\bfive\\ competitors",
+          "\\bcompetitor\\ weaknesses",
+          "\\bux\\ patterns",
+          "\\buse\\s+when\\s+before"
         ],
-        "description": "Before building anything in a competitive space, research 5-10 competitors: pricing, UX patterns, positioning, weaknesses. Extract what to steal, adapt, or avoid. Every project should do this before the first feature commit. Use when starting a feature in a competitive space.",
-        "description_chars": 276,
-        "description_tokens": 55,
-        "frontmatter_tokens": 103,
+        "description": "Use when before building anything, starting a feature, five competitors, competitor weaknesses or UX patterns. Covers competitor pricing, positioning, UX patterns, and what to adopt versus avoid.",
+        "description_chars": 195,
+        "description_tokens": 35,
+        "frontmatter_tokens": 77,
         "id": "landscape-first",
         "name": "landscape-first",
         "name_tokens": 2,
         "path": "skills/core/landscape-first/SKILL.md",
-        "session_metadata_tokens": 58,
+        "session_metadata_tokens": 38,
         "trigger_clauses": 1
       },
       {
-        "activation_total_tokens": 806,
+        "activation_total_tokens": 783,
         "approx_byte_div4": {
           "body": 809,
-          "session_metadata": 77
+          "session_metadata": 55
         },
         "body_bytes": 3236,
         "body_chars": 3218,
@@ -1599,27 +1278,29 @@
         "declared_triggers": [],
         "dependencies": [],
         "derived_triggers": [
-          "\\babout\\ to\\ optimize",
-          "\\brefactor",
-          "\\bor\\ claim\\ a\\ system\\ is\\ slow",
-          "\\bbefore\\s+planning\\s+any"
+          "\\bbefore\\ planning\\ any",
+          "\\blive\\ data",
+          "\\blive\\ logs\\ and\\ metrics",
+          "\\bactual\\ bottleneck",
+          "\\brouting\\ latency",
+          "\\buse\\s+when\\s+before"
         ],
-        "description": "Before planning any change, query live data (DB, API, analytics, logs) to find the actual bottleneck. Static analysis reveals structure; live data reveals truth. Plans must sequence by measured bottleneck, not by requested order. Use when about to optimize, refactor, or claim a system is slow.",
-        "description_chars": 294,
-        "description_tokens": 60,
-        "frontmatter_tokens": 102,
+        "description": "Use when before planning any, live data, live logs and metrics, actual bottleneck or routing latency. Covers measuring real logs and metrics to find the actual bottleneck before optimizing or refactoring.",
+        "description_chars": 204,
+        "description_tokens": 37,
+        "frontmatter_tokens": 74,
         "id": "measure-first",
         "name": "measure-first",
         "name_tokens": 2,
         "path": "skills/core/measure-first/SKILL.md",
-        "session_metadata_tokens": 63,
+        "session_metadata_tokens": 40,
         "trigger_clauses": 1
       },
       {
-        "activation_total_tokens": 581,
+        "activation_total_tokens": 575,
         "approx_byte_div4": {
           "body": 623,
-          "session_metadata": 64
+          "session_metadata": 60
         },
         "body_bytes": 2491,
         "body_chars": 2491,
@@ -1629,24 +1310,29 @@
         "declared_triggers": [],
         "dependencies": [],
         "derived_triggers": [
-          "\\bdecide\\s+when\\s+cross\\-session"
+          "\\bcross\\-session\\ memory",
+          "\\blong\\-lived\\ memory\\ backend",
+          "\\bmemory\\ backend",
+          "\\bretention\\ and\\ redaction",
+          "\\binjection\\ limits",
+          "\\buse\\s+when\\s+cross\\-session"
         ],
-        "description": "Decide when a cross-session memory backend is worth adopting, then set capture, retention, redaction, and injection limits before enabling it. Use when an agent must recall decisions across sessions and the harness has no built-in memory.",
-        "description_chars": 238,
-        "description_tokens": 46,
-        "frontmatter_tokens": 110,
+        "description": "Use when cross-session memory, long-lived memory backend, memory backend, retention and redaction or injection limits. Covers capture, retention, redaction, and injection limits before adopting a persistent memory backend.",
+        "description_chars": 222,
+        "description_tokens": 40,
+        "frontmatter_tokens": 103,
         "id": "persistent-memory",
         "name": "persistent-memory",
         "name_tokens": 2,
         "path": "skills/optional/persistent-memory/SKILL.md",
-        "session_metadata_tokens": 49,
+        "session_metadata_tokens": 43,
         "trigger_clauses": 1
       },
       {
-        "activation_total_tokens": 688,
+        "activation_total_tokens": 677,
         "approx_byte_div4": {
           "body": 708,
-          "session_metadata": 59
+          "session_metadata": 54
         },
         "body_bytes": 2830,
         "body_chars": 2830,
@@ -1659,25 +1345,26 @@
           "\\bany\\ feature",
           "\\bcomponent",
           "\\bbehavior\\ change",
-          "\\bor\\ refactor\\ with\\ more\\ than\\ one\\ reasonable\\ approach",
-          "\\bimplementation\\s+without\\s+agreed"
+          "\\bmore\\ than\\ one\\ reasonable\\ approach",
+          "\\bno\\ implementation\\ without\\ agreed\\ spec",
+          "\\buse\\s+when\\s+any"
         ],
-        "description": "No implementation without an agreed spec for non-trivial work. Brainstorm, write the spec, confirm it, then code. Use before any feature, component, behavior change, or refactor with more than one reasonable approach.",
-        "description_chars": 217,
-        "description_tokens": 44,
-        "frontmatter_tokens": 90,
+        "description": "Use when any feature, component, behavior change, more than one reasonable approach or no implementation without agreed spec. Covers agreeing on a spec and confirmed approach before implementation.",
+        "description_chars": 197,
+        "description_tokens": 33,
+        "frontmatter_tokens": 76,
         "id": "plan-before-code",
         "name": "plan-before-code",
         "name_tokens": 3,
         "path": "skills/core/plan-before-code/SKILL.md",
-        "session_metadata_tokens": 48,
+        "session_metadata_tokens": 37,
         "trigger_clauses": 1
       },
       {
-        "activation_total_tokens": 585,
+        "activation_total_tokens": 586,
         "approx_byte_div4": {
           "body": 598,
-          "session_metadata": 47
+          "session_metadata": 50
         },
         "body_bytes": 2390,
         "body_chars": 2390,
@@ -1687,25 +1374,29 @@
         "declared_triggers": [],
         "dependencies": [],
         "derived_triggers": [
-          "\\ba\\ task\\ has\\ multiple\\ steps\\ and\\ the\\ order\\ matters",
-          "\\bplan\\s+first\\s+then"
+          "\\btask\\ has\\ multiple\\ steps",
+          "\\bthe\\ order\\ matters",
+          "\\ba\\ one\\-sentence\\ plan",
+          "\\bbefore\\ the\\ first\\ tool\\ call",
+          "\\bbounded\\ step\\-by\\-step\\ action",
+          "\\buse\\s+when\\s+task"
         ],
-        "description": "Plan first, then act. State the plan in one sentence before making the first tool call, then keep each step bounded. Use when a task has multiple steps and the order matters.",
-        "description_chars": 174,
-        "description_tokens": 37,
-        "frontmatter_tokens": 81,
+        "description": "Use when task has multiple steps, the order matters, a one-sentence plan, before the first tool call or bounded step-by-step action. Covers planning first and acting in bounded steps.",
+        "description_chars": 183,
+        "description_tokens": 38,
+        "frontmatter_tokens": 78,
         "id": "plan-then-act",
         "name": "plan-then-act",
         "name_tokens": 5,
         "path": "skills/core/plan-then-act/SKILL.md",
-        "session_metadata_tokens": 43,
+        "session_metadata_tokens": 44,
         "trigger_clauses": 1
       },
       {
-        "activation_total_tokens": 651,
+        "activation_total_tokens": 654,
         "approx_byte_div4": {
           "body": 658,
-          "session_metadata": 52
+          "session_metadata": 56
         },
         "body_bytes": 2632,
         "body_chars": 2616,
@@ -1715,27 +1406,29 @@
         "declared_triggers": [],
         "dependencies": [],
         "derived_triggers": [
-          "\\bany\\ non\\-trivial\\ change",
-          "\\bfile\\ write",
-          "\\bor\\ substantive\\ response",
-          "\\benforce\\s+the\\s+four"
+          "\\bfour\\ coding\\ rules",
+          "\\bthink\\ before\\ acting",
+          "\\bminimum\\ viable\\ change",
+          "\\bsurgical\\ edit",
+          "\\bstay\\ on\\ the\\ stated\\ goal",
+          "\\buse\\s+when\\s+four"
         ],
-        "description": "Enforce the four coding rules \u2014 think before acting, minimum viable change, surgical edits, stay on the stated goal. Use before any non-trivial change, file write, or substantive response.",
-        "description_chars": 188,
-        "description_tokens": 39,
+        "description": "Use when four coding rules, think before acting, minimum viable change, surgical edit or stay on the stated goal. Covers minimum changes, surgical edits, and staying on the stated goal for non-trivial work.",
+        "description_chars": 206,
+        "description_tokens": 42,
         "frontmatter_tokens": 80,
         "id": "prompt-discipline",
         "name": "prompt-discipline",
         "name_tokens": 3,
         "path": "skills/core/prompt-discipline/SKILL.md",
-        "session_metadata_tokens": 43,
+        "session_metadata_tokens": 46,
         "trigger_clauses": 1
       },
       {
-        "activation_total_tokens": 672,
+        "activation_total_tokens": 653,
         "approx_byte_div4": {
           "body": 629,
-          "session_metadata": 86
+          "session_metadata": 62
         },
         "body_bytes": 2513,
         "body_chars": 2485,
@@ -1745,26 +1438,29 @@
         "declared_triggers": [],
         "dependencies": [],
         "derived_triggers": [
-          "\\breviewing\\ an\\ assertion\\ that\\ smells\\ off",
-          "\\bor\\ an\\ action\\ you\\ suspect\\ is\\ wrong",
-          "\\bwhen\\s+the\\s+brief"
+          "\\bassertion\\ that\\ smells\\ off",
+          "\\bpush\\ back\\ with\\ evidence",
+          "\\bevidence\\ says\\ otherwise",
+          "\\bwhat\\ the\\ plan\\ misses",
+          "\\bbrief\\ contradicts",
+          "\\buse\\s+when\\s+assertion"
         ],
-        "description": "When the brief contradicts verified reality, push back with evidence. Identify what the user is wrong about AND what they haven't thought of. Every plan must include a pushback section \u2014 silent execution of wrong premises wastes weeks. Use when reviewing an assertion that smells off, or an action you suspect is wrong.",
-        "description_chars": 319,
-        "description_tokens": 62,
-        "frontmatter_tokens": 107,
+        "description": "Use when assertion that smells off, push back with evidence, evidence says otherwise, what the plan misses or brief contradicts. Covers pushing back on a brief that contradicts verified reality and naming what the brief missed.",
+        "description_chars": 227,
+        "description_tokens": 43,
+        "frontmatter_tokens": 84,
         "id": "pushback-when-wrong",
         "name": "pushback-when-wrong",
         "name_tokens": 6,
         "path": "skills/core/pushback-when-wrong/SKILL.md",
-        "session_metadata_tokens": 69,
+        "session_metadata_tokens": 50,
         "trigger_clauses": 1
       },
       {
-        "activation_total_tokens": 748,
+        "activation_total_tokens": 749,
         "approx_byte_div4": {
           "body": 811,
-          "session_metadata": 49
+          "session_metadata": 56
         },
         "body_bytes": 3241,
         "body_chars": 3241,
@@ -1774,25 +1470,29 @@
         "declared_triggers": [],
         "dependencies": [],
         "derived_triggers": [
-          "\\bdeclaring\\ a\\ non\\-trivial\\ task\\ complete",
-          "\\bthe\\s+routing\\s+protocol"
+          "\\bthe\\ routing\\ protocol",
+          "\\bconstraint\\ restatement",
+          "\\bverified\\ increments",
+          "\\bnon\\-trivial\\ task",
+          "\\bcompletion\\ discipline",
+          "\\buse\\s+when\\s+the"
         ],
-        "description": "The routing protocol for non-trivial work: restate, catalog constraints, choose one discipline, execute in verified increments. Use before declaring a non-trivial task complete.",
-        "description_chars": 177,
-        "description_tokens": 34,
+        "description": "Use when the routing protocol, constraint restatement, verified increments, non-trivial task or completion discipline. Covers restating constraints, one discipline, and verified increments before completion.",
+        "description_chars": 207,
+        "description_tokens": 35,
         "frontmatter_tokens": 99,
         "id": "quality-protocol",
         "name": "quality-protocol",
         "name_tokens": 3,
         "path": "skills/core/quality-protocol/SKILL.md",
-        "session_metadata_tokens": 38,
+        "session_metadata_tokens": 39,
         "trigger_clauses": 1
       },
       {
-        "activation_total_tokens": 607,
+        "activation_total_tokens": 579,
         "approx_byte_div4": {
           "body": 582,
-          "session_metadata": 82
+          "session_metadata": 49
         },
         "body_bytes": 2325,
         "body_chars": 2308,
@@ -1802,25 +1502,29 @@
         "declared_triggers": [],
         "dependencies": [],
         "derived_triggers": [
-          "\\bany\\ prior\\ verification\\ claimed\\ a\\ finding",
-          "\\bbefore\\s+executing\\s+any"
+          "\\bbefore\\ executing\\ any",
+          "\\baudit\\ finding",
+          "\\breported\\ bug",
+          "\\blive\\ repo",
+          "\\blive\\ sources",
+          "\\buse\\s+when\\s+before"
         ],
-        "description": "Before executing any audit finding, claimed bug, or reported issue, re-verify it against LIVE sources (repo, DB, API, browser). Never accept stale assertions \u2014 a significant fraction of external claims are already fixed or wrong by the time you see them. Use after any prior verification claimed a finding.",
-        "description_chars": 306,
-        "description_tokens": 61,
-        "frontmatter_tokens": 107,
+        "description": "Use when before executing any, audit finding, reported bug, live repo or live sources. Covers re-verifying stale findings and reports against live repository data before acting.",
+        "description_chars": 177,
+        "description_tokens": 33,
+        "frontmatter_tokens": 73,
         "id": "re-verify-findings",
         "name": "re-verify-findings",
         "name_tokens": 5,
         "path": "skills/core/re-verify-findings/SKILL.md",
-        "session_metadata_tokens": 67,
+        "session_metadata_tokens": 39,
         "trigger_clauses": 1
       },
       {
-        "activation_total_tokens": 552,
+        "activation_total_tokens": 551,
         "approx_byte_div4": {
           "body": 574,
-          "session_metadata": 56
+          "session_metadata": 60
         },
         "body_bytes": 2295,
         "body_chars": 2295,
@@ -1830,25 +1534,27 @@
         "declared_triggers": [],
         "dependencies": [],
         "derived_triggers": [
-          "\\bimplementing\\ any\\ plan\\ whose\\ claims\\ about\\ current\\ code\\ can\\ be\\ checked",
-          "\\bplan\\s+design\\s+document"
+          "\\bdesign\\ doc",
+          "\\bplan\\ design\\ document",
+          "\\bactual\\ source\\ files\\ are\\ claims\\ to\\ check\\ before\\ writing\\ any\\ code",
+          "\\buse\\s+when\\s+design"
         ],
-        "description": "A plan or design document is an aspiration, not a specification. Before writing any code, inspect the actual source files. Use before implementing any plan whose claims about current code can be checked.",
-        "description_chars": 203,
-        "description_tokens": 38,
-        "frontmatter_tokens": 103,
+        "description": "Use when design doc, plan design document or actual source files are claims to check before writing any code. Covers inspection of the actual files and current implementation before building from a written specification.",
+        "description_chars": 220,
+        "description_tokens": 37,
+        "frontmatter_tokens": 97,
         "id": "read-before-build",
         "name": "read-before-build",
         "name_tokens": 3,
         "path": "skills/core/read-before-build/SKILL.md",
-        "session_metadata_tokens": 42,
+        "session_metadata_tokens": 41,
         "trigger_clauses": 1
       },
       {
-        "activation_total_tokens": 712,
+        "activation_total_tokens": 717,
         "approx_byte_div4": {
           "body": 712,
-          "session_metadata": 44
+          "session_metadata": 52
         },
         "body_bytes": 2846,
         "body_chars": 2842,
@@ -1858,25 +1564,29 @@
         "declared_triggers": [],
         "dependencies": [],
         "derived_triggers": [
-          "\\bthe\\ end\\ of\\ any\\ multi\\-step\\ project",
-          "\\bbefore\\s+ending\\s+session"
+          "\\bending\\ session",
+          "\\bchanged\\ files",
+          "\\bchangelog\\ updates",
+          "\\bdocumentation\\ updates",
+          "\\bloose\\ ends\\ and\\ a\\ handoff\\ note",
+          "\\buse\\s+when\\s+ending"
         ],
-        "description": "Before ending a session: reconcile changed files, update docs and changelog, list loose ends, write a handoff note. Apply at the end of any multi-step project.",
-        "description_chars": 159,
-        "description_tokens": 35,
-        "frontmatter_tokens": 75,
+        "description": "Use when ending session, changed files, changelog updates, documentation updates or loose ends and a handoff note. Covers reconciling changed files, docs, and changelog with a handoff note.",
+        "description_chars": 189,
+        "description_tokens": 40,
+        "frontmatter_tokens": 78,
         "id": "session-closeout",
         "name": "session-closeout",
         "name_tokens": 3,
         "path": "skills/core/session-closeout/SKILL.md",
-        "session_metadata_tokens": 39,
+        "session_metadata_tokens": 44,
         "trigger_clauses": 1
       },
       {
-        "activation_total_tokens": 668,
+        "activation_total_tokens": 671,
         "approx_byte_div4": {
           "body": 689,
-          "session_metadata": 50
+          "session_metadata": 54
         },
         "body_bytes": 2753,
         "body_chars": 2753,
@@ -1887,25 +1597,28 @@
         "dependencies": [],
         "derived_triggers": [
           "\\bwrapping\\ up\\ a\\ session",
-          "\\bhanding\\ work\\ to\\ another\\ agent",
-          "\\bturn\\s+working\\s+session"
+          "\\bworking\\ session",
+          "\\bstructured\\ artifact",
+          "\\bopen\\ questions",
+          "\\bnext\\ agent",
+          "\\buse\\s+when\\s+wrapping"
         ],
-        "description": "Turn a working session into a structured artifact covering changes, decisions, open questions, and reusable patterns. Use when wrapping up a session or handing work to another agent.",
-        "description_chars": 182,
-        "description_tokens": 33,
-        "frontmatter_tokens": 72,
+        "description": "Use when wrapping up a session, working session, structured artifact, open questions or next agent. Covers changes, decisions, reusable patterns, and handoff notes without repeating the transcript.",
+        "description_chars": 197,
+        "description_tokens": 36,
+        "frontmatter_tokens": 74,
         "id": "session-distill",
         "name": "session-distill",
         "name_tokens": 3,
         "path": "skills/core/session-distill/SKILL.md",
-        "session_metadata_tokens": 37,
+        "session_metadata_tokens": 40,
         "trigger_clauses": 1
       },
       {
-        "activation_total_tokens": 641,
+        "activation_total_tokens": 647,
         "approx_byte_div4": {
           "body": 680,
-          "session_metadata": 51
+          "session_metadata": 65
         },
         "body_bytes": 2720,
         "body_chars": 2720,
@@ -1916,25 +1629,28 @@
         "dependencies": [],
         "derived_triggers": [
           "\\bexplaining\\ a\\ decision",
-          "\\bdefending\\ a\\ result",
-          "\\bpublish\\s+the\\s+evidence"
+          "\\bpublish\\ the\\ evidence",
+          "\\brejected\\ alternatives",
+          "\\bopen\\ uncertainties",
+          "\\barchitecture\\ choice",
+          "\\buse\\s+when\\s+explaining"
         ],
-        "description": "Publish the evidence, rejected alternatives, and open uncertainties behind a non-obvious decision without exposing private reasoning. Use when explaining a decision or defending a result.",
-        "description_chars": 187,
-        "description_tokens": 31,
-        "frontmatter_tokens": 75,
+        "description": "Use when explaining a decision, publish the evidence, rejected alternatives, open uncertainties or architecture choice. Covers showing evidence, rejected alternatives, and open uncertainties behind a decision without exposing private reasoning.",
+        "description_chars": 244,
+        "description_tokens": 37,
+        "frontmatter_tokens": 80,
         "id": "show-your-work",
         "name": "show-your-work",
         "name_tokens": 3,
         "path": "skills/core/show-your-work/SKILL.md",
-        "session_metadata_tokens": 35,
+        "session_metadata_tokens": 41,
         "trigger_clauses": 1
       },
       {
-        "activation_total_tokens": 639,
+        "activation_total_tokens": 631,
         "approx_byte_div4": {
           "body": 610,
-          "session_metadata": 60
+          "session_metadata": 53
         },
         "body_bytes": 2440,
         "body_chars": 2426,
@@ -1944,27 +1660,29 @@
         "declared_triggers": [],
         "dependencies": [],
         "derived_triggers": [
-          "\\bwriting",
-          "\\breviewing\\ any\\ sql\\ migration\\ in\\ a\\ supabase",
+          "\\bsql\\ migration",
           "\\bpostgres\\ project",
-          "\\bevery\\s+sql\\s+migration"
+          "\\bpostgres\\ migration",
+          "\\bdown\\ script",
+          "\\bschema\\.sql\\ sync",
+          "\\buse\\s+when\\s+sql"
         ],
-        "description": "Every SQL migration = three files: up (forward DDL), down (reverse DDL), and schema.sql sync. Apply, drift-check, and rollback procedure. Use when writing or reviewing any SQL migration in a Supabase or Postgres project.",
-        "description_chars": 220,
-        "description_tokens": 51,
-        "frontmatter_tokens": 95,
+        "description": "Use when SQL migration, Postgres project, Postgres migration, down script or schema.sql sync. Covers forward DDL, reverse DDL, schema sync, drift checks, and rollback for a SQL migration trio.",
+        "description_chars": 192,
+        "description_tokens": 43,
+        "frontmatter_tokens": 83,
         "id": "sql-migration-trio",
         "name": "sql-migration-trio",
         "name_tokens": 5,
         "path": "skills/optional/sql-migration-trio/SKILL.md",
-        "session_metadata_tokens": 57,
+        "session_metadata_tokens": 49,
         "trigger_clauses": 1
       },
       {
-        "activation_total_tokens": 777,
+        "activation_total_tokens": 764,
         "approx_byte_div4": {
           "body": 805,
-          "session_metadata": 72
+          "session_metadata": 53
         },
         "body_bytes": 3218,
         "body_chars": 3208,
@@ -1974,27 +1692,29 @@
         "declared_triggers": [],
         "dependencies": [],
         "derived_triggers": [
-          "\\bjson",
+          "\\bmodel\\ output\\ feeds\\ a\\ program",
+          "\\bjson\\ schema",
           "\\btool\\ arguments",
-          "\\bor\\ any\\ machine\\-read\\ value\\ is\\ required",
-          "\\bwhen\\s+output\\s+feeds"
+          "\\bone\\ repair",
+          "\\brequired\\ fields",
+          "\\buse\\s+when\\s+model"
         ],
-        "description": "When output feeds a program, define the schema before calling the model. Parse strictly, validate required fields and types, allow one repair attempt, then fail closed instead of guessing. Use when JSON, tool arguments, or any machine-read value is required.",
-        "description_chars": 258,
-        "description_tokens": 50,
-        "frontmatter_tokens": 94,
+        "description": "Use when model output feeds a program, JSON schema, tool arguments, one repair or required fields. Covers strict schema validation, parsing errors, one repair, and fail-closed handling.",
+        "description_chars": 185,
+        "description_tokens": 37,
+        "frontmatter_tokens": 76,
         "id": "structured-output-contract",
         "name": "structured-output-contract",
         "name_tokens": 4,
         "path": "skills/core/structured-output-contract/SKILL.md",
-        "session_metadata_tokens": 55,
+        "session_metadata_tokens": 42,
         "trigger_clauses": 1
       },
       {
-        "activation_total_tokens": 661,
+        "activation_total_tokens": 664,
         "approx_byte_div4": {
           "body": 690,
-          "session_metadata": 57
+          "session_metadata": 62
         },
         "body_bytes": 2757,
         "body_chars": 2757,
@@ -2004,25 +1724,28 @@
         "declared_triggers": [],
         "dependencies": [],
         "derived_triggers": [
-          "\\bone\\ tool\\ result\\ is\\ large\\ enough\\ to\\ dominate\\ the\\ working\\ context",
-          "\\bcompress\\s+large\\s+tool"
+          "\\btool\\ result\\ is\\ large\\ enough",
+          "\\bbulky\\ output\\ dominates\\ the\\ working\\ context",
+          "\\bcrowding\\ out\\ the\\ task\\ context",
+          "\\blarge\\ tool\\ output",
+          "\\buse\\s+when\\s+tool"
         ],
-        "description": "Compress large tool outputs, logs, and retrieved chunks before they crowd out context, while preserving the lines that carry decisions. Use when one tool result is large enough to dominate the working context.",
-        "description_chars": 209,
-        "description_tokens": 39,
-        "frontmatter_tokens": 83,
+        "description": "Use when tool result is large enough, bulky output dominates the working context, crowding out the task context or large tool output. Covers compressing large tool output, logs and retrieved chunks while preserving decision lines.",
+        "description_chars": 230,
+        "description_tokens": 42,
+        "frontmatter_tokens": 85,
         "id": "token-compression",
         "name": "token-compression",
         "name_tokens": 3,
         "path": "skills/optional/token-compression/SKILL.md",
-        "session_metadata_tokens": 43,
+        "session_metadata_tokens": 46,
         "trigger_clauses": 1
       },
       {
-        "activation_total_tokens": 711,
+        "activation_total_tokens": 704,
         "approx_byte_div4": {
           "body": 720,
-          "session_metadata": 58
+          "session_metadata": 54
         },
         "body_bytes": 2880,
         "body_chars": 2862,
@@ -2032,25 +1755,28 @@
         "declared_triggers": [],
         "dependencies": [],
         "derived_triggers": [
-          "\\bcommitting\\ to\\ any\\ claim",
-          "\\bevery\\s+assertion\\s+about"
+          "\\ba\\ hypothesis",
+          "\\blive\\ sources",
+          "\\ba\\ primary\\ source",
+          "\\blive\\ behavior\\ before\\ committing\\ must\\ be\\ checked",
+          "\\buse\\s+when\\s+hypothesis"
         ],
-        "description": "Every assertion about the codebase, product, or market is a hypothesis. Verify it against live sources before committing to action. The master discipline: verify first, act second. Apply before committing to any claim.",
-        "description_chars": 218,
-        "description_tokens": 42,
-        "frontmatter_tokens": 82,
+        "description": "Use when a hypothesis, live sources, a primary source or live behavior before committing must be checked. Covers verify-first checks that verify claims against live behavior before committing to them.",
+        "description_chars": 200,
+        "description_tokens": 35,
+        "frontmatter_tokens": 72,
         "id": "verify-first",
         "name": "verify-first",
         "name_tokens": 2,
         "path": "skills/core/verify-first/SKILL.md",
-        "session_metadata_tokens": 45,
+        "session_metadata_tokens": 38,
         "trigger_clauses": 1
       },
       {
-        "activation_total_tokens": 645,
+        "activation_total_tokens": 649,
         "approx_byte_div4": {
           "body": 609,
-          "session_metadata": 62
+          "session_metadata": 70
         },
         "body_bytes": 2434,
         "body_chars": 2422,
@@ -2060,30 +1786,33 @@
         "declared_triggers": [],
         "dependencies": [],
         "derived_triggers": [
-          "\\bdesigning",
-          "\\bdebugging\\ an\\ automation",
-          "\\bdecompose\\s+any\\s+workflow"
+          "\\bworkflow\\ into\\ trigger",
+          "\\bmap\\ this\\ automation",
+          "\\bwe're\\ debugging\\ an\\ automation",
+          "\\bautomation\\ as\\ trigger",
+          "\\bwhere\\ it\\ fails",
+          "\\buse\\s+when\\s+workflow"
         ],
-        "description": "Decompose any workflow into a DAG: trigger \u2192 conditions \u2192 actions \u2192 retries \u2192 observability. Mental model for n8n, Temporal, Airflow, GitHub Actions, or hand-rolled scripts. Use when designing or debugging an automation.",
-        "description_chars": 220,
-        "description_tokens": 50,
+        "description": "Use when workflow into trigger, map this automation, we're debugging an automation, automation as trigger or where it fails. Covers DAG decomposition of triggers, conditions, actions, retries, and observability for n8n, Temporal, Airflow, and GitHub Actions.",
+        "description_chars": 258,
+        "description_tokens": 54,
         "frontmatter_tokens": 92,
         "id": "workflow-decompose",
         "name": "workflow-decompose",
         "name_tokens": 3,
         "path": "skills/core/workflow-decompose/SKILL.md",
-        "session_metadata_tokens": 54,
+        "session_metadata_tokens": 58,
         "trigger_clauses": 1
       }
     ],
     "totals": {
-      "activation_total_tokens": 27868,
+      "activation_total_tokens": 27721,
       "approx_byte_div4_body": 27658,
-      "approx_byte_div4_session_metadata": 2400,
+      "approx_byte_div4_session_metadata": 2348,
       "body_tokens": 25919,
-      "description_tokens": 1762,
-      "frontmatter_tokens": 3768,
-      "session_metadata_tokens": 1949
+      "description_tokens": 1615,
+      "frontmatter_tokens": 3490,
+      "session_metadata_tokens": 1802
     },
     "with_declared_triggers": [],
     "with_dependencies": [],
@@ -2091,314 +1820,7 @@
   },
   "task": "AF-000",
   "tests": {
-    "command": "python -m pytest tests -q -p no:cacheprovider --junitxml=<tmp.xml>",
-    "duration_seconds": 560.44,
-    "exit_code": 1,
-    "per_file": {
-      "tests/test_attest_contract.py": {
-        "errors": 0,
-        "failed": 0,
-        "passed": 4,
-        "skipped": 0,
-        "tests": 4
-      },
-      "tests/test_bench_tools.py": {
-        "errors": 0,
-        "failed": 0,
-        "passed": 9,
-        "skipped": 0,
-        "tests": 9
-      },
-      "tests/test_catalog_parity.py": {
-        "errors": 0,
-        "failed": 0,
-        "passed": 15,
-        "skipped": 0,
-        "tests": 15
-      },
-      "tests/test_claims.py": {
-        "errors": 0,
-        "failed": 0,
-        "passed": 20,
-        "skipped": 0,
-        "tests": 20
-      },
-      "tests/test_cli_eval.py": {
-        "errors": 0,
-        "failed": 0,
-        "passed": 4,
-        "skipped": 0,
-        "tests": 4
-      },
-      "tests/test_config_contract.py": {
-        "errors": 0,
-        "failed": 0,
-        "passed": 2,
-        "skipped": 0,
-        "tests": 2
-      },
-      "tests/test_config_roundtrip.py": {
-        "errors": 0,
-        "failed": 0,
-        "passed": 6,
-        "skipped": 0,
-        "tests": 6
-      },
-      "tests/test_contracts.py": {
-        "errors": 0,
-        "failed": 0,
-        "passed": 24,
-        "skipped": 0,
-        "tests": 24
-      },
-      "tests/test_core.py": {
-        "errors": 0,
-        "failed": 0,
-        "passed": 48,
-        "skipped": 1,
-        "tests": 49
-      },
-      "tests/test_cost_accounting.py": {
-        "errors": 0,
-        "failed": 0,
-        "passed": 9,
-        "skipped": 0,
-        "tests": 9
-      },
-      "tests/test_db_lifecycle.py": {
-        "errors": 0,
-        "failed": 0,
-        "passed": 5,
-        "skipped": 0,
-        "tests": 5
-      },
-      "tests/test_determinism.py": {
-        "errors": 0,
-        "failed": 0,
-        "passed": 3,
-        "skipped": 0,
-        "tests": 3
-      },
-      "tests/test_eval_harness.py": {
-        "errors": 0,
-        "failed": 0,
-        "passed": 8,
-        "skipped": 0,
-        "tests": 8
-      },
-      "tests/test_foundry_eval.py": {
-        "errors": 0,
-        "failed": 0,
-        "passed": 4,
-        "skipped": 0,
-        "tests": 4
-      },
-      "tests/test_foundry_lint.py": {
-        "errors": 0,
-        "failed": 0,
-        "passed": 32,
-        "skipped": 0,
-        "tests": 32
-      },
-      "tests/test_frontmatter.py": {
-        "errors": 0,
-        "failed": 0,
-        "passed": 5,
-        "skipped": 0,
-        "tests": 5
-      },
-      "tests/test_import_budget.py": {
-        "errors": 0,
-        "failed": 0,
-        "passed": 3,
-        "skipped": 0,
-        "tests": 3
-      },
-      "tests/test_invocation_policy.py": {
-        "errors": 0,
-        "failed": 0,
-        "passed": 6,
-        "skipped": 0,
-        "tests": 6
-      },
-      "tests/test_judge_contract.py": {
-        "errors": 0,
-        "failed": 0,
-        "passed": 8,
-        "skipped": 0,
-        "tests": 8
-      },
-      "tests/test_logging_db_layout.py": {
-        "errors": 0,
-        "failed": 0,
-        "passed": 8,
-        "skipped": 0,
-        "tests": 8
-      },
-      "tests/test_mcp_contract.py": {
-        "errors": 0,
-        "failed": 0,
-        "passed": 11,
-        "skipped": 0,
-        "tests": 11
-      },
-      "tests/test_mcp_operability.py": {
-        "errors": 0,
-        "failed": 0,
-        "passed": 14,
-        "skipped": 0,
-        "tests": 14
-      },
-      "tests/test_migrations.py": {
-        "errors": 0,
-        "failed": 0,
-        "passed": 4,
-        "skipped": 0,
-        "tests": 4
-      },
-      "tests/test_outcome_contract.py": {
-        "errors": 0,
-        "failed": 0,
-        "passed": 27,
-        "skipped": 0,
-        "tests": 27
-      },
-      "tests/test_package_contract.py": {
-        "errors": 0,
-        "failed": 0,
-        "passed": 7,
-        "skipped": 0,
-        "tests": 7
-      },
-      "tests/test_perf_cache.py": {
-        "errors": 0,
-        "failed": 0,
-        "passed": 5,
-        "skipped": 0,
-        "tests": 5
-      },
-      "tests/test_pip_lane.py": {
-        "errors": 0,
-        "failed": 0,
-        "passed": 0,
-        "skipped": 3,
-        "tests": 3
-      },
-      "tests/test_plan_limits.py": {
-        "errors": 0,
-        "failed": 0,
-        "passed": 5,
-        "skipped": 0,
-        "tests": 5
-      },
-      "tests/test_policy_segments.py": {
-        "errors": 0,
-        "failed": 0,
-        "passed": 8,
-        "skipped": 0,
-        "tests": 8
-      },
-      "tests/test_policy_sinks.py": {
-        "errors": 0,
-        "failed": 0,
-        "passed": 4,
-        "skipped": 0,
-        "tests": 4
-      },
-      "tests/test_project_scope.py": {
-        "errors": 0,
-        "failed": 0,
-        "passed": 5,
-        "skipped": 0,
-        "tests": 5
-      },
-      "tests/test_prompt_snapshots.py": {
-        "errors": 0,
-        "failed": 0,
-        "passed": 1,
-        "skipped": 0,
-        "tests": 1
-      },
-      "tests/test_reporting.py": {
-        "errors": 0,
-        "failed": 0,
-        "passed": 14,
-        "skipped": 0,
-        "tests": 14
-      },
-      "tests/test_request_identity.py": {
-        "errors": 0,
-        "failed": 0,
-        "passed": 6,
-        "skipped": 0,
-        "tests": 6
-      },
-      "tests/test_retention.py": {
-        "errors": 0,
-        "failed": 0,
-        "passed": 6,
-        "skipped": 1,
-        "tests": 7
-      },
-      "tests/test_retry_policy.py": {
-        "errors": 0,
-        "failed": 0,
-        "passed": 5,
-        "skipped": 0,
-        "tests": 5
-      },
-      "tests/test_route_eval.py": {
-        "errors": 0,
-        "failed": 0,
-        "passed": 15,
-        "skipped": 0,
-        "tests": 15
-      },
-      "tests/test_session_concurrency.py": {
-        "errors": 0,
-        "failed": 0,
-        "passed": 3,
-        "skipped": 0,
-        "tests": 3
-      },
-      "tests/test_skill_evidence.py": {
-        "errors": 0,
-        "failed": 1,
-        "passed": 17,
-        "skipped": 0,
-        "tests": 18
-      },
-      "tests/test_skill_index.py": {
-        "errors": 0,
-        "failed": 0,
-        "passed": 6,
-        "skipped": 0,
-        "tests": 6
-      },
-      "tests/test_structured_constraints.py": {
-        "errors": 0,
-        "failed": 0,
-        "passed": 8,
-        "skipped": 0,
-        "tests": 8
-      },
-      "tests/test_timing_spill.py": {
-        "errors": 0,
-        "failed": 0,
-        "passed": 5,
-        "skipped": 0,
-        "tests": 5
-      }
-    },
-    "status": "RAN",
-    "tail": "  C:\\Users\\Y.CHEHBOUB\\PERSONAL__DO_NOT_TOUCH\\Youcisla-Swarm\\.venv\\Lib\\site-packages\\fastapi\\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n- generated xml file: C:\\Users\\Y6B1B~1.CHE\\AppData\\Local\\Temp\\af-baseline-6ixe8f5z.xml -\n=========================== short test summary info ===========================\nFAILED tests/test_skill_evidence.py::SkillEvidenceRecordTests::test_committed_records_are_current\n1 failed, 399 passed, 5 skipped, 1 warning in 543.98s (0:09:03)",
-    "totals": {
-      "errors": 0,
-      "failed": 1,
-      "passed": 399,
-      "skipped": 5,
-      "tests": 405
-    }
+    "status": "NOT_RUN"
   },
   "token_definitions": {
     "activation_total_tokens": "session_metadata_tokens + body_tokens",
@@ -2414,5 +1836,6 @@
     "primary": "tiktoken:cl100k_base",
     "tiktoken_version": "0.14.0"
   },
-  "tool": "foundry-baseline"
+  "tool": "foundry-baseline",
+  "update_reason": "AF-005: sanitize environment (remove local path/provider endpoint), refresh measured descriptions/indexes after reviewed AF-002 rewrite; --check reproducible"
 }

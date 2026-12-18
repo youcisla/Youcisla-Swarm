@@ -1,6 +1,6 @@
 ---
 name: agent-team-standards
-description: Use when "reproducible skill versions", "approved skill names", "versions in a manifest", "report drift", "developer machines", "lock the project", for agent team standards locking skill names and versions in a manifest and reporting drift across CI and cron and developer machines.
+description: Use when reproducible skill versions, approved skill names, versions in a manifest, report drift or developer machines. Covers locking skill names and versions in a manifest and reporting drift across CI, cron, and developer machines.
 version: 1.0.0
 license: MIT
 author: Agent Foundry Contributors

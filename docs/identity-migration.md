@@ -19,8 +19,10 @@ The repository slug was renamed from `youcisla/Agent-Foundry` to
   `repository.url` in `server.json` moved to the new repository slug. Existing
   registry consumers continue to resolve the same name; the MCP publisher login
   still targets the `io.github.youcisla` namespace.
-- **Skill bodies unchanged:** skill frontmatter, names, descriptions, and bodies
-  do not depend on the repository slug. Nothing in `skills/` was rewritten.
+- **Skills independent of repository slug:** skill names, descriptions, and
+  bodies do not depend on the repository slug; the AF-008 migration itself
+  rewrote nothing under `skills/`. Later AF-002 trigger-description rewrites
+  are tracked separately.
 - **Package names unchanged:** `@youcisla/agent-foundry` on npm and
   `agent-foundry-runtime` on PyPI keep their names. Their trusted publishers
   still need the repository-level rebind tracked separately by the release

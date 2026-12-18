@@ -1,5 +1,5 @@
 {
-  "body_sha256": "2713bc644a0d0efe68c59df87031647cd0c874eca6b5ef6a8070b307435ea41f",
+  "body_sha256": "625f7384e103e773d9ada77fbb8b9e4b67bfd7a3e1c1c50d0138afeea6823c90",
   "category": "core",
   "caveats": [
     "Routing evidence proves skill selection only; it is not task efficacy.",
@@ -35,10 +35,10 @@
         "bottleneck-gating"
       ],
       "note": "top-1 evidence present",
-      "top1": 3,
-      "top1_rate": 0.75,
-      "top3": 3,
-      "top3_rate": 0.75
+      "top1": 4,
+      "top1_rate": 1.0,
+      "top3": 4,
+      "top3_rate": 1.0
     },
     "static": {
       "errors": [],

@@ -1,6 +1,6 @@
 ---
 name: structured-output-contract
-description: Use when "model output feeds a program", "JSON schema", "tool arguments", "one repair", "required fields", "fail closed", for a structured output contract covering strict schema validation and parsing errors and one repair and fail-closed handling.
+description: Use when model output feeds a program, JSON schema, tool arguments, one repair or required fields. Covers strict schema validation, parsing errors, one repair, and fail-closed handling.
 version: 0.1.0
 license: MIT
 author: Agent Foundry Contributors

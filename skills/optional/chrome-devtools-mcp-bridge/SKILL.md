@@ -1,6 +1,6 @@
 ---
 name: chrome-devtools-mcp-bridge
-description: Use when "web page must be inspected", "DevTools Protocol", "network trace", "console errors", "performance audit", "code-driven DevTools session", for browser automation through a Chrome DevTools MCP bridge covering console capture and network traces and performance audits.
+description: Use when web page must be inspected, DevTools Protocol, network trace, console errors or performance audit. Covers browser automation through a Chrome DevTools MCP bridge with console capture, network traces, and performance audits.
 version: 0.2.0
 license: Apache-2.0
 author: Agent Foundry Contributors

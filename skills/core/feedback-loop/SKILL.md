@@ -1,6 +1,6 @@
 ---
 name: feedback-loop
-description: Use when "shipping a feature", "launched the pricing page", "measure weekly", "review weekly", "set up the loop", "nobody is reading", for feedback loops covering instrumentation and measurement and weekly review and adjustment when nobody acts on the data and dashboard.
+description: Use when shipping a feature, launched the pricing page, measure weekly, weekly review or feedback loop setup. Covers instrumentation, measurement, weekly review, adjustment, and acting on dashboard data.
 version: 0.1.0
 license: MIT
 author: Agent Foundry Contributors

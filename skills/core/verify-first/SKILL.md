@@ -1,6 +1,6 @@
 ---
 name: verify-first
-description: Use when "every assertion about", "hypothesis", "verify it against live sources", "before committing", "primary source", "verify against live behavior", for the verify-first discipline that checks assertions and claims against live sources before committing.
+description: Use when a hypothesis, live sources, a primary source or live behavior before committing must be checked. Covers verify-first checks that verify claims against live behavior before committing to them.
 version: 0.1.0
 license: MIT
 author: Agent Foundry Contributors

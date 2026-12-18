@@ -195,9 +195,7 @@ class RoutingCliTests(unittest.TestCase):
     def test_check_mode_fails_on_inflated_baseline(self):
         baseline = json.loads(MODULE.DEFAULT_BASELINE.read_text(encoding="utf-8"))
         for split in MODULE.SPLITS:
-            baseline["metrics"][split]["top1_rate"] = min(
-                1.0, baseline["metrics"][split]["top1_rate"] + 0.1
-            )
+            baseline["metrics"][split]["top1_rate"] = baseline["metrics"][split]["top1_rate"] + 0.1
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "baseline.json"
             path.write_text(json.dumps(baseline), encoding="utf-8")
@@ -324,17 +322,21 @@ class BenchmarkTests(unittest.TestCase):
         stable = _stable_latency(self.result, self.baseline)
         mutated = copy.deepcopy(stable)
         target = next(
-            p for p in mutated["predictions"] if p["id"] == "verify-first-1" and p["protected"]
+            p
+            for p in mutated["predictions"]
+            if p["protected"] and p["top1_correct"] and p["expected_skill"]
         )
         self.assertTrue(target["top1_correct"])
         target["predicted"] = "agent-memory-vault"
+        if target["expected_skill"] == "agent-memory-vault":
+            target["predicted"] = "anti-slop"
         target["top1_correct"] = False
         target["missed_activation"] = True
         target["protected_failure"] = True
         mutated["metrics"]["dev"] = _recompute_split(mutated, "dev")
         failures = MODULE.benchmark_gate_check(mutated, self.baseline, self.gates)
         self.assertTrue(any("protected-subset regression" in f for f in failures))
-        self.assertIn("verify-first-1", " ".join(failures))
+        self.assertIn(target["id"], " ".join(failures))
 
     def test_qualification_reports_improved_unqualified(self):
         baseline = {"metrics": {"dev": {"top1_rate": 0.70}}}
@@ -395,7 +397,9 @@ class BenchmarkTests(unittest.TestCase):
     def test_latency_tolerance_is_declared_and_enforced(self):
         stable = _stable_latency(self.result, self.baseline)
         slow = copy.deepcopy(stable)
-        slow["latency_ms"]["dev"]["p95_ms"] = self.baseline["latency_ms"]["p95_ms"] * 10
+        base = self.baseline["latency_ms"]["p95_ms"]
+        allowance = max(base * 3.0, base + 50.0)
+        slow["latency_ms"]["dev"]["p95_ms"] = allowance + 1.0
         failures = MODULE.benchmark_gate_check(slow, self.baseline, self.gates)
         self.assertTrue(any("p95_latency regressed" in f for f in failures))
 

@@ -32,13 +32,17 @@ import base64
 import hashlib
 import json
 import re
+import subprocess
 import sys
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-import tomllib
+try:
+    import tomllib
+except ModuleNotFoundError:  # Python 3.10 uses the tomli backport dependency
+    import tomli as tomllib
 
 SCHEMA_VERSION = 1
 TAG_PREFIX = "v"
@@ -121,6 +125,49 @@ def sha512_hex_to_ssri(hex_digest: str) -> str:
     return "sha512-" + base64.b64encode(raw).decode("ascii")
 
 
+def _valid_hex(value: Any, length: int) -> bool:
+    return (
+        isinstance(value, str)
+        and len(value) == length
+        and all(ch in "0123456789abcdef" for ch in value)
+    )
+
+
+def validate_manifest(manifest: dict) -> dict:
+    if not isinstance(manifest, dict):
+        raise ReleaseError("INVALID_MANIFEST", "manifest must be a JSON object")
+    parse_version(str(manifest.get("version", "")))
+    artifacts = manifest.get("artifacts")
+    filenames = manifest.get("filenames")
+    if not isinstance(artifacts, dict) or not isinstance(filenames, dict):
+        raise ReleaseError("INVALID_MANIFEST", "manifest requires artifacts and filenames objects")
+    if not _valid_hex(artifacts.get("npm_tarball_sha512"), 128):
+        raise ReleaseError("INVALID_MANIFEST", "invalid npm_tarball_sha512 digest")
+    if not _valid_hex(artifacts.get("wheel_sha256"), 64):
+        raise ReleaseError("INVALID_MANIFEST", "invalid wheel_sha256 digest")
+    if not _valid_hex(artifacts.get("sdist_sha256"), 64):
+        raise ReleaseError("INVALID_MANIFEST", "invalid sdist_sha256 digest")
+    npm_sha256 = artifacts.get("npm_tarball_sha256")
+    if npm_sha256 not in ("", None) and not _valid_hex(npm_sha256, 64):
+        raise ReleaseError("INVALID_MANIFEST", "invalid npm_tarball_sha256 digest")
+    names: list[str] = []
+    for key in ("npm_tarball", "wheel", "sdist"):
+        name = filenames.get(key)
+        if (
+            not isinstance(name, str)
+            or not name
+            or name in (".", "..")
+            or "/" in name
+            or "\\" in name
+            or Path(name).name != name
+        ):
+            raise ReleaseError("INVALID_MANIFEST", f"unsafe or missing filename for {key}")
+        names.append(name)
+    if len(set(names)) != len(names):
+        raise ReleaseError("INVALID_MANIFEST", "manifest filenames must be distinct basenames")
+    return manifest
+
+
 def build_manifest(
     *,
     source_sha: str,
@@ -134,7 +181,7 @@ def build_manifest(
     for key in ("npm_tarball_sha512", "wheel_sha256", "sdist_sha256"):
         if key not in artifacts or not artifacts[key]:
             raise ReleaseError("INVALID_MANIFEST", f"missing artifact hash {key}")
-    return {
+    manifest = {
         "schema_version": SCHEMA_VERSION,
         "source_sha": source_sha,
         "version": version,
@@ -153,6 +200,8 @@ def build_manifest(
         "workflow_ref": workflow_ref,
         "release_commit_sha": release_commit_sha,
     }
+    validate_manifest(manifest)
+    return manifest
 
 
 def format_tag_message(manifest: dict) -> str:
@@ -204,6 +253,7 @@ def parse_tag_message(message: str) -> dict | None:
     ]
     if not source_lines or source_lines[0] != manifest.get("source_sha"):
         raise ReleaseError("INVALID_TAG_MANIFEST", "tag source SHA mismatch")
+    validate_manifest(manifest)
     return manifest
 
 
@@ -341,6 +391,7 @@ def resolve_release(
 
 
 def expected_asset_hashes(manifest: dict) -> dict[str, dict[str, str]]:
+    validate_manifest(manifest)
     artifacts = manifest["artifacts"]
     filenames = manifest["filenames"]
     npm_sha256 = artifacts.get("npm_tarball_sha256") or ""
@@ -372,6 +423,20 @@ def verify_assets(manifest: dict, files: dict[str, bytes]) -> list[str]:
         if not asset_matches(name, files[name], hashes):
             problems.append(f"digest mismatch: {name}")
     return problems
+
+
+def asset_status(manifest: dict, files: dict[str, bytes]) -> dict:
+    """Classify manifest assets as ok, missing, or mismatched."""
+    expected = expected_asset_hashes(manifest)
+    status: dict[str, list[str]] = {"ok": [], "missing": [], "mismatched": []}
+    for name, hashes in expected.items():
+        if name not in files:
+            status["missing"].append(name)
+        elif asset_matches(name, files[name], hashes):
+            status["ok"].append(name)
+        else:
+            status["mismatched"].append(name)
+    return status
 
 
 def ensure_durable_assets(
@@ -500,9 +565,12 @@ def reconcile_release(
     npm_result = reconcile_registry(
         registry="npm", manifest=manifest, probe_fn=npm_probe, publish_fn=npm_publish
     )
-    pypi_result = reconcile_registry(
-        registry="pypi", manifest=manifest, probe_fn=pypi_probe, publish_fn=pypi_publish
-    )
+    if npm_result["status"] == "COLLISION":
+        pypi_result = {"status": "NOT_ATTEMPTED", "decision": "NOT_ATTEMPTED"}
+    else:
+        pypi_result = reconcile_registry(
+            registry="pypi", manifest=manifest, probe_fn=pypi_probe, publish_fn=pypi_publish
+        )
     ok = {"PUBLISHED", "SKIP_PRESENT"}
     complete = npm_result["status"] in ok and pypi_result["status"] in ok
     if not complete:
@@ -542,6 +610,46 @@ def _load_tags(path: Path) -> dict[str, TagEntry]:
     }
 
 
+def parse_for_each_ref(output: str) -> dict[str, dict[str, str]]:
+    """Parse NUL-safe git for-each-ref records without splitting multiline messages."""
+    tags: dict[str, dict[str, str]] = {}
+    for raw in (output or "").split("\x1e"):
+        record = raw.lstrip("\n")
+        if not record.strip():
+            continue
+        parts = record.split("\x1f")
+        if len(parts) != 3:
+            raise ReleaseError("INVALID_TAG_LIST", "git for-each-ref returned a malformed record")
+        refname, commit, message = parts
+        refname = refname.strip()
+        if not refname.startswith("v"):
+            continue
+        version = refname[1:]
+        if not VERSION_RE.match(version):
+            continue
+        tags[version] = {"commit": commit.strip(), "message": message}
+    return tags
+
+
+def _git_tag_list() -> dict[str, dict[str, str]]:
+    result = subprocess.run(
+        [
+            "git",
+            "for-each-ref",
+            "--format=%(refname:short)%1f%(objectname)%1f%(contents)%1e",
+            "refs/tags",
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if result.returncode != 0:
+        raise ReleaseError(
+            "GIT_TAG_LIST_FAILED", result.stderr.strip() or "git for-each-ref failed"
+        )
+    return parse_for_each_ref(result.stdout)
+
+
 def _emit_error(exc: ReleaseError) -> int:
     print(json.dumps({"error": exc.code, "message": exc.message}, sort_keys=True), file=sys.stderr)
     return 1
@@ -576,9 +684,16 @@ def main(argv: list[str] | None = None) -> int:
     plan_p.add_argument("--tags-file", type=Path, required=True)
     plan_p.add_argument("--published-file", type=Path, required=True)
 
+    tags_p = sub.add_parser("tags-json")
+    tags_p.add_argument("--out", type=Path, required=True)
+
     verify_p = sub.add_parser("verify-assets")
     verify_p.add_argument("--manifest-file", type=Path, required=True)
     verify_p.add_argument("--dir", type=Path, required=True)
+
+    status_p = sub.add_parser("asset-status")
+    status_p.add_argument("--manifest-file", type=Path, required=True)
+    status_p.add_argument("--dir", type=Path, required=True)
 
     for name in ("npm-decision", "pypi-decision"):
         dec_p = sub.add_parser(name)
@@ -601,9 +716,7 @@ def main(argv: list[str] | None = None) -> int:
                 workflow_ref=args.workflow_ref,
                 release_commit_sha=args.release_commit_sha,
             )
-            args.out.write_text(
-                json.dumps(document, indent=2, sort_keys=True) + "\n", encoding="utf-8"
-            )
+            args.out.write_bytes(canonical_json(document))
             print(
                 json.dumps({"manifest_sha256": manifest_sha256(document), "version": args.version})
             )
@@ -616,7 +729,7 @@ def main(argv: list[str] | None = None) -> int:
             manifest = parse_tag_message(args.message_file.read_text(encoding="utf-8"))
             if manifest is None:
                 raise ReleaseError("INVALID_TAG_MANIFEST", "tag message has no release manifest")
-            print(json.dumps(manifest, sort_keys=True))
+            sys.stdout.buffer.write(canonical_json(manifest))
             return 0
         if args.command == "plan":
             tags = _load_tags(args.tags_file)
@@ -633,6 +746,12 @@ def main(argv: list[str] | None = None) -> int:
                 )
             )
             return 0
+        if args.command == "tags-json":
+            tags = _git_tag_list()
+            args.out.write_bytes(
+                (json.dumps(tags, ensure_ascii=True, sort_keys=True) + "\n").encode("utf-8")
+            )
+            return 0
         if args.command == "verify-assets":
             manifest = json.loads(args.manifest_file.read_text(encoding="utf-8"))
             expected = expected_asset_hashes(manifest)
@@ -644,6 +763,17 @@ def main(argv: list[str] | None = None) -> int:
             problems = verify_assets(manifest, files)
             print(json.dumps({"ok": not problems, "problems": problems}, sort_keys=True))
             return 0 if not problems else 1
+        if args.command == "asset-status":
+            manifest = json.loads(args.manifest_file.read_text(encoding="utf-8"))
+            expected = expected_asset_hashes(manifest)
+            files = {
+                name: (args.dir / name).read_bytes()
+                for name in expected
+                if (args.dir / name).is_file()
+            }
+            status = asset_status(manifest, files)
+            print(json.dumps(status, sort_keys=True))
+            return 0 if not status["mismatched"] else 1
         if args.command in ("npm-decision", "pypi-decision"):
             manifest = json.loads(args.manifest_file.read_text(encoding="utf-8"))
             probe = json.loads(args.probe_file.read_text(encoding="utf-8"))

@@ -1,5 +1,5 @@
 {
-  "body_sha256": "e139c23bdb3727fe1001d8f63860b2e05c0c26cded1e90045b3f1f01ec365f8a",
+  "body_sha256": "d39cf55b51fea75c1962d01f199db0d85b7e50e64fef5db98d3d4abbcff0f84b",
   "category": "optional",
   "caveats": [
     "Routing evidence proves skill selection only; it is not task efficacy.",
@@ -27,16 +27,16 @@
       "cases": 3,
       "corpus_path": "evals/routing/prompts.jsonl",
       "corpus_sha256": "0b673b1df36979b7564757f55b24db3b8a3076809525e05c8cf9bb570247a449",
-      "flagged_for_review": true,
+      "flagged_for_review": false,
       "hard_negatives": [
         "context-optimization"
       ],
       "neighbours": [
         "context-optimization"
       ],
-      "note": "top-1 below half of own cases; description or trigger needs work",
-      "top1": 1,
-      "top1_rate": 0.333333,
+      "note": "top-1 evidence present",
+      "top1": 3,
+      "top1_rate": 1.0,
       "top3": 3,
       "top3_rate": 1.0
     },

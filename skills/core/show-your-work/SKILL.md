@@ -1,6 +1,6 @@
 ---
 name: show-your-work
-description: Use when "explaining a decision", "publish the evidence", "rejected alternatives", "open uncertainties", "justify this architecture", "architecture choice", for showing evidence and rejected alternatives and open uncertainties behind a decision without exposing private reasoning.
+description: Use when explaining a decision, publish the evidence, rejected alternatives, open uncertainties or architecture choice. Covers showing evidence, rejected alternatives, and open uncertainties behind a decision without exposing private reasoning.
 version: 0.2.0
 license: MIT
 author: Agent Foundry Contributors

@@ -1,6 +1,6 @@
 ---
 name: design-language
-description: Use when "generating UI", "Apple-grade polish", "restraint", "intentional motion", "negative space", "hierarchy through scale", for design language polish covering hierarchy and coherence and negative space and meaningful motion in UI and design systems.
+description: Use when generating UI, Apple-grade polish, restraint, intentional motion or negative space. Covers design language polish with hierarchy, coherence, meaningful motion, and hierarchy through scale.
 version: 0.1.0
 license: MIT
 author: Agent Foundry Contributors

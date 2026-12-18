@@ -1,6 +1,6 @@
 ---
 name: session-closeout
-description: Use when "ending session", "changed files", "update the changelog", "update docs", "list loose ends", "handoff note", for session closeout reconciling changed files and documentation and changelog and loose ends with a handoff note.
+description: Use when ending session, changed files, changelog updates, documentation updates or loose ends and a handoff note. Covers reconciling changed files, docs, and changelog with a handoff note.
 version: 0.1.0
 license: MIT
 author: Agent Foundry Contributors

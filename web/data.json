@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "version": "0.6.0",
-  "revision": "54a0826b",
+  "revision": "34f2e1db",
   "generated": "2026-12-18",
   "counts": {
     "skills": 41,
@@ -14,7 +14,7 @@
     {
       "id": "anti-slop",
       "name": "anti-slop",
-      "description": "Use when \"kill generic patterns\", \"filler prose\", \"defensive over-engineering\", \"emoji headers\", \"unnecessary abstractions\", \"anti-slop pass\", for anti-slop cleanup of generic AI patterns in UI copy and README prose and comments and over-commented code.",
+      "description": "Use when generic patterns, filler prose, defensive over-engineering, emoji headers or unnecessary abstractions. Covers an anti-slop pass over generic AI patterns in UI copy, README prose, comments, and over-commented code.",
       "category": "core",
       "version": "0.1.0",
       "license": "MIT",
@@ -27,7 +27,7 @@
     {
       "id": "api-design",
       "name": "api-design",
-      "description": "Use when \"new API endpoint\", \"API consistency\", \"URL conventions\", \"idempotency keys\", \"error contracts\", \"rate-limit headers\", for REST and GraphQL API design covering resource modeling and versioning and pagination and contract consistency.",
+      "description": "Use when designing a new API endpoint or checking API consistency around URL conventions, idempotency keys or error contracts. Covers REST and GraphQL API design with resource modeling, versioning, pagination, and rate-limit headers.",
       "category": "core",
       "version": "0.1.0",
       "license": "MIT",
@@ -40,7 +40,7 @@
     {
       "id": "automation-pick",
       "name": "automation-pick",
-      "description": "Use when \"automate this\", \"decide whether to automate\", \"before automating\", \"let's build a script\", \"volume is low\", \"errors are reversible\", for weighing volume and frequency and error cost and reversibility of automation decisions about scripts and bots.",
+      "description": "Use when volume is low, errors are reversible or before automating. Covers deciding whether to automate a script, bot or reporting step by weighing frequency, manual cost and reversibility.",
       "category": "core",
       "version": "0.1.0",
       "license": "MIT",
@@ -53,7 +53,7 @@
     {
       "id": "bottleneck-gating",
       "name": "bottleneck-gating",
-      "description": "Use when \"planning a multi-phase project\", \"phases haven't been ordered by measurement\", \"measured bottleneck\", \"gate condition\", \"metric to move\", \"gate each phase\", for bottleneck gating of multi-phase roadmaps with measurable gate conditions and ordered phases.",
+      "description": "Use when planning a multi-phase project, measured bottleneck, gate condition or metric to move. Covers bottleneck gating for multi-phase roadmaps with ordered phases and measurable gates.",
       "category": "core",
       "version": "0.1.0",
       "license": "MIT",
@@ -69,7 +69,7 @@
     {
       "id": "budget-guard",
       "name": "budget-guard",
-      "description": "Use when \"hard spend ceiling\", \"hard dollar ceiling\", \"token budget is spent\", \"stop and report\", \"dollar limit\", \"this batch\", for spend guards covering token ceilings and dollar budgets and stop at limit reports in agent loops and retries.",
+      "description": "Use when hard spend ceiling, hard dollar ceiling, token budget is spent or dollar limit. Covers token and dollar budgets, stopping at the limit to report spend, and guarded agent loops and retries.",
       "category": "core",
       "version": "0.1.0",
       "license": "MIT",
@@ -86,7 +86,7 @@
     {
       "id": "cache-identity",
       "name": "cache-identity",
-      "description": "Use when \"versioned key\", \"versioned cache key\", \"bounded store\", \"atomic publish\", \"model version\", \"LLM judgments\", for cache identity covering cache keys and invalidation and bounded stores and atomic publishing and validated cache paths.",
+      "description": "Use when versioned key, versioned cache key, bounded store, atomic publish or model version. Covers cache keys, invalidation, validated cache paths, bounded stores, and LLM judgments.",
       "category": "core",
       "version": "0.1.0",
       "license": "MIT",
@@ -103,7 +103,7 @@
     {
       "id": "constraint-then-solve",
       "name": "constraint-then-solve",
-      "description": "Use when \"restate the problem\", \"list the unknowns\", \"catalog every constraint\", \"against every constraint\", \"check the final design\", \"non-trivial reasoning task\", for constraint-first reasoning that restates the problem and catalogs unknowns and constraints before solving.",
+      "description": "Use when a non-trivial reasoning task, restating the problem, listing the unknowns or cataloging every constraint. Covers constraint-first reasoning that checks the final design against every constraint before solving.",
       "category": "core",
       "version": "0.2.0",
       "license": "MIT",
@@ -116,7 +116,7 @@
     {
       "id": "context-optimization",
       "name": "context-optimization",
-      "description": "Use when \"keep tool outputs small\", \"keep the tool output small\", \"sandbox large files\", \"sandbox the large files\", \"stop re-reading\", \"point at the file path\", for context optimization covering bulky tool output and large files and bounded context references.",
+      "description": "Use when keeping tool outputs small, sandboxing large files, avoiding re-reading or using bounded context references. Covers handling large files and bulky tool output without crowding the working context.",
       "category": "core",
       "version": "0.1.0",
       "license": "MIT",
@@ -129,7 +129,7 @@
     {
       "id": "cron-troubleshoot",
       "name": "cron-troubleshoot",
-      "description": "Use when \"cron job drift\", \"scheduled job is missing\", \"runs twice\", \"timezone changes\", \"cron schedule\", \"last run produced nothing\", for cron troubleshooting covering missing logs and late jobs and drift and overlap and dependency failures.",
+      "description": "Use when cron job drift, scheduled job is missing, runs twice, timezone changes or cron schedule issues. Covers missing logs, late jobs, overlap, and dependency failures in scheduled work.",
       "category": "core",
       "version": "0.1.0",
       "license": "MIT",
@@ -142,7 +142,7 @@
     {
       "id": "e2e-test-strategy",
       "name": "e2e-test-strategy",
-      "description": "Use when \"designing test coverage for a web app\", \"checkout flows\", \"end-to-end tests\", \"seed data\", \"avoid flakes\", \"integration and unit\", for end-to-end test strategy covering test pyramids and seeding and auth state and flake mitigation and parallel execution.",
+      "description": "Use when designing test coverage for a web app, checkout flows, end-to-end tests, seed data or avoiding flakes. Covers a testing pyramid, seeding, authentication state, flake mitigation, and parallel execution.",
       "category": "core",
       "version": "0.1.0",
       "license": "MIT",
@@ -155,7 +155,7 @@
     {
       "id": "engram-routing",
       "name": "engram-routing",
-      "description": "Use when \"prompt pattern recurs\", \"same prompt repeats\", \"prompt repeats every hour\", \"routing instinct\", \"hash-keyed routing instinct\", \"reuse prior evidence\", for engram routing that annotates repeated prompts with approved hash-keyed evidence before planner ranking.",
+      "description": "Use when prompt pattern recurs, same prompt repeats, prompt repeats every hour, routing instinct or hash-keyed routing instinct. Covers annotating repeated prompts with approved hash-keyed evidence before planner ranking.",
       "category": "core",
       "version": "0.2.0",
       "license": "MIT",
@@ -168,7 +168,7 @@
     {
       "id": "execution-observability",
       "name": "execution-observability",
-      "description": "Use when \"execution log\", \"audit trail per run\", \"log what ran\", \"whether it succeeded\", \"success flag\", \"execution paths\", for execution observability covering model and skill and cost and latency and outcome and routing and spend debugging and history without storing prompts and without exposing secrets.",
+      "description": "Use when execution log, audit trail per run, log what ran, whether it succeeded or success flag. Covers model, skill, cost, latency, outcome, routing, and spend debugging without storing prompts or exposing secrets.",
       "category": "core",
       "version": "0.1.0",
       "license": "MIT",
@@ -181,7 +181,7 @@
     {
       "id": "fallback-model-routing",
       "name": "fallback-model-routing",
-      "description": "Use when \"model call can fail\", \"work must continue\", \"bounded budget\", \"fall back in order\", \"declared fallbacks in order\", \"which model answered\", for fallback model routing around provider overload and rate limits and timeouts while reporting the serving model.",
+      "description": "Use when model call can fail, work must continue, bounded budget, fall back in order or which model answered. Covers provider overload, rate limits, and timeouts while reporting the serving model.",
       "category": "core",
       "version": "0.1.0",
       "license": "MIT",
@@ -198,7 +198,7 @@
     {
       "id": "feedback-loop",
       "name": "feedback-loop",
-      "description": "Use when \"shipping a feature\", \"launched the pricing page\", \"measure weekly\", \"review weekly\", \"set up the loop\", \"nobody is reading\", for feedback loops covering instrumentation and measurement and weekly review and adjustment when nobody acts on the data and dashboard.",
+      "description": "Use when shipping a feature, launched the pricing page, measure weekly, weekly review or feedback loop setup. Covers instrumentation, measurement, weekly review, adjustment, and acting on dashboard data.",
       "category": "core",
       "version": "0.1.0",
       "license": "MIT",
@@ -211,7 +211,7 @@
     {
       "id": "judge-integrity",
       "name": "judge-integrity",
-      "description": "Use when \"model judges model output\", \"separate judge failure from a low score\", \"scoring separate from generation\", \"deterministic checks\", \"LLM judge scores are noisy\", \"judge crashed\", for judge integrity separating judge failure from low scores and keeping scoring separate from generation when a grader returns zero and a judge crashed versus scored low.",
+      "description": "Use when model judges model output, separate judge failure from a low score, scoring separate from generation, deterministic checks or LLM judge scores are noisy. Covers separating judge failure from low scores and isolating scorer errors.",
       "category": "core",
       "version": "0.1.0",
       "license": "MIT",
@@ -228,7 +228,7 @@
     {
       "id": "knowledge-extract",
       "name": "knowledge-extract",
-      "description": "Use when \"the same correction\", \"write it up as a skill\", \"workflow has appeared at least three times\", \"a repeated correction\", \"turn the repeated correction\", \"skill draft\", for knowledge extraction into a skill draft covering triggers and procedures and anti-patterns and checks.",
+      "description": "Use when the same correction, workflow has appeared at least three times, a repeated correction, skill draft or repeated workflow. Covers extracting triggers, procedures, anti-patterns, and checks into a skill draft.",
       "category": "core",
       "version": "0.2.0",
       "license": "MIT",
@@ -241,7 +241,7 @@
     {
       "id": "landscape-first",
       "name": "landscape-first",
-      "description": "Use when \"before building anything\", \"research five competitors\", \"research competitors\", \"starting a feature\", \"weaknesses\", \"UX patterns\", for landscape research covering competitor pricing and positioning and UX patterns and what to adopt versus avoid.",
+      "description": "Use when before building anything, starting a feature, five competitors, competitor weaknesses or UX patterns. Covers competitor pricing, positioning, UX patterns, and what to adopt versus avoid.",
       "category": "core",
       "version": "0.1.0",
       "license": "MIT",
@@ -258,7 +258,7 @@
     {
       "id": "measure-first",
       "name": "measure-first",
-      "description": "Use when \"before planning any\", \"query live data\", \"live logs and metrics\", \"actual bottleneck\", \"measure the real\", \"routing latency\", for measuring live data and logs and metrics to find the actual bottleneck before optimizing and refactoring.",
+      "description": "Use when before planning any, live data, live logs and metrics, actual bottleneck or routing latency. Covers measuring real logs and metrics to find the actual bottleneck before optimizing or refactoring.",
       "category": "core",
       "version": "0.1.0",
       "license": "MIT",
@@ -275,7 +275,7 @@
     {
       "id": "plan-before-code",
       "name": "plan-before-code",
-      "description": "Use when \"any feature\", \"component\", \"behavior change\", \"more than one reasonable approach\", \"no implementation without agreed spec\", \"spec before implementation\", for planning before code with an agreed spec and confirmed approach on non-trivial feature work.",
+      "description": "Use when any feature, component, behavior change, more than one reasonable approach or no implementation without agreed spec. Covers agreeing on a spec and confirmed approach before implementation.",
       "category": "core",
       "version": "0.2.0",
       "license": "MIT",
@@ -288,7 +288,7 @@
     {
       "id": "plan-then-act",
       "name": "plan-then-act",
-      "description": "Use when \"task has multiple steps\", \"the order matters\", \"plan first\", \"state the plan in one sentence\", \"before the first tool call\", \"act step by step\", for planning and acting in bounded steps with one-sentence plan before the first tool call.",
+      "description": "Use when task has multiple steps, the order matters, a one-sentence plan, before the first tool call or bounded step-by-step action. Covers planning first and acting in bounded steps.",
       "category": "core",
       "version": "0.2.0",
       "license": "MIT",
@@ -303,7 +303,7 @@
     {
       "id": "prompt-discipline",
       "name": "prompt-discipline",
-      "description": "Use when \"four coding rules\", \"think before acting\", \"minimum viable change\", \"surgical edit\", \"stay on the stated goal\", \"non-trivial change\", for prompt discipline covering minimum change and surgical edits and staying on the stated goal.",
+      "description": "Use when four coding rules, think before acting, minimum viable change, surgical edit or stay on the stated goal. Covers minimum changes, surgical edits, and staying on the stated goal for non-trivial work.",
       "category": "core",
       "version": "0.1.0",
       "license": "MIT",
@@ -316,7 +316,7 @@
     {
       "id": "pushback-when-wrong",
       "name": "pushback-when-wrong",
-      "description": "Use when \"assertion that smells off\", \"push back with evidence\", \"evidence says otherwise\", \"what the plan misses\", \"brief contradicts\", \"reviewing an assertion\", for pushing back when a brief contradicts verified reality with evidence and what the brief missed.",
+      "description": "Use when assertion that smells off, push back with evidence, evidence says otherwise, what the plan misses or brief contradicts. Covers pushing back on a brief that contradicts verified reality and naming what the brief missed.",
       "category": "core",
       "version": "0.1.0",
       "license": "MIT",
@@ -333,7 +333,7 @@
     {
       "id": "quality-protocol",
       "name": "quality-protocol",
-      "description": "Use when \"the routing protocol\", \"restate\", \"catalog constraints\", \"verify each increment\", \"verify increments\", \"non-trivial task\", for the quality protocol covering constraint restatement and one discipline and verified increments before completion.",
+      "description": "Use when the routing protocol, constraint restatement, verified increments, non-trivial task or completion discipline. Covers restating constraints, one discipline, and verified increments before completion.",
       "category": "core",
       "version": "0.3.0",
       "license": "MIT",
@@ -353,7 +353,7 @@
     {
       "id": "re-verify-findings",
       "name": "re-verify-findings",
-      "description": "Use when \"before executing any\", \"audit finding\", \"reported bug\", \"live repo\", \"live sources\", \"re-verify it against\", for re-verifying stale findings and reports against live sources and live repository data before acting.",
+      "description": "Use when before executing any, audit finding, reported bug, live repo or live sources. Covers re-verifying stale findings and reports against live repository data before acting.",
       "category": "core",
       "version": "0.1.0",
       "license": "MIT",
@@ -369,7 +369,7 @@
     {
       "id": "read-before-build",
       "name": "read-before-build",
-      "description": "Use when \"plan design document\", \"design doc\", \"read before build\", \"read the actual files\", \"actual source files\", \"before writing any code\", for reading actual source files and current code before building from a plan and design document.",
+      "description": "Use when design doc, plan design document or actual source files are claims to check before writing any code. Covers inspection of the actual files and current implementation before building from a written specification.",
       "category": "core",
       "version": "0.2.0",
       "license": "MIT",
@@ -382,7 +382,7 @@
     {
       "id": "session-closeout",
       "name": "session-closeout",
-      "description": "Use when \"ending session\", \"changed files\", \"update the changelog\", \"update docs\", \"list loose ends\", \"handoff note\", for session closeout reconciling changed files and documentation and changelog and loose ends with a handoff note.",
+      "description": "Use when ending session, changed files, changelog updates, documentation updates or loose ends and a handoff note. Covers reconciling changed files, docs, and changelog with a handoff note.",
       "category": "core",
       "version": "0.1.0",
       "license": "MIT",
@@ -395,7 +395,7 @@
     {
       "id": "session-distill",
       "name": "session-distill",
-      "description": "Use when \"wrapping up a session\", \"working session\", \"structured artifact\", \"open questions\", \"another agent\", \"next agent\", for session distill covering changes and decisions and reusable patterns and handoff notes without repeating the transcript.",
+      "description": "Use when wrapping up a session, working session, structured artifact, open questions or next agent. Covers changes, decisions, reusable patterns, and handoff notes without repeating the transcript.",
       "category": "core",
       "version": "0.2.0",
       "license": "MIT",
@@ -410,7 +410,7 @@
     {
       "id": "show-your-work",
       "name": "show-your-work",
-      "description": "Use when \"explaining a decision\", \"publish the evidence\", \"rejected alternatives\", \"open uncertainties\", \"justify this architecture\", \"architecture choice\", for showing evidence and rejected alternatives and open uncertainties behind a decision without exposing private reasoning.",
+      "description": "Use when explaining a decision, publish the evidence, rejected alternatives, open uncertainties or architecture choice. Covers showing evidence, rejected alternatives, and open uncertainties behind a decision without exposing private reasoning.",
       "category": "core",
       "version": "0.2.0",
       "license": "MIT",
@@ -423,7 +423,7 @@
     {
       "id": "structured-output-contract",
       "name": "structured-output-contract",
-      "description": "Use when \"model output feeds a program\", \"JSON schema\", \"tool arguments\", \"one repair\", \"required fields\", \"fail closed\", for a structured output contract covering strict schema validation and parsing errors and one repair and fail-closed handling.",
+      "description": "Use when model output feeds a program, JSON schema, tool arguments, one repair or required fields. Covers strict schema validation, parsing errors, one repair, and fail-closed handling.",
       "category": "core",
       "version": "0.1.0",
       "license": "MIT",
@@ -436,7 +436,7 @@
     {
       "id": "verify-first",
       "name": "verify-first",
-      "description": "Use when \"every assertion about\", \"hypothesis\", \"verify it against live sources\", \"before committing\", \"primary source\", \"verify against live behavior\", for the verify-first discipline that checks assertions and claims against live sources before committing.",
+      "description": "Use when a hypothesis, live sources, a primary source or live behavior before committing must be checked. Covers verify-first checks that verify claims against live behavior before committing to them.",
       "category": "core",
       "version": "0.1.0",
       "license": "MIT",
@@ -453,7 +453,7 @@
     {
       "id": "workflow-decompose",
       "name": "workflow-decompose",
-      "description": "Use when \"workflow into trigger\", \"map this automation\", \"we're debugging an automation\", \"automation as trigger\", \"where it fails\", \"observability\", for workflow decomposition into a DAG of triggers and conditions and actions and retries and observability for n8n and Temporal and Airflow and GitHub Actions.",
+      "description": "Use when workflow into trigger, map this automation, we're debugging an automation, automation as trigger or where it fails. Covers DAG decomposition of triggers, conditions, actions, retries, and observability for n8n, Temporal, Airflow, and GitHub Actions.",
       "category": "core",
       "version": "0.1.0",
       "license": "MIT",
@@ -466,7 +466,7 @@
     {
       "id": "agent-memory-vault",
       "name": "agent-memory-vault",
-      "description": "Use when \"durable facts that outlive a single session\", \"structured file-backed memory vault\", \"structured file memory\", \"recall preferences and past decisions\", \"structured files\", for an agent memory vault covering durable facts and preferences and decisions recalled across runs by autonomous agents.",
+      "description": "Use when durable facts that outlive a single session, structured file-backed memory vault, structured file memory, recall preferences and past decisions or structured files. Covers an agent memory vault of durable facts, preferences, and decisions recalled across runs.",
       "category": "optional",
       "version": "1.0.0",
       "license": "MIT",
@@ -479,7 +479,7 @@
     {
       "id": "agent-team-standards",
       "name": "agent-team-standards",
-      "description": "Use when \"reproducible skill versions\", \"approved skill names\", \"versions in a manifest\", \"report drift\", \"developer machines\", \"lock the project\", for agent team standards locking skill names and versions in a manifest and reporting drift across CI and cron and developer machines.",
+      "description": "Use when reproducible skill versions, approved skill names, versions in a manifest, report drift or developer machines. Covers locking skill names and versions in a manifest and reporting drift across CI, cron, and developer machines.",
       "category": "optional",
       "version": "1.0.0",
       "license": "MIT",
@@ -492,7 +492,7 @@
     {
       "id": "autonomous-briefing",
       "name": "autonomous-briefing",
-      "description": "Use when \"dated briefing\", \"repeatable morning scan\", \"research feeds\", \"each morning\", \"unavailable sections\", \"open-ended research session\", for autonomous briefings that assemble dated morning scans from external research and dataset scripts without inventing content.",
+      "description": "Use when dated briefing, repeatable morning scan, research feeds, each morning or unavailable sections. Covers assembling dated morning scans from external research and dataset scripts without inventing content.",
       "category": "optional",
       "version": "1.0.0",
       "license": "MIT",
@@ -505,7 +505,7 @@
     {
       "id": "book-to-skill",
       "name": "book-to-skill",
-      "description": "Use when \"book PDF\", \"long article\", \"skill draft with reference chapters\", \"reviewable skill draft\", \"skill draft with chapters and a glossary\", \"reference chapters\", for converting books and PDFs and long articles into a reviewable skill draft with reference chapters and a glossary.",
+      "description": "Use when book PDF, long article, skill draft with reference chapters, reviewable skill draft or reference chapters. Covers converting books, PDFs, and long articles into a reviewable skill draft with chapters and a glossary.",
       "category": "optional",
       "version": "1.0.0",
       "license": "MIT",
@@ -518,7 +518,7 @@
     {
       "id": "chrome-devtools-mcp-bridge",
       "name": "chrome-devtools-mcp-bridge",
-      "description": "Use when \"web page must be inspected\", \"DevTools Protocol\", \"network trace\", \"console errors\", \"performance audit\", \"code-driven DevTools session\", for browser automation through a Chrome DevTools MCP bridge covering console capture and network traces and performance audits.",
+      "description": "Use when web page must be inspected, DevTools Protocol, network trace, console errors or performance audit. Covers browser automation through a Chrome DevTools MCP bridge with console capture, network traces, and performance audits.",
       "category": "optional",
       "version": "0.2.0",
       "license": "Apache-2.0",
@@ -531,7 +531,7 @@
     {
       "id": "design-language",
       "name": "design-language",
-      "description": "Use when \"generating UI\", \"Apple-grade polish\", \"restraint\", \"intentional motion\", \"negative space\", \"hierarchy through scale\", for design language polish covering hierarchy and coherence and negative space and meaningful motion in UI and design systems.",
+      "description": "Use when generating UI, Apple-grade polish, restraint, intentional motion or negative space. Covers design language polish with hierarchy, coherence, meaningful motion, and hierarchy through scale.",
       "category": "optional",
       "version": "0.1.0",
       "license": "MIT",
@@ -544,7 +544,7 @@
     {
       "id": "funnel-pr-guard",
       "name": "funnel-pr-guard",
-      "description": "Use when \"reviewing a change\", \"conversion-critical paths\", \"funnel step\", \"which funnel step\", \"pricing pages\", \"signup and pricing\", for funnel PR review guarding landing and auth and onboarding and signup and pricing conversion paths.",
+      "description": "Use when reviewing a change, conversion-critical paths, funnel step, which funnel step or pricing pages. Covers PR review guarding landing, auth, onboarding, signup, and pricing conversion paths.",
       "category": "optional",
       "version": "0.1.0",
       "license": "MIT",
@@ -557,7 +557,7 @@
     {
       "id": "persistent-memory",
       "name": "persistent-memory",
-      "description": "Use when \"cross-session memory\", \"long-lived memory backend\", \"memory backend\", \"retention and redaction\", \"injection limits\", \"worth adopting\", for persistent memory adoption covering capture and retention and redaction and injection limits before enabling a backend.",
+      "description": "Use when cross-session memory, long-lived memory backend, memory backend, retention and redaction or injection limits. Covers capture, retention, redaction, and injection limits before adopting a persistent memory backend.",
       "category": "optional",
       "version": "0.2.0",
       "license": "Apache-2.0",
@@ -570,7 +570,7 @@
     {
       "id": "sql-migration-trio",
       "name": "sql-migration-trio",
-      "description": "Use when \"SQL migration\", \"Postgres project\", \"Postgres migration\", \"down script\", \"schema.sql sync\", \"forward DDL\", for the SQL migration trio covering up forward DDL and down reverse DDL and schema sync and drift checks and rollback.",
+      "description": "Use when SQL migration, Postgres project, Postgres migration, down script or schema.sql sync. Covers forward DDL, reverse DDL, schema sync, drift checks, and rollback for a SQL migration trio.",
       "category": "optional",
       "version": "0.1.0",
       "license": "MIT",
@@ -583,7 +583,7 @@
     {
       "id": "token-compression",
       "name": "token-compression",
-      "description": "Use when \"tool result is large enough\", \"dominate the working context\", \"compress the large tool output\", \"crowding out the task context\", \"summarize the bulky output\", \"decision lines\", for token compression of large tool results and logs and retrieved chunks while preserving decision lines.",
+      "description": "Use when tool result is large enough, bulky output dominates the working context, crowding out the task context or large tool output. Covers compressing large tool output, logs and retrieved chunks while preserving decision lines.",
       "category": "optional",
       "version": "0.2.0",
       "license": "MIT",

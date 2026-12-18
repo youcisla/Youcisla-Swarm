@@ -1,6 +1,6 @@
 ---
 name: workflow-decompose
-description: Use when "workflow into trigger", "map this automation", "we're debugging an automation", "automation as trigger", "where it fails", "observability", for workflow decomposition into a DAG of triggers and conditions and actions and retries and observability for n8n and Temporal and Airflow and GitHub Actions.
+description: Use when workflow into trigger, map this automation, we're debugging an automation, automation as trigger or where it fails. Covers DAG decomposition of triggers, conditions, actions, retries, and observability for n8n, Temporal, Airflow, and GitHub Actions.
 version: 0.1.0
 license: MIT
 author: Agent Foundry Contributors

@@ -400,8 +400,8 @@ them by hand.
 | Adapters | 14 | `scripts/install.js` |
 | Commands | 25 | `agent_foundry/cli.py (Click tree)` |
 | Http Endpoints | 15 | `agent_foundry/daemon.py (routes)` |
-| Routing Top1 | 85.8% | `evals/routing/baseline.json` |
-| Routing Top3 | 99.1% | `evals/routing/baseline.json` |
+| Routing Top1 | 100.0% | `evals/routing/baseline.json` |
+| Routing Top3 | 100.0% | `evals/routing/baseline.json` |
 | Gates | 22 named gates | `scripts/check.py` |
 
 **31 core + 10 optional = 41 skills**

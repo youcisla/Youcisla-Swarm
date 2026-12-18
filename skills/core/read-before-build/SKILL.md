@@ -1,6 +1,6 @@
 ---
 name: read-before-build
-description: Use when "plan design document", "design doc", "read before build", "read the actual files", "actual source files", "before writing any code", for reading actual source files and current code before building from a plan and design document.
+description: Use when design doc, plan design document or actual source files are claims to check before writing any code. Covers inspection of the actual files and current implementation before building from a written specification.
 version: 0.2.0
 license: MIT
 author: Agent Foundry Contributors

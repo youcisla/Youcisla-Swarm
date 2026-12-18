@@ -111,11 +111,16 @@ python scripts/foundry-baseline.py              # summary + write JSON
 python scripts/foundry-baseline.py --run-tests  # include offline pytest results
 python scripts/foundry-baseline.py --check      # compare with committed JSON
 python scripts/foundry-baseline.py --json       # machine-readable output
+python scripts/foundry-baseline.py --reason "reviewed refresh reason"
 ```
 
 - Output: `evals/baseline/af-000-baseline.json` (schema version 1). Volatile
   fields (`environment.generated_at`, working-tree status, test durations) are
-  outside `--check`; measurements are compared deterministically.
+  outside `--check`; measurements are compared deterministically. The committed
+  environment is sanitized: it records Python version/implementation and the
+  interpreter basename, model/harness identifiers, and no local absolute paths,
+  working-tree file list, or provider endpoint values. A baseline refresh must
+  carry `--reason` and be recorded in the evidence register.
 - Token method: `tiktoken` `cl100k_base` when installed (labelled `APPROXIMATE`;
   Claude's tokenizer is not exposed to the host), always alongside a byte/4
   estimate. `--check` reports a difference if the tokenizer version changes.
@@ -210,13 +215,19 @@ python scripts/foundry-activation-eval.py --observations observations.json --jso
   CLI JSON.
 - Live activation measurements are `NOT_RUN` / `BLOCKED` pending authorized,
   budgeted provider runs (`evals/activation/baseline_results.json`); no live
-  claim is made. Offline routing evidence after the rewrite: legacy routing
-  100.0% top-1 (baseline 85.8%), benchmark dev top-1 95.6% (baseline 87.9%),
-  false activation 71.8% (baseline 79.5%), correct abstention 28.2% (baseline
-  20.5%), protected failures 7/22 (baseline 9/22); qualification is reported
-  `IMPROVED, UNQUALIFIED` because false activation and abstention remain far
-  from the frozen targets. Holdout is `DEVELOPMENT-VISIBLE`, so descriptions
-  were tuned with holdout labels readable; claims are limited accordingly.
+  claim is made. Offline routing evidence after the final natural-language
+  trigger-only rewrite: legacy routing 100.0% top-1/top-3/MRR 1.000 (AF-001
+  baseline 85.8% / 99.1% / 0.921), benchmark dev top-1 94.5% (AF-001 baseline
+  87.9%), top-3 98.9% (baseline 97.8%), missed 5.5% (baseline 12.1%), false
+  activation 66.7% (baseline 79.5%), correct abstention 33.3% (baseline 20.5%),
+  protected failures 8/22 (baseline 9/22). Reviewed baseline files were refreshed
+  with a one-line reason (see `evals/routing/frozen_manifest.json`
+  `refresh_history`), so the routine gate reports `UNCHANGED, UNQUALIFIED`
+  against the refreshed baseline; relative to the original AF-001 baseline the
+  change is `IMPROVED, UNQUALIFIED` because false activation and abstention
+  remain far from frozen targets. Holdout is `DEVELOPMENT-VISIBLE`, so
+  descriptions were tuned with holdout labels readable; claims are limited
+  accordingly.
 
 ## Public claims and generated metrics
 

@@ -1,6 +1,6 @@
 ---
 name: landscape-first
-description: Use when "before building anything", "research five competitors", "research competitors", "starting a feature", "weaknesses", "UX patterns", for landscape research covering competitor pricing and positioning and UX patterns and what to adopt versus avoid.
+description: Use when before building anything, starting a feature, five competitors, competitor weaknesses or UX patterns. Covers competitor pricing, positioning, UX patterns, and what to adopt versus avoid.
 version: 0.1.0
 license: MIT
 author: Agent Foundry Contributors

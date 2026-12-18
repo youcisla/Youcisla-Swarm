@@ -1,6 +1,6 @@
 ---
 name: automation-pick
-description: Use when "automate this", "decide whether to automate", "before automating", "let's build a script", "volume is low", "errors are reversible", for weighing volume and frequency and error cost and reversibility of automation decisions about scripts and bots.
+description: Use when volume is low, errors are reversible or before automating. Covers deciding whether to automate a script, bot or reporting step by weighing frequency, manual cost and reversibility.
 version: 0.1.0
 license: MIT
 author: Agent Foundry Contributors

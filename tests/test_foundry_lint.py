@@ -228,6 +228,22 @@ class TriggerFixtures(unittest.TestCase):
                 for reason in LINT.description_trap_reasons(sequence)
             )
         )
+        quoted_bag = 'Use when "alpha phrase", "beta phrase", "gamma phrase", "delta phrase".'
+        self.assertTrue(
+            any(
+                "quoted phrase list" in reason
+                for reason in LINT.description_trap_reasons(quoted_bag)
+            )
+        )
+        quoted_procedure = (
+            'Use when caching results: "build" a key, "bound" the store, and "publish" atomically.'
+        )
+        self.assertTrue(
+            any(
+                "imperative procedure" in reason
+                for reason in LINT.description_trap_reasons(quoted_procedure)
+            )
+        )
         with tempfile.TemporaryDirectory() as tmp:
             path = make_skill(
                 Path(tmp),

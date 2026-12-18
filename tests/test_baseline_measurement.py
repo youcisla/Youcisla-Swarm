@@ -61,6 +61,32 @@ class BaselineMeasurementTests(unittest.TestCase):
         self.assertLess(counter.byte_estimate("short"), counter.byte_estimate("a" * 400))
         self.assertEqual(counter.byte_estimate("abcd"), 1)
 
+    def test_committed_baseline_passes_check_cli(self):
+        import subprocess
+        import sys
+
+        proc = subprocess.run(
+            [sys.executable, str(SCRIPT), "--check"],
+            cwd=str(ROOT),
+            capture_output=True,
+            text=True,
+            timeout=180,
+            check=False,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertIn("baseline check passed", proc.stdout)
+
+    def test_committed_baseline_is_sanitized(self):
+        path = ROOT / "evals" / "baseline" / "af-000-baseline.json"
+        raw = path.read_text(encoding="utf-8")
+        self.assertNotIn("ANTHROPIC_BASE_URL", raw)
+        self.assertNotIn("C:\\\\Users\\\\", raw)
+        self.assertNotIn("PERSONAL__DO_NOT_TOUCH", raw)
+        data = json.loads(raw)
+        executable = data["environment"]["python"]["executable"]
+        self.assertNotIn("/", executable)
+        self.assertNotIn("\\\\", executable)
+
 
 if __name__ == "__main__":
     unittest.main()

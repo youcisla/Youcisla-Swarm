@@ -72,7 +72,6 @@ HARNESS_ENV_ALLOWLIST = (
     "CLAUDE_CODE_ENTRYPOINT",
     "CLAUDE_AGENT_SDK_VERSION",
     "ANTHROPIC_MODEL",
-    "ANTHROPIC_BASE_URL",
     "ANTHROPIC_DEFAULT_SONNET_MODEL",
     "CLAUDE_CODE_EFFORT_LEVEL",
     "AGENT_FOUNDRY_MODEL",
@@ -140,10 +139,7 @@ def environment() -> dict[str, Any]:
         "source_commit": _cmd(["git", "rev-parse", "HEAD"]) or "UNAVAILABLE",
         "source_commit_short": _cmd(["git", "rev-parse", "--short", "HEAD"]) or "UNAVAILABLE",
         "branch": _cmd(["git", "rev-parse", "--abbrev-ref", "HEAD"]) or "UNAVAILABLE",
-        "working_tree": {
-            "clean": not porcelain.strip(),
-            "porcelain": porcelain.splitlines(),
-        },
+        "working_tree": {"clean": not porcelain.strip()},
         "remote_slug": remote,
         "version": {
             "package_json": pkg.get("version", "UNAVAILABLE"),
@@ -152,7 +148,7 @@ def environment() -> dict[str, Any]:
         "python": {
             "version": platform.python_version(),
             "implementation": platform.python_implementation(),
-            "executable": sys.executable,
+            "executable": Path(sys.executable).name,
         },
         "node": _cmd(["node", "--version"]) or "UNAVAILABLE",
         "npm": _cmd(["npm", "--version"]) or "UNAVAILABLE",
@@ -636,11 +632,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--run-tests", action="store_true", help="run non-live pytest")
     parser.add_argument("--test-timeout", type=int, default=900)
     parser.add_argument("--check", action="store_true", help="compare with committed baseline")
+    parser.add_argument("--reason", default="", help="one-line reason recorded on baseline refresh")
     parser.add_argument("--fail-on-test-failure", action="store_true")
     parser.add_argument("--json", action="store_true", help="print JSON instead of summary")
     args = parser.parse_args(argv)
 
     report = build(args.run_tests, args.test_timeout)
+    if args.reason:
+        report["update_reason"] = args.reason
     if args.check:
         problems = check(report, args.baseline)
         if problems:

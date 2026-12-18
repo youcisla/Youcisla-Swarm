@@ -1,6 +1,6 @@
 ---
 name: autonomous-briefing
-description: Use when "dated briefing", "repeatable morning scan", "research feeds", "each morning", "unavailable sections", "open-ended research session", for autonomous briefings that assemble dated morning scans from external research and dataset scripts without inventing content.
+description: Use when dated briefing, repeatable morning scan, research feeds, each morning or unavailable sections. Covers assembling dated morning scans from external research and dataset scripts without inventing content.
 version: 1.0.0
 license: MIT
 author: Agent Foundry Contributors

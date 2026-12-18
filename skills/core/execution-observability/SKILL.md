@@ -1,6 +1,6 @@
 ---
 name: execution-observability
-description: Use when "execution log", "audit trail per run", "log what ran", "whether it succeeded", "success flag", "execution paths", for execution observability covering model and skill and cost and latency and outcome and routing and spend debugging and history without storing prompts and without exposing secrets.
+description: Use when execution log, audit trail per run, log what ran, whether it succeeded or success flag. Covers model, skill, cost, latency, outcome, routing, and spend debugging without storing prompts or exposing secrets.
 version: 0.1.0
 license: MIT
 author: Agent Foundry Contributors

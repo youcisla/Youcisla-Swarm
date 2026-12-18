@@ -1,6 +1,6 @@
 ---
 name: bottleneck-gating
-description: Use when "planning a multi-phase project", "phases haven't been ordered by measurement", "measured bottleneck", "gate condition", "metric to move", "gate each phase", for bottleneck gating of multi-phase roadmaps with measurable gate conditions and ordered phases.
+description: Use when planning a multi-phase project, measured bottleneck, gate condition or metric to move. Covers bottleneck gating for multi-phase roadmaps with ordered phases and measurable gates.
 version: 0.1.0
 license: MIT
 author: Agent Foundry Contributors

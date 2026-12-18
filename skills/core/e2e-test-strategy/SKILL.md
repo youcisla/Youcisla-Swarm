@@ -1,6 +1,6 @@
 ---
 name: e2e-test-strategy
-description: Use when "designing test coverage for a web app", "checkout flows", "end-to-end tests", "seed data", "avoid flakes", "integration and unit", for end-to-end test strategy covering test pyramids and seeding and auth state and flake mitigation and parallel execution.
+description: Use when designing test coverage for a web app, checkout flows, end-to-end tests, seed data or avoiding flakes. Covers a testing pyramid, seeding, authentication state, flake mitigation, and parallel execution.
 version: 0.1.0
 license: MIT
 author: Agent Foundry Contributors

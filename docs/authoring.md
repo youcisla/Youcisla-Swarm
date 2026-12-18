@@ -22,8 +22,9 @@ Hermes, Gemini, and OpenCode without rewriting it for each harness.
    the body. Front-load the trigger clause so it survives description
    truncation. `scripts/foundry-lint.py` (`description-trap` check) rejects
    numbered steps, `then`-clause procedures, imperative workflow sequences,
-   more than three sentences, and descriptions longer than 160 characters whose
-   trigger clause is not first. Documented exceptions live in
+   quoted phrase lists (keyword bags), more than three sentences, and
+   descriptions longer than 160 characters whose trigger clause is not first.
+   Documented exceptions live in
    `TRAP_EXCEPTIONS` in `scripts/foundry-lint.py` as `skill-id -> reason` only
    (currently none); an exception requires review and a non-empty reason.
 

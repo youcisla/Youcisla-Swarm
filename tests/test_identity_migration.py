@@ -176,6 +176,54 @@ class IdentityMigrationTests(unittest.TestCase):
             self.assertEqual("git-suffix" in hit["flags"], git_suffix)
             self.assertIn("column", hit)
 
+    def test_ignored_occurrences_are_narrow(self) -> None:
+        content = (
+            "Owner email owner@youcisla/agent-foundry\n"
+            "Bad path https://github.com/@youcisla/agent-foundry\n"
+            "Bad nested github.com/io.github.youcisla/agent-foundry\n"
+            "Package @youcisla/agent-foundry and MCP io.github.youcisla/agent-foundry\n"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _git_init_repo(root, {"docs/review.md": content})
+            result = MODULE.scan_repository(
+                root,
+                current_slug="youcisla/Youcisla-Swarm",
+                allowlist={},
+            )
+        self.assertFalse(result["ok"])
+        lines = sorted(hit["line"] for hit in result["violations"])
+        self.assertEqual(lines, [1, 2, 3])
+
+    def test_symlink_escaping_repository_is_not_read(self) -> None:
+        import os
+
+        with tempfile.TemporaryDirectory() as tmp:
+            outer = Path(tmp)
+            outside = outer / "outside.md"
+            outside.write_text("https://github.com/youcisla/Agent-Foundry\n", encoding="utf-8")
+            root = outer / "repo"
+            root.mkdir()
+            link = root / "docs" / "escape.md"
+            link.parent.mkdir()
+            try:
+                os.symlink(outside, link)
+            except (OSError, NotImplementedError):
+                self.skipTest("symlink creation not available")
+            _git_init_repo(root, {"docs/keep.md": "clean\n"})
+            result = MODULE.scan_repository(
+                root,
+                current_slug="youcisla/Youcisla-Swarm",
+                allowlist={},
+            )
+        self.assertFalse(result["ok"])
+        self.assertTrue(
+            any(
+                hit["path"] == "docs/escape.md" and hit["variant"] == "symlink-escape"
+                for hit in result["violations"]
+            )
+        )
+
     def test_cli_allowlisted_historical_hits_pass(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

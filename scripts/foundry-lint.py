@@ -212,6 +212,9 @@ def description_trap_reasons(description: str) -> list[str]:
         return []
     sentences = [s.strip() for s in catalog.SENTENCE_SPLIT_RE.split(text) if s.strip()]
     reasons: list[str] = []
+    quoted = re.findall(r'"[^"\n]{2,}"', text) + re.findall(r"'[^'\n]{2,}'", text)
+    if len(quoted) >= 2:
+        reasons.append("quoted phrase list (write natural conditions, not keyword bags)")
     if TRAP_NUMBERED.search(text):
         reasons.append("numbered steps")
     if TRAP_THEN.search(text):
@@ -225,9 +228,10 @@ def description_trap_reasons(description: str) -> list[str]:
             if trigger_index is None:
                 trigger_index = index
             clause = sentence[match.end() :]
+            unquoted = clause.replace('"', " ").replace("'", " ")
             verbs = list(
                 dict.fromkeys(
-                    hit.group(1).lower() for hit in TRAP_TRIGGER_PROCEDURE.finditer(clause)
+                    hit.group(1).lower() for hit in TRAP_TRIGGER_PROCEDURE.finditer(unquoted)
                 )
             )
             if len(verbs) >= 2:

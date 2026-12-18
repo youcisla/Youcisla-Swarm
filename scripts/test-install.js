@@ -497,7 +497,7 @@ function checkIndexerSmoke() {
   }
   const corruptHome = mkdtempSync(join(tmpdir(), 'af-smoke-bad-'));
   try {
-    const installed = spawnSync(process.execPath, [INSTALLER, '--harness=claude-code'], {
+    const installed = spawnSync(process.execPath, [INSTALLER, '--harness=claude-code', '--copy'], {
       cwd: corruptHome, env: fixtureEnv(corruptHome), encoding: 'utf8',
     });
     if (installed.status !== 0) {

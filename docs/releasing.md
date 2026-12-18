@@ -86,9 +86,13 @@ The package is published at
 
 ### 3. Environments and approvals
 
-Create or confirm `pypi` with required reviewers. The `release` job requires
-`vars.RELEASE_ENABLED == 'true'` and a `CONFIRMED` AF-009 evidence file; a tag
-push by a collaborator must not publish without approval.
+Create or confirm both `release` and `pypi` environments with required
+reviewers. The `release`, `npm-publish`, `npm-github`, `mcp`, and
+`finalize-release` jobs use `environment: release`; `pypi-publish` uses
+`environment: pypi`. The `release` job also requires
+`vars.RELEASE_ENABLED == 'true'` and a `CONFIRMED` AF-009 evidence file. With
+required reviewers configured on `release` and `pypi`, a tag push by a
+collaborator cannot publish without human approval.
 
 ### 4. Branch and tag rules
 
@@ -166,23 +170,28 @@ Jobs:
 2. `release`: source-first reservation, version build, draft Release, durable
    assets, manifest verification. This is the only job with `contents: write`
    besides `finalize-release`.
-3. `npm-publish`: reconcile-only npm publish (`id-token: write`).
-4. `npm-github`: exact tarball to GitHub Packages (`packages: write`).
+3. `npm-publish`: reconcile-only npm publish (`id-token: write`, `release`
+   environment).
+4. `npm-github`: exact tarball to GitHub Packages (`packages: write`, `release`
+   environment).
 5. `pypi-publish`: reconcile-only trusted publishing (`id-token: write`, `pypi`
    environment).
-6. `mcp`: MCP registry publish after PyPI (`id-token: write`).
+6. `mcp`: MCP registry reconcile after PyPI (`id-token: write`, `release`
+   environment; skips publish when the version is already present).
 7. `finalize-release`: re-verifies npm and PyPI digests and publishes the draft
-   GitHub Release only when both match.
+   GitHub Release only when both match (`release` environment).
 
 ## Inputs and artifacts
 
 - `scripts/release_state.py` computes manifest/tag messages, resolves
   reservations, verifies assets, and produces npm/PyPI reconcile decisions.
-- Release assets are the npm tarball, wheel, sdist, `release-manifest.json`,
-  and the skill/agent archives produced by `scripts/package-release.py`
-  (`agent-foundry-core-skills.zip`, `agent-foundry-optional-skills.zip`,
-  `agent-foundry-agents.zip`, `SHA256SUMS`). Archives are deterministic for a
-  given commit time and contain only tracked skill, agent, and license files.
+- The release workflow's release assets are the npm tarball, wheel, sdist,
+  `release-manifest.json`, and `release-notes.md`. Integrity comes from the
+  hashes embedded in the manifest; the workflow does not upload `SHA256SUMS` or
+  skill/agent archives. `scripts/package-release.py` can still build
+  deterministic local archives (`agent-foundry-core-skills.zip`,
+  `agent-foundry-optional-skills.zip`, `agent-foundry-agents.zip`) for manual
+  distribution; they contain tracked skill, agent, and license files.
 - There is no committed `uv.lock`; the enforced lock is `requirements-ci.txt`
   installed with `--require-hashes`. A local `uv.lock` is ignored and must
   never be attached to a release.
@@ -243,7 +252,8 @@ signatures` in a clean directory, and `pip-audit` in a clean environment.
 - Confirm no workflow references `NPM_TOKEN` or a PyPI API token.
 - Confirm third-party installers are pinned and checksum-verified (the MCP
   publisher download is SHA-256 pinned in the workflow).
-- Confirm release assets include `release-manifest.json` and `SHA256SUMS`.
+- Confirm release assets include `release-manifest.json` (with npm tarball,
+  wheel, and sdist hashes); `SHA256SUMS` is not published by this workflow.
 - If a contributor installed a compromised package, rotate npm tokens, PyPI
   tokens, GitHub PATs, SSH keys, cloud keys, and `.env` secrets; check
   `.claude/` and `.vscode/` for injected hooks and remove `.pth` persistence.
@@ -259,6 +269,6 @@ signatures` in a clean directory, and `pip-audit` in a clean environment.
 
 `0.6.0` closed the gap from the published `0.4.2`: 41 skills (31 core, 10
 optional), 3 agents, evidence and cache-integrity changes, the LiteLLM security
-pin, release archives and checksums, and package metadata for npm, GitHub
-Packages, and PyPI. After a release, update repository description, topics,
-social preview, and latest release, and add registry links to the site/README.
+pin, and package metadata for npm, GitHub Packages, and PyPI. After a release,
+update repository description, topics, social preview, and latest release, and
+add registry links to the site/README.

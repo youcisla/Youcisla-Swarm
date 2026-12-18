@@ -1,6 +1,6 @@
 ---
 name: constraint-then-solve
-description: Use when "restate the problem", "list the unknowns", "catalog every constraint", "against every constraint", "check the final design", "non-trivial reasoning task", for constraint-first reasoning that restates the problem and catalogs unknowns and constraints before solving.
+description: Use when a non-trivial reasoning task, restating the problem, listing the unknowns or cataloging every constraint. Covers constraint-first reasoning that checks the final design against every constraint before solving.
 version: 0.2.0
 license: MIT
 author: Agent Foundry Contributors

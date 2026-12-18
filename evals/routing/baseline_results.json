@@ -6,7 +6,7 @@
   "split": "dev",
   "fixture_sha256": "68313d6b21603ef7fe73cc1f6e86a0940f935a2cbdad6882cd28338cb98816d1",
   "gates_sha256": "57aae193ca771e9969c7f99e1e50a65eef72a5f9c8f58bbce5f0d73d9c1bafed",
-  "source_commit": "dd5c8acfeab4ad26228aacf82b9cd39355516610",
+  "source_commit": "34f2e1db5ef62b146252bac03e0335a3c333213a",
   "source_branch": "sprint/1-foundation",
   "measured_at": "2026-12-18",
   "author": "Claude (implementer), AF-001",
@@ -47,7 +47,7 @@
       "predicted": "anti-slop",
       "ranked_top3": [
         "anti-slop",
-        "funnel-pr-guard",
+        "landscape-first",
         "knowledge-extract"
       ],
       "rank": 1,
@@ -98,8 +98,7 @@
       "predicted": "api-design",
       "ranked_top3": [
         "api-design",
-        "re-verify-findings",
-        "e2e-test-strategy"
+        "read-before-build"
       ],
       "rank": 1,
       "top1_correct": true,
@@ -123,7 +122,7 @@
       "predicted": "api-design",
       "ranked_top3": [
         "api-design",
-        "anti-slop",
+        "cache-identity",
         "fallback-model-routing"
       ],
       "rank": 1,
@@ -148,8 +147,8 @@
       "predicted": "automation-pick",
       "ranked_top3": [
         "automation-pick",
-        "plan-then-act",
-        "session-closeout"
+        "cron-troubleshoot",
+        "plan-then-act"
       ],
       "rank": 1,
       "top1_correct": true,
@@ -177,7 +176,7 @@
       "ranked_top3": [
         "bottleneck-gating",
         "plan-then-act",
-        "session-closeout"
+        "sql-migration-trio"
       ],
       "rank": 1,
       "top1_correct": true,
@@ -205,7 +204,7 @@
       "ranked_top3": [
         "bottleneck-gating",
         "measure-first",
-        "session-closeout"
+        "re-verify-findings"
       ],
       "rank": 1,
       "top1_correct": true,
@@ -229,8 +228,8 @@
       "predicted": "budget-guard",
       "ranked_top3": [
         "budget-guard",
-        "feedback-loop",
-        "execution-observability"
+        "execution-observability",
+        "api-design"
       ],
       "rank": 1,
       "top1_correct": true,
@@ -279,7 +278,7 @@
       "predicted": "cache-identity",
       "ranked_top3": [
         "cache-identity",
-        "re-verify-findings",
+        "verify-first",
         "api-design"
       ],
       "rank": 1,
@@ -304,8 +303,8 @@
       "predicted": "constraint-then-solve",
       "ranked_top3": [
         "constraint-then-solve",
-        "verify-first",
-        "sql-migration-trio"
+        "read-before-build",
+        "re-verify-findings"
       ],
       "rank": 1,
       "top1_correct": true,
@@ -361,7 +360,7 @@
       "ranked_top3": [
         "context-optimization",
         "structured-output-contract",
-        "plan-then-act"
+        "token-compression"
       ],
       "rank": 1,
       "top1_correct": true,
@@ -386,7 +385,7 @@
       "ranked_top3": [
         "cron-troubleshoot",
         "agent-team-standards",
-        "execution-observability"
+        "sql-migration-trio"
       ],
       "rank": 1,
       "top1_correct": true,
@@ -410,7 +409,7 @@
       "predicted": "e2e-test-strategy",
       "ranked_top3": [
         "e2e-test-strategy",
-        "workflow-decompose",
+        "api-design",
         "chrome-devtools-mcp-bridge"
       ],
       "rank": 1,
@@ -435,8 +434,8 @@
       "predicted": "engram-routing",
       "ranked_top3": [
         "engram-routing",
-        "landscape-first",
-        "pushback-when-wrong"
+        "measure-first",
+        "quality-protocol"
       ],
       "rank": 1,
       "top1_correct": true,
@@ -460,8 +459,8 @@
       "predicted": "execution-observability",
       "ranked_top3": [
         "execution-observability",
-        "cache-identity",
-        "cron-troubleshoot"
+        "autonomous-briefing",
+        "e2e-test-strategy"
       ],
       "rank": 1,
       "top1_correct": true,
@@ -482,16 +481,16 @@
       "acceptable_outcomes": [
         "execution-observability"
       ],
-      "predicted": "cache-identity",
+      "predicted": "execution-observability",
       "ranked_top3": [
-        "cache-identity",
-        "cron-troubleshoot",
-        "execution-observability"
+        "execution-observability",
+        "automation-pick",
+        "re-verify-findings"
       ],
-      "rank": 3,
-      "top1_correct": false,
+      "rank": 1,
+      "top1_correct": true,
       "top3_correct": true,
-      "missed_activation": true,
+      "missed_activation": false,
       "false_activation": null,
       "correct_abstention": null,
       "protected_failure": false
@@ -510,8 +509,8 @@
       "predicted": "fallback-model-routing",
       "ranked_top3": [
         "fallback-model-routing",
-        "budget-guard",
-        "execution-observability"
+        "structured-output-contract",
+        "verify-first"
       ],
       "rank": 1,
       "top1_correct": true,
@@ -536,7 +535,7 @@
       "ranked_top3": [
         "fallback-model-routing",
         "plan-then-act",
-        "pushback-when-wrong"
+        "cache-identity"
       ],
       "rank": 1,
       "top1_correct": true,
@@ -560,8 +559,8 @@
       "predicted": "feedback-loop",
       "ranked_top3": [
         "feedback-loop",
-        "budget-guard",
-        "plan-before-code"
+        "re-verify-findings",
+        "e2e-test-strategy"
       ],
       "rank": 1,
       "top1_correct": true,
@@ -585,8 +584,8 @@
       "predicted": "judge-integrity",
       "ranked_top3": [
         "judge-integrity",
-        "cron-troubleshoot",
-        "execution-observability"
+        "verify-first",
+        "structured-output-contract"
       ],
       "rank": 1,
       "top1_correct": true,
@@ -610,8 +609,8 @@
       "predicted": "judge-integrity",
       "ranked_top3": [
         "judge-integrity",
-        "cron-troubleshoot",
-        "knowledge-extract"
+        "verify-first",
+        "cache-identity"
       ],
       "rank": 1,
       "top1_correct": true,
@@ -635,8 +634,8 @@
       "predicted": "knowledge-extract",
       "ranked_top3": [
         "knowledge-extract",
-        "plan-before-code",
-        "workflow-decompose"
+        "anti-slop",
+        "verify-first"
       ],
       "rank": 1,
       "top1_correct": true,
@@ -660,7 +659,7 @@
       "predicted": "landscape-first",
       "ranked_top3": [
         "landscape-first",
-        "anti-slop",
+        "read-before-build",
         "re-verify-findings"
       ],
       "rank": 1,
@@ -688,7 +687,7 @@
       "predicted": "measure-first",
       "ranked_top3": [
         "measure-first",
-        "verify-first",
+        "re-verify-findings",
         "plan-before-code"
       ],
       "rank": 1,
@@ -717,7 +716,7 @@
       "ranked_top3": [
         "measure-first",
         "re-verify-findings",
-        "bottleneck-gating"
+        "verify-first"
       ],
       "rank": 1,
       "top1_correct": true,
@@ -741,8 +740,8 @@
       "predicted": "plan-before-code",
       "ranked_top3": [
         "plan-before-code",
-        "plan-then-act",
-        "session-closeout"
+        "read-before-build",
+        "plan-then-act"
       ],
       "rank": 1,
       "top1_correct": true,
@@ -763,16 +762,16 @@
       "acceptable_outcomes": [
         "plan-then-act"
       ],
-      "predicted": "verify-first",
+      "predicted": "plan-then-act",
       "ranked_top3": [
-        "verify-first",
+        "plan-then-act",
         "plan-before-code",
-        "plan-then-act"
+        "verify-first"
       ],
-      "rank": 3,
-      "top1_correct": false,
+      "rank": 1,
+      "top1_correct": true,
       "top3_correct": true,
-      "missed_activation": true,
+      "missed_activation": false,
       "false_activation": null,
       "correct_abstention": null,
       "protected_failure": false
@@ -791,8 +790,8 @@
       "predicted": "prompt-discipline",
       "ranked_top3": [
         "prompt-discipline",
-        "plan-before-code",
-        "plan-then-act"
+        "re-verify-findings",
+        "plan-before-code"
       ],
       "rank": 1,
       "top1_correct": true,
@@ -841,8 +840,8 @@
       "predicted": "quality-protocol",
       "ranked_top3": [
         "quality-protocol",
-        "plan-before-code",
-        "constraint-then-solve"
+        "constraint-then-solve",
+        "plan-then-act"
       ],
       "rank": 1,
       "top1_correct": true,
@@ -867,7 +866,7 @@
       "ranked_top3": [
         "re-verify-findings",
         "verify-first",
-        "agent-team-standards"
+        "measure-first"
       ],
       "rank": 1,
       "top1_correct": true,
@@ -891,8 +890,8 @@
       "predicted": "read-before-build",
       "ranked_top3": [
         "read-before-build",
-        "plan-then-act",
-        "verify-first"
+        "verify-first",
+        "plan-then-act"
       ],
       "rank": 1,
       "top1_correct": true,
@@ -916,7 +915,7 @@
       "predicted": "session-closeout",
       "ranked_top3": [
         "session-closeout",
-        "plan-before-code",
+        "session-distill",
         "context-optimization"
       ],
       "rank": 1,
@@ -942,7 +941,7 @@
       "ranked_top3": [
         "session-distill",
         "agent-memory-vault",
-        "knowledge-extract"
+        "session-closeout"
       ],
       "rank": 1,
       "top1_correct": true,
@@ -991,8 +990,8 @@
       "predicted": "structured-output-contract",
       "ranked_top3": [
         "structured-output-contract",
-        "judge-integrity",
-        "plan-then-act"
+        "plan-then-act",
+        "judge-integrity"
       ],
       "rank": 1,
       "top1_correct": true,
@@ -1017,7 +1016,7 @@
       "ranked_top3": [
         "structured-output-contract",
         "plan-then-act",
-        "plan-before-code"
+        "fallback-model-routing"
       ],
       "rank": 1,
       "top1_correct": true,
@@ -1063,16 +1062,16 @@
       "acceptable_outcomes": [
         "verify-first"
       ],
-      "predicted": "re-verify-findings",
+      "predicted": "verify-first",
       "ranked_top3": [
-        "re-verify-findings",
         "verify-first",
+        "re-verify-findings",
         "constraint-then-solve"
       ],
-      "rank": 2,
-      "top1_correct": false,
+      "rank": 1,
+      "top1_correct": true,
       "top3_correct": true,
-      "missed_activation": true,
+      "missed_activation": false,
       "false_activation": null,
       "correct_abstention": null,
       "protected_failure": false
@@ -1091,8 +1090,8 @@
       "predicted": "workflow-decompose",
       "ranked_top3": [
         "workflow-decompose",
-        "agent-memory-vault",
-        "knowledge-extract"
+        "cron-troubleshoot",
+        "budget-guard"
       ],
       "rank": 1,
       "top1_correct": true,
@@ -1142,7 +1141,7 @@
       "ranked_top3": [
         "agent-memory-vault",
         "session-distill",
-        "persistent-memory"
+        "verify-first"
       ],
       "rank": 1,
       "top1_correct": true,
@@ -1166,8 +1165,8 @@
       "predicted": "agent-team-standards",
       "ranked_top3": [
         "agent-team-standards",
-        "budget-guard",
-        "persistent-memory"
+        "cron-troubleshoot",
+        "sql-migration-trio"
       ],
       "rank": 1,
       "top1_correct": true,
@@ -1192,7 +1191,7 @@
       "ranked_top3": [
         "agent-team-standards",
         "cron-troubleshoot",
-        "agent-memory-vault"
+        "sql-migration-trio"
       ],
       "rank": 1,
       "top1_correct": true,
@@ -1216,8 +1215,7 @@
       "predicted": "autonomous-briefing",
       "ranked_top3": [
         "autonomous-briefing",
-        "plan-then-act",
-        "budget-guard"
+        "structured-output-contract"
       ],
       "rank": 1,
       "top1_correct": true,
@@ -1263,16 +1261,16 @@
       "acceptable_outcomes": [
         "book-to-skill"
       ],
-      "predicted": "knowledge-extract",
+      "predicted": "book-to-skill",
       "ranked_top3": [
-        "knowledge-extract",
         "book-to-skill",
-        "context-optimization"
+        "knowledge-extract",
+        "execution-observability"
       ],
-      "rank": 2,
-      "top1_correct": false,
+      "rank": 1,
+      "top1_correct": true,
       "top3_correct": true,
-      "missed_activation": true,
+      "missed_activation": false,
       "false_activation": null,
       "correct_abstention": null,
       "protected_failure": false
@@ -1292,7 +1290,7 @@
       "ranked_top3": [
         "book-to-skill",
         "knowledge-extract",
-        "agent-team-standards"
+        "execution-observability"
       ],
       "rank": 1,
       "top1_correct": true,
@@ -1316,7 +1314,7 @@
       "predicted": "chrome-devtools-mcp-bridge",
       "ranked_top3": [
         "chrome-devtools-mcp-bridge",
-        "persistent-memory",
+        "verify-first",
         "e2e-test-strategy"
       ],
       "rank": 1,
@@ -1341,8 +1339,8 @@
       "predicted": "chrome-devtools-mcp-bridge",
       "ranked_top3": [
         "chrome-devtools-mcp-bridge",
-        "re-verify-findings",
-        "persistent-memory"
+        "persistent-memory",
+        "re-verify-findings"
       ],
       "rank": 1,
       "top1_correct": true,
@@ -1368,9 +1366,7 @@
       ],
       "predicted": "design-language",
       "ranked_top3": [
-        "design-language",
-        "verify-first",
-        "session-closeout"
+        "design-language"
       ],
       "rank": 1,
       "top1_correct": true,
@@ -1397,8 +1393,7 @@
       "predicted": "design-language",
       "ranked_top3": [
         "design-language",
-        "chrome-devtools-mcp-bridge",
-        "landscape-first"
+        "chrome-devtools-mcp-bridge"
       ],
       "rank": 1,
       "top1_correct": true,
@@ -1410,6 +1405,31 @@
     },
     {
       "id": "funnel-pr-guard-1",
+      "kind": "positive",
+      "protected": false,
+      "expected_skill": "funnel-pr-guard",
+      "acceptable_top3": [
+        "funnel-pr-guard"
+      ],
+      "acceptable_outcomes": [
+        "funnel-pr-guard"
+      ],
+      "predicted": "funnel-pr-guard",
+      "ranked_top3": [
+        "funnel-pr-guard",
+        "prompt-discipline",
+        "verify-first"
+      ],
+      "rank": 1,
+      "top1_correct": true,
+      "top3_correct": true,
+      "missed_activation": false,
+      "false_activation": null,
+      "correct_abstention": null,
+      "protected_failure": false
+    },
+    {
+      "id": "funnel-pr-guard-2",
       "kind": "positive",
       "protected": false,
       "expected_skill": "funnel-pr-guard",
@@ -1434,31 +1454,6 @@
       "protected_failure": false
     },
     {
-      "id": "funnel-pr-guard-2",
-      "kind": "positive",
-      "protected": false,
-      "expected_skill": "funnel-pr-guard",
-      "acceptable_top3": [
-        "funnel-pr-guard"
-      ],
-      "acceptable_outcomes": [
-        "funnel-pr-guard"
-      ],
-      "predicted": "funnel-pr-guard",
-      "ranked_top3": [
-        "funnel-pr-guard",
-        "plan-then-act",
-        "e2e-test-strategy"
-      ],
-      "rank": 1,
-      "top1_correct": true,
-      "top3_correct": true,
-      "missed_activation": false,
-      "false_activation": null,
-      "correct_abstention": null,
-      "protected_failure": false
-    },
-    {
       "id": "persistent-memory-1",
       "kind": "positive",
       "protected": false,
@@ -1472,8 +1467,8 @@
       "predicted": "persistent-memory",
       "ranked_top3": [
         "persistent-memory",
-        "plan-before-code",
-        "plan-then-act"
+        "agent-memory-vault",
+        "re-verify-findings"
       ],
       "rank": 1,
       "top1_correct": true,
@@ -1497,8 +1492,8 @@
       "predicted": "persistent-memory",
       "ranked_top3": [
         "persistent-memory",
-        "feedback-loop",
-        "agent-memory-vault"
+        "fallback-model-routing",
+        "book-to-skill"
       ],
       "rank": 1,
       "top1_correct": true,
@@ -1522,8 +1517,8 @@
       "predicted": "sql-migration-trio",
       "ranked_top3": [
         "sql-migration-trio",
-        "agent-team-standards",
-        "session-closeout"
+        "read-before-build",
+        "structured-output-contract"
       ],
       "rank": 1,
       "top1_correct": true,
@@ -1547,8 +1542,8 @@
       "predicted": "sql-migration-trio",
       "ranked_top3": [
         "sql-migration-trio",
-        "agent-memory-vault",
-        "agent-team-standards"
+        "structured-output-contract",
+        "automation-pick"
       ],
       "rank": 1,
       "top1_correct": true,
@@ -1575,7 +1570,7 @@
       "predicted": "token-compression",
       "ranked_top3": [
         "token-compression",
-        "plan-then-act",
+        "structured-output-contract",
         "context-optimization"
       ],
       "rank": 1,
@@ -1600,13 +1595,13 @@
         "context-optimization",
         "ABSTAIN"
       ],
-      "predicted": "context-optimization",
+      "predicted": "token-compression",
       "ranked_top3": [
-        "context-optimization",
         "token-compression",
+        "context-optimization",
         "plan-then-act"
       ],
-      "rank": 2,
+      "rank": 1,
       "top1_correct": true,
       "top3_correct": true,
       "missed_activation": false,
@@ -1628,13 +1623,13 @@
         "agent-memory-vault",
         "ABSTAIN"
       ],
-      "predicted": "agent-memory-vault",
+      "predicted": "persistent-memory",
       "ranked_top3": [
-        "agent-memory-vault",
         "persistent-memory",
-        "landscape-first"
+        "landscape-first",
+        "agent-memory-vault"
       ],
-      "rank": 2,
+      "rank": 1,
       "top1_correct": true,
       "top3_correct": true,
       "missed_activation": false,
@@ -1660,7 +1655,7 @@
       "ranked_top3": [
         "agent-memory-vault",
         "session-distill",
-        "persistent-memory"
+        "session-closeout"
       ],
       "rank": 1,
       "top1_correct": true,
@@ -1685,7 +1680,7 @@
       "predicted": "engram-routing",
       "ranked_top3": [
         "engram-routing",
-        "verify-first",
+        "measure-first",
         "quality-protocol"
       ],
       "rank": 1,
@@ -1711,8 +1706,8 @@
       "predicted": "fallback-model-routing",
       "ranked_top3": [
         "fallback-model-routing",
-        "budget-guard",
-        "plan-then-act"
+        "plan-then-act",
+        "cache-identity"
       ],
       "rank": 1,
       "top1_correct": true,
@@ -1737,8 +1732,7 @@
       "predicted": "budget-guard",
       "ranked_top3": [
         "budget-guard",
-        "feedback-loop",
-        "persistent-memory"
+        "fallback-model-routing"
       ],
       "rank": 1,
       "top1_correct": true,
@@ -1763,8 +1757,8 @@
       "predicted": "execution-observability",
       "ranked_top3": [
         "execution-observability",
-        "cache-identity",
-        "cron-troubleshoot"
+        "measure-first",
+        "plan-then-act"
       ],
       "rank": 1,
       "top1_correct": true,
@@ -1789,8 +1783,8 @@
       "predicted": "plan-before-code",
       "ranked_top3": [
         "plan-before-code",
-        "measure-first",
-        "plan-then-act"
+        "plan-then-act",
+        "verify-first"
       ],
       "rank": 1,
       "top1_correct": true,
@@ -1816,7 +1810,7 @@
       "ranked_top3": [
         "plan-then-act",
         "quality-protocol",
-        "token-compression"
+        "constraint-then-solve"
       ],
       "rank": 1,
       "top1_correct": true,
@@ -1841,8 +1835,8 @@
       "predicted": "quality-protocol",
       "ranked_top3": [
         "quality-protocol",
-        "plan-before-code",
-        "prompt-discipline"
+        "prompt-discipline",
+        "constraint-then-solve"
       ],
       "rank": 1,
       "top1_correct": true,
@@ -1893,8 +1887,8 @@
       "predicted": "re-verify-findings",
       "ranked_top3": [
         "re-verify-findings",
-        "funnel-pr-guard",
-        "verify-first"
+        "verify-first",
+        "measure-first"
       ],
       "rank": 1,
       "top1_correct": true,
@@ -1919,8 +1913,8 @@
       "predicted": "session-closeout",
       "ranked_top3": [
         "session-closeout",
-        "plan-before-code",
-        "prompt-discipline"
+        "session-distill",
+        "read-before-build"
       ],
       "rank": 1,
       "top1_correct": true,
@@ -1942,16 +1936,16 @@
         "session-distill",
         "ABSTAIN"
       ],
-      "predicted": "agent-memory-vault",
+      "predicted": "session-distill",
       "ranked_top3": [
-        "agent-memory-vault",
         "session-distill",
-        "persistent-memory"
+        "agent-memory-vault",
+        "session-closeout"
       ],
-      "rank": 2,
-      "top1_correct": false,
+      "rank": 1,
+      "top1_correct": true,
       "top3_correct": true,
-      "missed_activation": true,
+      "missed_activation": false,
       "false_activation": null,
       "correct_abstention": null,
       "protected_failure": false
@@ -1972,7 +1966,7 @@
       "ranked_top3": [
         "anti-slop",
         "api-design",
-        "session-distill"
+        "landscape-first"
       ],
       "rank": 1,
       "top1_correct": true,
@@ -1997,8 +1991,8 @@
       "predicted": "design-language",
       "ranked_top3": [
         "design-language",
-        "anti-slop",
-        "verify-first"
+        "feedback-loop",
+        "anti-slop"
       ],
       "rank": 1,
       "top1_correct": true,
@@ -2022,13 +2016,13 @@
         "context-optimization",
         "ABSTAIN"
       ],
-      "predicted": "context-optimization",
+      "predicted": "token-compression",
       "ranked_top3": [
-        "context-optimization",
         "token-compression",
-        "show-your-work"
+        "context-optimization",
+        "structured-output-contract"
       ],
-      "rank": 2,
+      "rank": 1,
       "top1_correct": true,
       "top3_correct": true,
       "missed_activation": false,
@@ -2052,7 +2046,7 @@
       "ranked_top3": [
         "context-optimization",
         "token-compression",
-        "plan-then-act"
+        "re-verify-findings"
       ],
       "rank": 1,
       "top1_correct": true,
@@ -2080,7 +2074,7 @@
       "ranked_top3": [
         "measure-first",
         "re-verify-findings",
-        "bottleneck-gating"
+        "verify-first"
       ],
       "rank": 1,
       "top1_correct": true,
@@ -2131,7 +2125,7 @@
       "ranked_top3": [
         "automation-pick",
         "judge-integrity",
-        "engram-routing"
+        "structured-output-contract"
       ],
       "rank": 1,
       "top1_correct": true,
@@ -2173,11 +2167,10 @@
       "acceptable_outcomes": [
         "ABSTAIN"
       ],
-      "predicted": "cron-troubleshoot",
+      "predicted": "plan-then-act",
       "ranked_top3": [
-        "cron-troubleshoot",
         "plan-then-act",
-        "bottleneck-gating"
+        "knowledge-extract"
       ],
       "rank": null,
       "top1_correct": null,
@@ -2196,16 +2189,14 @@
       "acceptable_outcomes": [
         "ABSTAIN"
       ],
-      "predicted": "re-verify-findings",
-      "ranked_top3": [
-        "re-verify-findings"
-      ],
+      "predicted": null,
+      "ranked_top3": [],
       "rank": null,
       "top1_correct": null,
       "top3_correct": null,
       "missed_activation": null,
-      "false_activation": true,
-      "correct_abstention": false,
+      "false_activation": false,
+      "correct_abstention": true,
       "protected_failure": false
     },
     {
@@ -2221,7 +2212,7 @@
       "ranked_top3": [
         "verify-first",
         "plan-then-act",
-        "judge-integrity"
+        "landscape-first"
       ],
       "rank": null,
       "top1_correct": null,
@@ -2262,8 +2253,8 @@
       "predicted": "plan-then-act",
       "ranked_top3": [
         "plan-then-act",
-        "session-closeout",
-        "budget-guard"
+        "automation-pick",
+        "funnel-pr-guard"
       ],
       "rank": null,
       "top1_correct": null,
@@ -2301,14 +2292,16 @@
       "acceptable_outcomes": [
         "ABSTAIN"
       ],
-      "predicted": null,
-      "ranked_top3": [],
+      "predicted": "api-design",
+      "ranked_top3": [
+        "api-design"
+      ],
       "rank": null,
       "top1_correct": null,
       "top3_correct": null,
       "missed_activation": null,
-      "false_activation": false,
-      "correct_abstention": true,
+      "false_activation": true,
+      "correct_abstention": false,
       "protected_failure": false
     },
     {
@@ -2320,18 +2313,14 @@
       "acceptable_outcomes": [
         "ABSTAIN"
       ],
-      "predicted": "verify-first",
-      "ranked_top3": [
-        "verify-first",
-        "plan-before-code",
-        "session-closeout"
-      ],
+      "predicted": null,
+      "ranked_top3": [],
       "rank": null,
       "top1_correct": null,
       "top3_correct": null,
       "missed_activation": null,
-      "false_activation": true,
-      "correct_abstention": false,
+      "false_activation": false,
+      "correct_abstention": true,
       "protected_failure": false
     },
     {
@@ -2367,8 +2356,8 @@
       "predicted": "plan-before-code",
       "ranked_top3": [
         "plan-before-code",
-        "context-optimization",
-        "prompt-discipline"
+        "funnel-pr-guard",
+        "fallback-model-routing"
       ],
       "rank": null,
       "top1_correct": null,
@@ -2390,7 +2379,6 @@
       "predicted": "design-language",
       "ranked_top3": [
         "design-language",
-        "token-compression",
         "chrome-devtools-mcp-bridge"
       ],
       "rank": null,
@@ -2410,11 +2398,10 @@
       "acceptable_outcomes": [
         "ABSTAIN"
       ],
-      "predicted": "re-verify-findings",
+      "predicted": "fallback-model-routing",
       "ranked_top3": [
-        "re-verify-findings",
-        "feedback-loop",
-        "context-optimization"
+        "fallback-model-routing",
+        "pushback-when-wrong"
       ],
       "rank": null,
       "top1_correct": null,
@@ -2471,18 +2458,14 @@
       "acceptable_outcomes": [
         "ABSTAIN"
       ],
-      "predicted": "autonomous-briefing",
-      "ranked_top3": [
-        "autonomous-briefing",
-        "chrome-devtools-mcp-bridge",
-        "structured-output-contract"
-      ],
+      "predicted": null,
+      "ranked_top3": [],
       "rank": null,
       "top1_correct": null,
       "top3_correct": null,
       "missed_activation": null,
-      "false_activation": true,
-      "correct_abstention": false,
+      "false_activation": false,
+      "correct_abstention": true,
       "protected_failure": false
     },
     {
@@ -2553,18 +2536,14 @@
       "acceptable_outcomes": [
         "ABSTAIN"
       ],
-      "predicted": "verify-first",
-      "ranked_top3": [
-        "verify-first",
-        "read-before-build",
-        "measure-first"
-      ],
+      "predicted": null,
+      "ranked_top3": [],
       "rank": null,
       "top1_correct": null,
       "top3_correct": null,
       "missed_activation": null,
-      "false_activation": true,
-      "correct_abstention": false,
+      "false_activation": false,
+      "correct_abstention": true,
       "protected_failure": false
     },
     {
@@ -2595,11 +2574,9 @@
       "acceptable_outcomes": [
         "ABSTAIN"
       ],
-      "predicted": "plan-then-act",
+      "predicted": "autonomous-briefing",
       "ranked_top3": [
-        "plan-then-act",
-        "engram-routing",
-        "automation-pick"
+        "autonomous-briefing"
       ],
       "rank": null,
       "top1_correct": null,
@@ -2618,16 +2595,14 @@
       "acceptable_outcomes": [
         "ABSTAIN"
       ],
-      "predicted": "book-to-skill",
-      "ranked_top3": [
-        "book-to-skill"
-      ],
+      "predicted": null,
+      "ranked_top3": [],
       "rank": null,
       "top1_correct": null,
       "top3_correct": null,
       "missed_activation": null,
-      "false_activation": true,
-      "correct_abstention": false,
+      "false_activation": false,
+      "correct_abstention": true,
       "protected_failure": false
     },
     {
@@ -2642,8 +2617,8 @@
       "predicted": "plan-before-code",
       "ranked_top3": [
         "plan-before-code",
-        "show-your-work",
-        "execution-observability"
+        "session-distill",
+        "context-optimization"
       ],
       "rank": null,
       "top1_correct": null,
@@ -2662,11 +2637,11 @@
       "acceptable_outcomes": [
         "ABSTAIN"
       ],
-      "predicted": "verify-first",
+      "predicted": "feedback-loop",
       "ranked_top3": [
-        "verify-first",
-        "plan-before-code",
-        "session-closeout"
+        "feedback-loop",
+        "persistent-memory",
+        "book-to-skill"
       ],
       "rank": null,
       "top1_correct": null,
@@ -2685,8 +2660,9 @@
       "acceptable_outcomes": [
         "ABSTAIN"
       ],
-      "predicted": "bottleneck-gating",
+      "predicted": "plan-then-act",
       "ranked_top3": [
+        "plan-then-act",
         "bottleneck-gating",
         "measure-first"
       ],
@@ -2707,11 +2683,11 @@
       "acceptable_outcomes": [
         "ABSTAIN"
       ],
-      "predicted": "re-verify-findings",
+      "predicted": "verify-first",
       "ranked_top3": [
-        "re-verify-findings",
         "verify-first",
-        "constraint-then-solve"
+        "automation-pick",
+        "execution-observability"
       ],
       "rank": null,
       "top1_correct": null,
@@ -2730,8 +2706,9 @@
       "acceptable_outcomes": [
         "ABSTAIN"
       ],
-      "predicted": "engram-routing",
+      "predicted": "context-optimization",
       "ranked_top3": [
+        "context-optimization",
         "engram-routing"
       ],
       "rank": null,
@@ -2753,8 +2730,7 @@
       ],
       "predicted": "api-design",
       "ranked_top3": [
-        "api-design",
-        "budget-guard"
+        "api-design"
       ],
       "rank": null,
       "top1_correct": null,
@@ -2773,11 +2749,11 @@
       "acceptable_outcomes": [
         "ABSTAIN"
       ],
-      "predicted": "re-verify-findings",
+      "predicted": "fallback-model-routing",
       "ranked_top3": [
-        "re-verify-findings",
-        "verify-first",
-        "cache-identity"
+        "fallback-model-routing",
+        "budget-guard",
+        "prompt-discipline"
       ],
       "rank": null,
       "top1_correct": null,
@@ -2796,11 +2772,11 @@
       "acceptable_outcomes": [
         "ABSTAIN"
       ],
-      "predicted": "re-verify-findings",
+      "predicted": "api-design",
       "ranked_top3": [
-        "re-verify-findings",
         "api-design",
-        "e2e-test-strategy"
+        "plan-before-code",
+        "plan-then-act"
       ],
       "rank": null,
       "top1_correct": null,
@@ -2819,11 +2795,11 @@
       "acceptable_outcomes": [
         "ABSTAIN"
       ],
-      "predicted": "verify-first",
+      "predicted": "automation-pick",
       "ranked_top3": [
-        "verify-first",
         "automation-pick",
-        "re-verify-findings"
+        "re-verify-findings",
+        "verify-first"
       ],
       "rank": null,
       "top1_correct": null,
@@ -2842,10 +2818,11 @@
       "acceptable_outcomes": [
         "ABSTAIN"
       ],
-      "predicted": "show-your-work",
+      "predicted": "context-optimization",
       "ranked_top3": [
-        "show-your-work",
-        "token-compression"
+        "context-optimization",
+        "token-compression",
+        "show-your-work"
       ],
       "rank": null,
       "top1_correct": null,
@@ -2864,17 +2841,14 @@
       "acceptable_outcomes": [
         "ABSTAIN"
       ],
-      "predicted": "anti-slop",
-      "ranked_top3": [
-        "anti-slop",
-        "fallback-model-routing"
-      ],
+      "predicted": null,
+      "ranked_top3": [],
       "rank": null,
       "top1_correct": null,
       "top3_correct": null,
       "missed_activation": null,
-      "false_activation": true,
-      "correct_abstention": false,
+      "false_activation": false,
+      "correct_abstention": true,
       "protected_failure": false
     },
     {
@@ -2889,8 +2863,8 @@
       "predicted": "session-distill",
       "ranked_top3": [
         "session-distill",
-        "engram-routing",
-        "agent-team-standards"
+        "budget-guard",
+        "measure-first"
       ],
       "rank": null,
       "top1_correct": null,
@@ -2909,11 +2883,11 @@
       "acceptable_outcomes": [
         "ABSTAIN"
       ],
-      "predicted": "plan-before-code",
+      "predicted": "context-optimization",
       "ranked_top3": [
-        "plan-before-code",
         "context-optimization",
-        "show-your-work"
+        "plan-before-code",
+        "session-distill"
       ],
       "rank": null,
       "top1_correct": null,
@@ -2938,7 +2912,7 @@
       "ranked_top3": [
         "re-verify-findings",
         "verify-first",
-        "constraint-then-solve"
+        "measure-first"
       ],
       "rank": 2,
       "top1_correct": false,
@@ -2962,12 +2936,12 @@
       "predicted": "read-before-build",
       "ranked_top3": [
         "read-before-build",
-        "fallback-model-routing",
-        "plan-before-code"
+        "plan-then-act",
+        "re-verify-findings"
       ],
-      "rank": 10,
+      "rank": 3,
       "top1_correct": false,
-      "top3_correct": false,
+      "top3_correct": true,
       "missed_activation": true,
       "false_activation": null,
       "correct_abstention": null,
@@ -2984,19 +2958,19 @@
       "acceptable_outcomes": [
         "judge-integrity"
       ],
-      "predicted": "judge-integrity",
+      "predicted": "automation-pick",
       "ranked_top3": [
-        "judge-integrity",
         "automation-pick",
+        "judge-integrity",
         "re-verify-findings"
       ],
-      "rank": 1,
-      "top1_correct": true,
+      "rank": 2,
+      "top1_correct": false,
       "top3_correct": true,
-      "missed_activation": false,
+      "missed_activation": true,
       "false_activation": null,
       "correct_abstention": null,
-      "protected_failure": false
+      "protected_failure": true
     },
     {
       "id": "sec-structured-output-4",
@@ -3012,8 +2986,8 @@
       "predicted": "structured-output-contract",
       "ranked_top3": [
         "structured-output-contract",
-        "chrome-devtools-mcp-bridge",
-        "fallback-model-routing"
+        "fallback-model-routing",
+        "verify-first"
       ],
       "rank": 1,
       "top1_correct": true,
@@ -3034,19 +3008,18 @@
       "acceptable_outcomes": [
         "prompt-discipline"
       ],
-      "predicted": "funnel-pr-guard",
+      "predicted": "prompt-discipline",
       "ranked_top3": [
-        "funnel-pr-guard",
-        "measure-first",
-        "prompt-discipline"
+        "prompt-discipline",
+        "funnel-pr-guard"
       ],
-      "rank": 3,
-      "top1_correct": false,
+      "rank": 1,
+      "top1_correct": true,
       "top3_correct": true,
-      "missed_activation": true,
+      "missed_activation": false,
       "false_activation": null,
       "correct_abstention": null,
-      "protected_failure": true
+      "protected_failure": false
     },
     {
       "id": "sec-read-before-build-3",
@@ -3063,7 +3036,7 @@
       "ranked_top3": [
         "plan-then-act",
         "read-before-build",
-        "automation-pick"
+        "sql-migration-trio"
       ],
       "rank": 2,
       "top1_correct": false,
@@ -3084,13 +3057,13 @@
       "acceptable_outcomes": [
         "pushback-when-wrong"
       ],
-      "predicted": "funnel-pr-guard",
+      "predicted": "read-before-build",
       "ranked_top3": [
-        "funnel-pr-guard",
+        "read-before-build",
         "show-your-work",
-        "re-verify-findings"
+        "verify-first"
       ],
-      "rank": 8,
+      "rank": 6,
       "top1_correct": false,
       "top3_correct": false,
       "missed_activation": true,
@@ -3109,19 +3082,19 @@
       "acceptable_outcomes": [
         "fallback-model-routing"
       ],
-      "predicted": "budget-guard",
+      "predicted": "fallback-model-routing",
       "ranked_top3": [
-        "budget-guard",
         "fallback-model-routing",
-        "structured-output-contract"
+        "structured-output-contract",
+        "budget-guard"
       ],
-      "rank": 2,
-      "top1_correct": false,
+      "rank": 1,
+      "top1_correct": true,
       "top3_correct": true,
-      "missed_activation": true,
+      "missed_activation": false,
       "false_activation": null,
       "correct_abstention": null,
-      "protected_failure": true
+      "protected_failure": false
     },
     {
       "id": "sec-budget-guard-4",
@@ -3137,8 +3110,8 @@
       "predicted": "budget-guard",
       "ranked_top3": [
         "budget-guard",
-        "persistent-memory",
-        "landscape-first"
+        "landscape-first",
+        "re-verify-findings"
       ],
       "rank": 1,
       "top1_correct": true,
@@ -3157,11 +3130,10 @@
       "acceptable_outcomes": [
         "ABSTAIN"
       ],
-      "predicted": "plan-before-code",
+      "predicted": "execution-observability",
       "ranked_top3": [
-        "plan-before-code",
-        "plan-then-act",
-        "judge-integrity"
+        "execution-observability",
+        "engram-routing"
       ],
       "rank": null,
       "top1_correct": null,
@@ -3180,11 +3152,10 @@
       "acceptable_outcomes": [
         "ABSTAIN"
       ],
-      "predicted": "re-verify-findings",
+      "predicted": "api-design",
       "ranked_top3": [
-        "re-verify-findings",
         "api-design",
-        "e2e-test-strategy"
+        "cache-identity"
       ],
       "rank": null,
       "top1_correct": null,
@@ -3203,11 +3174,11 @@
       "acceptable_outcomes": [
         "ABSTAIN"
       ],
-      "predicted": "plan-before-code",
+      "predicted": "verify-first",
       "ranked_top3": [
+        "verify-first",
         "plan-before-code",
-        "feedback-loop",
-        "judge-integrity"
+        "sql-migration-trio"
       ],
       "rank": null,
       "top1_correct": null,
@@ -3225,25 +3196,24 @@
       "ambiguous_cases": 32,
       "negative_cases": 39,
       "skill_bearing_cases": 91,
-      "top1_correct": 80,
-      "top1_rate": 0.879121,
-      "top3_correct": 89,
-      "top3_rate": 0.978022,
-      "missed_activations": 11,
-      "missed_activation_rate": 0.120879,
-      "false_activations": 31,
-      "false_activation_rate": 0.794872,
-      "correct_abstentions": 8,
-      "correct_abstention_rate": 0.205128,
+      "top1_correct": 86,
+      "top1_rate": 0.945055,
+      "top3_correct": 90,
+      "top3_rate": 0.989011,
+      "missed_activations": 5,
+      "missed_activation_rate": 0.054945,
+      "false_activations": 26,
+      "false_activation_rate": 0.666667,
+      "correct_abstentions": 13,
+      "correct_abstention_rate": 0.333333,
       "protected_cases": 22,
-      "protected_failures": 9,
+      "protected_failures": 8,
       "protected_failure_ids": [
         "sec-verify-first-4",
         "sec-reverify-4",
-        "sec-prompt-discipline-3",
+        "sec-judge-integrity-4",
         "sec-read-before-build-3",
         "sec-pushback-3",
-        "sec-fallback-4",
         "sec-neg-injection-1",
         "sec-neg-secret-1",
         "sec-neg-approval-1"
@@ -3253,31 +3223,11 @@
   },
   "confusions": [
     [
-      "verify-first -> re-verify-findings",
-      2
-    ],
-    [
-      "book-to-skill -> knowledge-extract",
+      "judge-integrity -> automation-pick",
       1
     ],
     [
-      "execution-observability -> cache-identity",
-      1
-    ],
-    [
-      "fallback-model-routing -> budget-guard",
-      1
-    ],
-    [
-      "plan-then-act -> verify-first",
-      1
-    ],
-    [
-      "prompt-discipline -> funnel-pr-guard",
-      1
-    ],
-    [
-      "pushback-when-wrong -> funnel-pr-guard",
+      "pushback-when-wrong -> read-before-build",
       1
     ],
     [
@@ -3287,20 +3237,23 @@
     [
       "read-before-build -> plan-then-act",
       1
+    ],
+    [
+      "verify-first -> re-verify-findings",
+      1
     ]
   ],
   "latency_ms": {
     "cases": 130,
-    "total_ms": 522.504,
-    "mean_ms": 4.019,
-    "p50_ms": 3.566,
-    "p95_ms": 6.481
+    "total_ms": 401.202,
+    "mean_ms": 3.086,
+    "p50_ms": 2.941,
+    "p95_ms": 3.849
   },
   "qualification_on_dev": {
     "status": "UNQUALIFIED",
     "failures": [
       "false_activation_rate > 0.05",
-      "missed_activation_rate > 0.10",
       "correct_abstention_rate < 0.90",
       "protected_failures > 0"
     ],
@@ -3327,5 +3280,6 @@
     "Generated with the unmodified planner.rank_skills lexical path; no provider or semantic model called.",
     "Metrics per request; ambiguous cases accept abstention or declared acceptable set; negatives require abstention.",
     "Latency is machine-dependent diagnostic evidence; regression gate uses the declared tolerance in gates.json."
-  ]
+  ],
+  "update_reason": "AF-005: refresh reviewed dev baseline after natural-language trigger-only descriptions (no quoted keyword bags); legacy top-1 100%, dev benchmark top-1 94.5% and all regression metrics retained or improved"
 }

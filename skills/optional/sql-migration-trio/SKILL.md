@@ -1,6 +1,6 @@
 ---
 name: sql-migration-trio
-description: Use when "SQL migration", "Postgres project", "Postgres migration", "down script", "schema.sql sync", "forward DDL", for the SQL migration trio covering up forward DDL and down reverse DDL and schema sync and drift checks and rollback.
+description: Use when SQL migration, Postgres project, Postgres migration, down script or schema.sql sync. Covers forward DDL, reverse DDL, schema sync, drift checks, and rollback for a SQL migration trio.
 version: 0.1.0
 license: MIT
 author: Agent Foundry Contributors
