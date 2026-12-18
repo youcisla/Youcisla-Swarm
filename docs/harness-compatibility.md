@@ -1,7 +1,8 @@
 # Harness compatibility
 
 Verified against vendor documentation on 2026-10-18. Agent Foundry ships one
-canonical skill set; adapters only translate discovery paths.
+canonical skill set; adapters only translate discovery paths. Capability states
+per harness live in [host-capabilities.md](host-capabilities.md).
 
 Last verified: 2026-10-25 with `node scripts/test-install.js` (layout matrix for
 all 14 targets) and `python scripts/smoke-test.py <root>` for claude-code,
