@@ -2,7 +2,9 @@
   "name": "agent-foundry",
   "version": "0.6.0",
   "description": "Skill orchestrator: /plan recommends skills, /af plans and executes the best skill.",
-  "author": { "name": "Agent Foundry Contributors" },
+  "author": {
+    "name": "Agent Foundry Contributors"
+  },
   "commands": [
     {
       "name": "plan",
@@ -14,5 +16,6 @@
       "description": "Run the orchestrator on a prompt (plan + execute top skill).",
       "command": "agent-foundry run \"$ARGS\""
     }
-  ]
+  ],
+  "license": "MIT"
 }

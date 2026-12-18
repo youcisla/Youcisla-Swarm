@@ -389,20 +389,42 @@ is independent of qualification status (`PASS`, `FAIL`, `BLOCKED`, `NOT_RUN`,
   import; no automatic promotion; fixtures/callables caller-provided.
 - **Rollback:** additive modules/docs/tests; revert closure commit.
 
-## Sprint 9–10 task stubs (proposed; expand before entry)
+## Sprint 9 — work map, UX helpers and distribution validation (DONE offline)
 
-| Sprint | Tasks | Status | Notes |
+| ID | Status | Commit | Evidence |
 |---|---|---|---|
-| 9 | S9-01 work map, S9-02 UX, S9-03 distribution | IN PROGRESS (modules/tests drafted; docs/review pending) | plan in SPRINT9_PLAN.md |
-| 10 | G0–G13 qualification gates against exact release candidate | TODO | Declare profile/gates before running |
+| S9-01 work map/replay | DONE | closure commit | EV-022 |
+| S9-02 UX/offline audit | DONE | closure commit | EV-022 |
+| S9-03 distribution validation | DONE | closure commit | EV-022 |
+
+- **Scope delivered:** bounded allowlisted in-memory work map with adapter
+  normalization, ANSI-first redaction, immutable payload exports, async bounded
+  renderer isolation/backpressure, retention/replay/divergence and honest
+  confidence/Description Trap semantics; plain-text error/routing/dry-run/offline
+  UX helpers; local manifest/plugin/server/doc/version/identity validation and
+  default-deny publish preconditions with no network or publication.
+- **Review disposition:** two independent reviewers (quality/security; spec);
+  all major/minor findings fixed and regression-tested (EV-022).
+- **NOT_RUN / limits:** no live harness hooks/terminal UI process, no live
+  install/upgrade/uninstall OS matrix, no registry/marketplace publication, no
+  model calls; UX helpers not wired into every CLI subcommand; distribution
+  validation is static metadata only.
+
+## Sprint 10 — qualification matrix and final handoff (IN PROGRESS)
+
+| ID | Status | Commit | Evidence |
+|---|---|---|---|
+| S10-01 qualification profile/matrix | IN PROGRESS | pending | pending |
+| S10-02 docs/handoff/final verification | TODO | pending | pending |
 
 ## Next action queue
 
-1. Finish Sprint 9 docs/independent review/fix/evidence/commit.
-2. Continue Sprint 10 qualification/handoff; run full `scripts/check.py --all`
-   and record honest result (not completed since Sprint 1; do not claim green
-   until run); do not push `main`; keep `RELEASE_ENABLED` unset.
-3. Human owner still owns AF-009 trusted-publisher runbook actions and GitHub
+1. Finish Sprint 10 qualification artifact, docs/qualification.md and
+   docs/handoff.md; run full `scripts/check.py --all` and record the honest
+   result (not completed since Sprint 1; do not claim green until run).
+2. Human owner still owns AF-009 trusted-publisher runbook actions and GitHub
    `release`/`pypi` environment protections; live release remains `NOT_RUN`
-   until authorized.
-4. Never fabricate live or qualification evidence.
+   until authorized; G13/overall qualification stays BLOCKED until live/human
+   evidence exists.
+3. Do not push `main`; keep `RELEASE_ENABLED` unset; never fabricate live or
+   qualification evidence.

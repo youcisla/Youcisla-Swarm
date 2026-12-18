@@ -393,6 +393,30 @@ import, automatic promotion or qualification claim):
   version-bound approval digests, scoped/versioned rollback, exact-skill
   deltas and full-union judge kappa).
 
+## S9 work map, UX helpers and distribution validation commands
+
+Offline deterministic modules (no network/model calls, mandatory telemetry or
+registry/marketplace publication):
+
+- `agent_foundry/work_map.py` (`docs/work-map.md`) — bounded allowlisted
+  event work map with adapter normalization, redaction before storage,
+  terminal/HTML escaping, renderer-failure isolation, retention, deterministic
+  replay/first-divergence and honest selection/body-observation interpretation.
+- `agent_foundry/ux.py` (`docs/ux.md`) — plain-text actionable errors,
+  routing explanation, non-executing dry-run plan and offline-mode guidance.
+- `agent_foundry/distribution.py` (`docs/distribution.md`) — local
+  package/plugin/MCP/docs/version consistency checks and default-deny
+  publish-precondition boundary.
+- Run: `python -m pytest tests/test_sprint9.py -q` (8 passed after spec and
+  quality review fixes: nested payload-key redaction/terminal thaw, ANSI
+  redaction order, immutable payload exports, out-of-order retention, async
+  renderer backpressure, confidence bounds, UX field/line-forgery sanitation,
+  native/package/server manifest identity and version checks, required doc
+  sections, malformed TOML/script validation, preserved user settings and
+  default-deny publish coercion checks).
+  Live install/upgrade/uninstall
+  and marketplace/registry publication are NOT_RUN and not claimed.
+
 ## Public claims and generated metrics
 
 Every public numeric or absolute claim in README and the hand-maintained web

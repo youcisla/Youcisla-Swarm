@@ -827,3 +827,49 @@ Status vocabulary for qualification: `PASS`, `FAIL`, `BLOCKED`, `NOT_RUN`,
 - **NOT_RUN / limits:** no live provider/model/harness, no external benchmark
   aggregate import, no automatic promotion/global config mutation; observations
   and critical check callables remain caller-provided fixtures.
+
+## EV-022 — Sprint 9 work map, UX and distribution validation with review closure
+
+- **Tasks:** S9-01 work map (`agent_foundry/work_map.py`, `docs/work-map.md`);
+  S9-02 UX helpers and offline CLI/settings audit (`agent_foundry/ux.py`,
+  `docs/ux.md`); S9-03 distribution metadata validation and default-deny
+  publish boundary (`agent_foundry/distribution.py`, `docs/distribution.md`,
+  `claude_code_plugin.json` license field, `docs/releasing.md` migration/
+  troubleshooting sections); tests `tests/test_sprint9.py`; plan
+  `docs/plans/SPRINT9_PLAN.md`.
+- **Independent review:** two fresh reviewers (quality/security; spec
+  compliance); findings resolved in this commit:
+  - **work map:** ANSI stripped before redaction for actor/adapter/strings/
+    field names; nested payload mapping keys sanitized/redacted; payloads
+    recursively frozen on storage and deep-copied on export; retention age-checks
+    all events (out-of-order safe) and keeps newest max_events; unknown ingest
+    fields sanitized/dropped; replay sanitizes actor/adapter; missing key vs
+    None divergence; `_terminal_safe` thaws nested mappings and sanitizes keys;
+    confidence values must be finite numbers in [0,1], calibrated requests raise
+    even without values; async renderer with bounded queue/backpressure drops
+    and failure isolation latch.
+  - **UX:** ANSI-before-redaction and newline/tab/control flattening prevent
+    forged output lines; all explanation fields sanitized/redacted; dry-run
+    explicitly `executed=False`; offline guidance honest; added preserved-user-
+    settings test confirming `init_config(force=False)` leaves existing config
+    byte-for-byte untouched; documented CLI/offline audit limits.
+  - **distribution:** required versions and MIT license on package/plugin,
+    manifest ID/version checks across root and native plugin manifests when
+    present, server repository URL and package identifier/version/registry checks,
+    graceful malformed/Unicode/non-table TOML, non-dict script handling,
+    telemetry detection avoids "telemetry disabled" false positives, required
+    releasing doc sections validated, publish preconditions require exact
+    `RELEASE_ENABLED == "true"`, literal booleans and validated report; never
+    publishes or uses network.
+  - **formatting/typing:** S8 mypy typing fixes included; ruff format applied
+    to previously unformatted S6/S7 files so format gate is clean.
+- **Verification (offline):** `tests/test_sprint9.py` 8 passed;
+  `tests/test_sprint9.py tests/test_sprint6.py tests/test_sprint7.py` 33 passed;
+  `ruff check` clean; `ruff format --check` clean (173 files); `mypy
+  agent_foundry` clean (69 files). Full `scripts/check.py --all` remains
+  pending/not claimed at S9 closure; live install/upgrade/uninstall and
+  registry/marketplace publication are NOT_RUN.
+- **NOT_RUN / limits:** no live harness hooks/terminal UI process, no live
+  fresh-install/upgrade/uninstall on supported OS, no registry/marketplace
+  publication, no model calls; UX helpers are library APIs not wired into every
+  CLI subcommand; distribution validation is static metadata only.

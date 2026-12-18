@@ -431,11 +431,7 @@ MIGRATIONS: list[tuple[int, str]] = [
     (11, "CREATE INDEX IF NOT EXISTS idx_audit_entries_seq ON audit_entries(sequence)"),
     (
         11,
-        (
-            "CREATE TABLE IF NOT EXISTS audit_meta ("
-            "key TEXT PRIMARY KEY,"
-            "value TEXT NOT NULL)"
-        ),
+        ("CREATE TABLE IF NOT EXISTS audit_meta (key TEXT PRIMARY KEY,value TEXT NOT NULL)"),
     ),
     (
         12,
@@ -453,7 +449,7 @@ MIGRATIONS: list[tuple[int, str]] = [
         (
             "CREATE TABLE IF NOT EXISTS memory_records ("
             "id INTEGER PRIMARY KEY AUTOINCREMENT, project_scope TEXT NOT NULL,"
-            "record_id TEXT NOT NULL, \"key\" TEXT NOT NULL, kind TEXT NOT NULL,"
+            'record_id TEXT NOT NULL, "key" TEXT NOT NULL, kind TEXT NOT NULL,'
             "content TEXT NOT NULL, evidence_json TEXT NOT NULL, source TEXT NOT NULL,"
             "trust_class TEXT NOT NULL, confidence REAL NOT NULL DEFAULT 0.5,"
             "confidence_json TEXT NOT NULL DEFAULT '{}',"

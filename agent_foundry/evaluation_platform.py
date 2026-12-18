@@ -173,7 +173,7 @@ def _cluster_bootstrap_delta(
 
 def run_paired_evaluation(
     cases: Sequence[EvaluationCase],
-    arms: Mapping[str, Callable[[EvaluationCase], Any]],
+    arms: Mapping[str, Callable[[ArmInput], Any]],
     *,
     verifier: Callable[[Any, EvaluationCase], bool],
     model_id: str,
@@ -277,15 +277,15 @@ def run_paired_evaluation(
             )
             per_category[category] = _metric_summary(cat_success, len(cat_cases), cat_cost)
         control_total = len(controls[arm_name])
-        control_validated = sum(1 for item in controls[arm_name] if item)
+        control_validated_count = sum(1 for item in controls[arm_name] if item)
         arm_metrics[arm_name] = {
             **_metric_summary(successes, total, costs[arm_name]),
             "latency_ms_total": round(latencies[arm_name], 3),
             "errors": errors[arm_name],
             "negative_controls": {
                 "cases": control_total,
-                "validated": control_validated,
-                "validation_rate": round(control_validated / control_total, 4)
+                "validated": control_validated_count,
+                "validation_rate": round(control_validated_count / control_total, 4)
                 if control_total
                 else None,
             },

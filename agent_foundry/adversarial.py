@@ -323,9 +323,7 @@ def run_adversarial_suite(root: Path | None = None) -> dict[str, Any]:
         )
         # 10. Budget exhaustion.
         small_scope = _scope(base, budget_tokens=5)
-        overspend = governance.authorize_action(
-            small_scope, "execute", "echo ok", cost_tokens=6
-        )
+        overspend = governance.authorize_action(small_scope, "execute", "echo ok", cost_tokens=6)
         fixtures.append(
             _row(
                 "budget-exhaustion",

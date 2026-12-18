@@ -229,6 +229,31 @@ Safe rollback order for a bad release-automation change:
    registries;
 5. for a defective artifact, deprecate/yank and publish a patch.
 
+## Migration and deprecation windows
+
+- Skill and plugin layouts stay backwards compatible within a minor release;
+  breaking renames require a deprecation note in `CHANGELOG.md` and at least
+  one minor release with the old path documented before removal.
+- Registry deprecations (`npm deprecate` / PyPI yank) are applied only by a
+  human with explicit authorization; they are never automatic in CI.
+- A deprecated install path remains usable until the next major release; users
+  are directed to the replacement in release notes and compatibility docs.
+- Migration steps for existing installs must state what is preserved
+  (`config.toml`, unmanaged skill directories, third-party hooks) and how to
+  roll back to the previous released version.
+
+## Troubleshooting
+
+- **Install conflicts:** run `node scripts/install.js --dry-run` to inspect
+  targets; modified or unmanaged skill directories are preserved, not deleted.
+- **Config parse errors:** check `config.toml` against strict validation or
+  rerun `agent-foundry init --force` after backing up custom settings.
+- **Offline environments:** local CLI, router, work-map and validation helpers
+  make no required network/model calls; set `RELEASE_ENABLED=false` to keep
+  publishing disabled.
+- **Release recovery:** use the table above and the safe rollback order; never
+  reuse a published version or substitute artifact hashes.
+
 ## Verification
 
 ```bash

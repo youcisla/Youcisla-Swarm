@@ -389,7 +389,7 @@ def evaluate_candidate(
         critical_checks, critical_deterministic_passed
     )
     final_critical, final_errors = _run_critical(final_critical_checks, final_critical_passed)
-    metrics = {
+    metrics: dict[str, Any] = {
         "protocol": {
             "quality_non_inferiority_margin": protocol.quality_non_inferiority_margin,
             "min_cost_gain": protocol.min_cost_gain,
