@@ -368,23 +368,41 @@ is independent of qualification status (`PASS`, `FAIL`, `BLOCKED`, `NOT_RUN`,
 - **Rollback:** additive modules/docs/tests/schema v12 tables; revert closure
   commit.
 
-## Sprint 8–10 task stubs (proposed; expand before entry)
+## Sprint 8 — evaluation-driven optimization (DONE offline)
+
+| ID | Status | Commit | Evidence |
+|---|---|---|---|
+| S8-01 evaluation platform | DONE | closure commit | EV-021 |
+| S8-02 candidate optimization | DONE | closure commit | EV-021 |
+| S8-03 skill efficacy/calibration | DONE | closure commit | EV-021 |
+
+- **Scope delivered:** paired host/current/new evaluation with hidden labels,
+  negative-control validation, registry verifier adapter, Wilson/cluster
+  bootstrap uncertainty and redacted evidence; predeclared candidate protocol
+  with weighted cluster bounds, mandatory deterministic critical checks, A/A
+  behavior, single bounded change, signed/version-bound approval and rollback;
+  skill efficacy deltas/breakdowns/cost per success and judge agreement with
+  full-union kappa and diagnostic separation.
+- **Review disposition:** two independent reviewers; all findings fixed and
+  regression-tested (EV-021).
+- **NOT_RUN / limits:** no live provider/model/harness or external benchmark
+  import; no automatic promotion; fixtures/callables caller-provided.
+- **Rollback:** additive modules/docs/tests; revert closure commit.
+
+## Sprint 9–10 task stubs (proposed; expand before entry)
 
 | Sprint | Tasks | Status | Notes |
 |---|---|---|---|
-| 8 | S8-01 evaluation platform, S8-02 candidate optimization, S8-03 efficacy/calibration | IN PROGRESS (modules/tests/docs drafted; review pending) | plan in SPRINT8_PLAN.md |
-| 9 | S9-01 work map, S9-02 UX, S9-03 distribution | TODO | AF-006 revisit here |
+| 9 | S9-01 work map, S9-02 UX, S9-03 distribution | IN PROGRESS (modules/tests drafted; docs/review pending) | plan in SPRINT9_PLAN.md |
 | 10 | G0–G13 qualification gates against exact release candidate | TODO | Declare profile/gates before running |
 
 ## Next action queue
 
-1. Finish Sprint 8 independent review/fix/evidence/commit.
-2. Continue Sprints 9–10 per master plan, expanding each against source,
-   implementing offline, reviewing/fixing, recording evidence and committing;
-   never fabricate live or qualification evidence.
-3. Run full `scripts/check.py --all` and record honest result at a checkpoint
-   (not completed since Sprint 1; do not claim green until run); do not push
-   `main`; keep `RELEASE_ENABLED` unset.
-4. Human owner still owns AF-009 trusted-publisher runbook actions and GitHub
+1. Finish Sprint 9 docs/independent review/fix/evidence/commit.
+2. Continue Sprint 10 qualification/handoff; run full `scripts/check.py --all`
+   and record honest result (not completed since Sprint 1; do not claim green
+   until run); do not push `main`; keep `RELEASE_ENABLED` unset.
+3. Human owner still owns AF-009 trusted-publisher runbook actions and GitHub
    `release`/`pypi` environment protections; live release remains `NOT_RUN`
    until authorized.
+4. Never fabricate live or qualification evidence.

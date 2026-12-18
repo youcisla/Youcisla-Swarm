@@ -787,3 +787,43 @@ Status vocabulary for qualification: `PASS`, `FAIL`, `BLOCKED`, `NOT_RUN`,
   evaluator/approver identity verification or skill/global-config mutation;
   confidence remains heuristic; reports/approver keys are caller-provided
   offline evidence; no live task-success or capture-cost measurement claimed.
+
+
+## EV-021 — Sprint 8 evaluation platform, optimization, skill efficacy and review closure
+
+- **Tasks:** S8-01 evaluation platform (`agent_foundry/evaluation_platform.py`);
+  S8-02 candidate optimization (`agent_foundry/candidate_optimization.py`);
+  S8-03 skill efficacy/judge agreement (`agent_foundry/skill_efficacy.py`);
+  docs `docs/evaluation-platform.md`, `docs/candidate-optimization.md`,
+  `docs/skill-efficacy.md`; tests `tests/test_sprint8.py`.
+- **Independent review:** two fresh reviewers (spec compliance; quality and
+  security); findings resolved in this commit:
+  - **held-out/arm separation:** arms now receive only `ArmInput` (case id,
+    category, public input), never expected labels/split/negative-control
+    metadata; negative controls are reported separately and validate the
+    verifier without inflating arm success rates or rewarding exceptions.
+  - **evaluation evidence:** added `registry_verifier` adapter over existing
+    `verifiers.py`; output previews/hashes are computed over redacted output
+    and governance redaction covers bearer/authorization tokens.
+  - **candidate gates:** case-weighted cluster bootstrap fixes unequal-cluster
+    quality/cost/latency estimates; same-metric benefit must clear thresholds
+    on validation and final splits; zero-baseline cost regressions are
+    negative; `max_changes` fixed to 1; positive benefit threshold required;
+    deterministic critical check callables are mandatory on both splits;
+    duplicate observations/split manifests rejected; train observations/splits
+    validated; budget sums validation+final and validates splits first; A/A
+    compares observations (false-win vs no-difference) instead of a flag.
+  - **artifact approvals:** `artifact_digest` now binds version and parent
+    version preventing replay across versions; rollback/activation approval
+    tests strengthened.
+  - **skill efficacy/judge:** exact-count negative-delta comparison avoids
+    rounding/tiny-rate errors; duplicate case IDs rejected; `judge_agreement`
+    computes kappa over the full observed label union, reports
+    diagnostic/qualification flags and reference provenance.
+- **Verification (offline):** `tests/test_sprint8.py` 8 passed; combined
+  S8+S7+S6 targeted 25 passed earlier in review cycle; `ruff check`/format
+  clean; `mypy agent_foundry` clean. Full `scripts/check.py --all` remains
+  pending/not claimed.
+- **NOT_RUN / limits:** no live provider/model/harness, no external benchmark
+  aggregate import, no automatic promotion/global config mutation; observations
+  and critical check callables remain caller-provided fixtures.

@@ -386,8 +386,12 @@ import, automatic promotion or qualification claim):
   vs no-skill baseline deltas (including negative deltas), domain/harness
   breakdown, cost per success, judge accuracy/kappa; diagnostics separated
   from qualification gates and no imported external aggregates.
-- Run: `python -m pytest tests/test_sprint8.py -q` (6 passed in the initial
-  Sprint 8 run; review-fix count recorded below).
+- Run: `python -m pytest tests/test_sprint8.py -q` (8 passed after review
+  fixes, covering hidden held-out arm inputs, negative-control validation,
+  registry verifier adaptation, bearer redaction, weighted cluster bounds,
+  consistent benefit thresholds, mandatory critical checks, A/A outcomes,
+  version-bound approval digests, scoped/versioned rollback, exact-skill
+  deltas and full-union judge kappa).
 
 ## Public claims and generated metrics
 

@@ -30,6 +30,11 @@ _SECRET_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("slack-token", re.compile(r"\bxox[baprs]-[A-Za-z0-9\-]{10,}")),
     ("google-api-key", re.compile(r"\bAIza[0-9A-Za-z_\-]{20,}")),
     ("private-key", re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----")),
+    ("bearer-token", re.compile(r"(?i)\bBearer\s+[A-Za-z0-9._~+/=-]{8,}")),
+    (
+        "authorization-header",
+        re.compile(r"(?i)\bAuthorization\s*:\s*[^\s\"']+"),
+    ),
     ("generic-secret", re.compile(r"(?i)\b(?:password|passwd|secret|token|api_key)\s*[:=]\s*\S+")),
 )
 
