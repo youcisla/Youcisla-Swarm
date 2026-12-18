@@ -292,6 +292,31 @@ no host worktree mutation):
   host-only/existing-Foundry baselines, which is not a live benchmark and no
   provider/network call is made in tests.
 
+## S5 context and resource efficiency commands
+
+Pure offline deterministic modules (no provider call, no mandatory LSP/vector
+database, no generated-code execution):
+
+- `agent_foundry/context_budget.py` (`docs/context-budget.md`) — token
+  measurement (`tiktoken cl100k_base` when available, otherwise labelled
+  bytes/4 approximation), component accounting, content-hash dedup/provenance,
+  lazy references, critical preservation and bounded output pointers.
+- `agent_foundry/retrieval.py` (`docs/retrieval.md`) — safe sorted repository
+  scan, deterministic symbol repo map under token budget, reference/staleness/
+  escape validation, text-search fallback and native backend preference.
+- `agent_foundry/cache_policy.py` (`docs/resource-cache.md`) — content/config/
+  model/trust-scoped cache keys and bounded cache, on-demand summary vs
+  truncation-pointer vs deterministic gzip comparison, and
+  `measure_cache_effect` cold/warm/A-A diagnostic metrics (timings are
+  environment-dependent, not stable gates) and secret-screened spill reference
+  retention (`SpillReferenceStore`).
+- `agent_foundry/tool_exposure.py` (`docs/tool-exposure.md`) — progressive
+  tool schema exposure with discovery index, bounded results, schema-diff
+  detection, sandboxed opt-in batching/code-mode planning only.
+- Run: `python -m pytest tests/test_sprint5.py -q` (13 passed, 1 skipped where
+  Windows symlink creation is unavailable). No live LSP/MCP/server/provider or
+  sandboxed code execution is claimed.
+
 ## Public claims and generated metrics
 
 Every public numeric or absolute claim in README and the hand-maintained web

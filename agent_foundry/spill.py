@@ -34,6 +34,11 @@ def _session_dir(root: Path, session_id: int | str | None) -> Path:
     return path
 
 
+def output_path(root: Path, *, session_id: int | str | None, execution_id: int | str) -> Path:
+    """Deterministic path used by save_output for a session/execution id."""
+    return _session_dir(Path(root), session_id) / f"{execution_id}.txt"
+
+
 def save_output(
     root: Path, *, session_id: int | str | None, execution_id: int | str, text: str
 ) -> str | None:

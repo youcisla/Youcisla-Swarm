@@ -634,3 +634,53 @@ Status vocabulary for qualification: `PASS`, `FAIL`, `BLOCKED`, `NOT_RUN`,
   baseline fixture numbers are synthetic deterministic placeholders, not a
   live task-success/cost benchmark. S4 components remain offline planning/
   state/verification helpers not wired into executor/loop.
+
+
+## EV-018 — Sprint 5 context/retrieval/cache/tool exposure and review closure
+
+- **Tasks:** S5-01 context budget (`agent_foundry/context_budget.py`);
+  S5-02 retrieval (`agent_foundry/retrieval.py`); S5-03 cache/compression
+  (`agent_foundry/cache_policy.py`, reuse of `spill.py` via new `output_path`);
+  S5-04 tool exposure (`agent_foundry/tool_exposure.py`); docs
+  `docs/context-budget.md`, `docs/retrieval.md`, `docs/resource-cache.md`,
+  `docs/tool-exposure.md`; tests `tests/test_sprint5.py`.
+- **Independent review:** two fresh reviewers (spec compliance; quality and
+  security); no blockers. Majors/minors fixed in this commit:
+  - **recoverable evidence retention:** added `ReferenceStore` /
+    `SpillReferenceStore` backed by `spill.py` (`save_output`/`output_path`/
+    `read_output`) with secret-pattern refusal (`refused_secret`), `retained`
+    and `retention_status` fields; `plan_context`/`bound_output`/
+    `compare_context_strategies`/`bound_tool_result` pass through optional
+    stores and flag unretained refs; docs now state opt-in persistence and
+    secret refusal honestly.
+  - **retrieval privacy/caps:** case-insensitive private/excluded filtering;
+    `validate_repo_map` rejects `EXCLUDED_PATH` before reading/hashing;
+    `max_files=0` returns nothing; exact cap no longer false-positive; file-cap
+    exceeded emits `FILE_LIMIT_REACHED` in maps/search; binary NUL detection
+    scans whole file; symbol cap emits `SYMBOLS_TRUNCATED:<path>`.
+  - **cache/measurement/markers:** cache lookup+copy measured inside cold/warm
+    window; empty-text success counted correctly; `canonical_digest` now
+    type-preserving (tuple != list); `invalidate_matching` handles config/model
+    rollovers; summary uses non-misleading omission marker or ellipsis fallback
+    and reports `omitted_chars`; `compare_context_strategies` reports actual
+    retention status.
+  - **tool exposure:** server included in rendered schema so full-schema token
+    accounting reconciles (no false negative savings); long discovery
+    description truncation emits `DESCRIPTION_TRUNCATED:<tool>`; bounded result
+    exposes retention status.
+  - **tests/docs strengthened:** retention recovery/refusal, case-variant
+    privacy, caps/exact cap/binary/symbols, tiny-budget markers, lazy
+    component reconciliation, config rollover invalidation, non-consecutive
+    batching, and search token-limit semantics (13 passed, 1 skipped where
+    Windows symlink unavailable).
+- **Verification (offline):** `tests/test_sprint5.py` 13 passed / 1 skipped;
+  `tests/test_sprint4.py` 20 passed; `ruff check`/format clean; `mypy
+  agent_foundry` clean (56 files); `scripts/catalog-audit.py --check` current;
+  site data regenerated. Attempted full `scripts/check.py --all` run at this
+  checkpoint was stopped before completion (no result); full gate rerun is
+  scheduled and will be recorded honestly, not claimed here.
+- **NOT_RUN / limits:** no live provider/model/LSP/MCP server execution, no
+  generated code execution/sandbox, no live navigation/edit or native CLI
+  benchmark; cold/warm latency and memory are environment-dependent diagnostic
+  measurements; no raw secret persistence in reference store, but inline
+  truncated previews are not redacted (governance layer owns that).
