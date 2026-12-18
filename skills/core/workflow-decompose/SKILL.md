@@ -1,8 +1,6 @@
 ---
 name: workflow-decompose
-description: 'Decompose any workflow into a DAG: trigger → conditions → actions →
-  retries → observability. Mental model for n8n, Temporal, Airflow, GitHub Actions,
-  or hand-rolled scripts. Use when designing or debugging an automation.'
+description: Use when "workflow into trigger", "map this automation", "we're debugging an automation", "automation as trigger", "where it fails", "observability", for workflow decomposition into a DAG of triggers and conditions and actions and retries and observability for n8n and Temporal and Airflow and GitHub Actions.
 version: 0.1.0
 license: MIT
 author: Agent Foundry Contributors

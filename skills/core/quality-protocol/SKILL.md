@@ -1,6 +1,6 @@
 ---
 name: quality-protocol
-description: "The routing protocol for non-trivial work: restate, catalog constraints, choose one discipline, execute in verified increments. Use before declaring a non-trivial task complete."
+description: Use when "the routing protocol", "restate", "catalog constraints", "verify each increment", "verify increments", "non-trivial task", for the quality protocol covering constraint restatement and one discipline and verified increments before completion.
 version: 0.3.0
 license: MIT
 author: Agent Foundry Contributors

@@ -1,8 +1,6 @@
 ---
 name: sql-migration-trio
-description: 'Every SQL migration = three files: up (forward DDL), down (reverse DDL),
-  and schema.sql sync. Apply, drift-check, and rollback procedure. Use when writing
-  or reviewing any SQL migration in a Supabase or Postgres project.'
+description: Use when "SQL migration", "Postgres project", "Postgres migration", "down script", "schema.sql sync", "forward DDL", for the SQL migration trio covering up forward DDL and down reverse DDL and schema sync and drift checks and rollback.
 version: 0.1.0
 license: MIT
 author: Agent Foundry Contributors

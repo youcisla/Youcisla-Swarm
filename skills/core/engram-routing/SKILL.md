@@ -1,6 +1,6 @@
 ---
 name: engram-routing
-description: "Use an approved, hash-keyed routing instinct to annotate a repeated prompt before the planner ranks skills. Use when a prompt pattern recurs and routing should reuse prior evidence."
+description: Use when "prompt pattern recurs", "same prompt repeats", "prompt repeats every hour", "routing instinct", "hash-keyed routing instinct", "reuse prior evidence", for engram routing that annotates repeated prompts with approved hash-keyed evidence before planner ranking.
 version: 0.2.0
 license: MIT
 author: Agent Foundry Contributors

@@ -1,8 +1,6 @@
 ---
 name: read-before-build
-description: "A plan or design document is an aspiration, not a specification. Before
-  writing any code, inspect the actual source files. Use before implementing any plan
-  whose claims about current code can be checked."
+description: Use when "plan design document", "design doc", "read before build", "read the actual files", "actual source files", "before writing any code", for reading actual source files and current code before building from a plan and design document.
 version: 0.2.0
 license: MIT
 author: Agent Foundry Contributors

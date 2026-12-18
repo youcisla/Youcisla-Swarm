@@ -1,9 +1,6 @@
 ---
 name: funnel-pr-guard
-description: Every PR that touches the front door must state which funnel step it
-  changes and by how much. PR review discipline for landing, auth, onboarding, and
-  signup flows. Use when reviewing a change that touches conversion-critical paths,
-  landing, auth, onboarding, or pricing pages.
+description: Use when "reviewing a change", "conversion-critical paths", "funnel step", "which funnel step", "pricing pages", "signup and pricing", for funnel PR review guarding landing and auth and onboarding and signup and pricing conversion paths.
 version: 0.1.0
 license: MIT
 author: Agent Foundry Contributors

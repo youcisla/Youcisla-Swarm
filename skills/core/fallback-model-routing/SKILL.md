@@ -1,9 +1,6 @@
 ---
 name: fallback-model-routing
-description: 'Route around provider overload, rate limits, and timeouts without hiding
-  the switch. Retry the primary within a bounded budget, try declared fallbacks in
-  order, and report which model answered. Use when a model call can fail and work
-  must continue.'
+description: Use when "model call can fail", "work must continue", "bounded budget", "fall back in order", "declared fallbacks in order", "which model answered", for fallback model routing around provider overload and rate limits and timeouts while reporting the serving model.
 version: 0.1.0
 license: MIT
 author: Agent Foundry Contributors

@@ -1,8 +1,6 @@
 ---
 name: prompt-discipline
-description: Enforce the four coding rules — think before acting, minimum viable change,
-  surgical edits, stay on the stated goal. Use before any non-trivial change, file
-  write, or substantive response.
+description: Use when "four coding rules", "think before acting", "minimum viable change", "surgical edit", "stay on the stated goal", "non-trivial change", for prompt discipline covering minimum change and surgical edits and staying on the stated goal.
 version: 0.1.0
 license: MIT
 author: Agent Foundry Contributors

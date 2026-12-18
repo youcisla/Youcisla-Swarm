@@ -17,6 +17,15 @@ Hermes, Gemini, and OpenCode without rewriting it for each harness.
    the harness uses to decide whether to load the skill. Two trigger clauses
    make the firing condition ambiguous, and a clause the parser cannot read
    gives the skill no routing signal at all.
+4. **Trigger-only descriptions (no Description Trap).** The description states
+   *conditions* (`Use when ...`) plus the capability name; procedure belongs in
+   the body. Front-load the trigger clause so it survives description
+   truncation. `scripts/foundry-lint.py` (`description-trap` check) rejects
+   numbered steps, `then`-clause procedures, imperative workflow sequences,
+   more than three sentences, and descriptions longer than 160 characters whose
+   trigger clause is not first. Documented exceptions live in
+   `TRAP_EXCEPTIONS` in `scripts/foundry-lint.py` as `skill-id -> reason` only
+   (currently none); an exception requires review and a non-empty reason.
 
 ## Required frontmatter
 

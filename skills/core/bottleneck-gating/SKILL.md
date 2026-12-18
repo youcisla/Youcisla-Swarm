@@ -1,9 +1,6 @@
 ---
 name: bottleneck-gating
-description: Phase plans by measured bottleneck, not by requested order. Each phase
-  has a gate condition (metric must move before proceeding). Never monetize or beautify
-  a loop that doesn't complete. Use when planning a multi-phase project where phases
-  haven't been ordered by measurement.
+description: Use when "planning a multi-phase project", "phases haven't been ordered by measurement", "measured bottleneck", "gate condition", "metric to move", "gate each phase", for bottleneck gating of multi-phase roadmaps with measurable gate conditions and ordered phases.
 version: 0.1.0
 license: MIT
 author: Agent Foundry Contributors

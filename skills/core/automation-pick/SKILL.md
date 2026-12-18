@@ -1,8 +1,6 @@
 ---
 name: automation-pick
-description: Before automating a task, decide whether to automate. Decision tree based
-  on volume, frequency, error cost, and reversibility. Use when someone says 'we should
-  automate this' or 'let's build a script for that'.
+description: Use when "automate this", "decide whether to automate", "before automating", "let's build a script", "volume is low", "errors are reversible", for weighing volume and frequency and error cost and reversibility of automation decisions about scripts and bots.
 version: 0.1.0
 license: MIT
 author: Agent Foundry Contributors

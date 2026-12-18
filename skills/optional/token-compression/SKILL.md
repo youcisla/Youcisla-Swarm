@@ -1,6 +1,6 @@
 ---
 name: token-compression
-description: "Compress large tool outputs, logs, and retrieved chunks before they crowd out context, while preserving the lines that carry decisions. Use when one tool result is large enough to dominate the working context."
+description: Use when "tool result is large enough", "dominate the working context", "compress the large tool output", "crowding out the task context", "summarize the bulky output", "decision lines", for token compression of large tool results and logs and retrieved chunks while preserving decision lines.
 version: 0.2.0
 license: MIT
 author: Agent Foundry Contributors

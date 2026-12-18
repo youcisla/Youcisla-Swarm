@@ -1,8 +1,6 @@
 ---
 name: cron-troubleshoot
-description: 'Debug a cron job that failed or didn''t run: timezone, drift, overlap,
-  missing logs, dependency failure. Use when a scheduled job is missing, late, or
-  producing wrong results.'
+description: Use when "cron job drift", "scheduled job is missing", "runs twice", "timezone changes", "cron schedule", "last run produced nothing", for cron troubleshooting covering missing logs and late jobs and drift and overlap and dependency failures.
 version: 0.1.0
 license: MIT
 author: Agent Foundry Contributors

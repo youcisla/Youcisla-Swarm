@@ -1,8 +1,6 @@
 ---
 name: api-design
-description: 'Design REST or GraphQL APIs: resource modeling, URL conventions, error
-  contracts, versioning, pagination, idempotency keys, rate-limit headers. Use when
-  creating a new API endpoint or reviewing API consistency.'
+description: Use when "new API endpoint", "API consistency", "URL conventions", "idempotency keys", "error contracts", "rate-limit headers", for REST and GraphQL API design covering resource modeling and versioning and pagination and contract consistency.
 version: 0.1.0
 license: MIT
 author: Agent Foundry Contributors

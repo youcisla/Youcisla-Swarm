@@ -209,6 +209,57 @@ class TriggerFixtures(unittest.TestCase):
             1,
         )
 
+    def test_description_trap(self):
+        trap = (
+            "Use when planning a refactor: 1. List every file, write the spec, "
+            "then code the fix and verify each step."
+        )
+        reasons = LINT.description_trap_reasons(trap)
+        self.assertIn("numbered steps", reasons)
+        self.assertIn("then-clause procedure", reasons)
+        self.assertTrue(any("imperative" in reason for reason in reasons))
+        sequence = (
+            "Before changing anything in this module, inspect the files, "
+            "write the spec, and verify each step."
+        )
+        self.assertTrue(
+            any(
+                "imperative sequence" in reason
+                for reason in LINT.description_trap_reasons(sequence)
+            )
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            path = make_skill(
+                Path(tmp),
+                frontmatter=_frontmatter(description=trap),
+            )
+            self.assertTrue(any("description trap" in e for e in lint_errors(path)))
+        clean = "Use when validating a trigger-only description for a multi-step refactor."
+        self.assertEqual(LINT.description_trap_reasons(clean), [])
+        many = (
+            "Use when checking a long description. It has too many sentences. "
+            "Each sentence says nothing about procedure. This is the fourth sentence."
+        )
+        self.assertTrue(
+            any("sentences" in reason for reason in LINT.description_trap_reasons(many))
+        )
+        not_front_loaded = (
+            "A long capability statement about repo mapping that runs past the front-load "
+            "threshold so the trigger clause is not in the first sentence of the description. "
+            "Use when a long capability-first description is checked."
+        )
+        self.assertIn(
+            "trigger clause is not front-loaded",
+            LINT.description_trap_reasons(not_front_loaded),
+        )
+        LINT.TRAP_EXCEPTIONS["sample"] = "documented test exception"
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                path = make_skill(Path(tmp), frontmatter=_frontmatter(description=trap))
+                self.assertFalse(any("description trap" in e for e in lint_errors(path)))
+        finally:
+            LINT.TRAP_EXCEPTIONS.pop("sample", None)
+
 
 class BodyAndStructureFixtures(unittest.TestCase):
     def test_body_and_file_limits(self):
@@ -453,6 +504,7 @@ class CatalogAndDocsFixtures(unittest.TestCase):
 MUTATION_FIXTURES = {
     "metadata": "test_missing_required_metadata",
     "trigger-clause": "test_missing_trigger_clause",
+    "description-trap": "test_description_trap",
     "body-limits": "test_body_and_file_limits",
     "structure": "test_missing_procedure_and_singular_anti_patterns",
     "references": "test_orphan_reference",
@@ -468,6 +520,7 @@ MUTATION_FIXTURES = {
 MUTATION_MARKERS = {
     "metadata": "missing required metadata",
     "trigger-clause": "trigger clause",
+    "description-trap": "description trap",
     "body-limits": "body is",
     "structure": "missing '## Procedure'",
     "references": "orphan reference",
@@ -507,7 +560,12 @@ class MutationCoverageTests(unittest.TestCase):
             )
             path = make_skill(
                 Path(tmp),
-                frontmatter="---\nname: sample\nevidence: mapped\n---\n",
+                frontmatter=(
+                    "---\nname: sample\n"
+                    "description: Use when first condition qualifies. "
+                    "Use when second condition happens, then run the steps.\n"
+                    "evidence: mapped\n---\n"
+                ),
                 body=body,
                 references={"details.md": "# Details\n"},
             )

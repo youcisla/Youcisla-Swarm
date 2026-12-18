@@ -1,8 +1,6 @@
 ---
 name: budget-guard
-description: 'Set a hard spend ceiling before a paid loop starts, measure each call,
-  and stop at the limit with a report. Covers tokens, dollars, retries, and wall
-  clock. Use for any agent loop, batch, or retry policy that spends money.'
+description: Use when "hard spend ceiling", "hard dollar ceiling", "token budget is spent", "stop and report", "dollar limit", "this batch", for spend guards covering token ceilings and dollar budgets and stop at limit reports in agent loops and retries.
 version: 0.1.0
 license: MIT
 author: Agent Foundry Contributors

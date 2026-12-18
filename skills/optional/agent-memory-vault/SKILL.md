@@ -1,6 +1,6 @@
 ---
 name: agent-memory-vault
-description: "Structured, file-backed memory for autonomous agents that must recall decisions and preferences across runs. Use when a workflow needs durable facts that outlive a single session."
+description: Use when "durable facts that outlive a single session", "structured file-backed memory vault", "structured file memory", "recall preferences and past decisions", "structured files", for an agent memory vault covering durable facts and preferences and decisions recalled across runs by autonomous agents.
 version: 1.0.0
 license: MIT
 author: Agent Foundry Contributors

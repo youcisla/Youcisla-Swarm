@@ -1,6 +1,6 @@
 ---
 name: book-to-skill
-description: "Turn a book, PDF, or long article into a skill draft with reference chapters and a glossary. Use when converting long-form source material into a reviewable draft rather than a finished skill."
+description: Use when "book PDF", "long article", "skill draft with reference chapters", "reviewable skill draft", "skill draft with chapters and a glossary", "reference chapters", for converting books and PDFs and long articles into a reviewable skill draft with reference chapters and a glossary.
 version: 1.0.0
 license: MIT
 author: Agent Foundry Contributors

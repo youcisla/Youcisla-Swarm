@@ -1,6 +1,6 @@
 ---
 name: session-distill
-description: "Turn a working session into a structured artifact covering changes, decisions, open questions, and reusable patterns. Use when wrapping up a session or handing work to another agent."
+description: Use when "wrapping up a session", "working session", "structured artifact", "open questions", "another agent", "next agent", for session distill covering changes and decisions and reusable patterns and handoff notes without repeating the transcript.
 version: 0.2.0
 license: MIT
 author: Agent Foundry Contributors

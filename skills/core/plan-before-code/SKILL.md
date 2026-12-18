@@ -1,8 +1,6 @@
 ---
 name: plan-before-code
-description: No implementation without an agreed spec for non-trivial work. Brainstorm,
-  write the spec, confirm it, then code. Use before any feature, component, behavior
-  change, or refactor with more than one reasonable approach.
+description: Use when "any feature", "component", "behavior change", "more than one reasonable approach", "no implementation without agreed spec", "spec before implementation", for planning before code with an agreed spec and confirmed approach on non-trivial feature work.
 version: 0.2.0
 license: MIT
 author: Agent Foundry Contributors

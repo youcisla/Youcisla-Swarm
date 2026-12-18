@@ -1,8 +1,6 @@
 ---
 name: verify-first
-description: 'Every assertion about the codebase, product, or market is a hypothesis.
-  Verify it against live sources before committing to action. The master discipline:
-  verify first, act second. Apply before committing to any claim.'
+description: Use when "every assertion about", "hypothesis", "verify it against live sources", "before committing", "primary source", "verify against live behavior", for the verify-first discipline that checks assertions and claims against live sources before committing.
 version: 0.1.0
 license: MIT
 author: Agent Foundry Contributors

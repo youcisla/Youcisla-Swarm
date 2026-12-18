@@ -1,8 +1,6 @@
 ---
 name: anti-slop
-description: Kill generic AI patterns before they ship — filler prose, over-commenting,
-  defensive over-engineering, unnecessary abstractions, emoji headers. Apply on any
-  UI, copy, or code that will be read by a human, including comments and READMEs.
+description: Use when "kill generic patterns", "filler prose", "defensive over-engineering", "emoji headers", "unnecessary abstractions", "anti-slop pass", for anti-slop cleanup of generic AI patterns in UI copy and README prose and comments and over-commented code.
 version: 0.1.0
 license: MIT
 author: Agent Foundry Contributors

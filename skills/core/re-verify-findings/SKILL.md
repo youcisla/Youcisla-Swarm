@@ -1,9 +1,6 @@
 ---
 name: re-verify-findings
-description: Before executing any audit finding, claimed bug, or reported issue, re-verify
-  it against LIVE sources (repo, DB, API, browser). Never accept stale assertions
-  — a significant fraction of external claims are already fixed or wrong by the time
-  you see them. Use after any prior verification claimed a finding.
+description: Use when "before executing any", "audit finding", "reported bug", "live repo", "live sources", "re-verify it against", for re-verifying stale findings and reports against live sources and live repository data before acting.
 version: 0.1.0
 license: MIT
 author: Agent Foundry Contributors

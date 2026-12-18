@@ -1,8 +1,6 @@
 ---
 name: design-language
-description: Apply Apple-grade UI polish principles — restraint, coherence, intention,
-  hierarchy through scale, negative space, motion that means. Use when generating
-  UI, design systems, components, or marketing surfaces.
+description: Use when "generating UI", "Apple-grade polish", "restraint", "intentional motion", "negative space", "hierarchy through scale", for design language polish covering hierarchy and coherence and negative space and meaningful motion in UI and design systems.
 version: 0.1.0
 license: MIT
 author: Agent Foundry Contributors

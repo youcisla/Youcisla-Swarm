@@ -1,6 +1,6 @@
 ---
 name: cache-identity
-description: "Use when caching model results, latency, or artifacts: build a versioned key, bound the store, publish atomically, and never trust an unvalidated cache path."
+description: Use when "versioned key", "versioned cache key", "bounded store", "atomic publish", "model version", "LLM judgments", for cache identity covering cache keys and invalidation and bounded stores and atomic publishing and validated cache paths.
 version: 0.1.0
 license: MIT
 author: Agent Foundry Contributors

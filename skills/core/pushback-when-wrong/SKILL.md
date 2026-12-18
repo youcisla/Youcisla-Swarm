@@ -1,9 +1,6 @@
 ---
 name: pushback-when-wrong
-description: When the brief contradicts verified reality, push back with evidence.
-  Identify what the user is wrong about AND what they haven't thought of. Every plan
-  must include a pushback section — silent execution of wrong premises wastes weeks.
-  Use when reviewing an assertion that smells off, or an action you suspect is wrong.
+description: Use when "assertion that smells off", "push back with evidence", "evidence says otherwise", "what the plan misses", "brief contradicts", "reviewing an assertion", for pushing back when a brief contradicts verified reality with evidence and what the brief missed.
 version: 0.1.0
 license: MIT
 author: Agent Foundry Contributors

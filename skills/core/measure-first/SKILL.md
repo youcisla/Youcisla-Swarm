@@ -1,9 +1,6 @@
 ---
 name: measure-first
-description: Before planning any change, query live data (DB, API, analytics, logs)
-  to find the actual bottleneck. Static analysis reveals structure; live data reveals
-  truth. Plans must sequence by measured bottleneck, not by requested order. Use when
-  about to optimize, refactor, or claim a system is slow.
+description: Use when "before planning any", "query live data", "live logs and metrics", "actual bottleneck", "measure the real", "routing latency", for measuring live data and logs and metrics to find the actual bottleneck before optimizing and refactoring.
 version: 0.1.0
 license: MIT
 author: Agent Foundry Contributors

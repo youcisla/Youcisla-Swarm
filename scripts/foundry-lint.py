@@ -92,6 +92,33 @@ LIMITS_END = "<!-- lint-limits:end -->"
 DUPLICATE_LINE_LIMIT = 0.15
 FENCE = chr(96) * 3
 
+# AF-002 Description Trap heuristic. Descriptions advertise *when* to load a
+# skill (conditions + capability name), never procedure. The detector flags
+# numbered steps, "then" procedure clauses, imperative workflow verb sequences,
+# more than three sentences, and long descriptions whose trigger is not
+# front-loaded. Exceptions are path/id -> reason only; none are currently
+# approved. Documented in docs/authoring.md.
+TRAP_MAX_SENTENCES = 3
+TRAP_FRONTLOAD_MIN_CHARS = 160
+_TRAP_VERB_ALTERNATION = (
+    r"(?:apply|assemble|automate|automating|brainstorm|build(?:ing)?|catalog|check|"
+    r"choose|code|collect|compare|complete|compress|confirm|debug|decide|decompose|"
+    r"define|design|document|drive|enforc(?:e|ing)|execut(?:e|ing)|extract|fail|fix|"
+    r"identify|implement|inspect|keep|kill|list|lock|log|measure|parse|plan(?:ning)?|"
+    r"publish|quer(?:y|ying)|read(?:ing)?|reconcile|research(?:ing)?|restate|review|"
+    r"route|run|set|state|test|turn|update|use|validat(?:e|ing)|verif(?:y|ying)|"
+    r"writ(?:e|ing))"
+)
+TRAP_IMPERATIVE_VERBS = re.compile(rf"\b{_TRAP_VERB_ALTERNATION}\b", re.IGNORECASE)
+TRAP_TRIGGER_PROCEDURE = re.compile(
+    rf"(?:[:;,—]\s*|\band\s+)(?:never\s+)?({_TRAP_VERB_ALTERNATION})\b",
+    re.IGNORECASE,
+)
+TRAP_NUMBERED = re.compile(r"(?:^|\s)(?:\d+[.)]|step\s+\d+)\s", re.IGNORECASE)
+TRAP_THEN = re.compile(r"\bthen\b", re.IGNORECASE)
+TRAP_SEQUENCE_CONNECTOR = re.compile(r",|\band\b|→|:", re.IGNORECASE)
+TRAP_EXCEPTIONS: dict[str, str] = {}
+
 
 @dataclass
 class LintReport:
@@ -167,6 +194,70 @@ def check_trigger_clause(entry: catalog.CatalogEntry) -> list[str]:
         rendered = "; ".join(clause[:60] for clause in clauses)
         return [f"description has {len(clauses)} trigger clauses, expected exactly one: {rendered}"]
     return []
+
+
+def _trap_verbs(text: str) -> list[str]:
+    seen: list[str] = []
+    for match in TRAP_IMPERATIVE_VERBS.finditer(text):
+        word = match.group(0).lower()
+        if word not in seen:
+            seen.append(word)
+    return seen
+
+
+def description_trap_reasons(description: str) -> list[str]:
+    """Return AF-002 Description Trap reasons; empty means trigger-only enough."""
+    text = " ".join((description or "").split())
+    if not text:
+        return []
+    sentences = [s.strip() for s in catalog.SENTENCE_SPLIT_RE.split(text) if s.strip()]
+    reasons: list[str] = []
+    if TRAP_NUMBERED.search(text):
+        reasons.append("numbered steps")
+    if TRAP_THEN.search(text):
+        reasons.append("then-clause procedure")
+    if len(sentences) > TRAP_MAX_SENTENCES:
+        reasons.append(f"{len(sentences)} sentences (> {TRAP_MAX_SENTENCES})")
+    trigger_index: int | None = None
+    for index, sentence in enumerate(sentences):
+        match = catalog.TRIGGER_SENTENCE_RE.match(sentence.lstrip("\"'").strip())
+        if match:
+            if trigger_index is None:
+                trigger_index = index
+            clause = sentence[match.end() :]
+            verbs = list(
+                dict.fromkeys(
+                    hit.group(1).lower() for hit in TRAP_TRIGGER_PROCEDURE.finditer(clause)
+                )
+            )
+            if len(verbs) >= 2:
+                reasons.append(f"imperative procedure in trigger clause ({', '.join(verbs[:3])})")
+            continue
+        verbs = _trap_verbs(sentence)
+        if TRAP_IMPERATIVE_VERBS.match(sentence):
+            reasons.append(f"imperative sentence ({', '.join(verbs[:3])})")
+        elif len(verbs) >= 2 and TRAP_SEQUENCE_CONNECTOR.search(sentence):
+            reasons.append(f"imperative sequence ({', '.join(verbs[:3])})")
+    if len(text) > TRAP_FRONTLOAD_MIN_CHARS and trigger_index is not None and trigger_index > 0:
+        reasons.append("trigger clause is not front-loaded")
+    return sorted(set(reasons))
+
+
+def check_description_trap(entry: catalog.CatalogEntry) -> list[str]:
+    description = catalog.clean_description(entry.frontmatter.get("description"))
+    if not description:
+        return []
+    skill_id = entry.path.parent.name
+    if skill_id in TRAP_EXCEPTIONS and TRAP_EXCEPTIONS[skill_id].strip():
+        return []
+    reasons = description_trap_reasons(description)
+    if not reasons:
+        return []
+    return [
+        "description trap: "
+        + "; ".join(reasons)
+        + " — keep conditions plus capability name, move procedure into the body"
+    ]
 
 
 def check_body_limits(entry: catalog.CatalogEntry) -> list[str]:
@@ -357,6 +448,7 @@ def check_secrets(entry: catalog.CatalogEntry) -> list[str]:
 SKILL_CHECKS = {
     "metadata": check_metadata,
     "trigger-clause": check_trigger_clause,
+    "description-trap": check_description_trap,
     "body-limits": check_body_limits,
     "structure": check_structure,
     "references": check_references,

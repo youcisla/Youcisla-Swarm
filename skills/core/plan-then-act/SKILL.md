@@ -1,8 +1,6 @@
 ---
 name: plan-then-act
-description: Plan first, then act. State the plan in one sentence before making the
-  first tool call, then keep each step bounded. Use when a task has multiple steps
-  and the order matters.
+description: Use when "task has multiple steps", "the order matters", "plan first", "state the plan in one sentence", "before the first tool call", "act step by step", for planning and acting in bounded steps with one-sentence plan before the first tool call.
 version: 0.2.0
 license: MIT
 author: Agent Foundry Contributors

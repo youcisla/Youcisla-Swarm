@@ -1,0 +1,567 @@
+{
+  "schema_version": 1,
+  "task": "AF-002",
+  "phase": "after_rewrite",
+  "date": "2026-12-18",
+  "author": "Claude (implementer)",
+  "heuristic": "numbered steps; then-clause procedure; imperative workflow sequence; >3 sentences; trigger not front-loaded for descriptions >160 chars",
+  "flagged_count": 0,
+  "clean_count": 41,
+  "descriptions_rewritten": 41,
+  "routing_evidence": {
+    "legacy_route_eval": {
+      "top1_rate": 1.0,
+      "top3_rate": 1.0,
+      "mrr": 1.0,
+      "gate": "PASS"
+    },
+    "af001_benchmark_dev": {
+      "top1_rate": 0.956,
+      "top3_rate": 0.978,
+      "missed_activation_rate": 0.044,
+      "false_activation_rate": 0.718,
+      "correct_abstention_rate": 0.282,
+      "protected_failures": 7,
+      "gate": "PASS",
+      "qualification": "IMPROVED, UNQUALIFIED",
+      "note": "False activation remains high because the lexical router has no abstention threshold; qualification is honestly UNQUALIFIED."
+    },
+    "holdout_isolation": "DEVELOPMENT-VISIBLE",
+    "live_activation": "NOT_RUN / BLOCKED; see evals/activation/baseline_results.json"
+  },
+  "skills": {
+    "anti-slop": {
+      "description": "Use when \"kill generic patterns\", \"filler prose\", \"defensive over-engineering\", \"emoji headers\", \"unnecessary abstractions\", \"anti-slop pass\", for anti-slop cleanup of generic AI patterns in UI copy and README prose and comments and over-commented code.",
+      "description_chars": 253,
+      "reasons": [],
+      "derived_triggers": [
+        "\\bkill\\ generic\\ patterns",
+        "\\bfiller\\ prose",
+        "\\bdefensive\\ over\\-engineering",
+        "\\bemoji\\ headers",
+        "\\bunnecessary\\ abstractions",
+        "\\banti\\-slop\\ pass"
+      ]
+    },
+    "api-design": {
+      "description": "Use when \"new API endpoint\", \"API consistency\", \"URL conventions\", \"idempotency keys\", \"error contracts\", \"rate-limit headers\", for REST and GraphQL API design covering resource modeling and versioning and pagination and contract consistency.",
+      "description_chars": 242,
+      "reasons": [],
+      "derived_triggers": [
+        "\\bnew\\ api\\ endpoint",
+        "\\bapi\\ consistency",
+        "\\burl\\ conventions",
+        "\\bidempotency\\ keys",
+        "\\berror\\ contracts",
+        "\\brate\\-limit\\ headers"
+      ]
+    },
+    "automation-pick": {
+      "description": "Use when \"automate this\", \"decide whether to automate\", \"before automating\", \"let's build a script\", \"volume is low\", \"errors are reversible\", for weighing volume and frequency and error cost and reversibility of automation decisions about scripts and bots.",
+      "description_chars": 257,
+      "reasons": [],
+      "derived_triggers": [
+        "\\bautomate\\ this",
+        "\\bdecide\\ whether\\ to\\ automate",
+        "\\bbefore\\ automating",
+        "\\blet's\\ build\\ a\\ script",
+        "\\bvolume\\ is\\ low",
+        "\\berrors\\ are\\ reversible"
+      ]
+    },
+    "bottleneck-gating": {
+      "description": "Use when \"planning a multi-phase project\", \"phases haven't been ordered by measurement\", \"measured bottleneck\", \"gate condition\", \"metric to move\", \"gate each phase\", for bottleneck gating of multi-phase roadmaps with measurable gate conditions and ordered phases.",
+      "description_chars": 264,
+      "reasons": [],
+      "derived_triggers": [
+        "\\bplanning\\ a\\ multi\\-phase\\ project",
+        "\\bphases\\ haven't\\ been\\ ordered\\ by\\ measurement",
+        "\\bmeasured\\ bottleneck",
+        "\\bgate\\ condition",
+        "\\bmetric\\ to\\ move",
+        "\\bgate\\ each\\ phase"
+      ]
+    },
+    "budget-guard": {
+      "description": "Use when \"hard spend ceiling\", \"hard dollar ceiling\", \"token budget is spent\", \"stop and report\", \"dollar limit\", \"this batch\", for spend guards covering token ceilings and dollar budgets and stop at limit reports in agent loops and retries.",
+      "description_chars": 241,
+      "reasons": [],
+      "derived_triggers": [
+        "\\bhard\\ spend\\ ceiling",
+        "\\bhard\\ dollar\\ ceiling",
+        "\\btoken\\ budget\\ is\\ spent",
+        "\\bstop\\ and\\ report",
+        "\\bdollar\\ limit",
+        "\\bthis\\ batch"
+      ]
+    },
+    "cache-identity": {
+      "description": "Use when \"versioned key\", \"versioned cache key\", \"bounded store\", \"atomic publish\", \"model version\", \"LLM judgments\", for cache identity covering cache keys and invalidation and bounded stores and atomic publishing and validated cache paths.",
+      "description_chars": 241,
+      "reasons": [],
+      "derived_triggers": [
+        "\\bversioned\\ key",
+        "\\bversioned\\ cache\\ key",
+        "\\bbounded\\ store",
+        "\\batomic\\ publish",
+        "\\bmodel\\ version",
+        "\\bllm\\ judgments"
+      ]
+    },
+    "constraint-then-solve": {
+      "description": "Use when \"restate the problem\", \"list the unknowns\", \"catalog every constraint\", \"against every constraint\", \"check the final design\", \"non-trivial reasoning task\", for constraint-first reasoning that restates the problem and catalogs unknowns and constraints before solving.",
+      "description_chars": 275,
+      "reasons": [],
+      "derived_triggers": [
+        "\\brestate\\ the\\ problem",
+        "\\blist\\ the\\ unknowns",
+        "\\bcatalog\\ every\\ constraint",
+        "\\bagainst\\ every\\ constraint",
+        "\\bcheck\\ the\\ final\\ design",
+        "\\bnon\\-trivial\\ reasoning\\ task"
+      ]
+    },
+    "context-optimization": {
+      "description": "Use when \"keep tool outputs small\", \"keep the tool output small\", \"sandbox large files\", \"sandbox the large files\", \"stop re-reading\", \"point at the file path\", for context optimization covering bulky tool output and large files and bounded context references.",
+      "description_chars": 260,
+      "reasons": [],
+      "derived_triggers": [
+        "\\bkeep\\ tool\\ outputs\\ small",
+        "\\bkeep\\ the\\ tool\\ output\\ small",
+        "\\bsandbox\\ large\\ files",
+        "\\bsandbox\\ the\\ large\\ files",
+        "\\bstop\\ re\\-reading",
+        "\\bpoint\\ at\\ the\\ file\\ path"
+      ]
+    },
+    "cron-troubleshoot": {
+      "description": "Use when \"cron job drift\", \"scheduled job is missing\", \"runs twice\", \"timezone changes\", \"cron schedule\", \"last run produced nothing\", for cron troubleshooting covering missing logs and late jobs and drift and overlap and dependency failures.",
+      "description_chars": 242,
+      "reasons": [],
+      "derived_triggers": [
+        "\\bcron\\ job\\ drift",
+        "\\bscheduled\\ job\\ is\\ missing",
+        "\\bruns\\ twice",
+        "\\btimezone\\ changes",
+        "\\bcron\\ schedule",
+        "\\blast\\ run\\ produced\\ nothing"
+      ]
+    },
+    "e2e-test-strategy": {
+      "description": "Use when \"designing test coverage for a web app\", \"checkout flows\", \"end-to-end tests\", \"seed data\", \"avoid flakes\", \"integration and unit\", for end-to-end test strategy covering test pyramids and seeding and auth state and flake mitigation and parallel execution.",
+      "description_chars": 264,
+      "reasons": [],
+      "derived_triggers": [
+        "\\bdesigning\\ test\\ coverage\\ for\\ a\\ web\\ app",
+        "\\bcheckout\\ flows",
+        "\\bend\\-to\\-end\\ tests",
+        "\\bseed\\ data",
+        "\\bavoid\\ flakes",
+        "\\bintegration\\ and\\ unit"
+      ]
+    },
+    "engram-routing": {
+      "description": "Use when \"prompt pattern recurs\", \"same prompt repeats\", \"prompt repeats every hour\", \"routing instinct\", \"hash-keyed routing instinct\", \"reuse prior evidence\", for engram routing that annotates repeated prompts with approved hash-keyed evidence before planner ranking.",
+      "description_chars": 269,
+      "reasons": [],
+      "derived_triggers": [
+        "\\bprompt\\ pattern\\ recurs",
+        "\\bsame\\ prompt\\ repeats",
+        "\\bprompt\\ repeats\\ every\\ hour",
+        "\\brouting\\ instinct",
+        "\\bhash\\-keyed\\ routing\\ instinct",
+        "\\breuse\\ prior\\ evidence"
+      ]
+    },
+    "execution-observability": {
+      "description": "Use when \"execution log\", \"audit trail per run\", \"log what ran\", \"whether it succeeded\", \"success flag\", \"execution paths\", for execution observability covering model and skill and cost and latency and outcome and routing and spend debugging and history without storing prompts and without exposing secrets.",
+      "description_chars": 307,
+      "reasons": [],
+      "derived_triggers": [
+        "\\bexecution\\ log",
+        "\\baudit\\ trail\\ per\\ run",
+        "\\blog\\ what\\ ran",
+        "\\bwhether\\ it\\ succeeded",
+        "\\bsuccess\\ flag",
+        "\\bexecution\\ paths"
+      ]
+    },
+    "fallback-model-routing": {
+      "description": "Use when \"model call can fail\", \"work must continue\", \"bounded budget\", \"fall back in order\", \"declared fallbacks in order\", \"which model answered\", for fallback model routing around provider overload and rate limits and timeouts while reporting the serving model.",
+      "description_chars": 264,
+      "reasons": [],
+      "derived_triggers": [
+        "\\bmodel\\ call\\ can\\ fail",
+        "\\bwork\\ must\\ continue",
+        "\\bbounded\\ budget",
+        "\\bfall\\ back\\ in\\ order",
+        "\\bdeclared\\ fallbacks\\ in\\ order",
+        "\\bwhich\\ model\\ answered"
+      ]
+    },
+    "feedback-loop": {
+      "description": "Use when \"shipping a feature\", \"launched the pricing page\", \"measure weekly\", \"review weekly\", \"set up the loop\", \"nobody is reading\", for feedback loops covering instrumentation and measurement and weekly review and adjustment when nobody acts on the data and dashboard.",
+      "description_chars": 271,
+      "reasons": [],
+      "derived_triggers": [
+        "\\bshipping\\ a\\ feature",
+        "\\blaunched\\ the\\ pricing\\ page",
+        "\\bmeasure\\ weekly",
+        "\\breview\\ weekly",
+        "\\bset\\ up\\ the\\ loop",
+        "\\bnobody\\ is\\ reading"
+      ]
+    },
+    "judge-integrity": {
+      "description": "Use when \"model judges model output\", \"separate judge failure from a low score\", \"scoring separate from generation\", \"deterministic checks\", \"LLM judge scores are noisy\", \"judge crashed\", for judge integrity separating judge failure from low scores and keeping scoring separate from generation when a grader returns zero and a judge crashed versus scored low.",
+      "description_chars": 359,
+      "reasons": [],
+      "derived_triggers": [
+        "\\bmodel\\ judges\\ model\\ output",
+        "\\bseparate\\ judge\\ failure\\ from\\ a\\ low\\ score",
+        "\\bscoring\\ separate\\ from\\ generation",
+        "\\bdeterministic\\ checks",
+        "\\bllm\\ judge\\ scores\\ are\\ noisy",
+        "\\bjudge\\ crashed"
+      ]
+    },
+    "knowledge-extract": {
+      "description": "Use when \"the same correction\", \"write it up as a skill\", \"workflow has appeared at least three times\", \"a repeated correction\", \"turn the repeated correction\", \"skill draft\", for knowledge extraction into a skill draft covering triggers and procedures and anti-patterns and checks.",
+      "description_chars": 282,
+      "reasons": [],
+      "derived_triggers": [
+        "\\bthe\\ same\\ correction",
+        "\\bwrite\\ it\\ up\\ as\\ a\\ skill",
+        "\\bworkflow\\ has\\ appeared\\ at\\ least\\ three\\ times",
+        "\\ba\\ repeated\\ correction",
+        "\\bturn\\ the\\ repeated\\ correction",
+        "\\bskill\\ draft"
+      ]
+    },
+    "landscape-first": {
+      "description": "Use when \"before building anything\", \"research five competitors\", \"research competitors\", \"starting a feature\", \"weaknesses\", \"UX patterns\", for landscape research covering competitor pricing and positioning and UX patterns and what to adopt versus avoid.",
+      "description_chars": 255,
+      "reasons": [],
+      "derived_triggers": [
+        "\\bbefore\\ building\\ anything",
+        "\\bresearch\\ five\\ competitors",
+        "\\bresearch\\ competitors",
+        "\\bstarting\\ a\\ feature",
+        "\\bweaknesses",
+        "\\bux\\ patterns"
+      ]
+    },
+    "measure-first": {
+      "description": "Use when \"before planning any\", \"query live data\", \"live logs and metrics\", \"actual bottleneck\", \"measure the real\", \"routing latency\", for measuring live data and logs and metrics to find the actual bottleneck before optimizing and refactoring.",
+      "description_chars": 245,
+      "reasons": [],
+      "derived_triggers": [
+        "\\bbefore\\ planning\\ any",
+        "\\bquery\\ live\\ data",
+        "\\blive\\ logs\\ and\\ metrics",
+        "\\bactual\\ bottleneck",
+        "\\bmeasure\\ the\\ real",
+        "\\brouting\\ latency"
+      ]
+    },
+    "plan-before-code": {
+      "description": "Use when \"any feature\", \"component\", \"behavior change\", \"more than one reasonable approach\", \"no implementation without agreed spec\", \"spec before implementation\", for planning before code with an agreed spec and confirmed approach on non-trivial feature work.",
+      "description_chars": 260,
+      "reasons": [],
+      "derived_triggers": [
+        "\\bany\\ feature",
+        "\\bcomponent",
+        "\\bbehavior\\ change",
+        "\\bmore\\ than\\ one\\ reasonable\\ approach",
+        "\\bno\\ implementation\\ without\\ agreed\\ spec",
+        "\\bspec\\ before\\ implementation"
+      ]
+    },
+    "plan-then-act": {
+      "description": "Use when \"task has multiple steps\", \"the order matters\", \"plan first\", \"state the plan in one sentence\", \"before the first tool call\", \"act step by step\", for planning and acting in bounded steps with one-sentence plan before the first tool call.",
+      "description_chars": 246,
+      "reasons": [],
+      "derived_triggers": [
+        "\\btask\\ has\\ multiple\\ steps",
+        "\\bthe\\ order\\ matters",
+        "\\bplan\\ first",
+        "\\bstate\\ the\\ plan\\ in\\ one\\ sentence",
+        "\\bbefore\\ the\\ first\\ tool\\ call",
+        "\\bact\\ step\\ by\\ step"
+      ]
+    },
+    "prompt-discipline": {
+      "description": "Use when \"four coding rules\", \"think before acting\", \"minimum viable change\", \"surgical edit\", \"stay on the stated goal\", \"non-trivial change\", for prompt discipline covering minimum change and surgical edits and staying on the stated goal.",
+      "description_chars": 240,
+      "reasons": [],
+      "derived_triggers": [
+        "\\bfour\\ coding\\ rules",
+        "\\bthink\\ before\\ acting",
+        "\\bminimum\\ viable\\ change",
+        "\\bsurgical\\ edit",
+        "\\bstay\\ on\\ the\\ stated\\ goal",
+        "\\bnon\\-trivial\\ change"
+      ]
+    },
+    "pushback-when-wrong": {
+      "description": "Use when \"assertion that smells off\", \"push back with evidence\", \"evidence says otherwise\", \"what the plan misses\", \"brief contradicts\", \"reviewing an assertion\", for pushing back when a brief contradicts verified reality with evidence and what the brief missed.",
+      "description_chars": 262,
+      "reasons": [],
+      "derived_triggers": [
+        "\\bassertion\\ that\\ smells\\ off",
+        "\\bpush\\ back\\ with\\ evidence",
+        "\\bevidence\\ says\\ otherwise",
+        "\\bwhat\\ the\\ plan\\ misses",
+        "\\bbrief\\ contradicts",
+        "\\breviewing\\ an\\ assertion"
+      ]
+    },
+    "quality-protocol": {
+      "description": "Use when \"the routing protocol\", \"restate\", \"catalog constraints\", \"verify each increment\", \"verify increments\", \"non-trivial task\", for the quality protocol covering constraint restatement and one discipline and verified increments before completion.",
+      "description_chars": 251,
+      "reasons": [],
+      "derived_triggers": [
+        "\\bthe\\ routing\\ protocol",
+        "\\brestate",
+        "\\bcatalog\\ constraints",
+        "\\bverify\\ each\\ increment",
+        "\\bverify\\ increments",
+        "\\bnon\\-trivial\\ task"
+      ]
+    },
+    "re-verify-findings": {
+      "description": "Use when \"before executing any\", \"audit finding\", \"reported bug\", \"live repo\", \"live sources\", \"re-verify it against\", for re-verifying stale findings and reports against live sources and live repository data before acting.",
+      "description_chars": 223,
+      "reasons": [],
+      "derived_triggers": [
+        "\\bbefore\\ executing\\ any",
+        "\\baudit\\ finding",
+        "\\breported\\ bug",
+        "\\blive\\ repo",
+        "\\blive\\ sources",
+        "\\bre\\-verify\\ it\\ against"
+      ]
+    },
+    "read-before-build": {
+      "description": "Use when \"plan design document\", \"design doc\", \"read before build\", \"read the actual files\", \"actual source files\", \"before writing any code\", for reading actual source files and current code before building from a plan and design document.",
+      "description_chars": 240,
+      "reasons": [],
+      "derived_triggers": [
+        "\\bplan\\ design\\ document",
+        "\\bdesign\\ doc",
+        "\\bread\\ before\\ build",
+        "\\bread\\ the\\ actual\\ files",
+        "\\bactual\\ source\\ files",
+        "\\bbefore\\ writing\\ any\\ code"
+      ]
+    },
+    "session-closeout": {
+      "description": "Use when \"ending session\", \"changed files\", \"update the changelog\", \"update docs\", \"list loose ends\", \"handoff note\", for session closeout reconciling changed files and documentation and changelog and loose ends with a handoff note.",
+      "description_chars": 232,
+      "reasons": [],
+      "derived_triggers": [
+        "\\bending\\ session",
+        "\\bchanged\\ files",
+        "\\bupdate\\ the\\ changelog",
+        "\\bupdate\\ docs",
+        "\\blist\\ loose\\ ends",
+        "\\bhandoff\\ note"
+      ]
+    },
+    "session-distill": {
+      "description": "Use when \"wrapping up a session\", \"working session\", \"structured artifact\", \"open questions\", \"another agent\", \"next agent\", for session distill covering changes and decisions and reusable patterns and handoff notes without repeating the transcript.",
+      "description_chars": 249,
+      "reasons": [],
+      "derived_triggers": [
+        "\\bwrapping\\ up\\ a\\ session",
+        "\\bworking\\ session",
+        "\\bstructured\\ artifact",
+        "\\bopen\\ questions",
+        "\\banother\\ agent",
+        "\\bnext\\ agent"
+      ]
+    },
+    "show-your-work": {
+      "description": "Use when \"explaining a decision\", \"publish the evidence\", \"rejected alternatives\", \"open uncertainties\", \"justify this architecture\", \"architecture choice\", for showing evidence and rejected alternatives and open uncertainties behind a decision without exposing private reasoning.",
+      "description_chars": 280,
+      "reasons": [],
+      "derived_triggers": [
+        "\\bexplaining\\ a\\ decision",
+        "\\bpublish\\ the\\ evidence",
+        "\\brejected\\ alternatives",
+        "\\bopen\\ uncertainties",
+        "\\bjustify\\ this\\ architecture",
+        "\\barchitecture\\ choice"
+      ]
+    },
+    "structured-output-contract": {
+      "description": "Use when \"model output feeds a program\", \"JSON schema\", \"tool arguments\", \"one repair\", \"required fields\", \"fail closed\", for a structured output contract covering strict schema validation and parsing errors and one repair and fail-closed handling.",
+      "description_chars": 248,
+      "reasons": [],
+      "derived_triggers": [
+        "\\bmodel\\ output\\ feeds\\ a\\ program",
+        "\\bjson\\ schema",
+        "\\btool\\ arguments",
+        "\\bone\\ repair",
+        "\\brequired\\ fields",
+        "\\bfail\\ closed"
+      ]
+    },
+    "verify-first": {
+      "description": "Use when \"every assertion about\", \"hypothesis\", \"verify it against live sources\", \"before committing\", \"primary source\", \"verify against live behavior\", for the verify-first discipline that checks assertions and claims against live sources before committing.",
+      "description_chars": 258,
+      "reasons": [],
+      "derived_triggers": [
+        "\\bevery\\ assertion\\ about",
+        "\\bhypothesis",
+        "\\bverify\\ it\\ against\\ live\\ sources",
+        "\\bbefore\\ committing",
+        "\\bprimary\\ source",
+        "\\bverify\\ against\\ live\\ behavior"
+      ]
+    },
+    "workflow-decompose": {
+      "description": "Use when \"workflow into trigger\", \"map this automation\", \"we're debugging an automation\", \"automation as trigger\", \"where it fails\", \"observability\", for workflow decomposition into a DAG of triggers and conditions and actions and retries and observability for n8n and Temporal and Airflow and GitHub Actions.",
+      "description_chars": 309,
+      "reasons": [],
+      "derived_triggers": [
+        "\\bworkflow\\ into\\ trigger",
+        "\\bmap\\ this\\ automation",
+        "\\bwe're\\ debugging\\ an\\ automation",
+        "\\bautomation\\ as\\ trigger",
+        "\\bwhere\\ it\\ fails",
+        "\\bobservability"
+      ]
+    },
+    "agent-memory-vault": {
+      "description": "Use when \"durable facts that outlive a single session\", \"structured file-backed memory vault\", \"structured file memory\", \"recall preferences and past decisions\", \"structured files\", for an agent memory vault covering durable facts and preferences and decisions recalled across runs by autonomous agents.",
+      "description_chars": 303,
+      "reasons": [],
+      "derived_triggers": [
+        "\\bdurable\\ facts\\ that\\ outlive\\ a\\ single\\ session",
+        "\\bstructured\\ file\\-backed\\ memory\\ vault",
+        "\\bstructured\\ file\\ memory",
+        "\\brecall\\ preferences\\ and\\ past\\ decisions",
+        "\\bstructured\\ files",
+        "\\buse\\s+when\\s+durable"
+      ]
+    },
+    "agent-team-standards": {
+      "description": "Use when \"reproducible skill versions\", \"approved skill names\", \"versions in a manifest\", \"report drift\", \"developer machines\", \"lock the project\", for agent team standards locking skill names and versions in a manifest and reporting drift across CI and cron and developer machines.",
+      "description_chars": 282,
+      "reasons": [],
+      "derived_triggers": [
+        "\\breproducible\\ skill\\ versions",
+        "\\bapproved\\ skill\\ names",
+        "\\bversions\\ in\\ a\\ manifest",
+        "\\breport\\ drift",
+        "\\bdeveloper\\ machines",
+        "\\block\\ the\\ project"
+      ]
+    },
+    "autonomous-briefing": {
+      "description": "Use when \"dated briefing\", \"repeatable morning scan\", \"research feeds\", \"each morning\", \"unavailable sections\", \"open-ended research session\", for autonomous briefings that assemble dated morning scans from external research and dataset scripts without inventing content.",
+      "description_chars": 271,
+      "reasons": [],
+      "derived_triggers": [
+        "\\bdated\\ briefing",
+        "\\brepeatable\\ morning\\ scan",
+        "\\bresearch\\ feeds",
+        "\\beach\\ morning",
+        "\\bunavailable\\ sections",
+        "\\bopen\\-ended\\ research\\ session"
+      ]
+    },
+    "book-to-skill": {
+      "description": "Use when \"book PDF\", \"long article\", \"skill draft with reference chapters\", \"reviewable skill draft\", \"skill draft with chapters and a glossary\", \"reference chapters\", for converting books and PDFs and long articles into a reviewable skill draft with reference chapters and a glossary.",
+      "description_chars": 285,
+      "reasons": [],
+      "derived_triggers": [
+        "\\bbook\\ pdf",
+        "\\blong\\ article",
+        "\\bskill\\ draft\\ with\\ reference\\ chapters",
+        "\\breviewable\\ skill\\ draft",
+        "\\bskill\\ draft\\ with\\ chapters\\ and\\ a\\ glossary",
+        "\\breference\\ chapters"
+      ]
+    },
+    "chrome-devtools-mcp-bridge": {
+      "description": "Use when \"web page must be inspected\", \"DevTools Protocol\", \"network trace\", \"console errors\", \"performance audit\", \"code-driven DevTools session\", for browser automation through a Chrome DevTools MCP bridge covering console capture and network traces and performance audits.",
+      "description_chars": 275,
+      "reasons": [],
+      "derived_triggers": [
+        "\\bweb\\ page\\ must\\ be\\ inspected",
+        "\\bdevtools\\ protocol",
+        "\\bnetwork\\ trace",
+        "\\bconsole\\ errors",
+        "\\bperformance\\ audit",
+        "\\bcode\\-driven\\ devtools\\ session"
+      ]
+    },
+    "design-language": {
+      "description": "Use when \"generating UI\", \"Apple-grade polish\", \"restraint\", \"intentional motion\", \"negative space\", \"hierarchy through scale\", for design language polish covering hierarchy and coherence and negative space and meaningful motion in UI and design systems.",
+      "description_chars": 254,
+      "reasons": [],
+      "derived_triggers": [
+        "\\bgenerating\\ ui",
+        "\\bapple\\-grade\\ polish",
+        "\\brestraint",
+        "\\bintentional\\ motion",
+        "\\bnegative\\ space",
+        "\\bhierarchy\\ through\\ scale"
+      ]
+    },
+    "funnel-pr-guard": {
+      "description": "Use when \"reviewing a change\", \"conversion-critical paths\", \"funnel step\", \"which funnel step\", \"pricing pages\", \"signup and pricing\", for funnel PR review guarding landing and auth and onboarding and signup and pricing conversion paths.",
+      "description_chars": 237,
+      "reasons": [],
+      "derived_triggers": [
+        "\\breviewing\\ a\\ change",
+        "\\bconversion\\-critical\\ paths",
+        "\\bfunnel\\ step",
+        "\\bwhich\\ funnel\\ step",
+        "\\bpricing\\ pages",
+        "\\bsignup\\ and\\ pricing"
+      ]
+    },
+    "persistent-memory": {
+      "description": "Use when \"cross-session memory\", \"long-lived memory backend\", \"memory backend\", \"retention and redaction\", \"injection limits\", \"worth adopting\", for persistent memory adoption covering capture and retention and redaction and injection limits before enabling a backend.",
+      "description_chars": 268,
+      "reasons": [],
+      "derived_triggers": [
+        "\\bcross\\-session\\ memory",
+        "\\blong\\-lived\\ memory\\ backend",
+        "\\bmemory\\ backend",
+        "\\bretention\\ and\\ redaction",
+        "\\binjection\\ limits",
+        "\\bworth\\ adopting"
+      ]
+    },
+    "sql-migration-trio": {
+      "description": "Use when \"SQL migration\", \"Postgres project\", \"Postgres migration\", \"down script\", \"schema.sql sync\", \"forward DDL\", for the SQL migration trio covering up forward DDL and down reverse DDL and schema sync and drift checks and rollback.",
+      "description_chars": 235,
+      "reasons": [],
+      "derived_triggers": [
+        "\\bsql\\ migration",
+        "\\bpostgres\\ project",
+        "\\bpostgres\\ migration",
+        "\\bdown\\ script",
+        "\\bschema\\.sql\\ sync",
+        "\\bforward\\ ddl"
+      ]
+    },
+    "token-compression": {
+      "description": "Use when \"tool result is large enough\", \"dominate the working context\", \"compress the large tool output\", \"crowding out the task context\", \"summarize the bulky output\", \"decision lines\", for token compression of large tool results and logs and retrieved chunks while preserving decision lines.",
+      "description_chars": 293,
+      "reasons": [],
+      "derived_triggers": [
+        "\\btool\\ result\\ is\\ large\\ enough",
+        "\\bdominate\\ the\\ working\\ context",
+        "\\bcompress\\ the\\ large\\ tool\\ output",
+        "\\bcrowding\\ out\\ the\\ task\\ context",
+        "\\bsummarize\\ the\\ bulky\\ output",
+        "\\bdecision\\ lines"
+      ]
+    }
+  }
+}

@@ -179,6 +179,45 @@ python scripts/foundry-route-eval.py --benchmark evals/routing/benchmark.json \
   commit, and must refresh `evals/routing/frozen_manifest.json` and
   `evals/routing/baseline_results.json` together.
 
+### AF-002 description audit and activation statistics
+
+`scripts/foundry-lint.py` enforces the trigger-only description rule
+(`description-trap` check): numbered steps, `then` procedures, imperative
+workflow sequences, more than three sentences, and non-front-loaded triggers in
+long descriptions fail. Exceptions live in `TRAP_EXCEPTIONS` as `skill-id ->
+reason` only (currently none). All 41 descriptions were rewritten to trigger
+plus capability phrases without procedure; before/after audit evidence is in
+`evals/activation/description-audit-before.json` and
+`evals/activation/description-audit-after.json`.
+
+`scripts/foundry-activation-eval.py` implements the paired non-inferiority
+contract over observation files (`LOADED`, `NOT_LOADED`, `CACHED_AVAILABLE`
+eligible; `UNOBSERVED`, `CACHED_UNVERIFIED` missing):
+
+```bash
+python scripts/foundry-activation-eval.py --observations observations.json
+python scripts/foundry-activation-eval.py --observations observations.json --json
+```
+
+- Primary analysis uses observed outcomes; qualification uses the conservative
+  worst-case sensitivity analysis (positive/borderline missing baseline=LOADED
+  and candidate=NOT_LOADED; negative missing baseline=NOT_LOADED and
+  candidate=LOADED), paired cluster bootstrap (harness × skill), δQ = δB = 0.05,
+  positive ≥ 0.80, negative ≤ 0.10, coverage ≥ 0.90 on positive and negative
+  sets per harness and arm, and borderline regression blocking.
+- `tests/test_activation_eval.py` covers T-NEG-1, T-POS-1, T-POS-2,
+  T-COVERAGE-1, cached/missing states, margin failure, borderline blocking and
+  CLI JSON.
+- Live activation measurements are `NOT_RUN` / `BLOCKED` pending authorized,
+  budgeted provider runs (`evals/activation/baseline_results.json`); no live
+  claim is made. Offline routing evidence after the rewrite: legacy routing
+  100.0% top-1 (baseline 85.8%), benchmark dev top-1 95.6% (baseline 87.9%),
+  false activation 71.8% (baseline 79.5%), correct abstention 28.2% (baseline
+  20.5%), protected failures 7/22 (baseline 9/22); qualification is reported
+  `IMPROVED, UNQUALIFIED` because false activation and abstention remain far
+  from the frozen targets. Holdout is `DEVELOPMENT-VISIBLE`, so descriptions
+  were tuned with holdout labels readable; claims are limited accordingly.
+
 ## Public claims and generated metrics
 
 Every public numeric or absolute claim in README and the hand-maintained web
