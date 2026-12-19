@@ -84,9 +84,11 @@ Full gate run:
 - Targeted post-fix verification: `python -m pytest
   tests/test_baseline_measurement.py tests/test_catalog_audit.py -q` 11
   passed; `python -m pytest tests/test_bench_tools.py -q` 9 passed;
-  `python -m pytest tests/test_sprint10.py -q` 4 passed, 1 skipped; catalog
-  audit artifact regenerated and `--check` current; `python
-  scripts/gen-site-data.py --check` current.
+  `python -m pytest tests/test_sprint10.py -q` 4 passed, 1 skipped; combined
+  S6-S10 + baseline/catalog/portable-packaging target `69 passed, 3 skipped`;
+  catalog audit artifact regenerated and `--check` current; `python
+  scripts/gen-site-data.py --check` current; qualification matrix `--check`
+  current.
 
 Known notes:
 
