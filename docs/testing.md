@@ -417,6 +417,22 @@ registry/marketplace publication):
   Live install/upgrade/uninstall
   and marketplace/registry publication are NOT_RUN and not claimed.
 
+## S10 qualification matrix commands
+
+- `agent_foundry/qualification.py` (`docs/qualification.md`) — predeclared
+  offline audit profile `offline-implementation-audit-v1`, mandatory G0–G13
+  gate specs, candidate fingerprint bound to exact source/manifests, and matrix
+  status logic (`QUALIFIED` only when every mandatory gate has complete `PASS`
+  evidence with command/configuration/artifacts/evidence/reviewer).
+- `scripts/qualification.py` — offline probes (synthetic adversarial fixtures,
+  temp SQLite durable recovery, synthetic governance scopes, artifact hashing)
+  and deterministic `--out`/`--check` matrix generation; no network, model or
+  publication calls.
+- Run: `python -m pytest tests/test_sprint10.py -q` (4 passed, 1 skipped where symlink creation is unavailable on Windows).
+  Matrix artifact: `evals/qualification/matrix.json`; current overall status
+  is `BLOCKED` (5 `PARTIAL_OFFLINE`, 1 `BLOCKED`, 8 `NOT_RUN`), never
+  `QUALIFIED` until live/human evidence exists.
+
 ## Public claims and generated metrics
 
 Every public numeric or absolute claim in README and the hand-maintained web

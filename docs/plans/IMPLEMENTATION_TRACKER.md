@@ -410,21 +410,37 @@ is independent of qualification status (`PASS`, `FAIL`, `BLOCKED`, `NOT_RUN`,
   model calls; UX helpers not wired into every CLI subcommand; distribution
   validation is static metadata only.
 
-## Sprint 10 — qualification matrix and final handoff (IN PROGRESS)
+## Sprint 10 — qualification matrix and final handoff (DONE offline)
 
 | ID | Status | Commit | Evidence |
 |---|---|---|---|
-| S10-01 qualification profile/matrix | IN PROGRESS | pending | pending |
-| S10-02 docs/handoff/final verification | TODO | pending | pending |
+| S10-01 qualification profile/matrix | DONE | closure commit | EV-023 |
+| S10-02 docs/handoff/final verification | DONE | closure commit | EV-023 |
+
+- **Scope delivered:** predeclared offline audit profile with mandatory G0–G13
+  gate specs, deterministic candidate fingerprint binding tracked root/files/
+  adapters/product docs/evals/bench and local git context, strict PASS evidence
+  validation, offline deterministic probes (adversarial fixtures, temp SQLite
+  recovery, synthetic governance scopes, artifact hashing), canonical-byte
+  drift-checked `evals/qualification/matrix.json`, honest docs/qualification
+  and handoff with human actions and rollback order.
+- **Review disposition:** independent spec/quality/security reviewer; findings
+  fixed and regression-tested (EV-023).
+- **NOT_RUN / limits:** live/OS/artifact/harness/model/release gates remain
+  NOT_RUN or BLOCKED; matrix overall BLOCKED (`qualified=false`,
+  `release_authorized=false`); no push to `main`, no registry or release
+  enablement.
+- **Rollback:** additive modules/scripts/tests/docs/matrix artifact; revert
+  closure commit and regenerate site data.
 
 ## Next action queue
 
-1. Finish Sprint 10 qualification artifact, docs/qualification.md and
-   docs/handoff.md; run full `scripts/check.py --all` and record the honest
-   result (not completed since Sprint 1; do not claim green until run).
-2. Human owner still owns AF-009 trusted-publisher runbook actions and GitHub
+1. Human owner still owns AF-009 trusted-publisher runbook actions and GitHub
    `release`/`pypi` environment protections; live release remains `NOT_RUN`
-   until authorized; G13/overall qualification stays BLOCKED until live/human
-   evidence exists.
+   until authorized; G13/overall qualification stays BLOCKED until complete
+   mandatory live/human gate evidence exists (see docs/qualification.md).
+2. Execute the live/OS/artifact/harness/model gates against the exact candidate
+   and update matrix evidence only with real outputs, artifact digests and
+   reviewers; do not relax mandatory gates.
 3. Do not push `main`; keep `RELEASE_ENABLED` unset; never fabricate live or
    qualification evidence.

@@ -4,7 +4,7 @@
 maps, reference validation and literal text search fallback (S5-02).
 
 - `scan_repository(root, max_files=500, max_bytes=500_000)` walks the tree in
-  sorted order, skipping private paths (`docs/research/`, `plans/`, matched
+  sorted order, skipping private research/plan directories (matched
   case-insensitively), generated directories (`.git`, `node_modules`,
   virtualenvs, caches, build/coverage), symlinks, binary files (any NUL byte),
   oversized files and files beyond the deterministic cap (`max_files=0`

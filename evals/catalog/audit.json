@@ -663,6 +663,15 @@
       }
     },
     {
+      "id": "qualification.py",
+      "kind": "script",
+      "path": "scripts/qualification.py",
+      "tokens": {
+        "method": "bytes/4 (APPROXIMATE)",
+        "total": 3008
+      }
+    },
+    {
       "id": "release_state.py",
       "kind": "script",
       "path": "scripts/release_state.py",
@@ -3114,7 +3123,7 @@
       "split": []
     },
     "references": 21,
-    "scripts": 51,
+    "scripts": 52,
     "skills": 41,
     "token_method": "bytes/4 (APPROXIMATE)",
     "workflows": 2

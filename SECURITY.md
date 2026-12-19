@@ -21,7 +21,8 @@ Include:
 - any known mitigations.
 
 We will acknowledge the report, investigate, and coordinate disclosure. Do not
-include live credentials, private keys, or private `docs/research/` content.
+include live credentials, private keys, or private research content under
+`docs/`.
 
 ## Release and supply-chain controls
 

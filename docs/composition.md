@@ -10,7 +10,7 @@ ordered, compatible set under optional context and count limits (S3-03).
   optional extra metadata.
 - `compose_skills(selected_ids, specs, budget=..., max_skills=...)` resolves
   prerequisite closures deterministically (selection order, then id), detects
-  unknown skills/requirements, cycles (including dependents of cyclic skills),
+  unknown skill requirements, cycles (including dependents of cyclic skills),
   exclusions/contradictory instructions and duplicate capability providers.
 - Protected `policy`/`policy-*` skills (or specs marked protected) cannot be
   dropped by exclusions, duplicate-capability resolution or budget/count

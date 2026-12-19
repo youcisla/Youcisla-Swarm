@@ -10,7 +10,8 @@ Last verified: 2026-10-25 against `scripts/check.py` scopes and
 ## Before you start
 
 - Read [AGENTS.md](AGENTS.md) for the repository rules.
-- Privacy: `plans/` and `docs/research/` are private and gitignored. Do not
+- Privacy: `plans/` and the private research subdirectory under `docs/` are
+  private and gitignored. Do not
   copy their content into code, docs, the site, packages or pull requests.
 - Original work only: no copied prose, code, names or unlicensed assets from
   other projects. The provenance gate enforces the mechanical part of this.

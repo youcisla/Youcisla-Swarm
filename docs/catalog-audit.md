@@ -20,7 +20,7 @@ descriptions/triggers, duplicate capability tags, and recommendations
 `deprecate`). Stale evidence does not count toward verified maturity.
 
 Current repository audit: 41 skills (31 core, 10 optional), 3 agents, 0 broken
-references, 4 skills with executable sample resources (flagged for review),
+references, 4 skill packages with executable sample resources (flagged for review),
 1 overlapping pair (`verify-first` / `re-verify-findings`) and 7 recorded
 conflict diagnostics. The audit is advisory evidence; promotion/deprecation
 still requires explicit human or reviewed change.

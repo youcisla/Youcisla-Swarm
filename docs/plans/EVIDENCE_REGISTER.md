@@ -873,3 +873,47 @@ Status vocabulary for qualification: `PASS`, `FAIL`, `BLOCKED`, `NOT_RUN`,
   fresh-install/upgrade/uninstall on supported OS, no registry/marketplace
   publication, no model calls; UX helpers are library APIs not wired into every
   CLI subcommand; distribution validation is static metadata only.
+
+## EV-023 — Sprint 10 qualification matrix, handoff and final verification
+
+- **Tasks:** S10-01 qualification profile/matrix
+  (`agent_foundry/qualification.py`, `scripts/qualification.py`,
+  `evals/qualification/matrix.json`, `docs/qualification.md`); S10-02 final
+  handoff/verification (`docs/handoff.md`, `docs/testing.md` S10 section,
+  tracker closure); tests `tests/test_sprint10.py`; plan
+  `docs/plans/SPRINT10_PLAN.md`.
+- **Independent review:** fresh spec/quality/security reviewer; findings
+  resolved in this commit:
+  - **G7 artifact hashing:** probe temp project root no longer shadows the
+    candidate root, so governance durable artifact hashes are actual digests
+    (tests assert non-MISSING for G5/G7/G9 artifacts).
+  - **exact candidate binding:** fingerprint now covers tracked root files and
+    include/requirements manifests, harness adapter directories, assets, bench,
+    community, data, product docs (excluding private `docs/research`, internal
+    `docs/plans` and `docs/handoff.md`), evals and workflows; symlinked files
+    and paths resolving outside the candidate root are excluded; local git
+    HEAD/branch/tracked-dirty status hash is captured and `--revision` defaults
+    to git HEAD(+dirty) instead of an unverified working-tree label.
+  - **PASS gate integrity:** `build_matrix` requires a 64-hex candidate
+    fingerprint and non-empty candidate revision; PASS gates require
+    command/configuration/evidence/reviewer plus non-empty artifact mappings
+    whose values are 64-hex or `sha256:`-prefixed digests; mixed artifact key
+    types normalize deterministically; unused `prefix` parameter removed.
+  - **drift checks:** `--check` verifies canonical bytes (CRLF/format drift
+    rejected), JSON readability, revision and source drift while comparing
+    historical git capture separately; offline probes return FAIL on unexpected
+    allow/deny/recovery/adversarial states and BLOCKED if required artifacts are
+    missing.
+- **Verification (offline):** `tests/test_sprint10.py` 4 passed, 1 skipped
+  (Windows symlink creation unavailable); `ruff check`/format and
+  `mypy agent_foundry` clean; qualification script output
+  `overall_status=BLOCKED` with counts PASS=0, PARTIAL_OFFLINE=5, FAIL=0,
+  BLOCKED=1, NOT_RUN=8, INCONCLUSIVE=0; generated
+  `evals/qualification/matrix.json` verified with `--check --revision
+  <recorded-revision>`. Full `scripts/check.py --all` outcome and exact failed
+  gates are recorded in `docs/handoff.md`; outputs are not upgraded to PASS
+  without live/human evidence.
+- **NOT_RUN / limits:** no live artifact install, harness/MCP/OS matrix, model
+  efficacy/efficiency/routing evaluation, SBOM/provenance verification, live
+  release/OIDC or registry publication; overall qualification remains BLOCKED
+  and `release_authorized=false`.
