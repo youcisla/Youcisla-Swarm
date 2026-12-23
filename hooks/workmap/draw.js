@@ -1,16 +1,19 @@
-// Draws the work map: a honeycomb of ten cells and a few lines under it.
+// Draws the work map: a honeycomb of thirteen cells and a few lines under it.
 // Pure functions. Nothing here moves by itself, so an idle map costs nothing.
 
+import { UNHEARD } from './state.js'
+
 export const NAMES = {
-  plan: 'Plan', think: 'Think', skills: 'Skills',
+  think: 'Think', plan: 'Plan', skills: 'Skills', memory: 'Memory', safety: 'Safety',
   read: 'Read', edit: 'Edit', shell: 'Shell', checks: 'Checks',
-  agents: 'Agents', web: 'Web', apps: 'Apps',
+  agents: 'Agents', web: 'Web', apps: 'Apps', hooks: 'Hooks',
 }
 
+// Claude's thinking sits in the middle and the work lies around it.
 const ROWS = [
-  ['plan', 'think', 'skills'],
-  ['read', 'edit', 'shell', 'checks'],
-  ['agents', 'web', 'apps'],
+  ['plan', 'skills', 'memory', 'safety'],
+  ['read', 'edit', 'think', 'shell', 'checks'],
+  ['agents', 'web', 'apps', 'hooks'],
 ]
 
 const SUN = '#ffc21a'
@@ -20,10 +23,10 @@ const CORAL = '#ff4f38'
 const FILLS = ['#4a2a5e', '#5b3473', '#6f3f8a', '#8449a2']
 
 const WIDTH = 416
-const HEIGHT = 300
-const SIDE = 54
-const STEP_X = 102
-const STEP_Y = 88
+const HEIGHT = 248
+const SIDE = 45
+const STEP_X = 82
+const STEP_Y = 72
 
 export function duration(ms) {
   if (ms < 1000) return '<1s'
@@ -34,8 +37,12 @@ export function duration(ms) {
   return `${Math.floor(minutes / 60)}h ${minutes % 60}m`
 }
 
-/** What each cell shows. Thinking is active only while no tool is at work. */
-export function cellsOf(map) {
+/**
+ * What each cell shows. Thinking is active only while no tool is at work.
+ * `silent` lists areas this app does not report, so an empty cell is not read
+ * as "nothing happened".
+ */
+export function cellsOf(map, silent = []) {
   const most = Math.max(1, ...Object.values(map.cells).map((cell) => cell.count))
   return Object.fromEntries(
     Object.entries(map.cells).map(([area, cell]) => {
@@ -43,7 +50,8 @@ export function cellsOf(map) {
         cell.running > 0 || (area === 'think' && map.thinkingSince !== null && map.running.size === 0)
       const level = cell.count === 0 ? 0 : Math.min(3, Math.ceil((cell.count / most) * 3))
       const note =
-        cell.failed > 0 ? `${cell.failed} failed` : cell.running > 1 ? `${cell.running} at once` : isActive ? 'now' : ''
+        cell.failed > 0 ? `${cell.failed} failed` : cell.running > 1 ? `${cell.running} at once` : isActive ? 'now'
+          : cell.count === 0 && silent.includes(area) ? 'not reported' : ''
       return [area, { ...cell, isActive, level, note, step: map.trail.indexOf(area) }]
     }),
   )
@@ -63,8 +71,8 @@ export function describe(map) {
 }
 
 /** The honeycomb as one SVG. It holds numbers and fixed names only. */
-export function honeycomb(map) {
-  const cells = cellsOf(map)
+export function honeycomb(map, silent) {
+  const cells = cellsOf(map, silent)
   let body = ''
   ROWS.forEach((row, r) => {
     row.forEach((area, c) => {
@@ -78,11 +86,11 @@ export function honeycomb(map) {
       body +=
         `<polygon points="${hexagon(x, y)}" fill="${cell.isActive ? SUN : FILLS[cell.level]}"` +
         ` stroke="${stroke}" stroke-width="${thickness}" stroke-linejoin="round"/>` +
-        `<text x="${x}" y="${y - 14}" fill="${ink}" font-size="15" font-weight="600">${NAMES[area]}</text>`
+        `<text x="${x}" y="${y - 11}" fill="${ink}" font-size="13" font-weight="600">${NAMES[area]}</text>`
       if (cell.count > 0) {
-        body += `<text x="${x}" y="${y + 12}" fill="${ink}" font-size="22" font-weight="700">${cell.count}</text>`
+        body += `<text x="${x}" y="${y + 11}" fill="${ink}" font-size="19" font-weight="700">${cell.count}</text>`
       }
-      if (cell.note) body += `<text x="${x}" y="${y + 29}" fill="${ink}" font-size="12">${cell.note}</text>`
+      if (cell.note) body += `<text x="${x}" y="${y + 26}" fill="${ink}" font-size="10.5">${cell.note}</text>`
     })
   })
   return (
@@ -102,23 +110,45 @@ export function lines(map, now, limit = 4) {
   if (running.length === 0) {
     out.push(map.thinkingSince === null ? ['Waiting for you', 'dim'] : [`▸ Thinking  ${duration(now - map.thinkingSince)}`, 'now'])
   }
+  if (map.route) {
+    const { name, count } = map.route
+    out.push([name ? `Router: ${name}, first of ${count}` : 'Router: no skill fits this request', 'dim'])
+  }
+  if (map.progress?.total > 0) out.push([`Task list: ${map.progress.done} of ${map.progress.total} done`, 'dim'])
   if (map.edits > 0) {
     out.push([`${map.edits} ${map.edits === 1 ? 'edit' : 'edits'} since the last passing check`, 'warn'])
   }
+  const use = usage(map.use)
+  if (use) out.push([use, 'dim'])
   return out
+}
+
+const short = (n) => (n < 1000 ? String(n) : `${(n / 1000).toFixed(n < 10_000 ? 1 : 0)}k`)
+
+/** What the last turn cost. Claude Code itself shows how full the context is. */
+function usage(use) {
+  const parts = []
+  if (use?.addedTokens > 0) parts.push(`${short(use.addedTokens)} more tokens in context`)
+  if (use?.addedTokens < 0) parts.push(`${short(-use.addedTokens)} fewer tokens in context`)
+  if (use?.addedUsd > 0) parts.push(use.addedUsd < 0.01 ? 'under $0.01' : `about $${use.addedUsd.toFixed(2)}`)
+  return parts.length > 0 ? `Last turn: ${parts.join(', ')}` : ''
 }
 
 /** Things about skills worth knowing, each one a full sentence. */
 export function notices(map) {
+  // One line for all of them when the app never reports skill text: that is
+  // about the app, not about each skill.
+  const unheard = [...map.unseen].filter(([, why]) => why === UNHEARD).map(([name]) => name)
   return [
-    ...[...map.unseen].map(([name, why]) => [`${name}: skill text not seen loading (${why})`, 'note']),
+    ...(unheard.length > 0 ? [[`Skill text not seen loading: ${unheard.join(', ')} (${UNHEARD})`, 'note']] : []),
+    ...[...map.unseen].filter(([, why]) => why !== UNHEARD).map(([name, why]) => [`${name}: skill text not seen loading (${why})`, 'note']),
     ...[...map.shared].map(([name, places]) => [`More than one skill is named ${name}: ${places.join(', ')}`, 'note']),
   ].slice(-3)
 }
 
 export function history(map) {
   return map.recent.map((item) => [
-    `${item.isOk ? '✓' : '✗'} ${NAMES[item.area]}: ${item.label}  ${duration(item.ms)}`,
+    `${item.isOk ? '✓' : '✗'} ${NAMES[item.area]}: ${item.label}${item.ms === undefined ? '' : `  ${duration(item.ms)}`}`,
     item.isOk ? 'dim' : 'bad',
   ])
 }
@@ -132,7 +162,7 @@ const TONES = {
 }
 
 /** The whole pane, for the app and the room in `e`. `top` goes above the map. */
-export function pane(elements, e, map, now, top = []) {
+export function pane(elements, e, map, now, top = [], silent = []) {
   const { Box, Text, Svg } = elements
   const { bodyColumns = 40, placement, scroll } = e.props
   const line = ([text, tone]) => Text({ wrap: 'truncate', ...TONES[tone], children: [text] })
@@ -149,29 +179,29 @@ export function pane(elements, e, map, now, top = []) {
   if (!isTerminal || rows >= 24) below.push(...history(map).map(line))
 
   if (!isTerminal && Svg) {
-    return column([Svg({ source: honeycomb(map), alt: describe(map), width: placement === 'inline' ? 300 : WIDTH }), ...below])
+    return column([Svg({ source: honeycomb(map, silent), alt: describe(map), width: placement === 'inline' ? 300 : WIDTH }), ...below])
   }
-  if (bodyColumns >= 44 && rows >= 17) return column([tiles(elements, map), ...below])
+  if (bodyColumns >= 45 && rows >= 17) return column([tiles(elements, map, silent), ...below])
   return column([line([describe(map).replace('Work map: ', ''), 'dim']), ...below])
 }
 
-/** The same honeycomb for a terminal, in bordered tiles: 44 columns, 12 rows. */
-function tiles({ Box, Text }, map) {
-  const cells = cellsOf(map)
+/** The same honeycomb for a terminal, in bordered tiles: 45 columns, 12 rows. */
+function tiles({ Box, Text }, map, silent) {
+  const cells = cellsOf(map, silent)
   const tile = (area) => {
     const cell = cells[area]
-    const value = cell.failed > 0 ? `✗ ${cell.failed}` : cell.running > 1 ? `×${cell.running}` : cell.count || '·'
+    const value = cell.failed > 0 ? `✗ ${cell.failed}` : cell.running > 1 ? `×${cell.running}` : cell.count || (cell.note ? '?' : '·')
     const look = cell.isActive ? { backgroundColor: SUN, color: PLUM } : cell.count === 0 ? { dimColor: true } : {}
     const border =
       cell.failed > 0 ? { borderColor: 'error' } : cell.step >= 0 ? { borderColor: 'warning' } : { borderDimColor: true }
     return Box({
       flexDirection: 'column',
       alignItems: 'center',
-      width: 11,
+      width: 9,
       borderStyle: cell.step === 0 ? 'bold' : 'round',
       ...border,
       children: [
-        Text({ ...look, bold: cell.isActive, children: [` ${NAMES[area]} `] }),
+        Text({ ...look, bold: cell.isActive, children: [NAMES[area]] }),
         Text({ ...(cell.failed > 0 ? { color: 'error' } : {}), children: [String(value)] }),
       ],
     })
@@ -179,7 +209,7 @@ function tiles({ Box, Text }, map) {
   return Box({
     flexDirection: 'column',
     alignItems: 'center',
-    width: 44,
+    width: 45,
     children: ROWS.map((row) => Box({ flexDirection: 'row', children: row.map(tile) })),
   })
 }

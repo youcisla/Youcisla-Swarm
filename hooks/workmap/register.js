@@ -1,11 +1,14 @@
 // The work map: a pane beside the chat that shows what Claude is doing.
 // It watches and never changes a call, a prompt or an answer. It makes no
-// network request, reads no file and calls no model. See docs/work-map.md.
+// network request, reads no file and calls no model. It writes a file only for
+// `/work-map export`. See docs/work-map.md.
 
 import { classify, clean, createMap, skillName } from './state.js'
 import { pane } from './draw.js'
+import { page } from './page.js'
+import { createProgress, readDecision, readRoute } from './signals.js'
 import {
-  MAX_RECORDINGS, append, compare, createRecording, redactNames, replay, summary,
+  MAX_RECORDINGS, append, compare, createRecording, fileName, redactNames, replay, summary,
 } from './recording.js'
 
 const PANE = 'work-map'
@@ -21,9 +24,22 @@ const USAGE = [
   '/work-map list            list the recordings, newest first',
   '/work-map replay 1        step through a recording',
   '/work-map compare 2 1     find where two recordings first differ',
+  '/work-map export 1        save a recording as a web page in this folder',
+  '/work-map sources         what this app reports to the map, and what it does not',
   '/work-map delete 1|all    delete recordings',
 ].join('\n')
 
+// What Claude Code may or may not tell the map, and what each one feeds.
+const SOURCES = {
+  notes: 'Hooks and memory notes',
+  skills: 'Skill text being loaded',
+  checks: 'Permission decisions',
+  usage: 'Context and cost of each turn',
+}
+
+const progress = createProgress()
+const heard = new Set() // the SOURCES that reported something
+let hasFinishedTurn = false
 const agents = new Map() // agent id -> { label, kept, item }
 let recording = null // what is being recorded: { key, data, saved, isCutSaved }
 let listed = [] // the keys behind the numbers `/work-map list` last showed
@@ -44,6 +60,43 @@ function draw($) {
     isDrawQueued = false
     if (isOpen) $.ui.invalidate('ui.render')
   })
+}
+
+function hear($, source) {
+  heard.add(source)
+  draw($)
+}
+
+// Watching must never cost Claude an answer it already has.
+function safely(watch) {
+  try {
+    return watch()
+  } catch {
+    return undefined
+  }
+}
+
+function startOver($) {
+  map.reset()
+  agents.clear()
+  progress.reset()
+  if (recording) startRecording()
+  draw($)
+}
+
+/** Areas nothing was heard about after a whole turn, so nobody reads them as empty. */
+const silent = () => (hasFinishedTurn && !heard.has('notes') ? ['hooks', 'memory'] : [])
+
+function sources() {
+  const rows = Object.entries(SOURCES).map(([key, name]) => `${heard.has(key) ? '✓' : '·'} ${name}`)
+  return [
+    'Heard from Claude Code so far (✓) or not yet (·):',
+    '✓ Tool calls, agents and turns',
+    ...rows,
+    'A source can be missing because nothing happened, or because your organization turns it off for plugins.',
+    'Never reported: a hook that adds nothing for Claude to read, what Claude thinks, and your real bill (cost is an estimate).',
+    'Routing is shown when Claude uses the Youcisla Swarm router. Claude choosing a skill by itself leaves no trace of the others it considered.',
+  ].join('\n')
 }
 
 // Keeps the seconds moving. It stops by itself when nothing runs.
@@ -117,6 +170,14 @@ async function find($, number) {
   const key = listed[Number(number) - 1]
   const data = key && (await $.store.get(key))
   return data ? { key, data } : null
+}
+
+async function exportPage($, number) {
+  const found = await find($, number)
+  if (!found) return 'There is no such recording. See /work-map list'
+  const name = fileName(found.data)
+  await $.fs.write(name, page(found.data))
+  return `Saved ${name} in this folder. It opens in any browser and holds the same names as the recording.`
 }
 
 async function record($, choice) {
@@ -208,7 +269,7 @@ export function register(on) {
       await $.command.register({
         name: 'work-map',
         description: 'Show or hide a live map of what Claude is doing, or record and replay it',
-        argumentHint: '[record|list|replay|compare|delete]',
+        argumentHint: '[record|list|replay|compare|export|sources|delete]',
         immediate: true,
       })
       if ((await $.store.get('isRecording')) === true) startRecording()
@@ -224,6 +285,8 @@ export function register(on) {
     const [action, first, second] = (e.args ?? '').trim().split(/\s+/)
     if (action === 'record') return { text: await record($, first) }
     if (action === 'list') return { text: await list($) }
+    if (action === 'sources') return { text: sources() }
+    if (action === 'export') return { text: await exportPage($, first ?? 1) }
     if (action === 'delete') return { text: await remove($, first) }
     if (action === 'replay') {
       const found = await find($, first ?? 1)
@@ -267,20 +330,19 @@ export function register(on) {
     isOpen = true
     const elements = $.ui.resolve(e)
     const shown = playing ? replay(playing.data, playing.at) : { map: map.get(), now: Date.now() }
-    return pane(elements, e, shown.map, shown.now, controls($, elements))
+    return pane(elements, e, shown.map, shown.now, controls($, elements), playing ? [] : silent())
   })
 
   on('classic.SessionStart', { source: ['clear', 'resume', 'fork'] }, async ($, e, next) => {
     await save($)
-    map.reset()
-    agents.clear()
-    if (recording) startRecording()
-    draw($)
+    startOver($)
     return next(e)
   })
 
+  // Also how `/clear` arrives where an organization turns the event above off.
   on('session.end', async ($, e, next) => {
     await save($)
+    if (e.reason === 'clear') startOver($)
     return next(e)
   })
 
@@ -299,6 +361,7 @@ export function register(on) {
   on('turn.complete', async ($, e, next) => {
     if (e.agentId === undefined) {
       map.turnEnded(Date.now())
+      hasFinishedTurn = true
       await save($)
     } else {
       const agent = agents.get(e.agentId)
@@ -329,7 +392,7 @@ export function register(on) {
     const name = skillName(e.skill)
     const isNew = !map.get().skills.includes(name)
     map.skillLoaded(name, Date.now())
-    draw($)
+    hear($, 'skills')
     // Not awaited, so the skill loads without waiting for the answer.
     if (isNew) checkSharedName($, name).catch(() => {})
     return next(e)
@@ -338,16 +401,67 @@ export function register(on) {
   on('tool.call', async ($, e, next) => {
     // An agent is followed by its own turn, not by the call that starts it.
     if (e.tool === 'Agent' || e.tool === 'Task') return next(e)
-    const item = map.begin(classify(e), Date.now(), e.agentId === undefined)
+    const isMain = e.agentId === undefined
+    const call = classify(e)
+    const item = map.begin(call, Date.now(), isMain)
     draw($)
     let isOk = false
     try {
       const result = await next(e)
       isOk = !result.deny && !result.isError
+      safely(() => {
+        const now = Date.now()
+        const route = isOk && readRoute(call, result.result)
+        if (route) map.routed(clean(route.name), route.count, now)
+        const decision = !result.deny && readDecision(call, result.result)
+        if (decision) map.rename(item, `${call.label}: ${decision}`, `${call.label}: ${decision}`, now)
+        const steps = isOk && isMain && progress.read(e)
+        if (steps) map.progressed(steps.done, steps.total, now)
+      })
       return result
     } finally {
       map.end(item, isOk, Date.now())
       draw($)
     }
+  })
+
+  // Only looks at the decision: what Claude may do stays exactly as decided.
+  on('tool.check', async ($, e, next) => {
+    const verdict = await next(e)
+    // Without an id somebody is only asking what would happen.
+    if (e.tool_use_id === undefined) return verdict
+    safely(() => {
+      if (verdict.decision !== 'allow') {
+        const call = classify({ ...e.input, tool: e.tool })
+        const by = verdict.rule ? ' by a rule' : verdict.hook ? ' by a hook' : ''
+        const what = verdict.decision === 'deny' ? 'refused' : 'approval asked'
+        map.mark('safety', clean(`${what}${by}: ${call.kept ?? call.label}`), verdict.decision !== 'deny', Date.now())
+      }
+      hear($, 'checks')
+    })
+    return verdict
+  })
+
+  // Text Claude Code adds for Claude by itself: hooks' output and memories.
+  on('prompt.attachment', async ($, e, next) => {
+    if (e.origin?.kind === 'hook') map.mark('hooks', clean(e.origin.event), true, Date.now())
+    else if (/memor/.test(e.type)) map.mark('memory', 'notes added for Claude', true, Date.now())
+    hear($, 'notes')
+    return next(e)
+  })
+
+  on('prompt.context', async ($, e, next) => {
+    const count = e.instructionFiles?.length ?? 0
+    if (count > 0) map.mark('memory', `${count} instruction ${count === 1 ? 'file' : 'files'} read`, true, Date.now())
+    hear($, 'notes')
+    return next(e)
+  })
+
+  on('session.measure', async ($, e, next) => {
+    if (e.changed.includes('context') || e.changed.includes('cost')) {
+      map.measured(e.context.tokens, e.cost?.usd, Date.now())
+      hear($, 'usage')
+    }
+    return next(e)
   })
 }

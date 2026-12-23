@@ -1,11 +1,13 @@
-// What the work map knows: counts and names for ten areas of work.
+// What the work map knows: counts and names for thirteen areas of work.
 // Plain data and functions, no Claude Code calls, so Node can test it alone.
 
 export const AREAS = [
-  'plan', 'think', 'skills',
+  'think', 'plan', 'skills', 'memory', 'safety',
   'read', 'edit', 'shell', 'checks',
-  'agents', 'web', 'apps',
+  'agents', 'web', 'apps', 'hooks',
 ]
+
+export const UNHEARD = 'this app has not reported any skill text'
 
 const RECENT = 5
 const TRAIL = 3
@@ -33,6 +35,24 @@ const CHECK = new RegExp(
     ')(?=$|[\\s;&|):])',
 )
 
+// What Youcisla Swarm's own commands and MCP tools do: [area, name, signal].
+const SWARM = {
+  plan: ['plan', 'router', 'route'],
+  workflow: ['plan', 'workflow'],
+  run: ['agents', 'swarm run'],
+  consult: ['agents', 'consult'],
+  execute: ['agents', 'skill run'],
+  memory: ['memory', 'project memory'],
+  gate: ['safety', 'safety check', 'decision'],
+  check_action: ['safety', 'safety check', 'decision'],
+  verify: ['safety', 'skill files check'],
+  verify_skills: ['safety', 'skill files check'],
+  eval: ['safety', 'skill evaluation'],
+}
+const SWARM_COMMAND = /(?:^|[\s;&|(/])youcisla-swarm(?: --?\S+(?: [^-\s]\S*)?)*? ([a-z][a-z_-]*)(?=$|[\s;&|)])/
+
+const INSTRUCTIONS = /^(?:CLAUDE(?:\.local)?|AGENTS|MEMORY)\.md$/i
+
 // Control characters and the ones that reorder or hide text.
 const UNSAFE = /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069]+/g
 
@@ -58,16 +78,25 @@ function host(url) {
   }
 }
 
+function swarm(name) {
+  if (!Object.hasOwn(SWARM, name ?? '')) return null
+  const [area, label, signal] = SWARM[name]
+  return { area, label, signal }
+}
+
 export const skillName = (name) => clean(String(name ?? '').split(':').pop())
 
 /**
  * Which area a tool call belongs to and the short name to show for it.
- * `kept` replaces the name in a recording when the name is free text, and
- * `isFile` marks a skill loaded by reading its file.
+ * `kept` replaces the name in a recording when the name is free text, `isFile`
+ * marks a skill loaded by reading its file, and `signal` says that the result
+ * holds a routing or safety decision.
  */
 export function classify(e) {
   const tool = String(e.tool ?? '')
   if (tool === 'Bash' || tool === 'PowerShell') {
+    const own = swarm(SWARM_COMMAND.exec(String(e.command ?? ''))?.[1])
+    if (own) return own
     const check = CHECK.exec(String(e.command ?? ''))
     if (check) return { area: 'checks', label: clean(check[1]) }
     const name = clean(program(e.command))
@@ -77,9 +106,18 @@ export function classify(e) {
     const path = parts(e.file_path)
     // Reading a skill's file is how a skill is loaded without the Skill tool.
     if (path.at(-1) === 'SKILL.md') return { area: 'skills', label: clean(path.at(-2) ?? 'skill'), isFile: true }
+    if (INSTRUCTIONS.test(path.at(-1) ?? '') || (path.includes('memory') && /\.md$/i.test(path.at(-1)))) {
+      return { area: 'memory', label: clean(path.at(-1)) }
+    }
   }
   if (tool.startsWith('mcp__')) {
     const [, server = '', ...name] = tool.split('__')
+    if (/youcisla|agent.foundry/i.test(server)) {
+      if (name[0] === 'get_skill') return { area: 'skills', label: skillName(e.skill_id) || 'skill', isFile: true }
+      const own = swarm(name[0])
+      if (own) return own
+    }
+    if (/memor(?:y|ies)|recall/i.test(tool)) return { area: 'memory', label: clean([server, name.join('__')].join(': ')) }
     const area = /chrome|browser|playwright|puppeteer/i.test(server) ? 'web' : 'apps'
     return { area, label: clean([server, name.join('__')].filter(Boolean).join(': ')) }
   }
@@ -94,6 +132,7 @@ export function classify(e) {
 /** `journal` hears every change as plain data, enough to build the map again. */
 export function createMap(journal = () => {}) {
   let nextId = 1
+  let hasHeardSkill = false // whether this app reports skill text at all
   let map
   const reset = () => {
     map = {
@@ -106,6 +145,9 @@ export function createMap(journal = () => {}) {
       shared: new Map(), // skill name -> where the skills of that name come from
       edits: 0,
       thinkingSince: null,
+      route: null, // the router's last choice: { name, count }, no name when it chose none
+      progress: null, // Claude's own task list: { done, total }
+      use: null, // context and cost, and what the last turn added to them
     }
   }
   reset()
@@ -115,6 +157,10 @@ export function createMap(journal = () => {}) {
     kept.delete(key)
     kept.set(key, value)
     if (kept.size > MAX_NOTICES) kept.delete(kept.keys().next().value)
+  }
+
+  const remember = (item) => {
+    map.recent = [item, ...map.recent].slice(0, RECENT)
   }
 
   const rememberSkill = (name) => {
@@ -132,6 +178,7 @@ export function createMap(journal = () => {}) {
       for (const cell of Object.values(map.cells)) cell.failed = 0
       map.cells.think.count += 1
       map.thinkingSince = now
+      map.route = null
       journal(now, 'turn')
     },
     turnEnded(now) {
@@ -171,15 +218,18 @@ export function createMap(journal = () => {}) {
       else if (item.area === 'checks') map.edits = 0
       else if (item.isFile) rememberSkill(item.label)
       if (item.area === 'skills' && !map.skills.includes(item.label)) {
-        limited(map.unseen, item.label, isOk ? 'Claude Code did not report it' : 'the call failed or was refused')
+        limited(map.unseen, item.label, 
+          !isOk ? 'the call failed or was refused'
+            : hasHeardSkill ? 'Claude Code did not report it'
+              : UNHEARD)
       }
-      const done = { area: item.area, label: item.label, isOk, ms: Math.max(0, now - item.since) }
-      map.recent = [done, ...map.recent].slice(0, RECENT)
+      remember({ area: item.area, label: item.label, isOk, ms: Math.max(0, now - item.since) })
       journal(now, 'end', id, isOk)
     },
 
     /** Claude Code handed a skill's text to Claude. A slash command has no call of its own to count. */
     skillLoaded(name, now) {
+      hasHeardSkill = true
       const isCalled = [...map.running.values()].some((item) => item.area === 'skills' && item.label === name)
       if (!isCalled) map.cells.skills.count += 1
       rememberSkill(name)
@@ -188,6 +238,39 @@ export function createMap(journal = () => {}) {
 
     sharedName(name, places) {
       limited(map.shared, name, places)
+    },
+
+    /** Something that happened at once: a hook's note, a memory, a permission decision. */
+    mark(area, label, isOk, now) {
+      map.cells[area].count += 1
+      if (!isOk) map.cells[area].failed += 1
+      const last = map.recent[0]
+      // The same note again would push everything else out of the short list.
+      if (last?.ms !== undefined || last?.area !== area || last?.label !== label) remember({ area, label, isOk })
+      journal(now, 'mark', area, label, isOk)
+    },
+
+    routed(name, count, now) {
+      map.route = { name, count }
+      journal(now, 'route', name, count)
+    },
+
+    progressed(done, total, now) {
+      map.progress = { done, total }
+      journal(now, 'steps', done, total)
+    },
+
+    /** Totals as Claude Code measured them. Either can be unknown. */
+    measured(tokens, usd, now) {
+      const before = map.use
+      const added = (value, old) => (value == null || old == null ? null : value - old)
+      map.use = {
+        tokens: tokens ?? before?.tokens ?? null,
+        usd: usd ?? before?.usd ?? null,
+        addedTokens: added(tokens, before?.tokens),
+        addedUsd: added(usd, before?.usd),
+      }
+      journal(now, 'use', tokens ?? null, usd ?? null)
     },
   }
 }

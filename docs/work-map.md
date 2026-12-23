@@ -13,8 +13,9 @@ least 110 columns, or 144 if you never opened it there.
 
 ## What it shows
 
-Ten cells, one for each kind of work: Plan, Think, Skills, Read, Edit, Shell,
-Checks, Agents, Web and Apps (MCP servers).
+Thirteen cells, one for each kind of work, with Claude's thinking in the middle:
+Plan, Skills, Memory, Safety, Read, Edit, Think, Shell, Checks, Agents, Web,
+Apps (MCP servers) and Hooks.
 
 | You see | It means |
 |---|---|
@@ -22,6 +23,7 @@ Checks, Agents, Web and Apps (MCP servers).
 | A number | How often it happened in this conversation |
 | A lighter purple | It happened more often than the rest |
 | A yellow outline | One of the last three places Claude worked. The thickest is the latest |
+| "not reported", or `?` in a terminal | Claude Code tells the map nothing about this here. It does not mean that nothing happened |
 | A red outline | Something failed or was refused since your last message |
 
 The lines below name what is running and for how long, the skills used, and the
@@ -33,11 +35,25 @@ a check inside your own script counts as Shell. The number says that a check
 passed after the edits, not that the check covered them.
 
 **Skill text not seen loading** appears when Claude asked for a skill and its
-text never arrived. The reason is either that the call failed or was refused, or
-that Claude Code did not report the text. **More than one skill is named …**
+text was not seen. The reason is one of three: the call failed or was refused,
+Claude Code did not report the text, or this app has not reported any skill text
+at all. **More than one skill is named …**
 appears when a skill that was just loaded shares its name with another command
 or skill you can run. Claude Code lists only what it can run, so a skill that is
 already hidden by another may not be found.
+
+| Line or cell | Where it comes from |
+|---|---|
+| Router | The skill the Youcisla Swarm router put first, or that no skill fits. Shown when Claude asks the router through `youcisla-swarm plan` or the MCP server. A skill Claude picks by itself leaves no trace of the others |
+| Safety | Calls that needed approval or were refused, and by a rule or a hook where known. Also the Youcisla Swarm safety check, skill file check and skill evaluation |
+| Memory | Instruction files and notes added for Claude, memory files it read, and memory tools |
+| Hooks | Text a hook added for Claude. A hook that adds nothing is not reported |
+| Task list | How many items of Claude's own list are done |
+| Last turn | Tokens added to the context and the estimated cost. How full the context is, Claude Code shows itself |
+
+`/work-map sources` lists what this app has reported so far. An organization can
+keep hooks, memory notes and skill text from plugins, and the map then says "not
+reported" after the first turn instead of showing zero.
 
 ## Record, replay and compare
 
@@ -50,6 +66,7 @@ you turn it off. The pane shows "● Recording" meanwhile.
 | `/work-map list` | List recordings, newest first |
 | `/work-map replay 1` | Open recording 1 in the pane and step through it |
 | `/work-map compare 2 1` | Find the first step where two recordings differ, and compare counts |
+| `/work-map export 1` | Save recording 1 as a web page in the current folder. It has no scripts and loads nothing |
 | `/work-map delete 1` | Delete one recording, `delete all` deletes them all |
 
 A recording holds the order, time, area, name and result of each step. It is
@@ -70,7 +87,8 @@ agents that run side by side finish in a different order each time.
 ## Privacy
 
 The map runs on your computer. It makes no network request, reads no file and
-calls no model. It keeps names in memory until the conversation ends: a file's
+calls no model. It writes a file only when you use `/work-map export`. It looks
+at permission decisions and never changes one. It keeps names in memory until the conversation ends: a file's
 name without its folder, a website's host, a program's name, a skill's name, and
 the short description Claude writes for a command or an agent.
 
