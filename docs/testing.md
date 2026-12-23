@@ -175,10 +175,11 @@ sample answer; `tests/test_behaviour_tasks.py` scores the samples offline.
 
 ```bash
 # Size and price the run. Calls no model.
-agent-foundry-runtime eval --tasks evals/behaviour/tasks.json --repeats 3 --estimate
+agent-foundry-runtime eval --tasks evals/behaviour/tasks.json --repeats 3 \
+  --skills-dir skills --estimate
 # Paid: runs every task with and without its skill, three times.
 agent-foundry-runtime eval --tasks evals/behaviour/tasks.json --repeats 3 \
-  --max-cost-usd 10 --save-outputs --model <provider/model>
+  --skills-dir skills --max-cost-usd 10 --save-outputs --model <provider/model>
 ```
 
 - The cap stops the run before a pair that could exceed it, judged by the most

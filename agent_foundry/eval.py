@@ -50,15 +50,21 @@ import random
 import re
 import shlex
 import subprocess
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 from .config import Config
-from .executor import estimate_prompt_tokens, execute, prepare_messages
-from .indexer import GENERIC_REASONING_ID, GENERIC_REASONING_SYSTEM_PROMPT, get_index_cached
+from .executor import estimate_prompt_tokens, execute, prepare_messages, sanitize_error
+from .indexer import (
+    GENERIC_REASONING_ID,
+    GENERIC_REASONING_SYSTEM_PROMPT,
+    build_index,
+    get_index_cached,
+)
 from .invocation import build_invocation
-from .models import ExecuteRequest
+from .models import ExecuteRequest, SkillIndex
 
 SCHEMA_VERSION = 1
 DEFAULT_MIN_PAIRED_SAMPLE = 8
@@ -67,6 +73,7 @@ VERIFIER_KINDS = ("contains", "equals", "startswith", "endswith", "regex")
 SIGNIFICANCE = 0.05
 BOOTSTRAP_SAMPLES = 2000
 ASSUMED_REPLY_TOKENS = 1000
+RETRY_PAUSE_SECONDS = 20.0
 ARM_WITH = "with_skill"
 ARM_WITHOUT = "no_skill"
 
@@ -255,24 +262,40 @@ def _per_skill(rows: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
     }
 
 
+class NoSkillIndex(RuntimeError):
+    """There is no usable index and no skills directory was given."""
+
+
+def _load_index(cfg: Config, skills_dir: Path | None) -> SkillIndex:
+    """Index `skills_dir` in memory, or load the installed index."""
+    if skills_dir is not None:
+        return build_index(Path(skills_dir).resolve())
+    idx = get_index_cached(
+        Path(cfg.core.index_path).expanduser(),
+        ttl_seconds=cfg.core.index_cache_ttl_seconds,
+    )
+    if idx is None:
+        raise NoSkillIndex(
+            "No current skill index. Run `agent-foundry-runtime index`, "
+            "or test a checkout with `--skills-dir skills`."
+        )
+    return idx
+
+
 def estimate_run(
     tasks_path: Path,
     *,
     cfg: Config,
     model: str | None = None,
     repeats: int = 1,
+    skills_dir: Path | None = None,
 ) -> dict[str, Any]:
     """Size a run without calling a model.
 
     Output is priced at `executor_max_tokens`, or at an assumed reply length
     when no limit is configured. The result says which.
     """
-    idx = get_index_cached(
-        Path(cfg.core.index_path).expanduser(),
-        ttl_seconds=cfg.core.index_cache_ttl_seconds,
-    )
-    if idx is None:
-        raise RuntimeError("No skill index. Run `agent-foundry index` first.")
+    idx = _load_index(cfg, skills_dir)
     tasks = _validate_tasks(json.loads(Path(tasks_path).read_text(encoding="utf-8")))
     _require_known_skills(tasks, idx)
     prompt_tokens = 0
@@ -352,7 +375,8 @@ def _evaluate_arm(
         "tokens_used": int(response.tokens_used),
     }
     if not response.success:
-        record.update(state="provider_failure", verifier_error=None)
+        error = sanitize_error(str(response.error or ""), "enforce").strip()
+        record.update(state="provider_failure", verifier_error=None, error=error[:300])
         return record
     if verifier_kind == "deterministic":
         passed, verifier_error = verify_output(spec, response.output)
@@ -515,19 +539,19 @@ def run_eval(
     repeats: int = 1,
     max_cost_usd: float | None = None,
     save_outputs: bool = False,
+    skills_dir: Path | None = None,
 ) -> dict[str, Any]:
     """Run both arms under identical settings and report honest evidence.
 
     `max_cost_usd` stops the run before a pair that could exceed it, judged by
     the most expensive pair so far. The first pair always runs. A provider that
     does not report cost stops a capped run, because the cap cannot be kept.
+
+    A failed call is tried once more after a pause. The run stops when the first
+    pair fails completely, and a capped run stops at any lasting failure: it can
+    no longer be valid, so finishing it would waste money.
     """
-    idx = get_index_cached(
-        Path(cfg.core.index_path).expanduser(),
-        ttl_seconds=cfg.core.index_cache_ttl_seconds,
-    )
-    if idx is None:
-        raise RuntimeError("No skill index. Run `agent-foundry index` first.")
+    idx = _load_index(cfg, skills_dir)
     tasks = _validate_tasks(json.loads(Path(tasks_path).read_text(encoding="utf-8")))
     if min_paired_sample < 1:
         raise ValueError("min_paired_sample must be >= 1")
@@ -563,17 +587,21 @@ def run_eval(
         responses: dict[str, Any] = {}
         for arm in order:
             skill_id = task_skill if arm == ARM_WITH else GENERIC_REASONING_ID
-            responses[arm] = _run_arm(
-                cfg,
-                idx.skill_paths,
-                hashes,
-                db_path,
-                model,
-                skill_id,
-                prompt,
-                seed=seed,
-                temperature=temperature,
-            )
+            for attempt in range(2):
+                responses[arm] = _run_arm(
+                    cfg,
+                    idx.skill_paths,
+                    hashes,
+                    db_path,
+                    model,
+                    skill_id,
+                    prompt,
+                    seed=seed,
+                    temperature=temperature,
+                )
+                if responses[arm].success or not results or attempt:
+                    break
+                time.sleep(RETRY_PAUSE_SECONDS)
         with_record = _evaluate_arm(
             responses[ARM_WITH],
             spec=spec,
@@ -623,6 +651,10 @@ def run_eval(
         pair_cost = with_record["cost_usd"] + without_record["cost_usd"]
         spent += pair_cost
         dearest_pair = max(dearest_pair, pair_cost)
+        failed = [arm["state"] == "provider_failure" for arm in (with_record, without_record)]
+        if (len(results) == 1 and all(failed)) or (max_cost_usd is not None and any(failed)):
+            stop_reason = "stopped_after_provider_failure"
+            break
         # Usage without a price also reports 0, so a zero cost counts as unknown.
         unpriced = any(
             arm["cost_status"] == "unknown" or arm["cost_usd"] <= 0

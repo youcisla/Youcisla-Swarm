@@ -1422,6 +1422,14 @@ def _render_eval_result(result: dict) -> None:
                 f"(better {stats['tasks_better']}, worse {stats['tasks_worse']}, "
                 f"tied {stats['tasks_tied']} of {stats['tasks']} tasks)"
             )
+    provider_errors = {
+        str(record.get("error"))
+        for task in result.get("tasks") or []
+        for record in (task.get("with_skill") or {}, task.get("no_skill") or {})
+        if record.get("error")
+    }
+    for message in sorted(provider_errors)[:3]:
+        click.echo(f"provider error: {message}")
     counters = result.get("counters") or {}
     for arm in ("with_skill", "no_skill"):
         arm_counters = counters.get(arm) or {}
@@ -1476,6 +1484,11 @@ def _render_eval_result(result: dict) -> None:
         click.echo("artifact: not written (--no-artifact)")
 
 
+def _eval_failure(exc: Exception) -> CliFailure:
+    kind = "index_missing" if isinstance(exc, RuntimeError) else "invalid_request"
+    return CliFailure(str(exc), exit_code=errors.exit_code_for(kind), failure_kind=kind)
+
+
 @cli.command("eval")
 @click.option(
     "--tasks",
@@ -1525,6 +1538,12 @@ def _render_eval_result(result: dict) -> None:
     default=None,
     help="Stop before a pair that could exceed this spend; stops if cost is not reported",
 )
+@click.option(
+    "--skills-dir",
+    type=click.Path(exists=True, file_okay=False),
+    default=None,
+    help="Test the skills in this directory instead of the installed ones",
+)
 @click.option("--save-outputs", is_flag=True, help="Store model outputs in the artifact for audit")
 @click.option(
     "--estimate",
@@ -1551,19 +1570,26 @@ def cmd_eval(
     no_artifact,
     repeats,
     max_cost_usd,
+    skills_dir,
     save_outputs,
     estimate,
     require_valid,
 ):
     """Run a paired skill eval (with vs without skill) and report honest evidence."""
     from .config import LOG_DB_PATH
-    from .eval import DEFAULT_MIN_PAIRED_SAMPLE, estimate_run, run_eval
+    from .eval import DEFAULT_MIN_PAIRED_SAMPLE, NoSkillIndex, estimate_run, run_eval
 
+    chosen_skills = Path(skills_dir) if skills_dir else None
     cfg = ctx.obj["cfg"]
     if policy_mode:
         cfg = dataclasses.replace(cfg, core=dataclasses.replace(cfg.core, policy_mode=policy_mode))
     if estimate:
-        sized = estimate_run(Path(tasks_path), cfg=cfg, model=model, repeats=repeats)
+        try:
+            sized = estimate_run(
+                Path(tasks_path), cfg=cfg, model=model, repeats=repeats, skills_dir=chosen_skills
+            )
+        except (NoSkillIndex, ValueError) as exc:
+            raise _eval_failure(exc) from exc
         if as_json:
             click.echo(json.dumps(sized, indent=2))
             return
@@ -1574,23 +1600,27 @@ def cmd_eval(
         click.echo(f"output tokens: {sized['output_tokens']} ({sized['output_basis']})")
         click.echo("estimated cost: " + (f"${price:.2f}" if price else "unknown"))
         return
-    result = run_eval(
-        Path(tasks_path),
-        cfg=cfg,
-        model=model,
-        db_path=LOG_DB_PATH,
-        allow_shell=allow_shell,
-        min_paired_sample=(
-            min_paired_sample if min_paired_sample is not None else DEFAULT_MIN_PAIRED_SAMPLE
-        ),
-        seed=seed,
-        temperature=temperature,
-        artifact_dir=Path(artifact_dir) if artifact_dir else None,
-        write_artifact=not no_artifact,
-        repeats=repeats,
-        max_cost_usd=max_cost_usd,
-        save_outputs=save_outputs,
-    )
+    try:
+        result = run_eval(
+            Path(tasks_path),
+            cfg=cfg,
+            model=model,
+            db_path=LOG_DB_PATH,
+            allow_shell=allow_shell,
+            min_paired_sample=(
+                min_paired_sample if min_paired_sample is not None else DEFAULT_MIN_PAIRED_SAMPLE
+            ),
+            seed=seed,
+            temperature=temperature,
+            artifact_dir=Path(artifact_dir) if artifact_dir else None,
+            write_artifact=not no_artifact,
+            repeats=repeats,
+            max_cost_usd=max_cost_usd,
+            save_outputs=save_outputs,
+            skills_dir=chosen_skills,
+        )
+    except (NoSkillIndex, ValueError) as exc:
+        raise _eval_failure(exc) from exc
     if as_json:
         click.echo(json.dumps(result, indent=2, sort_keys=True))
     else:

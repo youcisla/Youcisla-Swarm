@@ -4,6 +4,14 @@ All notable changes to Agent Foundry. Everything here is original work by the Ag
 
 ## Unreleased
 
+- Fixed: failed model calls are retried. The library that does this needs
+  `tenacity`, which was never installed, so one temporary provider error failed
+  the call and hid the real message, including a missing API key.
+- Added: `eval --skills-dir` tests the skills in a directory without installing
+  or indexing them first.
+- Fixed: `eval` reports provider errors, tries a failed call once more, and
+  stops a run that can no longer be valid instead of blaming the spending cap.
+  A missing index is a normal error message, not a traceback.
 - Fixed: the release workflow waits for npm to list a new version, no longer
   corrupts the GitHub Packages settings, recognises its MCP Registry entry, and
   can resume a release that was only partly published.

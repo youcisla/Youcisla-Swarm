@@ -304,6 +304,46 @@ class StudyRunTests(unittest.TestCase):
                 run_eval(tasks, cfg=_cfg(tmp), write_artifact=False)
             self.assertEqual(provider.calls, [])
 
+    def _failing(self, *failing_calls):
+        good, calls = _provider("yes", "no"), []
+
+        def provider(messages, **kwargs):
+            calls.append(1)
+            if len(calls) in failing_calls:
+                raise RuntimeError("Missing key sk-ant-SYNTHETIC-VALUE-1234567890")
+            return good(messages, **kwargs)
+
+        provider.calls = calls
+        return provider
+
+    def test_run_stops_when_the_first_pair_fails(self):
+        provider = self._failing(*range(1, 100))
+        result = self._run(8, provider, max_cost_usd=1.0)
+        self.assertEqual(len(result["tasks"]), 1)
+        self.assertIn("stopped_after_provider_failure", result["reasons"])
+        self.assertNotIn("cost_unknown_under_cap", result["reasons"])
+        error = result["tasks"][0]["with_skill"]["error"]
+        self.assertEqual(error, "error detail withheld by outbound policy")
+
+    def test_one_failed_call_is_tried_again(self):
+        with patch("agent_foundry.eval.RETRY_PAUSE_SECONDS", 0):
+            result = self._run(8, self._failing(4), max_cost_usd=1.0)
+        self.assertEqual(result["status"], "valid")
+        self.assertEqual(result["statistics"]["tasks_better"], 8)
+
+    def test_skills_dir_needs_no_installed_index(self):
+        with tempfile.TemporaryDirectory() as d:
+            tmp = Path(d)
+            base = Config()
+            core = dataclasses.replace(base.core, index_path=str(tmp / "none.json"))
+            cfg = dataclasses.replace(base, core=core)
+            tasks = _tasks(tmp, _ok_tasks(1))
+            with self.assertRaisesRegex(RuntimeError, "--skills-dir"):
+                run_eval(tasks, cfg=cfg, write_artifact=False)
+            with patch("agent_foundry.executor.complete", _provider("yes", "no")):
+                result = run_eval(tasks, cfg=cfg, write_artifact=False, skills_dir=ROOT / "skills")
+        self.assertTrue(result["tasks"][0]["with_skill_pass"])
+
     def test_outputs_are_stored_only_on_request(self):
         plain = self._run(1, _provider("yes", "no"))
         self.assertNotIn("output", plain["tasks"][0]["with_skill"])
