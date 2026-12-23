@@ -47,7 +47,7 @@ QUEUE_SIZE = 16
 CANCELLED_CODE = -32800
 RESOURCE_NOT_FOUND_CODE = -32002
 
-INSTALL_COMMAND = "npx --yes --package @youcisla/agent-foundry youcisla-swarm-install"
+INSTALL_COMMAND = "npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install"
 CONTENT_MISSING_MESSAGE = (
     "No skill content installed: the skill index has only the virtual "
     "fallback. Install skill content, then rebuild the index: " + INSTALL_COMMAND

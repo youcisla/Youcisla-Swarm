@@ -7,7 +7,7 @@ Common errors and fixes when running `bash scripts/publish.sh` or
 
 ```
 npm error code E403
-npm error 403 Forbidden - PUT https://registry.npmjs.org/@youcisla%2fagent-foundry
+npm error 403 Forbidden - PUT https://registry.npmjs.org/@youcisla%2fyoucisla-swarm
   - Two-factor authentication or granular access token with bypass 2fa
     enabled is required to publish packages.
 ```
@@ -44,7 +44,7 @@ npm config set //registry.npmjs.org/:_authToken=npm_xxx
 ```
 npm error code E403
 npm error 403 You cannot publish over the previously published versions:
-npm error 403 [@youcisla/agent-foundry@0.3.0]
+npm error 403 [@youcisla/youcisla-swarm@0.3.0]
 ```
 
 **Fix:** Bump the version. `npm version patch --no-git-tag-version`.

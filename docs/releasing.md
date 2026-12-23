@@ -4,7 +4,7 @@ This is the maintainer runbook for versioning, tagging, and publishing. The
 release workflow is the only supported publish path. The local
 `scripts/publish.sh` is an emergency fallback, not the default.
 
-Last verified: 2026-10-25 against `scripts/check.py`, `scripts/check_artifacts.py`,
+Last verified: 2026-12-23 against `scripts/check.py`, `scripts/check_artifacts.py`,
 `scripts/package-release.py` and `.github/workflows/release.yml`.
 
 ## Release model
@@ -25,44 +25,51 @@ Last verified: 2026-10-25 against `scripts/check.py`, `scripts/check_artifacts.p
 
 Complete these once, before the first real release.
 
-### 1. PyPI trusted publisher
+### 1. PyPI trusted publishers
 
-The repository was renamed from `Youcisla-Swarm`, and PyPI matches the literal
-owner and repository name. The publisher registered before the rename used
-workflow `publish-pypi.yml` and environment `pypi`. Add this one, then remove
-the old one:
+Two projects are published, each with the same settings: owner `youcisla`,
+repository `Youcisla-Swarm`, workflow `release.yml`, environment `pypi`.
 
-- Owner: `youcisla`
-- Repository: `Youcisla-Swarm`
-- Workflow: `release.yml`
-- Environment: `pypi`
-
-If the old workflow is deleted before this change, PyPI publishing fails with
-an OIDC claim mismatch.
+- `youcisla-swarm`: does not exist before the first release. Add a *pending*
+  publisher on <https://pypi.org/manage/account/publishing/>. The first release
+  then creates the project. PyPI has no API for this, and a pending publisher
+  does not reserve the name.
+- `agent-foundry-runtime`: the old name. Its publisher already exists and is used
+  once more, for 0.8.0 from `compat/agent-foundry-runtime`.
 
 ### 2. npm trusted publisher
 
-Register a trusted publisher for the public npm package
-`@youcisla/agent-foundry`:
+npm can only trust a workflow for a package that exists, so the first version is
+published by hand. Use a pre-release, and restore `package.json` afterwards:
 
-- Repository: `youcisla/Youcisla-Swarm`
-- Workflow: `release.yml`
-- Environment: leave empty unless a `release` environment is configured and
-  the npm publisher entry names it.
+```bash
+npm login
+npm version 0.8.0-rc.0 --no-git-tag-version
+npm publish --access public --ignore-scripts --tag next
+git checkout -- package.json
+npm trust github @youcisla/youcisla-swarm --repo youcisla/Youcisla-Swarm --file release.yml --allow-publish
+```
 
-Every field is case-sensitive, and `repository.url` in `package.json` must
-match the repository exactly, or npm rejects the publish. Remove any publisher
-entry that names the old repository. A dry run cannot verify either registry's
-publisher settings: only a real publish does.
+`npm trust` needs npm 11.15 or later and two-factor authentication. The trusted
+publisher expires when it is not used within 2 days, so run the release soon.
+Every field is case-sensitive, and `repository.url` in `package.json` must match
+the repository exactly, or npm rejects the publish. A dry run cannot verify
+either registry's publisher settings: only a real publish does.
+
+After the first release, point users of the old package to the new one:
+
+```bash
+npm deprecate @youcisla/agent-foundry "Renamed to @youcisla/youcisla-swarm"
+```
 
 Do not create an `NPM_TOKEN` secret. The workflow uses OIDC. GitHub Packages is
 a separate target and uses the workflow-scoped `GITHUB_TOKEN`.
 
 ### 3. GitHub Packages
 
-The package is already published at:
+The first release creates the package at:
 
-`https://github.com/youcisla/Youcisla-Swarm/pkgs/npm/agent-foundry`
+`https://github.com/youcisla/Youcisla-Swarm/pkgs/npm/youcisla-swarm`
 
 The `npm-github` job needs `packages: write`. Confirm the package settings
 allow the repository workflow to publish. This job does not use a personal npm
@@ -110,16 +117,16 @@ by Actions. If a workflow asks for `NPM_TOKEN`, the workflow is wrong.
   `python scripts/gen-metrics.py` and `python scripts/gen-site-data.py`.
 - With `bump` set to `patch`, `minor` or `major`, the workflow does all of this
   and renames the changelog's `Unreleased` section to the new version. With
-  `bump=none`, rename it yourself first. A dry run never bumps the version, so
-  it does not exercise that path.
+  `bump=none`, rename it yourself first. A dry run does the same bump in its own
+  checkout and commits nothing.
 
 ## Dry run
 
-Run this after the workflow is merged and before the first real release:
+Run this before a real release, with the same `bump`:
 
 ```bash
 gh workflow run release.yml \
-  -f bump=none \
+  -f bump=minor \
   -f dry_run=true
 ```
 
@@ -188,8 +195,10 @@ The workflow performs these jobs in order:
 2. `npm`: publish to public npm with trusted publishing and provenance.
 3. `npm-github`: publish to GitHub Packages with `GITHUB_TOKEN`.
 4. `pypi`: build, check, and publish to PyPI with attestations.
-5. `mcp`: publish `server.json` to the MCP Registry after PyPI succeeds.
-6. `github-release`: build the wheel and sdist with the pinned backend
+5. `pypi-old-name`: publish `agent-foundry-runtime` 0.8.0 once, then skip.
+6. `mcp`: publish `server.json` to the MCP Registry after PyPI succeeds, and mark
+   the entry under the old name as deprecated.
+7. `github-release`: build the wheel and sdist with the pinned backend
    (`python -m build --no-isolation`), build the skill/agent archives from the
    tag, write `SHA256SUMS` over every artifact, and create the GitHub Release.
 
@@ -235,8 +244,8 @@ supply-chain event. Publish a new patch instead.
 ## Verification
 
 ```bash
-npm view @youcisla/agent-foundry version
-curl -fsSL https://pypi.org/pypi/agent-foundry-runtime/json | jq -r .info.version
+npm view @youcisla/youcisla-swarm version
+curl -fsSL https://pypi.org/pypi/youcisla-swarm/json | jq -r .info.version
 gh release view "v$VERSION"
 python scripts/check-published-install.py  # installs from npm and PyPI, then plans
 ```
@@ -244,7 +253,7 @@ python scripts/check-published-install.py  # installs from npm and PyPI, then pl
 Also check:
 
 - GitHub Packages package version.
-- MCP Registry entry `io.github.youcisla/agent-foundry`.
+- MCP Registry entry `io.github.youcisla/youcisla-swarm`.
 - npm provenance on the package page.
 - PyPI attestations on the project page.
 - `SHA256SUMS` matches the downloaded release assets.

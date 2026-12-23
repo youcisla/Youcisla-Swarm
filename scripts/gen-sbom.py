@@ -147,8 +147,8 @@ def build_sbom() -> dict:
             "tools": [{"name": "youcisla-swarm-gen-sbom", "version": "1"}],
             "component": {
                 "type": "application",
-                "bom-ref": "pkg:pypi/agent-foundry-runtime",
-                "name": "agent-foundry-runtime",
+                "bom-ref": "pkg:pypi/youcisla-swarm",
+                "name": "youcisla-swarm",
                 "version": package_version(),
             },
         },

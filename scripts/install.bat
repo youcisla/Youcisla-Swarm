@@ -34,7 +34,7 @@ if exist "%SCRIPT_DIR%install.js" (
         echo npx not found. Install Node.js 22.14+ ^(includes npm and npx^) from https://nodejs.org/
         exit /b 1
     )
-    call npx --yes --package @youcisla/agent-foundry youcisla-swarm-install %*
+    call npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install %*
 )
 
 REM Propagate the installer's exit code: endlocal alone can reset it.

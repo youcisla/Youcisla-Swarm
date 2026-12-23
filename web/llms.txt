@@ -6,13 +6,13 @@ Youcisla Swarm is an independent open-source project maintained by youcisla on G
 
 ## Key facts
 
-- npm: @youcisla/agent-foundry
-- PyPI: agent-foundry-runtime
-- MCP server: io.github.youcisla/agent-foundry
+- npm: @youcisla/youcisla-swarm
+- PyPI: youcisla-swarm
+- MCP server: io.github.youcisla/youcisla-swarm
 - License: MIT
 - Runtime: local only; Python 3.10-3.14 and Node.js 22.14+
-- Install: npx --yes --package @youcisla/agent-foundry youcisla-swarm-install
-- MCP: uvx agent-foundry-runtime mcp
+- Install: npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install
+- MCP: uvx youcisla-swarm mcp
 - Source: https://github.com/youcisla/Youcisla-Swarm
 - Website: https://youcisla-agents.vercel.app/
 
@@ -29,8 +29,8 @@ Youcisla Swarm is an independent open-source project maintained by youcisla on G
 - [Catalog JSON](https://youcisla-agents.vercel.app/data.json): skills and agents without body text, plus counts and revision
 - [Build manifest](https://youcisla-agents.vercel.app/site-manifest.json): generated files, hashes, revision
 - [MCP server metadata](https://raw.githubusercontent.com/youcisla/Youcisla-Swarm/main/server.json)
-- [npm](https://www.npmjs.com/package/@youcisla/agent-foundry)
-- [PyPI](https://pypi.org/project/agent-foundry-runtime/)
+- [npm](https://www.npmjs.com/package/@youcisla/youcisla-swarm)
+- [PyPI](https://pypi.org/project/youcisla-swarm/)
 
 ## Optional
 

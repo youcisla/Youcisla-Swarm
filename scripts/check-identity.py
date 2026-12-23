@@ -52,32 +52,28 @@ ALLOWLIST: dict[str, str] = {
 }
 
 #: Any spelling of the old product name.
-_PRODUCT_RE = re.compile(r"(?i)agent[-_ ]?foundry")
-#: Names in public registries. They change only when the new ones are registered.
-_REGISTRY_RE = re.compile(
-    r"(?i)@youcisla(?:/|%2f)agent-foundry|%40youcisla%2fagent--foundry|io\.github\.youcisla/agent-foundry"
-    r"|agent[-_]foundry[-_]runtime|pkgs/npm/agent-foundry"
-)
+_PRODUCT_RE = re.compile(r"(?i)agent(?:[-_ ]{0,2}|%20)foundry")
 _COMPAT = "Keeps installations, scripts or imports from before the rename working."
 PRODUCT_ALLOWLIST: dict[str, str] = {
     ".claude-plugin/marketplace.json": "Marketplace id, and the rename entry for installed plugins.",
     "CHANGELOG.md": "Release history.",
     "INSTALL.md": "Tells existing users how to move.",
     "README.md": "Tells existing users how to move.",
-    "agent_foundry/__init__.py": _COMPAT,
-    "agent_foundry/__main__.py": _COMPAT,
+    ".github/workflows/release.yml": "Publishes the last version of the old PyPI package.",
+    "compat/agent-foundry-runtime/README.md": _COMPAT,
+    "compat/agent-foundry-runtime/pyproject.toml": _COMPAT,
+    "compat/agent-foundry-runtime/agent_foundry/__init__.py": _COMPAT,
+    "compat/agent-foundry-runtime/agent_foundry/__main__.py": _COMPAT,
     "docs/cli.md": "Generated help text of `migrate`.",
     "docs/identity-migration.md": "Migration record.",
     "docs/plans/MASTER_IMPLEMENTATION_PLAN.md": "Records the rename.",
+    "docs/releasing.md": "Names the old packages that a release still updates.",
     "hooks/session-end.sh": _COMPAT,
     "hooks/session-start.sh": _COMPAT,
-    "package.json": _COMPAT,
-    "pyproject.toml": _COMPAT,
     "scripts/check-identity.py": "This scanner.",
     "scripts/check_artifacts.py": _COMPAT,
     "scripts/install.js": _COMPAT,
     "scripts/test-install.js": "Tests the upgrade from the old name.",
-    "scripts/wheel-contents.txt": _COMPAT,
     "tests/conftest.py": "Removes old variables from the test environment.",
     "tests/test_rename.py": "Tests the upgrade from the old name.",
     "youcisla_swarm/cli.py": _COMPAT,
@@ -425,7 +421,7 @@ def scan_product_name(root: Path, allowlist: Mapping[str, str]) -> dict[str, lis
         except (OSError, UnicodeDecodeError):
             continue
         for number, line in enumerate([path, *lines]):
-            if _PRODUCT_RE.search(_REGISTRY_RE.sub("", _SLUG_RE.sub("", line))):
+            if _PRODUCT_RE.search(_SLUG_RE.sub("", line)):
                 used.add(path)
                 if path not in allowlist:
                     hits.append({"path": path, "line": number, "line_text": line.strip()[:160]})

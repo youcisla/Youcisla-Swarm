@@ -6,9 +6,12 @@ All notable changes to Youcisla Swarm, called Agent Foundry until 0.8. Everythin
 
 - Changed: Agent Foundry is now called Youcisla Swarm everywhere: commands,
   Python package, settings folder, environment variables, plugin and docs. The
-  old commands, variables, folder and `import agent_foundry` keep working until
-  at least 2027-06-30. `youcisla-swarm migrate` moves your settings. The npm,
-  PyPI and MCP registry names stay the same for now.
+  old variables and the old folder keep working, and `youcisla-swarm migrate`
+  moves your settings.
+- Changed: new package names. npm: `@youcisla/youcisla-swarm`. PyPI:
+  `youcisla-swarm`. MCP registry: `io.github.youcisla/youcisla-swarm`. The last
+  version of `agent-foundry-runtime` installs the new package and keeps the old
+  commands and `import agent_foundry` working until at least 2027-06-30.
 - Added: `workflow` runs several steps as one job with limits on calls, cost and
   time. A stopped job continues with `workflow resume`, and a call that may
   already be paid for is never repeated without your permission.

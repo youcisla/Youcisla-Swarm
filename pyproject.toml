@@ -3,7 +3,7 @@ requires = ["setuptools>=77.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "agent-foundry-runtime"
+name = "youcisla-swarm"
 version = "0.7.1"
 description = "Youcisla Swarm: curated skill runtime for AI coding assistants. Plan, execute, verify."
 readme = "README.md"
@@ -76,10 +76,6 @@ dev = [
 
 [project.scripts]
 youcisla-swarm = "youcisla_swarm.cli:main"
-# Names from before the rename to Youcisla Swarm. `uvx agent-foundry-runtime mcp`
-# needs the second one for as long as the PyPI package has that name.
-agent-foundry = "youcisla_swarm.cli:main"
-agent-foundry-runtime = "youcisla_swarm.cli:main"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -90,7 +86,7 @@ markers = [
 ]
 
 [tool.setuptools]
-packages = ["youcisla_swarm", "youcisla_swarm.logging_db", "agent_foundry"]
+packages = ["youcisla_swarm", "youcisla_swarm.logging_db"]
 
 [tool.setuptools.package-data]
 youcisla_swarm = ["judge_rubric.md", "py.typed"]

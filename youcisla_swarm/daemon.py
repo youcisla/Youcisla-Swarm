@@ -344,7 +344,7 @@ def create_app(cfg: Config | None = None) -> FastAPI:
                 request_id,
                 "No skill content installed: the index has only the virtual "
                 "fallback. Install skill content, then rebuild the index: "
-                "npx --yes --package @youcisla/agent-foundry youcisla-swarm-install",
+                "npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install",
             )
         # Engram fast-path: if we have a high-confidence cached routing for this
         # prompt's N-gram fingerprint, use it directly. Falls through to planner

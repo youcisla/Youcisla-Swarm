@@ -168,7 +168,7 @@ def attest_root(root: Path, manifest_path: Path, key_path: Path) -> dict[str, An
 
     entries = build_entries(root)
     manifest: dict[str, Any] = {
-        "package": previous.get("package", "@youcisla/agent-foundry"),
+        "package": previous.get("package", "@youcisla/youcisla-swarm"),
         "repo": previous.get("repo", ""),
         "mode": previous.get("mode", "link"),
         "manifest_version": 2,

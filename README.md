@@ -1,4 +1,4 @@
-<!-- mcp-name: io.github.youcisla/agent-foundry -->
+<!-- mcp-name: io.github.youcisla/youcisla-swarm -->
 <div align="center">
 
 # Youcisla Swarm
@@ -14,7 +14,7 @@ Apache-2.0 license; see [LICENSES.md](LICENSES.md).
 [![MIT License](https://img.shields.io/badge/License-MIT-f5a623.svg)](LICENSE)
 [![Version](https://img.shields.io/badge/version-0.7.1-4ade80.svg)](CHANGELOG.md)
 [![Python 3.10-3.14](https://img.shields.io/badge/python-3.10%20%7C%203.14-6496ff.svg)](https://www.python.org)
-[![npm](https://img.shields.io/badge/npm-%40youcisla%2Fagent--foundry-6496ff.svg)](https://www.npmjs.com/package/@youcisla/agent-foundry)
+[![npm](https://img.shields.io/badge/npm-%40youcisla%2Fyoucisla--swarm-6496ff.svg)](https://www.npmjs.com/package/@youcisla/youcisla-swarm)
 [![Skills](https://img.shields.io/badge/skills-41-f5a623.svg)](#catalog)
 [![Agents](https://img.shields.io/badge/agents-3-4ade80.svg)](#catalog)
 [![Gates](https://img.shields.io/badge/quality%20gates-scripts%2Fcheck.py-4ade80.svg)](#quality-gates)
@@ -73,37 +73,34 @@ package plus bin form selects the Node installer even when the Python package
 is also installed:
 
 ```bash
-npx --yes --package @youcisla/agent-foundry youcisla-swarm-install
-npx --yes --package @youcisla/agent-foundry youcisla-swarm-install --list
+npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install
+npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install --list
 ```
 
 A global install exposes the same bin:
 
 ```bash
-npm install -g @youcisla/agent-foundry
+npm install -g @youcisla/youcisla-swarm
 youcisla-swarm-install --list
 ```
 
 The same package is mirrored on GitHub Packages:
-`https://github.com/youcisla/Youcisla-Swarm/pkgs/npm/agent-foundry`.
+`https://github.com/youcisla/Youcisla-Swarm/pkgs/npm/youcisla-swarm`.
 
 **Runtime** (Python 3.10-3.14, no Node):
 
 ```bash
-pip install agent-foundry-runtime
+pip install youcisla-swarm
 youcisla-swarm init
 youcisla-swarm doctor
-uvx agent-foundry-runtime mcp   # MCP stdio server, no install needed
+uvx youcisla-swarm mcp   # MCP stdio server, no install needed
 ```
 
-Registry name: `io.github.youcisla/agent-foundry`.
+Registry name: `io.github.youcisla/youcisla-swarm`.
 
-Youcisla Swarm was called Agent Foundry until 0.8. The packages keep their old
-names on npm, PyPI and the MCP registry for now, and the old commands
-`agent-foundry`, `agent-foundry-install` and `agent-foundry-runtime` still work
-until at least 2027-06-30. Coming from an older version? Run
-`youcisla-swarm migrate` once, see
-[docs/identity-migration.md](docs/identity-migration.md).
+Youcisla Swarm was called Agent Foundry until 0.8, and its packages were
+`@youcisla/agent-foundry` on npm and `agent-foundry-runtime` on PyPI. Coming
+from one of them? See [docs/identity-migration.md](docs/identity-migration.md).
 
 Every harness gets each skill as a direct child of its real discovery root.
 See [docs/harness-compatibility.md](docs/harness-compatibility.md) for the
@@ -148,10 +145,10 @@ youcisla-swarm mcp   # stdio MCP server: plan, execute, list_skills, search_skil
 Or run the published package directly:
 
 ```bash
-uvx agent-foundry-runtime mcp
+uvx youcisla-swarm mcp
 ```
 
-Registered name: `io.github.youcisla/agent-foundry`.
+Registered name: `io.github.youcisla/youcisla-swarm`.
 
 ### 5. Measure a skill instead of trusting it
 
@@ -178,9 +175,9 @@ Your prompt  (/af build a react component)
                            └─▶ Response to user
 ```
 
-Published through three channels: npm (`@youcisla/agent-foundry`), PyPI
-(`agent-foundry-runtime`), and the official MCP registry
-(`io.github.youcisla/agent-foundry`).
+Published through three channels: npm (`@youcisla/youcisla-swarm`), PyPI
+(`youcisla-swarm`), and the official MCP registry
+(`io.github.youcisla/youcisla-swarm`).
 
 > Interactive versions of every diagram live on the site:
 > **[/architecture](https://youcisla-agents.vercel.app/architecture)**,
@@ -345,10 +342,10 @@ Skills and runtime are separate, explicit steps:
 
 ```bash
 # Skills only: Node 22.14+, no Python
-npx --yes --package @youcisla/agent-foundry youcisla-swarm-install --harness=codex
+npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install --harness=codex
 
 # Runtime only: Python 3.10-3.14, no Node
-pip install agent-foundry-runtime && youcisla-swarm init
+pip install youcisla-swarm && youcisla-swarm init
 # init warns until content is installed with youcisla-swarm-install
 ```
 

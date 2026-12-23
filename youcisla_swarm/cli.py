@@ -79,7 +79,7 @@ def _content_state(cfg: Config) -> dict[str, Any]:
     return state
 
 
-INSTALL_COMMAND = "npx --yes --package @youcisla/agent-foundry youcisla-swarm-install"
+INSTALL_COMMAND = "npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install"
 CONTENT_MISSING_HINT = (
     "The runtime is content-free: the skill index contains only the virtual "
     "fallback. Install skill content, then rebuild the index:\n"

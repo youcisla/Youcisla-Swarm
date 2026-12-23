@@ -24,8 +24,8 @@ import venv
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-NPM_PACKAGE = "@youcisla/agent-foundry"
-PIP_PACKAGE = "agent-foundry-runtime"
+NPM_PACKAGE = "@youcisla/youcisla-swarm"
+PIP_PACKAGE = "youcisla-swarm"
 PORT = 18765
 
 
