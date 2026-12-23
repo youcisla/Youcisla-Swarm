@@ -108,6 +108,14 @@ export function lines(map, now, limit = 4) {
   return out
 }
 
+/** Things about skills worth knowing, each one a full sentence. */
+export function notices(map) {
+  return [
+    ...[...map.unseen].map(([name, why]) => [`${name}: skill text not seen loading (${why})`, 'note']),
+    ...[...map.shared].map(([name, places]) => [`More than one skill is named ${name}: ${places.join(', ')}`, 'note']),
+  ].slice(-3)
+}
+
 export function history(map) {
   return map.recent.map((item) => [
     `${item.isOk ? '✓' : '✗'} ${NAMES[item.area]}: ${item.label}  ${duration(item.ms)}`,
@@ -118,16 +126,17 @@ export function history(map) {
 const TONES = {
   now: { weight: 'semibold' },
   warn: { color: 'warning' },
+  note: { color: 'warning', wrap: 'wrap' },
   bad: { color: 'error' },
   dim: { dimColor: true },
 }
 
-/** The whole pane, for the app and the room in `e`. */
-export function pane(elements, e, map, now) {
+/** The whole pane, for the app and the room in `e`. `top` goes above the map. */
+export function pane(elements, e, map, now, top = []) {
   const { Box, Text, Svg } = elements
   const { bodyColumns = 40, placement, scroll } = e.props
-  const line = ([text, tone]) => Text({ ...TONES[tone], wrap: 'truncate', children: [text] })
-  const column = (children) => Box({ flexDirection: 'column', children })
+  const line = ([text, tone]) => Text({ wrap: 'truncate', ...TONES[tone], children: [text] })
+  const column = (children) => Box({ flexDirection: 'column', children: [...top, ...children] })
   const now_ = lines(map, now).map(line)
   if (placement === 'widget') return column(now_)
 
@@ -135,6 +144,7 @@ export function pane(elements, e, map, now) {
   const rows = scroll?.bodyRows ?? 0
   const below = [...now_]
   if (map.skills.length > 0) below.push(line([`Skills: ${map.skills.slice(-6).join(', ')}`, 'dim']))
+  below.push(...notices(map).map(line))
   // A short pane keeps what is happening and leaves the past out.
   if (!isTerminal || rows >= 24) below.push(...history(map).map(line))
 
