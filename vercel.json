@@ -103,7 +103,7 @@
       ]
     },
     {
-      "source": "/(styles.css|site.js|finder.js|finder-data.js|metrics.js|data.json|site-manifest.json|favicon.svg|favicon.png|apple-touch-icon.png|social-preview.png)",
+      "source": "/(styles.css|site.js|finder.js|finder-data.js|home.js|session.js|scene.js|demo.js|film.mp4|film.jpg|workmap/.*|work-map.svg|metrics.js|data.json|site-manifest.json|favicon.svg|favicon.png|apple-touch-icon.png|social-preview.png)",
       "headers": [
         {
           "key": "Cache-Control",
