@@ -3,409 +3,281 @@
 
 # Youcisla Swarm
 
-**Skill and agent runtime for AI coding assistants.**
+**Agent skills for Claude Code, Codex, Cursor, Gemini CLI and 9 more AI coding tools,<br>with a live map that shows what Claude is doing.**
 
-Plan → execute → verify. Skills, agents, a local daemon.
-MIT, local, no cloud. 41 original skills. Two optional skills carry their own
-Apache-2.0 license; see [LICENSES.md](LICENSES.md).
+41 original skills, 3 agents, and an optional local runtime with an MCP server.
+Free, open source, and on your own computer.
 
-<br>
-
-[![MIT License](https://img.shields.io/badge/License-MIT-f5a623.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.8.0-4ade80.svg)](CHANGELOG.md)
+[![npm](https://img.shields.io/npm/v/%40youcisla%2Fyoucisla-swarm?label=npm&color=6496ff)](https://www.npmjs.com/package/@youcisla/youcisla-swarm)
+[![Version](https://img.shields.io/badge/version-0.8.0-4ade80.svg)](https://github.com/youcisla/Youcisla-Swarm/blob/main/CHANGELOG.md)
+[![Skills](https://img.shields.io/badge/skills-41-f5a623.svg)](#the-skills)
 [![Python 3.10-3.14](https://img.shields.io/badge/python-3.10%20%7C%203.14-6496ff.svg)](https://www.python.org)
-[![npm](https://img.shields.io/badge/npm-%40youcisla%2Fyoucisla--swarm-6496ff.svg)](https://www.npmjs.com/package/@youcisla/youcisla-swarm)
-[![Skills](https://img.shields.io/badge/skills-41-f5a623.svg)](#catalog)
-[![Agents](https://img.shields.io/badge/agents-3-4ade80.svg)](#catalog)
-[![Gates](https://img.shields.io/badge/quality%20gates-scripts%2Fcheck.py-4ade80.svg)](#quality-gates)
-[![Web](https://img.shields.io/badge/live%20demo-youcisla--agents.vercel.app-f5a623)](https://youcisla-agents.vercel.app)
+[![MIT License](https://img.shields.io/badge/License-MIT-f5a623.svg)](https://github.com/youcisla/Youcisla-Swarm/blob/main/LICENSE)
 
-<br>
+[**Install**](#install) · [**Work map**](#watch-claude-work) · [**Skills**](#the-skills) · [**Runtime**](#the-optional-runtime) · [**Website**](https://youcisla-agents.vercel.app)
 
-[**Quick start**](#quick-start) · [**Catalog**](#catalog) · [**Architecture**](#architecture) · [**Commands**](#commands) · [**Web app**](https://youcisla-agents.vercel.app)
+<a href="https://github.com/youcisla/Youcisla-Swarm/blob/main/docs/work-map.md"><img src="https://raw.githubusercontent.com/youcisla/Youcisla-Swarm/main/web/work-map.svg" width="480" alt="The work map: Claude in the middle, twelve kinds of work around it, and a timeline of the steps below. A test run is in progress after three edits."></a>
+
+<sub>The work map, drawn by the plugin itself. The activity in this picture is made up.</sub>
 
 </div>
 
 ---
 
-## Why Youcisla Swarm
+## What you get
 
-> Models hallucinate. They over-comment. They reach for `npm install` when
-> you asked for a one-line fix. Youcisla Swarm steers the model back to the
-> actual work.
+A coding assistant can edit before it has read the code, or say "done" without running
+the tests. Youcisla Swarm gives it written working habits, and shows you what it does.
 
-Three layers:
+| | What it does for you |
+|---|---|
+| **Skills** | Short instructions your tool loads when a task fits, such as [`read-before-build`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/read-before-build/SKILL.md), [`plan-before-code`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/plan-before-code/SKILL.md) and [`verify-first`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/verify-first/SKILL.md) |
+| **Live work map** | A pane beside the Claude Code chat: what is running, what failed, and how many edits no check has covered yet |
+| **Code search** | Finds where a name is defined and used without reading whole files |
+| **Project memory** | Suggests notes from your past sessions. A note is used only after you approve it |
+| **Safety and recovery** | Sorts an action into allow, confirm or deny, and keeps backups of the local database that you can restore |
+| **Cost measurement** | Time and cost per successful run, from your own log |
+| **Adaptive runs** | Picks the model and effort by the size and risk of a task |
 
-| Layer | What | Lives in |
-|---|---|---|
-| **🧠 Skills** | Disciplines the model applies (how to think, not what to know) | `skills/core/<name>/SKILL.md` |
-| **🤖 Agents** | Roles the orchestrator can dispatch (critic, planner, orchestrator) | `agents/af-*/AGENT.md` |
-| **⚙️ Orchestrator** | Local daemon that ranks, dispatches, executes, logs, judges | `youcisla_swarm/` (Python) |
+The skills and the map need no Python and no API key. The other rows belong to the
+[optional runtime](#the-optional-runtime). Memory and adaptive runs are off until you
+turn them on.
 
-Each layer is portable. A skill body is a plain markdown file with a trigger
-phrase. An agent is a role definition. The orchestrator is a Python package
-you can `pip install` or run from source.
+## Install
 
----
+### Claude Code: the plugin, with skills and work map
 
-## Quick start
+Type these in Claude Code:
 
-### 1. Install
-
-Two independent lanes. Install one or both.
-
-**Skills** (Node 22.14+, no Python):
-
-macOS / Linux / Git Bash:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/youcisla/Youcisla-Swarm/main/install.sh | bash
+```text
+/plugin marketplace add youcisla/Youcisla-Swarm
+/plugin install youcisla-swarm@agent-foundry
 ```
 
-Windows (PowerShell):
+Start a new session. The map opens by itself when the window is wide enough, and
+`/work-map` opens or closes it. (`agent-foundry` is the project's old name, which the
+marketplace keeps.)
 
-```powershell
-irm https://raw.githubusercontent.com/youcisla/Youcisla-Swarm/main/scripts/install.ps1 | iex
-```
+### Codex, Cursor, Gemini CLI and other tools: the skills
 
-Or run the installer from npm without a global install (any OS). The explicit
-package plus bin form selects the Node installer even when the Python package
-is also installed:
+You need Node 22.14+. This finds your tool and copies the skills into its folder:
 
 ```bash
 npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install
-npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install --list
-npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install --uninstall   # keeps your own files
 ```
 
-A global install exposes the same bin:
+Choose a tool yourself with `--harness=codex`, or see all of them with `--list`. Your own
+skills and settings are left alone.
+
+<details>
+<summary>All supported tools, and how to uninstall</summary>
+
+<br>
+
+Claude Code, Codex CLI, Cursor, Gemini CLI, Antigravity, OpenCode, Hermes, Qwen Code,
+Kimi, OpenClaw, CodeBuddy, JoyCode and Zed. The installer has 14 adapters, because Claude Code
+has one for you and one for a single project, and each is tested. Nine of these tools were also
+[seen loading the skills](https://github.com/youcisla/Youcisla-Swarm/blob/main/docs/harness-compatibility.md#loading-in-the-real-tools). Cursor,
+Antigravity, JoyCode and Zed were not, because they need an account or a desktop.
+
+To remove what the installer wrote and keep your own files:
 
 ```bash
-npm install -g @youcisla/youcisla-swarm
-youcisla-swarm-install --list
+npx --yes --package github:youcisla/Youcisla-Swarm youcisla-swarm-install --uninstall
 ```
 
-The same package is mirrored on GitHub Packages:
-`https://github.com/youcisla/Youcisla-Swarm/pkgs/npm/youcisla-swarm`.
+To remove the Claude Code plugin, type `/plugin uninstall youcisla-swarm@agent-foundry`.
 
-**Runtime** (Python 3.10-3.14, no Node):
+</details>
 
-```bash
-pip install youcisla-swarm
-youcisla-swarm init
-youcisla-swarm doctor
-uvx youcisla-swarm mcp   # MCP stdio server, no install needed
-```
+More ways to install are in [INSTALL.md](https://github.com/youcisla/Youcisla-Swarm/blob/main/INSTALL.md). Coming from Agent Foundry, the name
+until 0.8? See [how to move](https://github.com/youcisla/Youcisla-Swarm/blob/main/docs/identity-migration.md).
 
-Registry name: `io.github.youcisla/youcisla-swarm`.
+## Use it
 
-Youcisla Swarm was called Agent Foundry until 0.8, and its packages were
-`@youcisla/agent-foundry` on npm and `agent-foundry-runtime` on PyPI. Coming
-from one of them? See [docs/identity-migration.md](docs/identity-migration.md).
-
-Every harness gets each skill as a direct child of its real discovery root.
-See [docs/harness-compatibility.md](docs/harness-compatibility.md) for the
-path matrix and the dos/don'ts.
-
-Skills need no API key: they run on the model your harness uses. Runtime commands
-such as `run` and `eval` call a model themselves and work with Claude, DeepSeek,
-OpenRouter, OpenAI, Gemini, local servers and others. See
-[docs/models.md](docs/models.md) for the model name and key each one needs.
-
-### 2. Use it
-
-In Claude Code (or any harness that accepts slash commands):
-
-```bash
-/af "build a react component"      # plan + execute
-/plan "audit this API"             # see which skills match
-```
-
-Without a harness:
-
-```bash
-youcisla-swarm plan  "kill generic AI slop"
-youcisla-swarm run   "refactor the API design"
-youcisla-swarm doctor
-```
-
-Jobs with several steps, spending limits, project memory and your own skills are
-described in [docs/workflows.md](docs/workflows.md). The runtime can also propose
-notes from your sessions, see [docs/memory.md](docs/memory.md). Approvals, backups
-and checks for hostile tools are in [docs/safety.md](docs/safety.md).
-
-**See the work as it happens** (Claude Code plugin):
+Work as usual. In Claude Code, the plugin lists the skills at the start of a session, and
+Claude loads one when the task fits. You can also ask for one by name:
 
 ```text
-/work-map
+Use the plan-before-code skill, then add a discount to the cart.
+Use the verify-first skill before you tell me it is fixed.
 ```
 
-A pane beside the chat shows what Claude is doing, which skills it used, and how
-many edits no check has covered yet. Codex, Cursor and Gemini CLI get the same map
-in a second terminal. See [docs/work-map.md](docs/work-map.md).
+## Watch Claude work
 
-### 3. Or browse first
+The [work map](https://github.com/youcisla/Youcisla-Swarm/blob/main/docs/work-map.md) puts Claude in the middle and twelve kinds of work around it.
 
-→ **[youcisla-agents.vercel.app](https://youcisla-agents.vercel.app)** has the
-full catalog, a search that finds the skill for a task, and the install command for your tool.
+- **Yellow** is happening now, with how long it has been running.
+- **Arrows** show the last moves, for example from an edit to a test and back.
+- **A red number** counts what failed or was refused since your last message.
+- **The timeline** shows how long each step took and what ran at the same time.
+- **Edits since the last passing check** tells you when "done" has not been tested.
 
-### 4. Or connect over MCP
+You can record a session, replay it, compare two, or save one as a web page. The map
+cannot approve or change what Claude does, and sends nothing over the network. It
+needs a [recent Claude Code](https://github.com/youcisla/Youcisla-Swarm/blob/main/docs/work-map.md#where-it-works), in the terminal, the desktop app or VS Code. Codex, Cursor and
+Gemini CLI can show it [in a second terminal](https://github.com/youcisla/Youcisla-Swarm/blob/main/docs/work-map.md#codex-cursor-and-gemini-cli).
 
-```bash
-youcisla-swarm mcp   # stdio MCP server: plan, execute, list_skills, search_skills, get_skill, verify_skills, check_action, runtime_status, execution_history, list_models
-```
+## The skills
 
-Or run the published package directly:
+**41 skills, 3 agents.** Each skill is one Markdown file of ≤150 lines and ≤8 KB. It says when
+to use it, what to do, what to avoid, and how to check the result. Search them on the
+[website](https://youcisla-agents.vercel.app/catalog), or open the lists here.
 
-```bash
-uvx youcisla-swarm mcp
-```
-
-Registered name: `io.github.youcisla/youcisla-swarm`.
-
-### 5. Measure a skill instead of trusting it
-
-```bash
-youcisla-swarm eval --tasks tasks.json
-```
-
-Each task runs twice, with and without the skill, and reports the pass-rate
-lift. Task format: `{"id", "prompt", "skill", "verify"}` where `verify` is a
-shell command that receives the output on stdin. The layout matches
-SkillsBench v1.1 (`benchflow/skillsbench`), so published benchmarks can be
-reused.
-
----
-
-## Architecture
-
-```text
-Your prompt  (/af build a react component)
-   └─▶ Youcisla Swarm daemon
-         └─▶ planner · rank_skills
-               └─▶ executor · LiteLLM  ⇄  LLM provider (Claude, OpenAI, …)
-                     └─▶ SQLite · executions.db
-                           └─▶ Response to user
-```
-
-Published through three channels: npm (`@youcisla/youcisla-swarm`), PyPI
-(`youcisla-swarm`), and the official MCP registry
-(`io.github.youcisla/youcisla-swarm`).
-
-> Interactive versions of every diagram live on the site:
-> **[/architecture](https://youcisla-agents.vercel.app/architecture)** and **[/audit](https://youcisla-agents.vercel.app/audit)**.
-
-### What's in the box
-
-```text
-skills/         41 disciplines (31 core + 10 optional)    ─┐ feed
-agents/         af-planner · af-critic · af-orchestrator  │ the
-                                                          ▼ indexer
-youcisla_swarm/  config.py ─▶ daemon.py (FastAPI) ─▶ mcp_server.py (stdio MCP)
-                indexer.py ─▶ planner.py ─▶ loop.py  ⇄  executor.py
-                loop.py ─▶ judge.py (af-critic) ─▶ logging_db/
-scripts/        install.js ─▶ 14 harness skill roots + CLI index
-```
-
-The daemon is lazy-started by the CLI, so there is no systemd/launchd requirement.
-Everything runs locally. Your data stays in `~/.config/youcisla-swarm/executions.db`.
-
-### The loop, end to end
-
-```text
- 1.  user      → run_loop   : /af "kill generic AI slop"
- 2.  run_loop  → planner    : rank_skills(prompt, index)
- 3.  planner   → run_loop   : top match (e.g. anti-slop, 0.24)
- 4.  run_loop  → run_loop   : budget guard
- 5.  run_loop  → executor   : build_messages(prompt, body)
- 6.  executor  → LiteLLM    : POST /v1/messages
- 7.  LiteLLM   → executor   : response text
- 8.  executor  → run_loop   : response + cost
- 9.  (judge=true) run_loop → af-critic : score → {corr, slop, scope, verdict}
-10.  run_loop  → SQLite     : log_execution(...)
-11.  run_loop  → user       : LoopResponse {output, plan, judge_score?}
-```
-
----
-
-## Catalog
-
-**41 skills, 3 agents.** Original work; MIT except two optional skills
-(`chrome-devtools-mcp-bridge`, `persistent-memory`) licensed Apache-2.0 in
-their own frontmatter. Each skill:
-
-- 📏 **≤150 lines / ≤8 KB** (Codex cap, no exceptions)
-- 🎯 **Exactly one trigger phrase** (`Use when...` so the model knows when to fire)
-- 🚫 **Anti-patterns + Verification checklist** (teach what *not* to do, then confirm it was done)
-- ⚡ **Action verbs, not tool names** (`examine` not `Read`, `create` not `Write`)
+<details>
+<summary><b>31 core skills</b>: planning, checking, reviewing, debugging, spending</summary>
 
 ### Core skills (31)
 
 | Skill | Trigger |
 |---|---|
-| [`anti-slop`](skills/core/anti-slop/SKILL.md) | Kill generic AI patterns before they ship |
-| [`api-design`](skills/core/api-design/SKILL.md) | Use when creating a new API endpoint or reviewing API consistency |
-| [`automation-pick`](skills/core/automation-pick/SKILL.md) | Decide whether to automate a task before automating |
-| [`bottleneck-gating`](skills/core/bottleneck-gating/SKILL.md) | Phase a project by measured bottleneck, not intuition |
-| [`budget-guard`](skills/core/budget-guard/SKILL.md) | Set and enforce a hard spend ceiling for paid loops |
-| [`constraint-then-solve`](skills/core/constraint-then-solve/SKILL.md) | Restate the problem, catalog constraints, then solve |
-| [`context-optimization`](skills/core/context-optimization/SKILL.md) | Use on any task with >2K-token outputs, big files, or repeated reads |
-| [`cron-troubleshoot`](skills/core/cron-troubleshoot/SKILL.md) | Debug a missing or wrong cron job |
-| [`e2e-test-strategy`](skills/core/e2e-test-strategy/SKILL.md) | Use when designing test coverage for a web app or API |
-| [`engram-routing`](skills/core/engram-routing/SKILL.md) | Route prompts via O(1) N-gram lookup when trigger patterns should match fast |
-| [`execution-observability`](skills/core/execution-observability/SKILL.md) | Log model, cost, latency, and outcome for every run |
-| [`fallback-model-routing`](skills/core/fallback-model-routing/SKILL.md) | Route around provider failures and report which model answered |
-| [`feedback-loop`](skills/core/feedback-loop/SKILL.md) | After shipping, instrument → measure → iterate |
-| [`knowledge-extract`](skills/core/knowledge-extract/SKILL.md) | Turn a session into a skill draft |
-| [`landscape-first`](skills/core/landscape-first/SKILL.md) | Research the space before building |
-| [`measure-first`](skills/core/measure-first/SKILL.md) | Use when about to optimize, refactor, or claim a system is slow |
-| [`plan-before-code`](skills/core/plan-before-code/SKILL.md) | Use before writing any non-trivial code change |
-| [`plan-then-act`](skills/core/plan-then-act/SKILL.md) | Use when a task has multiple steps and the order matters |
-| [`prompt-discipline`](skills/core/prompt-discipline/SKILL.md) | Use on every non-trivial task: think, simplify, edit surgical, stay goal-driven |
-| [`pushback-when-wrong`](skills/core/pushback-when-wrong/SKILL.md) | Use when reviewing an assertion that smells off |
-| [`quality-protocol`](skills/core/quality-protocol/SKILL.md) | Use before declaring a task complete |
-| [`re-verify-findings`](skills/core/re-verify-findings/SKILL.md) | Use after any prior verification claimed a finding |
-| [`read-before-build`](skills/core/read-before-build/SKILL.md) | Read source files before writing code |
-| [`session-closeout`](skills/core/session-closeout/SKILL.md) | Apply at the end of any multi-step project |
-| [`session-distill`](skills/core/session-distill/SKILL.md) | Extract patterns from every session |
-| [`show-your-work`](skills/core/show-your-work/SKILL.md) | Output a thinking trace after complex tasks |
-| [`structured-output-contract`](skills/core/structured-output-contract/SKILL.md) | Enforce a JSON Schema for machine-read output |
-| [`verify-first`](skills/core/verify-first/SKILL.md) | Apply before committing to any claim |
-| [`workflow-decompose`](skills/core/workflow-decompose/SKILL.md) | Use when designing or debugging an automation |
-| [`cache-identity`](skills/core/cache-identity/SKILL.md) | Version and bound caches; publish atomically |
-| [`judge-integrity`](skills/core/judge-integrity/SKILL.md) | Separate judge failure from a low score |
+| [`anti-slop`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/anti-slop/SKILL.md) | Kill generic AI patterns before they ship |
+| [`api-design`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/api-design/SKILL.md) | Use when creating a new API endpoint or reviewing API consistency |
+| [`automation-pick`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/automation-pick/SKILL.md) | Decide whether to automate a task before automating |
+| [`bottleneck-gating`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/bottleneck-gating/SKILL.md) | Phase a project by measured bottleneck, not intuition |
+| [`budget-guard`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/budget-guard/SKILL.md) | Set and enforce a hard spend ceiling for paid loops |
+| [`cache-identity`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/cache-identity/SKILL.md) | Version and bound caches; publish atomically |
+| [`constraint-then-solve`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/constraint-then-solve/SKILL.md) | Restate the problem, catalog constraints, then solve |
+| [`context-optimization`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/context-optimization/SKILL.md) | Use on any task with >2K-token outputs, big files, or repeated reads |
+| [`cron-troubleshoot`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/cron-troubleshoot/SKILL.md) | Debug a missing or wrong cron job |
+| [`e2e-test-strategy`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/e2e-test-strategy/SKILL.md) | Use when designing test coverage for a web app or API |
+| [`engram-routing`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/engram-routing/SKILL.md) | Route prompts via O(1) N-gram lookup when trigger patterns should match fast |
+| [`execution-observability`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/execution-observability/SKILL.md) | Log model, cost, latency, and outcome for every run |
+| [`fallback-model-routing`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/fallback-model-routing/SKILL.md) | Route around provider failures and report which model answered |
+| [`feedback-loop`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/feedback-loop/SKILL.md) | After shipping, instrument → measure → iterate |
+| [`judge-integrity`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/judge-integrity/SKILL.md) | Separate judge failure from a low score |
+| [`knowledge-extract`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/knowledge-extract/SKILL.md) | Turn a session into a skill draft |
+| [`landscape-first`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/landscape-first/SKILL.md) | Research the space before building |
+| [`measure-first`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/measure-first/SKILL.md) | Use when about to optimize, refactor, or claim a system is slow |
+| [`plan-before-code`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/plan-before-code/SKILL.md) | Use before writing any non-trivial code change |
+| [`plan-then-act`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/plan-then-act/SKILL.md) | Use when a task has multiple steps and the order matters |
+| [`prompt-discipline`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/prompt-discipline/SKILL.md) | Use on every non-trivial task: think, simplify, edit surgical, stay goal-driven |
+| [`pushback-when-wrong`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/pushback-when-wrong/SKILL.md) | Use when reviewing an assertion that smells off |
+| [`quality-protocol`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/quality-protocol/SKILL.md) | Use before declaring a task complete |
+| [`re-verify-findings`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/re-verify-findings/SKILL.md) | Use after any prior verification claimed a finding |
+| [`read-before-build`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/read-before-build/SKILL.md) | Read source files before writing code |
+| [`session-closeout`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/session-closeout/SKILL.md) | Apply at the end of any multi-step project |
+| [`session-distill`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/session-distill/SKILL.md) | Extract patterns from every session |
+| [`show-your-work`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/show-your-work/SKILL.md) | Output a thinking trace after complex tasks |
+| [`structured-output-contract`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/structured-output-contract/SKILL.md) | Enforce a JSON Schema for machine-read output |
+| [`verify-first`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/verify-first/SKILL.md) | Apply before committing to any claim |
+| [`workflow-decompose`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/workflow-decompose/SKILL.md) | Use when designing or debugging an automation |
+
+</details>
+
+<details>
+<summary><b>10 optional skills</b>: memory, browser, design, databases, teams</summary>
 
 ### Optional skills (10)
 
 | Skill | Trigger |
 |---|---|
-| [`persistent-memory`](skills/optional/persistent-memory/SKILL.md) | Use when persisting context across sessions or threading memory across agents |
-| [`token-compression`](skills/optional/token-compression/SKILL.md) | Compress tool outputs before they consume context |
-| [`chrome-devtools-mcp-bridge`](skills/optional/chrome-devtools-mcp-bridge/SKILL.md) | Drive Chrome DevTools from an agent |
-| [`design-language`](skills/optional/design-language/SKILL.md) | Apply Apple-grade UI polish |
-| [`funnel-pr-guard`](skills/optional/funnel-pr-guard/SKILL.md) | Guard conversion-critical paths from breaking |
-| [`sql-migration-trio`](skills/optional/sql-migration-trio/SKILL.md) | Three-file migration pattern (up/down/schema) |
-| [`agent-memory-vault`](skills/optional/agent-memory-vault/SKILL.md) | Shared structured memory that survives agent sessions |
-| [`agent-team-standards`](skills/optional/agent-team-standards/SKILL.md) | Per-project locked agent skill set with version pins |
-| [`autonomous-briefing`](skills/optional/autonomous-briefing/SKILL.md) | Run a fully autonomous morning briefing |
-| [`book-to-skill`](skills/optional/book-to-skill/SKILL.md) | Convert book chapters or long articles into a runnable skill |
+| [`agent-memory-vault`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/optional/agent-memory-vault/SKILL.md) | Shared structured memory that survives agent sessions |
+| [`agent-team-standards`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/optional/agent-team-standards/SKILL.md) | Per-project locked agent skill set with version pins |
+| [`autonomous-briefing`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/optional/autonomous-briefing/SKILL.md) | Run a fully autonomous morning briefing |
+| [`book-to-skill`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/optional/book-to-skill/SKILL.md) | Convert book chapters or long articles into a runnable skill |
+| [`chrome-devtools-mcp-bridge`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/optional/chrome-devtools-mcp-bridge/SKILL.md) | Drive Chrome DevTools from an agent |
+| [`design-language`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/optional/design-language/SKILL.md) | Apply Apple-grade UI polish |
+| [`funnel-pr-guard`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/optional/funnel-pr-guard/SKILL.md) | Guard conversion-critical paths from breaking |
+| [`persistent-memory`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/optional/persistent-memory/SKILL.md) | Use when persisting context across sessions or threading memory across agents |
+| [`sql-migration-trio`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/optional/sql-migration-trio/SKILL.md) | Three-file migration pattern (up/down/schema) |
+| [`token-compression`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/optional/token-compression/SKILL.md) | Compress tool outputs before they consume context |
+
+</details>
+
+<details>
+<summary><b>3 agents</b>: planner, critic, orchestrator</summary>
 
 ### Agents (3)
 
 | Agent | Model | Job |
 |---|---|---|
-| [`af-critic`](agents/af-critic/AGENT.md) | `opus` | Score output on correctness, slop, scope. Returns JSON. |
-| [`af-planner`](agents/af-planner/AGENT.md) | `opus` | Decompose a request into a skill/agent plan. Returns JSON. |
-| [`af-orchestrator`](agents/af-orchestrator/AGENT.md) | `opus` | Dispatch subtasks to specialized agents and skills, then merge results. |
+| [`af-critic`](https://github.com/youcisla/Youcisla-Swarm/blob/main/agents/af-critic/AGENT.md) | `opus` | Score output on correctness, slop, scope. Returns JSON. |
+| [`af-planner`](https://github.com/youcisla/Youcisla-Swarm/blob/main/agents/af-planner/AGENT.md) | `opus` | Decompose a request into a skill/agent plan. Returns JSON. |
+| [`af-orchestrator`](https://github.com/youcisla/Youcisla-Swarm/blob/main/agents/af-orchestrator/AGENT.md) | `opus` | Dispatch subtasks to specialized agents and skills, then merge results. |
 
----
+</details>
 
-## Commands
+## The optional runtime
+
+A Python program for your terminal that adds code search, memory, safety checks, cost
+reports, workflows and an MCP server. It needs Python 3.10-3.14 and the skills from the
+installer above.
+
+```bash
+pip install "git+https://github.com/youcisla/Youcisla-Swarm"
+youcisla-swarm init
+youcisla-swarm doctor
+```
+
+This installs from GitHub. The Python package will be at
+[pypi.org/project/youcisla-swarm](https://pypi.org/project/youcisla-swarm/). Once that page
+opens, `pip install youcisla-swarm` does the same.
+
+These commands call no model and need no API key:
 
 | Command | What it does |
 |---|---|
-| `youcisla-swarm init [--force]` | Write config and the first skill index |
-| `youcisla-swarm index` | Rebuild the skill index from disk |
-| `youcisla-swarm plan "<prompt>"` | Rank skills for a prompt |
-| `youcisla-swarm run "<prompt>"` | Plan + execute the top-ranked skill |
-| `youcisla-swarm resume <session_id> "<prompt>"` | Continue a loop session with a follow-up |
-| `youcisla-swarm session <session_id>` | Inspect a stored loop session |
-| `youcisla-swarm execute <skill_id> "<prompt>"` | Run a specific skill |
-| `youcisla-swarm doctor` | Health-check: config, index, daemon, API key |
-| `youcisla-swarm status` | Routing accuracy, fallback rate, average cost |
-| `youcisla-swarm consult "<need>"` | Recommend skills for a need |
-| `youcisla-swarm cost-report` | Token and time estimates per skill |
-| `youcisla-swarm feedback <id> <score>` | Attach a human score to an execution |
-| `youcisla-swarm rejudge <id> [--model]` | Re-score stored output without re-running the completion |
-| `youcisla-swarm calibrate [--bins N]` | Compare judge scores with human feedback |
-| `youcisla-swarm setup [--mode assisted\|managed]` | Show what is installed, what is switched on, what clashes, and the next step |
-| `youcisla-swarm prune --older-than-days N [--dry-run]` | Delete old executions, observations, policy decisions, and perf stats |
-| `youcisla-swarm learn [--scope project\|global]` | Learn trigger weights from judged executions |
-| `youcisla-swarm instincts [--explain <id>] [--proposals]` | List instincts, explain evidence, or write review-only proposals |
-| `youcisla-swarm instinct-approve <id> [--revoke]` | Approve an instinct and persist it, or take the approval back |
-| `youcisla-swarm memory propose [--from <file>] [--save]` | Suggest project notes from recorded runs or session files |
-| `youcisla-swarm memory summary [--from <file>]` | Summarise recorded runs or a session, without a model |
-| `youcisla-swarm attest` | Sign a manifest of skill file hashes and frontmatter digests |
-| `youcisla-swarm verify [--strict]` | Verify the installed manifest and signature |
-| `youcisla-swarm gate --kind <kind> --value <value>` | Classify an action as allow, confirm, or deny |
-| `youcisla-swarm browse` | Browse/search the catalog, or `--read <id>` |
-| `youcisla-swarm mcp` | Start the MCP stdio server (plan/execute/list_skills/search_skills/get_skill/verify_skills/check_action/runtime_status/execution_history/list_models) |
-| `youcisla-swarm eval --tasks <file>` | Paired skill eval: with vs without, reports lift |
-| `youcisla-swarm measure runs` | Times and cost per successful run, from your own log |
-| `youcisla-swarm measure report <result>` | A readable page and chart from an `eval` result |
-| `youcisla-swarm optimize propose <skill>` | Write changed copies of a skill to test with `compare` |
-| `youcisla-swarm serve` | Start the daemon (lazy-started on first command) |
+| `youcisla-swarm plan "<task>"` | Ranks the skills that fit a task |
+| `youcisla-swarm code find <name>` | Shows where a name is defined. `code uses` shows where it is used |
+| `youcisla-swarm memory propose` | Suggests project notes for you to approve |
+| `youcisla-swarm gate --value "<command>"` | Says whether an action is allowed, needs a person, or is refused |
+| `youcisla-swarm backup create` | Copies the local database. `backup restore` puts it back |
+| `youcisla-swarm measure runs` | Time and cost per successful run |
+| `youcisla-swarm setup` | Shows what is installed, what clashes, and the next step |
 
-Every command also has an HTTP endpoint on the daemon for programmatic use:
-`/health`, `/site-data`, `/events`, `/index`, `/plan`, `/engram`, `/execute`,
-`/loop`, `/loop/resume`, `/loop/{id}`, `/stats`, `/feedback`, `/learn`,
-`/instincts`, and `/instincts/{id}/approve`.
+`run`, `execute`, `workflow run` and `eval` call a model. They work with Claude, OpenAI,
+Gemini, DeepSeek, OpenRouter and local servers, and [docs/models.md](https://github.com/youcisla/Youcisla-Swarm/blob/main/docs/models.md) says which key
+each one needs. Every command is in [docs/cli.md](https://github.com/youcisla/Youcisla-Swarm/blob/main/docs/cli.md).
 
----
+### Connect over MCP
 
-## Capability boundary
-
-What the runtime does not provide, stated so you do not discover it in production:
-
-- No hosted execution sandbox. Skills run as prompts; tool execution belongs to the host harness.
-- No multi-tenant auth or per-user quota enforcement. The daemon binds localhost and trusts the local user.
-- No durable queue across daemon restarts. In-flight requests are lost if the process dies.
-- No cross-provider load balancing. Routing is per-call chain order with optional historical attempt allocation.
-- No semantic determinism guarantee from providers. The determinism contract covers the trace digest, not model sampling.
-
-## Install lanes
-
-Skills and runtime are separate, explicit steps:
+For Claude Code, with [uv](https://docs.astral.sh/uv/) installed:
 
 ```bash
-# Skills only: Node 22.14+, no Python
-npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install --harness=codex
-
-# Runtime only: Python 3.10-3.14, no Node
-pip install youcisla-swarm && youcisla-swarm init
-# init warns until content is installed with youcisla-swarm-install
+claude mcp add youcisla-swarm -- uvx --from "git+https://github.com/youcisla/Youcisla-Swarm" youcisla-swarm mcp
 ```
 
-Run the runtime from source (any OS):
+Other tools use the same command, from `uvx` on. The server can plan, search and load skills, check an action and
+show past runs. See [docs/mcp.md](https://github.com/youcisla/Youcisla-Swarm/blob/main/docs/mcp.md) for its tools.
 
-```bash
-git clone https://github.com/youcisla/Youcisla-Swarm.git ~/.youcisla-swarm
-cd ~/.youcisla-swarm && pip install -e .
-```
+## What it does not do
 
-See [INSTALL.md](INSTALL.md) for the full matrix of harnesses, install lanes, and platforms.
+- **No proof yet that the skills improve answers.** No study has measured it. The tool to
+  test it is included: `youcisla-swarm eval` runs each task with and without a skill, and
+  reports losses too.
+- **No sandbox.** The safety gate answers when a tool or a person asks it. It does not stop a tool that
+  never asks, so keep your tool's own permission prompts on.
+- **No hosted service.** Runs, notes and logs stay in a database on your computer. Commands that call a
+  model send your prompt to the provider you chose.
+- **One user, one computer.** The daemon listens on localhost, has no user accounts, and loses requests
+  in progress when it stops.
 
----
+## Documentation
 
-## Requirements
+| Topic | Page |
+|---|---|
+| Install, update, uninstall | [INSTALL.md](https://github.com/youcisla/Youcisla-Swarm/blob/main/INSTALL.md), [tool compatibility](https://github.com/youcisla/Youcisla-Swarm/blob/main/docs/harness-compatibility.md) |
+| Work map | [docs/work-map.md](https://github.com/youcisla/Youcisla-Swarm/blob/main/docs/work-map.md) |
+| Code search | [docs/code-search.md](https://github.com/youcisla/Youcisla-Swarm/blob/main/docs/code-search.md) |
+| Memory and learning | [docs/memory.md](https://github.com/youcisla/Youcisla-Swarm/blob/main/docs/memory.md) |
+| Safety, approvals, backups | [docs/safety.md](https://github.com/youcisla/Youcisla-Swarm/blob/main/docs/safety.md) |
+| Cost, studies, improving a skill | [docs/measurement.md](https://github.com/youcisla/Youcisla-Swarm/blob/main/docs/measurement.md) |
+| Workflows and adaptive runs | [docs/workflows.md](https://github.com/youcisla/Youcisla-Swarm/blob/main/docs/workflows.md) |
+| Settings | [docs/configuration.md](https://github.com/youcisla/Youcisla-Swarm/blob/main/docs/configuration.md) |
+| How it is built | [docs/architecture.md](https://github.com/youcisla/Youcisla-Swarm/blob/main/docs/architecture.md) |
+| What is built and what is left | [feature inventory](https://github.com/youcisla/Youcisla-Swarm/blob/main/docs/plans/FEATURE_INVENTORY.md) |
 
-- **Node 22.14+** for the skill installer (skills-only installs need no Python)
-- **Python 3.10-3.14** for the CLI, daemon, and MCP runtime (no Node required)
-- macOS, Linux, or Windows
-- A supported harness: Claude Code, Codex, Cursor, Gemini/Antigravity, OpenCode, Hermes, Zed, or any of the 14 adapters
-- An API key (Anthropic, OpenAI, or any provider LiteLLM supports)
+**Packages:** [npm](https://www.npmjs.com/package/@youcisla/youcisla-swarm) for the skills,
+[PyPI](https://pypi.org/project/youcisla-swarm/) for the runtime (the page opens with its first
+release), and an npm copy on
+[GitHub Packages](https://github.com/youcisla/Youcisla-Swarm/pkgs/npm/youcisla-swarm). GitHub
+Packages has no registry for Python, so the sidebar here lists only the npm one.
 
----
+<details>
+<summary>Project numbers, generated from the code</summary>
 
-## Quality gates
-
-One entry point, explicit named gates, no bash required for the default scopes:
-
-```bash
-python scripts/check.py --fast      # inner loop
-python scripts/check.py --all       # pre-merge and CI
-python scripts/check.py --release   # built artifacts and SBOM
-```
-
-`scripts/check.py` runs each gate with a timeout, prints a machine-readable
-summary with `--json`, and never counts a skipped gate as a pass for release.
-See [docs/testing.md](docs/testing.md) for the gate scopes and the offline
-routing evaluation.
-
-## Metrics
-
-Counts and measured values below are generated from live sources; do not edit
-them by hand.
+<br>
 
 <!-- metrics:start -->
 <!-- Generated by scripts/gen-metrics.py - do not edit by hand. -->
@@ -415,101 +287,34 @@ them by hand.
 | Version | 0.8.0 | `package.json` |
 | Skills | 41 (31 core + 10 optional) | `skills/ (filesystem)` |
 | Agents | 3 | `agents/ (filesystem)` |
-| Adapters | 14 | `scripts/install.js` |
+| Supported install targets | 14 | `scripts/install.js` |
 | Commands | 47 | `youcisla_swarm/cli.py (Click tree)` |
-| Http Endpoints | 15 | `youcisla_swarm/daemon.py (routes)` |
-| Routing Top1 | 100.0% (prompts echo skill wording; see docs/testing.md) | `evals/routing/baseline.json` |
-| Routing Top3 | 100.0% | `evals/routing/baseline.json` |
-| Gates | 22 named gates | `scripts/check.py` |
+| HTTP endpoints | 15 | `youcisla_swarm/daemon.py (routes)` |
+| Routing test, right skill first | 100.0% (prompts echo skill wording; see docs/testing.md) | `evals/routing/baseline.json` |
+| Routing test, right skill in the top three | 100.0% | `evals/routing/baseline.json` |
+| Checks | 22 named gates | `scripts/check.py` |
 
 **31 core + 10 optional = 41 skills**
 
 Provenance (`generated_at`, `revision`) lives in `web/metrics.js`.
 <!-- metrics:end -->
 
----
+</details>
 
-## Skill evidence
+## Contribute
 
-Each skill has a generated sidecar record in `data/skills/<id>.json`. A tier is
-published evidence, never an assertion:
+Skills, fixes and [bug reports](https://github.com/youcisla/Youcisla-Swarm/issues) are welcome.
+Start with [CONTRIBUTING.md](https://github.com/youcisla/Youcisla-Swarm/blob/main/CONTRIBUTING.md) and [how to write a skill](https://github.com/youcisla/Youcisla-Swarm/blob/main/docs/authoring.md). One command runs
+the checks:
 
-| Tier | Name | Requirement |
-|---|---|---|
-| L0 | Metadata | valid frontmatter |
-| L1 | Static contract | the content lint passes |
-| L2 | Routing evidence | at least two labelled routing cases with a top-1 hit and documented neighbors |
-| L3 | Behavioural evidence | paired offline eval with at least three deterministic-verifier tasks and a stored artifact |
-| L4 | Field evidence | opt-in human feedback with a reviewer sign-off |
+```bash
+python scripts/check.py --fast
+```
 
-`python scripts/gen-skill-evidence.py` regenerates every record from the live
-corpus and lint. `--check` fails when a body edit makes a record stale (the body
-hash changes, so the tier must be re-reviewed before it can be claimed again).
-Routing evidence is selection evidence only; records never present it as task
-efficacy, and L3 records appear only when paired-eval artifacts exist under
-`data/evals/`.
-
-## Releasing
-
-Maintainers publish through `.github/workflows/release.yml`. See
-[docs/releasing.md](docs/releasing.md) for the dry run, trusted-publisher
-prerequisites, tag rules, and recovery steps. The local `scripts/publish.sh`
-is an emergency fallback only.
-
----
-
-## Web app
-
-**[youcisla-agents.vercel.app](https://youcisla-agents.vercel.app)** shows what
-the skills do and lets you search them:
-
-| Page | What |
-|---|---|
-| [Home](https://youcisla-agents.vercel.app) | Pick a job and see the skills written for it, then get the install command for your tool |
-| [Catalog](https://youcisla-agents.vercel.app/catalog) | All 41 skills and 3 agents, grouped and searchable |
-| [Docs](https://youcisla-agents.vercel.app/docs) | Install, verify, connect over MCP, configure |
-
-`scripts/gen-site-data.py` builds every page from the skill files. The home page
-is in `scripts/site_home.py`; a new skill must be added to a group there.
-
----|---|
-| [Catalog](https://youcisla-agents.vercel.app/catalog) | All 41 skills + 3 agents with live search |
-| [Audit](https://youcisla-agents.vercel.app/audit) | God nodes, surprising connections, interactive React Flow diagrams |
-
-The site regenerates from live repo state on every commit via
-`scripts/gen-site-data.py` → Vercel build → deploy.
-
----
-
-## Roadmap
-
-| Status | Item |
-|---|---|
-| ✅ v0.1 | Python package + FastAPI daemon + Claude Code plugin |
-| ✅ v0.2 | Foundational audit, frozen Config, multi-page web app, knowledge graph, interactive React Flow diagrams |
-| ✅ v0.3 | npm package, Engram O(1) routing, af-orchestrator agent, harness adapters |
-| ✅ v0.4 | PyPI + MCP registry, loop sessions, deterministic site data, per-skill adapter installs |
-| 📋 next | `af verify` signed-manifest integrity |
-
-See [docs/launch-plan.md](docs/launch-plan.md) for the full design spec.
-
----
+Report a security problem privately, as [SECURITY.md](https://github.com/youcisla/Youcisla-Swarm/blob/main/SECURITY.md) describes.
 
 ## License
 
-**MIT**, except the two optional skills that declare Apache-2.0 in their own
-frontmatter. All skills, agents, and authored artifacts are original work by
-the Youcisla Swarm Contributors. See [AUTHORSHIP.md](AUTHORSHIP.md) for
-the attribution policy, [LICENSES.md](LICENSES.md) for the per-artifact
-license ledger, and [SECURITY.md](SECURITY.md) for the private vulnerability
-reporting and supply-chain policy.
-
----
-
-<div align="center">
-
-Built by [Youcisla](https://github.com/youcisla) ·
-[Contribute](CONTRIBUTING.md) ·
-[Report an issue](https://github.com/youcisla/Youcisla-Swarm/issues)
-
-</div>
+MIT, except two optional skills (`chrome-devtools-mcp-bridge` and `persistent-memory`) under
+Apache-2.0. All of it is original work: see [LICENSES.md](https://github.com/youcisla/Youcisla-Swarm/blob/main/LICENSES.md) and
+[AUTHORSHIP.md](https://github.com/youcisla/Youcisla-Swarm/blob/main/AUTHORSHIP.md).

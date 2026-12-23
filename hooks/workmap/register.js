@@ -1,13 +1,14 @@
 // The work map: a pane beside the chat that shows what Claude is doing.
 // It reads tool calls from the conversation once Claude Code has written them
-// down. Never add a hook on `tool.*`, `agent.spawn` or a permission event: such a
+// down. Never add a hook on a tool call, an agent's start or a permission: such a
 // hook could approve or change a call, and everyone who installs the plugin is
 // warned about it. The map makes no network request, reads no file and calls no
-// model. It writes a file only for `/work-map export`. See docs/work-map.md.
+// model. It writes a file only for `/work-map export` and `/work-map share`. See docs/work-map.md.
 
 import { clean, createMap, skillName } from './state.js'
 import { pane } from './draw.js'
 import { page } from './page.js'
+import { shareName, sharePage } from './share.js'
 import { createReader } from './transcript.js'
 import {
   MAX_RECORDINGS, append, compare, createRecording, fileName, redactNames, replay, summary,
@@ -24,6 +25,9 @@ const TICK_MS = 1000
 // twice a second. Otherwise the whole turn is read once, when it ends.
 const READ_MS = 500
 const NEWEST = 50
+// A replay plays in about 20 seconds, however long the recording is.
+const PLAY_MS = 250
+const PLAY_STEPS = 80
 const WHOLE_TURN = 2000
 const USAGE = [
   '/work-map                 show or hide the map',
@@ -33,6 +37,7 @@ const USAGE = [
   '/work-map replay 1        step through a recording',
   '/work-map compare 2 1     find where two recordings first differ',
   '/work-map export 1        save a recording as a web page in this folder',
+  '/work-map share           save a picture of this session to post, without any names',
   '/work-map sources         what this app reports to the map, and what it does not',
   '/work-map delete 1|all    delete recordings',
 ].join('\n')
@@ -50,7 +55,10 @@ let hasFinishedTurn = false
 const agents = new Map() // agent id -> { label, kept, item }
 let recording = null // what is being recorded: { key, data, saved, isCutSaved }
 let listed = [] // the keys behind the numbers `/work-map list` last showed
-let playing = null // the recording in the pane: { data, title, at }
+let playing = null // the recording in the pane: { data, title, at, isRunning }
+let opened = null // the result whose details are shown: { id, rows }
+let lastDrawn = null // shown again if a drawing ever fails
+let warned = null // the loop the person was told about
 let isOpen = false
 let hasOpened = false // once closed, the map stays closed for this session
 let isDrawQueued = false
@@ -75,6 +83,40 @@ function draw($) {
   })
 }
 
+/** Tells the person once that Claude repeats itself, if the map is open. */
+function warn($) {
+  const { stuck } = map.get()
+  if (!stuck || !isOpen || warned === stuck.label) return
+  warned = stuck.label
+  $.ui.toast(`Claude may be stuck: the same step ${stuck.isFailed ? 'failed' : 'came back'} ${stuck.count} times`)
+}
+
+/** Shows what a result came from, or hides it again. */
+async function toggle($, id) {
+  const detail = reader.detail(id)
+  if (opened?.id === id || !detail) opened = null
+  else {
+    const rows = [`Ran: ${detail.ran}`, ...(detail.why ? [`Answer: ${detail.why}`] : [])]
+    // Someone may share their screen.
+    const safe = await $.session.redact(rows.join('\n')).catch(() => 'The details could not be checked for secrets, so they stay hidden.')
+    opened = { id, rows: safe.split('\n') }
+  }
+  $.ui.invalidate('ui.render')
+}
+
+/** Moves a replay forward until its end, a pause, or the pane closing. */
+function play($) {
+  const current = playing
+  $.clock.after(PLAY_MS, () => {
+    if (!isOpen || playing !== current || !current?.isRunning) return
+    const last = current.data.events.length
+    current.at = Math.min(last, current.at + Math.ceil(last / PLAY_STEPS))
+    current.isRunning = current.at < last
+    $.ui.invalidate('ui.render')
+    if (current.isRunning) play($)
+  })
+}
+
 function hear($, source) {
   heard.add(source)
   draw($)
@@ -91,6 +133,7 @@ async function readRows($, last) {
     const found = await rows($, agentId, last)
     reader.read(found, agentId, Date.now(), isFollowed)
   }
+  warn($)
 }
 
 /** Brings the map up to date. A failed read is made up for by the next one. */
@@ -127,6 +170,7 @@ function startOver($) {
   map.reset()
   agents.clear()
   reader.reset()
+  opened = null
   if (recording) startRecording()
   draw($)
 }
@@ -241,6 +285,17 @@ async function exportPage($, number) {
   return `Saved ${name} in this folder. It opens in any browser and holds the same names as the recording.`
 }
 
+/** A picture of this session, or of a recording, that holds numbers and fixed words only. */
+async function share($, number) {
+  const found = number === undefined ? null : await find($, number)
+  if (number !== undefined && !found) return 'There is no such recording. See /work-map list'
+  const shown = found ? replay(found.data) : { map: map.get(), now: Date.now() }
+  if (shown.map.turn.since === null) return 'Nothing to share yet. Try again after Claude has done some work.'
+  const name = shareName(found?.data.startedAt ?? Date.now())
+  await $.fs.write(name, sharePage(shown.map, shown.now))
+  return `Saved ${name} in this folder. Open it in a browser and press "Save picture". It shows counts and times, never a file name, a command or a prompt.`
+}
+
 async function record($, choice) {
   if (choice === 'on') {
     if (!recording) startRecording()
@@ -296,7 +351,7 @@ function controls($, { Box, Text, Button }) {
     Button({
       key, label, hotkey, plain: true,
       onPress: () => {
-        if (playing) playing.at = Math.min(last, Math.max(0, at(playing.at)))
+        if (playing) Object.assign(playing, { at: Math.min(last, Math.max(0, at(playing.at))), isRunning: false })
         $.ui.invalidate('ui.render')
       },
     })
@@ -306,6 +361,18 @@ function controls($, { Box, Text, Button }) {
       flexDirection: 'row',
       columnGap: 2,
       children: [
+        Button({
+          key: 'play', label: playing.isRunning ? 'Pause' : 'Play', hotkey: 'p', plain: true,
+          onPress: () => {
+            if (!playing) return
+            playing.isRunning = !playing.isRunning
+            if (playing.isRunning) {
+              if (playing.at >= last) playing.at = 0
+              play($)
+            }
+            $.ui.invalidate('ui.render')
+          },
+        }),
         go('first', 'Start', 's', () => 0),
         go('back', 'Back', 'b', (at) => at - 1),
         go('next', 'Next', 'n', (at) => at + 1),
@@ -330,7 +397,7 @@ export function register(on) {
       await $.command.register({
         name: 'work-map',
         description: 'Show or hide a live map of what Claude is doing, or record and replay it',
-        argumentHint: '[auto|record|list|replay|compare|export|sources|delete]',
+        argumentHint: '[auto|record|list|replay|compare|export|share|sources|delete]',
         immediate: true,
       })
       if ((await $.store.get('isRecording')) === true) startRecording()
@@ -357,11 +424,12 @@ export function register(on) {
     if (action === 'list') return { text: await list($) }
     if (action === 'sources') return { text: sources() }
     if (action === 'export') return { text: await exportPage($, first ?? 1) }
+    if (action === 'share') return { text: await share($, first) }
     if (action === 'delete') return { text: await remove($, first) }
     if (action === 'replay') {
       const found = await find($, first ?? 1)
       if (!found) return { text: 'There is no such recording. See /work-map list' }
-      playing = { data: found.data, title: summary(found.data), at: found.data.events.length }
+      playing = { data: found.data, title: summary(found.data), at: found.data.events.length, isRunning: false }
       await show($)
       return {}
     }
@@ -402,7 +470,14 @@ export function register(on) {
     isOpen = true
     const elements = $.ui.resolve(e)
     const shown = playing ? replay(playing.data, playing.at) : { map: map.get(), now: Date.now() }
-    return pane(elements, e, shown.map, shown.now, controls($, elements), playing ? [] : silent())
+    const details = playing ? null : { has: (id) => reader.detail(id) !== undefined, press: (id) => toggle($, id), open: opened }
+    try {
+      lastDrawn = pane(elements, e, shown.map, shown.now, controls($, elements), playing ? [] : silent(), details)
+    } catch (error) {
+      // An empty pane would look as if the map went away.
+      $.ui.log(`work map: ${error.message}`, { to: 'debug' })
+    }
+    return lastDrawn ?? next(e)
   })
 
   on('classic.SessionStart', { source: ['clear', 'resume', 'fork'] }, async ($, e, next) => {
@@ -422,6 +497,7 @@ export function register(on) {
     if (e.agentId === undefined) {
       if (!reader.isKnown()) await rows($, undefined, WHOLE_TURN).then((old) => reader.skip(old), () => {})
       map.turnStarted(Date.now())
+      warned = null
       isFollowed = isOpen || recording !== null
     } else {
       const agent = agents.get(e.agentId) ?? { label: 'agent', kept: 'agent' }
