@@ -79,9 +79,9 @@ code and splits what is missing into work areas. This section covers this plan's
 | Item | Status | Where, or what is missing |
 |---|---|---|
 | S5-01 Budget | Done | `context.py` never cuts required text and says what it left out. `overhead` reports the catalog's own cost |
-| S5-02 Retrieval | Done | `repo-map`. A language server is deferred |
+| S5-02 Retrieval | Done | `repo-map` and [`code`](../code-search.md). A language server is deferred |
 | S5-03 Cache and compression | Partly | Cached index and stored full outputs. Model-written summaries are deferred |
-| S5-04 Tool exposure | Done | `core.mcp_tools` limits the offered tools. Running generated code is rejected |
+| S5-04 Tool exposure | Done | `core.mcp_tools` limits the offered tools, and `core.mcp_project_tools` adds three. Running generated code is rejected |
 
 ### Safety and durability
 

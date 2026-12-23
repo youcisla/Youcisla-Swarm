@@ -2,6 +2,9 @@
 
 # MCP tools
 
+`code_search`, `task_advice` and `project_notes` are off until you set
+`mcp_project_tools = true` under `[core]`.
+
 The stdio server (youcisla-swarm mcp) exposes these tools over
 JSON-RPC. Arguments are validated against the declared schema before a
 call is dispatched.
@@ -18,6 +21,9 @@ call is dispatched.
 | `runtime_status` | Use when: inspect runtime config, index state, and model routing. Do not use when: reading execution history. Returns: version, default model, index state, and skill count. |
 | `execution_history` | Use when: inspect recent runs without full output bodies. Do not use when: you need complete output text; use output_ref. Returns: bounded execution records. |
 | `list_models` | Use when: inspect the model catalog, capabilities, and default. Do not use when: routing a specific skill. Returns: the default model and entries with context window, capabilities, source, and status. |
+| `code_search` | Use when: you need to know where a name is defined or used, what a file contains, or which files fit a topic, without reading whole files. Do not use when: searching plain text. Returns: paths and line numbers, matched by name, not by type. |
+| `task_advice` | Use when: starting a task and unsure how much planning or which skills it needs. Do not use when: the approach is clear. Returns: size, risk and unclear points by simple word rules, advice, and a small set of skills that fit together. |
+| `project_notes` | Use when: earlier decisions or facts about this project may matter. Do not use when: the answer is in the code. Returns: notes a person approved that share words with the prompt, each with its source. |
 
 ## `plan`
 
@@ -259,3 +265,85 @@ No arguments.
 ## `list_models`
 
 No arguments.
+
+## `code_search`
+
+| Argument | Type | Required | Description |
+|---|---|---|---|
+| `action` | string | yes | find or source: a definition. uses: where a name is used. outline: one file. map: files for some words |
+| `max_tokens` | integer | no |  |
+| `query` | string | yes | A name, a file path, or words for map |
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "action": {
+      "description": "find or source: a definition. uses: where a name is used. outline: one file. map: files for some words",
+      "enum": [
+        "find",
+        "source",
+        "uses",
+        "outline",
+        "map"
+      ],
+      "type": "string"
+    },
+    "max_tokens": {
+      "default": 1500,
+      "type": "integer"
+    },
+    "query": {
+      "description": "A name, a file path, or words for map",
+      "type": "string"
+    }
+  },
+  "required": [
+    "action",
+    "query"
+  ],
+  "type": "object"
+}
+```
+
+## `task_advice`
+
+| Argument | Type | Required | Description |
+|---|---|---|---|
+| `prompt` | string | yes |  |
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "prompt": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "prompt"
+  ],
+  "type": "object"
+}
+```
+
+## `project_notes`
+
+| Argument | Type | Required | Description |
+|---|---|---|---|
+| `prompt` | string | yes |  |
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "prompt": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "prompt"
+  ],
+  "type": "object"
+}
+```

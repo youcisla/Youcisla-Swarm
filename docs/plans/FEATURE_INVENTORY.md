@@ -4,7 +4,7 @@ The maintainer's full list of intended features, compared with the code and test
 `c44679d` (2026-12-23, version 0.8.0). The [master plan](MASTER_IMPLEMENTATION_PLAN.md) keeps the
 rules and the release gates. This file says what is built and what is next.
 
-The check read the code and ran the test suite (548 passed, 4 skipped). It made no model call, so
+Rows that were built since then say so. The check read the code and ran the test suite (548 passed, 4 skipped). It made no model call, so
 nothing here says that a feature makes an agent better.
 
 ## How to read it
@@ -119,8 +119,8 @@ unless a path is given.
 | Status | Items | Evidence, or what is missing |
 |---|---|---|
 | Done | Budgets; required text never cut; deduplication; priorities; notes about what was cut; pointers to full output; bounded output; large-file limit; repository map; function and class discovery; text fallback; content hashes; cache per project and configuration; lazy imports; fast start; shorter MCP tool list; MCP cost measured | `context.py`, `spill.py`, `perf_cache.py`, `tests/test_import_budget.py` |
-| Missing | Finding one symbol; outline of a file; references; implementations; accuracy of retrieval; reading only the needed lines | The map lists names and lines. A coding tool cannot call it over MCP either. *Code context* |
-| Partly | Approved notes and task advice for coding tools; relevant context on demand | Command line only. *Code context* |
+| Done | Finding one symbol; outline of a file; references; accuracy of retrieval; reading only the needed lines; approved notes and task advice for coding tools; relevant context on demand | `codesearch.py`, `project_tools.py`, `tests/test_codesearch.py`, [measured](../code-search.md). Off by default over MCP |
+| Missing | Implementations of an interface | Needs types, so a language server. Not planned without a measured need |
 | Partly | History compression; prompt caching; memory and CPU use | Old turns are dropped, not summarized. Cached tokens are counted. *Measurement* |
 | Outside | Language server; model-written compression; documentation from the web | Only if measurements show a need |
 | Rejected | Code mode; tool batching | See the contradictions above |
@@ -229,7 +229,7 @@ helps a person who uses a coding tool every day.
 
 | Order | Area | Builds | Owns |
 |---|---|---|---|
-| 1 | **Code context** | Find a symbol, outline a file, find uses, measured accuracy. The map, task advice and approved notes over MCP | `context.py`, a new code search module, `mcp_server.py`, `evals/retrieval/` |
+| 1 | **Code context** (built) | Find a symbol, outline a file, find uses, measured accuracy. The map, task advice and approved notes over MCP | `context.py`, a new code search module, `mcp_server.py`, `evals/retrieval/` |
 | 2 | **Memory and learning** | Notes proposed from results and corrections, conflicts, merging, history and undo, export, session summaries, skill drafts | `memory.py`, `logging_db/learning.py`, `logging_db/instincts.py` |
 | 3 | **Safety and recovery** | Action classes, recorded approvals, key rotation, hostile tool tests, comparison runs, backup and restore | `policy.py`, `scope.py`, `audit_log.py`, `attest.py`, `logging_db/migrations.py` |
 | 4 | **Adaptive runs** | Strategy that is applied, model and effort by task, escalation, templates, conditions and limits per step | `assessment.py`, `executor.py`, `loop.py`, `workflow.py`, `planner.py` |

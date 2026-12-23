@@ -9,6 +9,8 @@ youcisla_swarm/calibration.py
 youcisla_swarm/capabilities.py
 youcisla_swarm/catalog.py
 youcisla_swarm/cli.py
+youcisla_swarm/code_commands.py
+youcisla_swarm/codesearch.py
 youcisla_swarm/commands.py
 youcisla_swarm/composition.py
 youcisla_swarm/config.py
@@ -45,6 +47,7 @@ youcisla_swarm/paths.py
 youcisla_swarm/perf_cache.py
 youcisla_swarm/planner.py
 youcisla_swarm/policy.py
+youcisla_swarm/project_tools.py
 youcisla_swarm/providers.py
 youcisla_swarm/py.typed
 youcisla_swarm/replay.py

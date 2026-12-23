@@ -44,7 +44,8 @@ EFFECTS = {
     "spill_enabled": "Persist full outputs outside the response body.",
     "semantic_enabled": "Compare prompts with example requests by meaning, using a local model. Needs the `semantic` extra.",
     "rerank_enabled": "Ask the model to reorder the top candidates.",
-    "mcp_tools": "MCP tools to offer. Empty offers all of them.",
+    "mcp_tools": "Exact list of MCP tools to offer. Empty offers the usual ten.",
+    "mcp_project_tools": "Also offer code_search, task_advice and project_notes over MCP.",
     "user_skills_dir": "Your own skills. They win over installed ones, except protected ones.",
     "project_skills": "Also read .youcisla-swarm/skills in the current project. Turn on only for projects you trust.",
     "protected_skills": "More skill ids that a project may not replace.",
@@ -225,6 +226,9 @@ def mcp_doc() -> str:
 
     lines = [HEADER, "# MCP tools", ""]
     lines += [
+        "`code_search`, `task_advice` and `project_notes` are off until you set",
+        "`mcp_project_tools = true` under `[core]`.",
+        "",
         "The stdio server (youcisla-swarm mcp) exposes these tools over",
         "JSON-RPC. Arguments are validated against the declared schema before a",
         "call is dispatched.",

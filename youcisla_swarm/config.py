@@ -69,6 +69,7 @@ retention_days = 0
 daemon_max_concurrency = 8
 # MCP tools to expose. An empty list means all of them.
 mcp_tools = []
+mcp_project_tools = false
 
 [planner]
 # Score added per matched trigger pattern (regex).
@@ -288,6 +289,7 @@ class CoreConfig:
     retention_days: int = 0
     daemon_max_concurrency: int = 8
     mcp_tools: list[str] = field(default_factory=list)
+    mcp_project_tools: bool = False
 
 
 @dataclass(frozen=True)

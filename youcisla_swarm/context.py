@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import ast
 import hashlib
+import math
 import re
 import subprocess
 from collections import Counter
@@ -48,6 +49,13 @@ _SYMBOLS = {
 _PATTERNS = {
     suffix: re.compile(pattern) for suffixes, pattern in _SYMBOLS.items() for suffix in suffixes
 }
+
+
+_TEST_PATH = re.compile(r"(^|/)(tests?|__tests__|spec)/|(^|/)test_|[._](test|spec)\.")
+#: The first docstring or comment block, after a `#!` line.
+_INTRODUCTION = re.compile(
+    r"(?:#![^\n]*\n)?\s*(\"\"\".*?(?:\"\"\"|\Z)|/\*.*?(?:\*/|\Z)|(?:(?://|#)[^\n]*\n)+)", re.DOTALL
+)
 
 
 @dataclass(frozen=True)
@@ -128,25 +136,51 @@ def _words(text: str) -> list[str]:
     return terms(re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", text).replace("_", " "))
 
 
+def _introduction(path: Path) -> str:
+    """What a source file says about itself at the top."""
+    if path.suffix.lower() not in {".py", *_PATTERNS}:
+        return ""
+    try:
+        with path.open(encoding="utf-8") as file:
+            head = file.read(1500)
+    except (OSError, UnicodeDecodeError):
+        return ""
+    found = _INTRODUCTION.match(head)
+    return found.group(1) if found else ""
+
+
 def repo_map(root: Path, query: str = "", max_tokens: int = 1500) -> str:
     """`path: name(line), …` for the files that best match the query.
+
+    Paths count most, then symbol names, then the text at the top of a file.
+    Rare words count more, and tests count half unless the query asks for them.
 
     Without a query, files with the most symbols come first. The last line says
     how many files were left out, so the reader knows the map is partial.
     """
     wanted = set(_words(query))
-    ranked = []
+    entries = []
     for name in repository_files(root):
         found = symbols(root / name)
-        words = Counter(_words(str(name)))
-        for symbol in found:
-            words.update(_words(symbol.name))
-        path_hits = len(wanted & set(_words(str(name))))
-        hits = path_hits * 2 + len(wanted & set(words))
-        if wanted and not hits:
+        in_path = set(_words(str(name)))
+        in_names = {word for symbol in found for word in _words(symbol.name)}
+        about = set(_words(_introduction(root / name))) if wanted else set()
+        entries.append((name, found, in_path, in_names, about))
+    # A word that many files share says little about where to look.
+    spread = Counter(w for _, _, *places in entries for w in wanted & set().union(*places))
+    ranked = []
+    for name, found, in_path, in_names, about in entries:
+        score = sum(
+            math.log(1 + len(entries) / spread[word])
+            * (2 * (word in in_path) + (word in in_names) + 0.5 * (word in about))
+            for word in wanted & (in_path | in_names | about)
+        )
+        if wanted and not score:
             continue
+        if _TEST_PATH.search(name.as_posix()) and "test" not in wanted:
+            score /= 2
         found.sort(key=lambda s: (-len(wanted & set(_words(s.name))), s.line))
-        ranked.append((-hits, -len(found), str(name).replace("\\", "/"), found))
+        ranked.append((-round(score, 6), -len(found), name.as_posix(), found))
     ranked.sort(key=lambda item: item[:3])
     lines: list[str] = []
     left = max_tokens - 20
@@ -232,6 +266,7 @@ def overhead(skills: list, paths: dict[str, str]) -> dict[str, int]:
     import json
 
     from .mcp_server import TOOLS
+    from .project_tools import PROJECT_TOOLS
 
     real = [skill for skill in skills if not skill.is_fallback]
     bodies = [Path(paths[s.id]).stat().st_size // 4 for s in real if Path(paths[s.id]).is_file()]
@@ -242,5 +277,8 @@ def overhead(skills: list, paths: dict[str, str]) -> dict[str, int]:
         ),
         "median_skill_tokens": sorted(bodies)[len(bodies) // 2] if bodies else 0,
         "largest_skill_tokens": max(bodies, default=0),
-        "mcp_tools_tokens": estimate_prompt_tokens(json.dumps(TOOLS)),
+        "mcp_tools_tokens": estimate_prompt_tokens(
+            json.dumps([tool for tool in TOOLS if tool not in PROJECT_TOOLS])
+        ),
+        "mcp_project_tools_tokens": estimate_prompt_tokens(json.dumps(PROJECT_TOOLS)),
     }

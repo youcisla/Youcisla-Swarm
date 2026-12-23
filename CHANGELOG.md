@@ -4,6 +4,12 @@ All notable changes to Youcisla Swarm, called Agent Foundry until 0.8. Everythin
 
 ## Unreleased
 
+- Added: `code find`, `code uses` and `code outline` show where a name is
+  defined and used, and what a file holds. See `docs/code-search.md`.
+- Added: optional MCP tools `code_search`, `task_advice` and `project_notes`. Turn
+  them on with `mcp_project_tools = true` under `[core]`.
+- Changed: `repo-map` counts rare words more, reads the text at the top of a
+  file, and puts tests after the code they test.
 - Added: a live work map for Claude Code. `/work-map` opens a pane beside the
   chat that shows what Claude is doing, which skills it used, what failed, and
   how many edits no check has covered yet. It draws nothing while idle or

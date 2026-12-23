@@ -69,7 +69,8 @@ Runtime paths, provider defaults, daemon and executor limits.
 | `per_call_token_budget` | int | `0` | 0..1000000000 | Per-request provider token ceiling (0 = disabled). |
 | `retention_days` | int | `0` | 0..36500 | Prune rows older than this many days (0 = keep). |
 | `daemon_max_concurrency` | int | `8` | 1..1000 |  |
-| `mcp_tools` | list[str] | `[]` |  | MCP tools to offer. Empty offers all of them. |
+| `mcp_tools` | list[str] | `[]` |  | Exact list of MCP tools to offer. Empty offers the usual ten. |
+| `mcp_project_tools` | bool | `False` |  | Also offer code_search, task_advice and project_notes over MCP. |
 
 ## `[planner]`
 
