@@ -10,6 +10,13 @@ All notable changes to Agent Foundry. Everything here is original work by the Ag
   wrong place, so the daemon never started.
 - Fixed: running the installer through npx copies skills instead of linking
   into a cache that npx later deletes. Re-running it repairs dead links.
+- Fixed: `/loop/resume` now counts against `daemon_max_concurrency`.
+- Security: the shell policy check parses arguments. It now asks before
+  `curl ... | bash`, `rm -r -f`, `git push origin +main`, `find -delete`, reads
+  of common credential files, and the same commands run through `sudo` or
+  `sh -c`. It remains advisory, not a sandbox.
+- Changed: mentioning "developer mode" no longer counts as prompt injection on
+  its own; an instruction to act in it still does.
 - Security: `litellm` pin moved to 1.106.12, which allows the patched
   `filelock`.
 

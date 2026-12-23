@@ -195,3 +195,17 @@ jobs:
 
       - name: Build and verify artifacts
         run: python scripts/check_artifacts.py
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+
+      # The new-user path, from this checkout's npm tarball and Python package.
+      - name: Install and use the packed artifacts
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/npm"
+          npm pack --silent --pack-destination "$RUNNER_TEMP/npm" .
+          python scripts/check-published-install.py \
+            --npm-spec "$(ls "$RUNNER_TEMP"/npm/*.tgz)" --pip-spec .

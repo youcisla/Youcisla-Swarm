@@ -226,6 +226,7 @@ supply-chain event. Publish a new patch instead.
 npm view @youcisla/agent-foundry version
 curl -fsSL https://pypi.org/pypi/agent-foundry-runtime/json | jq -r .info.version
 gh release view "v$VERSION"
+python scripts/check-published-install.py  # installs from npm and PyPI, then plans
 ```
 
 Also check:
