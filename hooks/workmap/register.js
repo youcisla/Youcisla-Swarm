@@ -27,6 +27,7 @@ const NEWEST = 50
 const WHOLE_TURN = 2000
 const USAGE = [
   '/work-map                 show or hide the map',
+  '/work-map auto on|off     open the map by itself when a session starts',
   '/work-map record on|off   record what the map shows, on this computer',
   '/work-map list            list the recordings, newest first',
   '/work-map replay 1        step through a recording',
@@ -51,6 +52,7 @@ let recording = null // what is being recorded: { key, data, saved, isCutSaved }
 let listed = [] // the keys behind the numbers `/work-map list` last showed
 let playing = null // the recording in the pane: { data, title, at }
 let isOpen = false
+let hasOpened = false // once closed, the map stays closed for this session
 let isDrawQueued = false
 let isTicking = false
 let isWatching = false
@@ -158,8 +160,22 @@ function tick($) {
 
 async function show($) {
   isOpen = true
+  hasOpened = true
   await $.ui.open({ id: PANE, title: TITLE, columns: 48 })
   draw($)
+}
+
+/** Opens the map without being asked, unless the person turned that off. */
+async function openByItself($) {
+  if (hasOpened || isOpen || (await $.store.get('isAutoOff')) === true) return
+  await show($)
+}
+
+async function auto($, choice) {
+  if (choice === 'on' || choice === 'off') await $.store.set('isAutoOff', choice === 'off')
+  return (await $.store.get('isAutoOff')) === true
+    ? 'The map stays closed when a session starts. /work-map opens it, and /work-map auto on brings this back.'
+    : 'The map opens by itself when a session starts. Turn that off with /work-map auto off'
 }
 
 function startRecording() {
@@ -314,20 +330,29 @@ export function register(on) {
       await $.command.register({
         name: 'work-map',
         description: 'Show or hide a live map of what Claude is doing, or record and replay it',
-        argumentHint: '[record|list|replay|compare|export|sources|delete]',
+        argumentHint: '[auto|record|list|replay|compare|export|sources|delete]',
         immediate: true,
       })
       if ((await $.store.get('isRecording')) === true) startRecording()
-      // Come back only for someone who left it open.
-      if ((await $.store.get('isOpen')) === true) await show($)
+      // The desktop app and VS Code connect later: see session.attach.
+      if ((await $.session.surfaces()).length > 0) await openByItself($)
     } catch (error) {
       $.ui.log(`work map: ${error.message}`)
     }
     return started
   })
 
+  on('session.attach', async ($, e, next) => {
+    const attached = await next(e)
+    if (['terminal', 'desktop', 'vscode'].includes(e.surface)) {
+      await openByItself($).catch((error) => $.ui.log(`work map: ${error.message}`))
+    }
+    return attached
+  })
+
   on('command.run', { command: 'work-map' }, async ($, e) => {
     const [action, first, second] = (e.args ?? '').trim().split(/\s+/)
+    if (action === 'auto') return { text: await auto($, first) }
     if (action === 'record') return { text: await record($, first) }
     if (action === 'list') return { text: await list($) }
     if (action === 'sources') return { text: sources() }
@@ -351,11 +376,9 @@ export function register(on) {
       isOpen = false
       playing = null
       await $.ui.close({ id: PANE })
-      await $.store.set('isOpen', false)
       return {}
     }
     await show($)
-    await $.store.set('isOpen', true)
     return {}
   })
 
@@ -364,7 +387,11 @@ export function register(on) {
     if (e.id === PANE) {
       isOpen = false
       playing = null
-      if (e.origin.kind !== 'unload') await $.store.set('isOpen', false)
+      // Said once, to the person who closes the map for the first time.
+      if (e.origin.kind === 'person' && (await $.store.get('isHintShown')) !== true) {
+        await $.store.set('isHintShown', true)
+        $.ui.toast('The map opens again in your next session. To stop that: /work-map auto off')
+      }
     }
     return closed
   })
@@ -463,7 +490,7 @@ export function register(on) {
 
   on('session.measure', async ($, e, next) => {
     if (e.changed.includes('context') || e.changed.includes('cost')) {
-      map.measured(e.context.tokens, e.cost?.usd, Date.now())
+      map.measured(e.context.tokens, e.cost?.usd, Date.now(), e.context.percent)
       hear($, 'usage')
     }
     return next(e)

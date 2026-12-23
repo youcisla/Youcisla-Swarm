@@ -75,7 +75,7 @@ export function replay(recording, count = recording.events.length) {
     else if (kind === 'mark') map.mark(v[0], v[1], v[2], at)
     else if (kind === 'route') map.routed(v[0], v[1], at)
     else if (kind === 'steps') map.progressed(v[0], v[1], at)
-    else if (kind === 'use') map.measured(v[0], v[1], at)
+    else if (kind === 'use') map.measured(v[0], v[1], at, v[2])
   }
   return { map: map.get(), now }
 }

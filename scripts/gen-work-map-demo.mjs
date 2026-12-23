@@ -27,6 +27,7 @@ run('edit', 'test_cart.py', 2)
 run('checks', 'pytest', 6, false)
 run('edit', 'cart.py', 2)
 run('edit', 'prices.py', 2)
+map.measured(68_000, undefined, now, 34)
 map.begin({ area: 'checks', label: 'pytest' }, now)
 now += 4000
 

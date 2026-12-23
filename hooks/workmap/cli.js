@@ -6,7 +6,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { TOOLS } from './adapters.js'
-import { NAMES, ROWS, cellsOf, history, lines, notices } from './draw.js'
+import { NAMES, ROWS, bars, cellsOf, history, lines, notices } from './draw.js'
 import { files, folder, read, remove, write } from './journal.js'
 import { page } from './page.js'
 import { compare, fileName, replay, summary } from './recording.js'
@@ -50,7 +50,7 @@ function draw(recording, now, { isColor, columns }) {
     )
   }
   const below = [
-    ...lines(map, now), ...notices(map), ...history(map),
+    ...bars(map, now, Math.min(columns, 80)), ...lines(map, now), ...notices(map), ...history(map),
   ]
   return [...out, ...below.map(([text, tone]) => paint(STYLES[tone], tone === 'note' ? text : cut(text))),
     paint('2', `Not reported by ${tool.name}: ${tool.missing.join(', ')}`)].join('\n') + '\n'

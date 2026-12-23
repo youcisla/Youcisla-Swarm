@@ -9,7 +9,8 @@ export const AREAS = [
 
 export const UNHEARD = 'this app has not reported any skill text'
 
-const RECENT = 5
+const RECENT = 8
+const MAX_STEPS = 300
 const TRAIL = 3
 const MAX_SKILLS = 50
 const MAX_NOTICES = 10
@@ -139,6 +140,8 @@ export function createMap(journal = () => {}) {
       cells: Object.fromEntries(AREAS.map((area) => [area, { count: 0, running: 0, failed: 0 }])),
       running: new Map(),
       recent: [],
+      turn: { since: null, until: null }, // the current message, or the last one
+      steps: [], // what happened since then, for the path and the timeline
       trail: [],
       skills: [], // names whose text was seen loading
       unseen: new Map(), // skill name -> why its text was not seen loading
@@ -157,6 +160,11 @@ export function createMap(journal = () => {}) {
     kept.delete(key)
     kept.set(key, value)
     if (kept.size > MAX_NOTICES) kept.delete(kept.keys().next().value)
+  }
+
+  const addStep = (step) => {
+    map.steps.push(step)
+    if (map.steps.length > MAX_STEPS) map.steps.shift()
   }
 
   const remember = (item) => {
@@ -179,10 +187,13 @@ export function createMap(journal = () => {}) {
       map.cells.think.count += 1
       map.thinkingSince = now
       map.route = null
+      map.turn = { since: now, until: null }
+      map.steps = map.steps.filter((step) => step.to === null)
       journal(now, 'turn')
     },
     turnEnded(now) {
       map.thinkingSince = null
+      map.turn.until = now
       journal(now, 'done')
     },
 
@@ -190,7 +201,9 @@ export function createMap(journal = () => {}) {
       const id = nextId++
       map.cells[area].count += 1
       map.cells[area].running += 1
-      map.running.set(id, { area, label, isFile, since: now })
+      const step = { area, isMain, from: now, to: null, isOk: null }
+      addStep(step)
+      map.running.set(id, { area, label, isFile, since: now, step })
       if (isMain && map.trail[0] !== area) {
         map.trail = [area, ...map.trail.filter((other) => other !== area)].slice(0, TRAIL)
       }
@@ -215,6 +228,7 @@ export function createMap(journal = () => {}) {
       const item = map.running.get(id)
       if (!item) return
       map.running.delete(id)
+      Object.assign(item.step, { to: now, isOk, isTimed })
       const cell = map.cells[item.area]
       cell.running -= 1
       if (isOk === false) cell.failed += 1
@@ -235,7 +249,10 @@ export function createMap(journal = () => {}) {
     skillLoaded(name, now) {
       hasHeardSkill = true
       const isCalled = [...map.running.values()].some((item) => item.area === 'skills' && item.label === name)
-      if (!isCalled) map.cells.skills.count += 1
+      if (!isCalled) {
+        map.cells.skills.count += 1
+        addStep({ area: 'skills', isMain: true, from: now, to: now, isOk: true, isPoint: true })
+      }
       rememberSkill(name)
       journal(now, 'skill', name)
     },
@@ -248,6 +265,7 @@ export function createMap(journal = () => {}) {
     mark(area, label, isOk, now) {
       map.cells[area].count += 1
       if (!isOk) map.cells[area].failed += 1
+      addStep({ area, isMain: false, from: now, to: now, isOk, isPoint: true })
       const last = map.recent[0]
       // The same note again would push everything else out of the short list.
       if (last?.ms !== undefined || last?.area !== area || last?.label !== label) remember({ area, label, isOk })
@@ -265,16 +283,17 @@ export function createMap(journal = () => {}) {
     },
 
     /** Totals as Claude Code measured them. Either can be unknown. */
-    measured(tokens, usd, now) {
+    measured(tokens, usd, now, percent = null) {
       const before = map.use
       const added = (value, old) => (value == null || old == null ? null : value - old)
       map.use = {
         tokens: tokens ?? before?.tokens ?? null,
         usd: usd ?? before?.usd ?? null,
+        percent: percent ?? before?.percent ?? null,
         addedTokens: added(tokens, before?.tokens),
         addedUsd: added(usd, before?.usd),
       }
-      journal(now, 'use', tokens ?? null, usd ?? null)
+      journal(now, 'use', tokens ?? null, usd ?? null, percent)
     },
   }
 }

@@ -11,33 +11,41 @@ in Claude Code:
 /plugin install youcisla-swarm
 ```
 
-Then:
+The map opens by itself when a session starts, in the desktop app, VS Code and
+the terminal. A terminal needs at least 144 columns for that, or 110 once you
+opened the map there yourself.
 
-```text
-/work-map
-```
-
-The command opens the map, and the same command closes it. If you leave it
-open, it opens again in your next session. In a terminal, the map then needs at
-least 110 columns, or 144 if you never opened it there.
+| Command | What it does |
+|---|---|
+| `/work-map` | Close the map for this session, or open it |
+| `/work-map auto off` | Do not open it by itself any more. It is remembered, and `auto on` brings it back |
 
 ## What it shows
 
-Thirteen cells, one for each kind of work, with Claude's thinking in the middle:
-Plan, Skills, Memory, Safety, Read, Edit, Think, Shell, Checks, Agents, Web,
-Apps (MCP servers) and Hooks.
+**The map.** Claude is in the middle, with the time since your message and, on the
+ring around it, how full the context is. Around it are twelve kinds of work, in
+four colors: guidance at the top (Plan, Skills, Memory), changes on the right
+(Edit, Shell, Apps, which are MCP servers), proof at the bottom (Checks, Safety,
+Hooks) and finding out on the left (Read, Web, Agents).
 
 | You see | It means |
 |---|---|
-| A yellow cell | This work is happening now |
-| A number | How often it happened in this conversation |
-| A lighter purple | It happened more often than the rest |
-| A yellow outline | One of the last three places Claude worked. The thickest is the latest |
+| Yellow | This work is happening now, with how long it has been running. `×3` means three at once |
+| A filled circle and a number | How often it happened in this conversation. Larger means more often |
+| A dark, small circle | Not used yet |
 | "not reported", or `?` in a terminal | Claude Code tells the map nothing about this here. It does not mean that nothing happened |
-| A red outline | Something failed or was refused since your last message |
+| Arrows | The last five moves from one kind of work to the next. The yellow one is the latest |
+| A red number | How many failed or were refused since your last message |
+
+**The timeline** under it covers your last message. Each kind of work has a line,
+and each bar is one step: its length is the time it took, red means it failed, and
+bars above each other ran at the same time. Think is the time when no tool was
+running. A short tick is something that happened at once, such as a hook's note.
+A terminal draws the map as tiles, and the timeline with text when it is at least
+34 rows high.
 
 The lines below name what is running and for how long, the skills used, and the
-last five results. A step can appear half a second late, because the map reads the
+last eight results. A step can appear half a second late, because the map reads the
 conversation instead of standing between Claude and its tools. Steps that ran while
 the map was closed show no duration. Time spent waiting for your permission counts
 as running.
@@ -111,7 +119,7 @@ It cannot approve, refuse or change a tool call: it has no hook on tool calls or
 permission decisions, and reads calls from the conversation after Claude Code has
 written them down. The map does listen when skills, notes and turns pass by, and passes them on unchanged.
 
-Without recording, it saves only whether the map was open. A recording never
+Without recording, it saves only whether the map opens by itself. A recording never
 holds those descriptions, a command's arguments, a prompt, an answer or a
 file's content. Names that look like a key, a token or an email address are
 hidden, first by the map and then by Claude Code's own masking. If that masking
@@ -123,7 +131,7 @@ on your computer. The text a `/work-map` command prints can be read by Claude.
 
 You need Claude Code 2.1.299 or later: in the terminal, in the Code tab of the
 Claude desktop app, or in the VS Code extension. The desktop app and VS Code draw
-the honeycomb as a picture. The terminal draws it with bordered tiles, and a
+the map as a picture. The terminal draws it with bordered tiles, and a
 small terminal shows one line of counts instead.
 
 If `/work-map` is missing, mods may be turned off. `disableAllHooks` in your
