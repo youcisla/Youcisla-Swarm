@@ -730,6 +730,21 @@ function checkUninstallSharedFolders() {
   });
 }
 
+function checkLinkedHome() {
+  lifecycle('linked home', ({ h, expect }) => {
+    const real = join(h, 'real');
+    const linked = join(h, 'linked');
+    mkdirSync(real);
+    symlinkSync(real, linked, 'junction');
+    for (const harness of ['claude-code', 'claude-project']) {
+      runArgs([`--harness=${harness}`], real, fixtureEnv(linked));
+      const r = runArgs(['--uninstall'], real, fixtureEnv(linked));
+      expect(r.status === 0, `${harness}: exit ${r.status}\n${r.stderr}`);
+      expect(!existsSync(join(real, '.claude', 'skills')), `${harness}: skills are left`);
+    }
+  });
+}
+
 function checkAllAndStatus() {
   lifecycle('--all', ({ h, call, expect }) => {
     mkdirSync(join(h, '.claude'));
@@ -883,6 +898,7 @@ try {
   checkUninstallLeavesNothing();
   checkUninstallKeepsUserFiles();
   checkUninstallSharedFolders();
+  checkLinkedHome();
   checkAllAndStatus();
   checkRollback();
 } finally {

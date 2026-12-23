@@ -1071,11 +1071,16 @@ function hasMarker(root) {
   return existsLstat(markerPath(root));
 }
 
+// The home folder can be reached through a link, as temporary folders on macOS.
+function inHomeFolder() {
+  try { return realpathSync(process.cwd()) === realpathSync(home()); } catch { return false; }
+}
+
 // `claude-project` depends on the current folder, so its record names it.
 function userKey(name) {
   if (name !== 'claude-project') return name;
   // In the home folder, both are the same place.
-  if (pathsOf(name).roots[0] === pathsOf('claude-code').roots[0]) return 'claude-code';
+  if (inHomeFolder()) return 'claude-code';
   return `${name}:${process.cwd()}`;
 }
 
@@ -1129,7 +1134,7 @@ function installedHarnesses() {
   const names = Object.keys(HARNESSES).filter((name) => {
     const root = pathsOf(name).roots[0];
     if (!hasMarker(root)) return false;
-    if (name === 'claude-project') return root !== pathsOf('claude-code').roots[0];
+    if (name === 'claude-project') return !inHomeFolder();
     return root !== SHARED_SKILLS() || (Array.isArray(shared) && shared.includes(name));
   });
   // An older install left no record of who uses the shared folder.
