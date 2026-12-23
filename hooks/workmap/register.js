@@ -3,15 +3,19 @@
 // down. Never add a hook on a tool call, an agent's start or a permission: such a
 // hook could approve or change a call, and everyone who installs the plugin is
 // warned about it. The map makes no network request, reads no file and calls no
-// model. It writes a file only for `/work-map export` and `/work-map share`. See docs/work-map.md.
+// model. It writes a file only for `/work-map export`, `share`, `gif` and `recap save`. See docs/work-map.md.
 
 import { clean, createMap, skillName } from './state.js'
 import { pane } from './draw.js'
 import { page } from './page.js'
+import { agentPane, crew } from './agents.js'
+import { recapMarkdown, recapText } from './recap.js'
+import { gifName, gifPage } from './replay-gif.js'
+import { sample } from './sample.js'
 import { shareName, sharePage } from './share.js'
 import { createReader } from './transcript.js'
 import {
-  MAX_RECORDINGS, append, compare, createRecording, fileName, redactNames, replay, summary,
+  MAX_RECORDINGS, append, compare, createRecording, fileName, mask, redactNames, replay, summary,
 } from './recording.js'
 
 const PANE = 'work-map'
@@ -29,6 +33,8 @@ const NEWEST = 50
 const PLAY_MS = 250
 const PLAY_STEPS = 80
 const WHOLE_TURN = 2000
+// What this conversation keeps in memory for the recap, the agents and the GIF.
+const MAX_IN_MEMORY = 10_000
 const USAGE = [
   '/work-map                 show or hide the map',
   '/work-map auto on|off     open the map by itself when a session starts',
@@ -38,6 +44,11 @@ const USAGE = [
   '/work-map compare 2 1     find where two recordings first differ',
   '/work-map export 1        save a recording as a web page in this folder',
   '/work-map share           save a picture of this session to post, without any names',
+  '/work-map recap           what changed, what was checked, what was not, and the cost',
+  '/work-map recap save      the same as a Markdown file in this folder',
+  '/work-map agents          who is working on what, and what each agent handed back',
+  '/work-map gif             save this session as a GIF that plays forever, without any names',
+  '/work-map demo            play a made-up session. recap demo and gif demo work too',
   '/work-map sources         what this app reports to the map, and what it does not',
   '/work-map delete 1|all    delete recordings',
 ].join('\n')
@@ -53,6 +64,10 @@ const SOURCES = {
 const heard = new Set() // the SOURCES that reported something
 let hasFinishedTurn = false
 const agents = new Map() // agent id -> { label, kept, item }
+const asked = new Map() // an agent's step on the map -> its task, never recorded
+const answered = new Map() // the same -> how its answer starts, never recorded
+let session = remembered() // this conversation, in memory only
+let isAgentView = false
 let recording = null // what is being recorded: { key, data, saved, isCutSaved }
 let listed = [] // the keys behind the numbers `/work-map list` last showed
 let playing = null // the recording in the pane: { data, title, at, isRunning }
@@ -67,7 +82,12 @@ let isWatching = false
 let isFollowed = false // whether the last read was moments ago, so times are known
 let reading = Promise.resolve() // one read at a time
 
+function remembered() {
+  return { ...createRecording(Date.now()), limit: MAX_IN_MEMORY }
+}
+
 const map = createMap((now, ...event) => {
+  append(session, now, ...event)
   if (recording) append(recording.data, now, ...event)
 })
 const reader = createReader(map)
@@ -131,7 +151,7 @@ async function readRows($, last) {
   const working = [...agents].filter(([, agent]) => agent.item !== undefined).map(([id]) => id)
   for (const agentId of [undefined, ...working]) {
     const found = await rows($, agentId, last)
-    reader.read(found, agentId, Date.now(), isFollowed)
+    reader.read(found, agentId, Date.now(), isFollowed, agents.get(agentId)?.item)
   }
   warn($)
 }
@@ -169,6 +189,9 @@ async function nameAgent($, id, agent) {
 function startOver($) {
   map.reset()
   agents.clear()
+  asked.clear()
+  answered.clear()
+  session = remembered()
   reader.reset()
   opened = null
   if (recording) startRecording()
@@ -271,6 +294,7 @@ async function list($) {
 
 /** The recording behind a number, as last listed. */
 async function find($, number) {
+  if (number === 'demo') return { key: null, data: sample(Date.now()).recording }
   if (listed.length === 0) await list($)
   const key = listed[Number(number) - 1]
   const data = key && (await $.store.get(key))
@@ -294,6 +318,52 @@ async function share($, number) {
   const name = shareName(found?.data.startedAt ?? Date.now())
   await $.fs.write(name, sharePage(shown.map, shown.now))
   return `Saved ${name} in this folder. Open it in a browser and press "Save picture". It shows counts and times, never a file name, a command or a prompt.`
+}
+
+/** A recording by number, the sample, or this conversation up to now. Null when there is nothing. */
+async function chosen($, number) {
+  if (number !== undefined) return (await find($, number))?.data ?? null
+  if (map.isBusy()) await follow($, WHOLE_TURN)
+  return map.get().turn.since === null ? null : session
+}
+
+const NOTHING = 'Nothing to show yet. Try again after Claude has done some work, or see it with a made-up session: '
+
+async function recap($, first, second) {
+  const isSaved = first === 'save'
+  const number = isSaved ? second : first
+  const data = await chosen($, number)
+  if (!data) return number === undefined ? `${NOTHING}/work-map recap demo` : 'There is no such recording. See /work-map list'
+  const now = data === session ? Date.now() - data.startedAt : undefined
+  if (!isSaved) return recapText(data, now)
+  const name = fileName(data).replace('work-map', 'session-recap').replace('.html', '.md')
+  let safe
+  try {
+    safe = await $.session.redact(recapMarkdown(data, now))
+  } catch {
+    return 'The recap could not be checked for secrets, so it was not saved.'
+  }
+  await $.fs.write(name, safe)
+  return `Saved ${name} in this folder. It names the files that changed, so read it before you post it.`
+}
+
+async function gif($, number) {
+  const data = await chosen($, number)
+  if (!data) return number === undefined ? `${NOTHING}/work-map gif demo` : 'There is no such recording. See /work-map list'
+  const name = gifName(data.startedAt)
+  await $.fs.write(name, gifPage(data))
+  return `Saved ${name} in this folder. Open it in a browser and press "Save GIF". It shows counts and times, never a file name, a command or a prompt.`
+}
+
+/** Keeps how an agent's answer starts, for the agents view only. */
+async function remember($, item, answer) {
+  const start = mask(answer, 160)
+  if (!start) return
+  const safe = await $.session.redact(start).catch(() => 'hidden, it could not be checked for secrets')
+  // A new conversation has begun meanwhile.
+  if (!asked.has(item)) return
+  answered.set(item, safe)
+  draw($)
 }
 
 async function record($, choice) {
@@ -345,7 +415,17 @@ async function checkSharedName($, name) {
 }
 
 function controls($, { Box, Text, Button }) {
-  if (!playing) return recording ? [Text({ dimColor: true, children: ['● Recording'] })] : []
+  const isUsed = isAgentView || (playing ? playing.data.events.some((event) => event[3] === 'agents') : map.get().cells.agents.count > 0)
+  const other = isUsed
+    ? [Button({
+        key: 'view', label: isAgentView ? 'Show the map' : 'Show the agents', hotkey: 'a', plain: true,
+        onPress: () => {
+          isAgentView = !isAgentView
+          $.ui.invalidate('ui.render')
+        },
+      })]
+    : []
+  if (!playing) return [...other, ...(recording ? [Text({ dimColor: true, children: ['● Recording'] })] : [])]
   const last = playing.data.events.length
   const go = (key, label, hotkey, at) =>
     Button({
@@ -387,6 +467,7 @@ function controls($, { Box, Text, Button }) {
       ],
     }),
     Text({ dimColor: true, children: [`Event ${playing.at} of ${last}`] }),
+    ...other,
   ]
 }
 
@@ -396,8 +477,8 @@ export function register(on) {
     try {
       await $.command.register({
         name: 'work-map',
-        description: 'Show or hide a live map of what Claude is doing, or record and replay it',
-        argumentHint: '[auto|record|list|replay|compare|export|share|sources|delete]',
+        description: 'Show or hide a live map of what Claude is doing, recap the session, or record and replay it',
+        argumentHint: '[recap|agents|gif|demo|auto|record|list|replay|compare|export|share|sources|delete]',
         immediate: true,
       })
       if ((await $.store.get('isRecording')) === true) startRecording()
@@ -426,6 +507,21 @@ export function register(on) {
     if (action === 'export') return { text: await exportPage($, first ?? 1) }
     if (action === 'share') return { text: await share($, first) }
     if (action === 'delete') return { text: await remove($, first) }
+    if (action === 'recap') return { text: await recap($, first, second) }
+    if (action === 'gif') return { text: await gif($, first) }
+    if (action === 'agents') {
+      isAgentView = true
+      await show($)
+      return {}
+    }
+    if (action === 'demo') {
+      const { recording: data, ...said } = sample(Date.now())
+      playing = { data, ...said, title: 'a made-up session', at: 0, isRunning: true }
+      isAgentView = false
+      await show($)
+      play($)
+      return {}
+    }
     if (action === 'replay') {
       const found = await find($, first ?? 1)
       if (!found) return { text: 'There is no such recording. See /work-map list' }
@@ -443,6 +539,7 @@ export function register(on) {
     if (isOpen) {
       isOpen = false
       playing = null
+      isAgentView = false
       await $.ui.close({ id: PANE })
       return {}
     }
@@ -455,6 +552,7 @@ export function register(on) {
     if (e.id === PANE) {
       isOpen = false
       playing = null
+      isAgentView = false
       // Said once, to the person who closes the map for the first time.
       if (e.origin.kind === 'person' && (await $.store.get('isHintShown')) !== true) {
         await $.store.set('isHintShown', true)
@@ -472,7 +570,11 @@ export function register(on) {
     const shown = playing ? replay(playing.data, playing.at) : { map: map.get(), now: Date.now() }
     const details = playing ? null : { has: (id) => reader.detail(id) !== undefined, press: (id) => toggle($, id), open: opened }
     try {
-      lastDrawn = pane(elements, e, shown.map, shown.now, controls($, elements), playing ? [] : silent(), details)
+      if (isAgentView) {
+        const data = playing ? { ...playing.data, events: playing.data.events.slice(0, playing.at) } : session
+        const now = playing ? shown.now : Date.now() - session.startedAt
+        lastDrawn = agentPane(elements, e, crew(data, now, playing ?? { asked, answered }), now, controls($, elements))
+      } else lastDrawn = pane(elements, e, shown.map, shown.now, controls($, elements), playing ? [] : silent(), details)
     } catch (error) {
       // An empty pane would look as if the map went away.
       $.ui.log(`work map: ${error.message}`, { to: 'debug' })
@@ -503,6 +605,7 @@ export function register(on) {
       const agent = agents.get(e.agentId) ?? { label: 'agent', kept: 'agent' }
       if (!agents.has(e.agentId)) await nameAgent($, e.agentId, agent)
       if (agent.item === undefined) agent.item = map.begin({ area: 'agents', ...agent }, Date.now())
+      asked.set(agent.item, agent.label)
       agents.set(e.agentId, agent)
     }
     draw($)
@@ -519,6 +622,8 @@ export function register(on) {
     } else {
       const agent = agents.get(e.agentId)
       if (agent) {
+        // Not awaited, so the agent's answer reaches Claude without waiting for this.
+        remember($, agent.item, e.answer).catch(() => {})
         map.end(agent.item, e.reason !== 'error' && e.reason !== 'refusal', Date.now())
         agent.item = undefined
       }

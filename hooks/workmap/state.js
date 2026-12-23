@@ -208,7 +208,8 @@ export function createMap(journal = () => {}) {
       journal(now, 'done')
     },
 
-    begin({ area, label, kept, isFile = false }, now, isMain = true) {
+    /** `owner` is the id of the agent's step that this call belongs to, when it is known. */
+    begin({ area, label, kept, isFile = false }, now, isMain = true, owner = undefined) {
       const id = nextId++
       map.cells[area].count += 1
       map.cells[area].running += 1
@@ -218,7 +219,7 @@ export function createMap(journal = () => {}) {
       if (isMain && map.trail[0] !== area) {
         map.trail = [area, ...map.trail.filter((other) => other !== area)].slice(0, TRAIL)
       }
-      journal(now, 'begin', id, area, kept ?? label, isMain, isFile)
+      journal(now, 'begin', id, area, kept ?? label, isMain, isFile, ...(owner === undefined ? [] : [owner]))
       return id
     },
 

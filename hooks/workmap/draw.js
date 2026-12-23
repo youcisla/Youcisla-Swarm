@@ -177,7 +177,7 @@ export function history(map) {
   ])
 }
 
-const TONES = {
+export const TONES = {
   now: { weight: 'semibold' },
   warn: { color: 'warning' },
   note: { color: 'warning', wrap: 'wrap' },

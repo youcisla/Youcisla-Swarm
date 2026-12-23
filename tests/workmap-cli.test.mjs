@@ -144,3 +144,27 @@ test('setup prints settings a tool can read and changes no file', () => {
   }
   assert.equal(fs.existsSync(map.dir), false)
 })
+
+test('a session can be recapped, drawn by agent and saved as a GIF page', () => {
+  const map = app('more')
+  const send = (hook_event_name, rest = {}) => map.hook('codex', { session_id: 's', hook_event_name, ...rest })
+  assert.equal(map.status('recap'), 1, 'nothing recorded yet')
+  send('UserPromptSubmit')
+  send('SubagentStart', { agent_id: 'a', agent_type: 'reviewer' })
+  send('SubagentStop', { agent_id: 'a', agent_type: 'reviewer' })
+  send('Stop')
+  assert.match(map.run('recap', '1'), /1 agent/)
+  assert.match(map.run('recap', '1', '--markdown'), /^## Session recap/)
+  assert.match(map.run('agents', '1'), /1\. reviewer/)
+  const file = /^Saved (.+)$/m.exec(map.run('gif', '1'))[1]
+  assert.match(fs.readFileSync(file, 'utf8'), /Save GIF/)
+})
+
+test('the made-up session needs no recording', () => {
+  const map = app('demo')
+  assert.match(map.run('demo'), /Sample work map[^]*made up/)
+  assert.match(map.run('recap', 'demo'), /README\.md/)
+  assert.match(map.run('agents', 'demo'), /Handed back/)
+  assert.equal(map.status('delete', 'demo'), 0)
+  assert.equal(fs.existsSync(map.dir), false, 'it leaves nothing behind')
+})

@@ -3,6 +3,7 @@
 
 import { duration } from './draw.js'
 import { WIDTH as MAP_WIDTH, picture, text } from './picture.js'
+import { REPOSITORY } from './replay-gif.js'
 
 const WIDTH = 1200
 const HEIGHT = 675
@@ -33,7 +34,8 @@ export function sharePicture(map, now) {
     body += text(x, y, count, { ...left, size: 32, weight: 700 })
     body += text(x, y + 24, count === 1 ? one : many, { ...left, size: 17, fill: '#c8a8ff' })
   })
-  body += text(720, 610, 'Work map by Youcisla Swarm', { ...left, size: 20, weight: 600 })
+  body += text(720, 600, 'Made with Youcisla Swarm', { ...left, size: 20, weight: 600 })
+  body += text(720, 626, REPOSITORY, { ...left, size: 17, fill: '#ffc21a' })
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}"` +
     ` font-family="system-ui, sans-serif"><rect width="${WIDTH}" height="${HEIGHT}" fill="#21102e"/>${inner}${body}</svg>`

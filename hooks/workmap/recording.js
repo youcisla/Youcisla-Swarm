@@ -22,17 +22,18 @@ const SECRETS = [
   /\b(?=[\w-]*\d)(?=[\w-]*[a-z])[\w-]{24,}/gi,
 ]
 
-export function mask(name) {
-  return SECRETS.reduce((text, shape) => text.replace(shape, '[hidden]'), clean(name))
+export function mask(name, limit) {
+  return SECRETS.reduce((text, shape) => text.replace(shape, '[hidden]'), clean(name, limit))
 }
 
 export function createRecording(startedAt) {
+  // `begin` events may end with the id of the agent's step they belong to. Older recordings do not.
   return { version: 1, startedAt, events: [], isCut: false }
 }
 
-/** Adds one event, or marks the recording as cut when it is full. */
+/** Adds one event, or marks the recording as cut when it is full. What stays in memory may set a `limit` of its own. */
 export function append(recording, now, kind, ...values) {
-  if (recording.events.length >= MAX_EVENTS) {
+  if (recording.events.length >= (recording.limit ?? MAX_EVENTS)) {
     recording.isCut = true
     return
   }

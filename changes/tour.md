@@ -1,0 +1,1 @@
+- Added: `youcisla-swarm tour` shows eight features with their real output. It works in a throwaway folder, changes nothing and calls no model.

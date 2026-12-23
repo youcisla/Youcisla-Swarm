@@ -6,10 +6,14 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { TOOLS } from './adapters.js'
+import { agentBars, agentLines, crew } from './agents.js'
 import { NAMES, ROWS, bars, cellsOf, history, lines, notices } from './draw.js'
 import { files, folder, read, remove, write } from './journal.js'
 import { page } from './page.js'
+import { recapMarkdown, recapText } from './recap.js'
 import { compare, fileName, replay, summary } from './recording.js'
+import { gifName, gifPage } from './replay-gif.js'
+import { sample } from './sample.js'
 
 const HELP = `Work map for ${Object.values(TOOLS).map((tool) => tool.name).join(', ')}
 
@@ -21,12 +25,22 @@ const HELP = `Work map for ${Object.values(TOOLS).map((tool) => tool.name).join(
   youcisla-swarm-map compare 2 1     find where two sessions first differ
   youcisla-swarm-map export 1        save a session as a web page here
   youcisla-swarm-map delete 1|all    delete recorded sessions
+  youcisla-swarm-map recap 1         what changed, what was checked, what was not
+                                     (--markdown for a pull request)
+  youcisla-swarm-map agents 1        who worked on what
+  youcisla-swarm-map gif 1           save a session as a GIF that plays forever,
+                                     with counts and times only
+  youcisla-swarm-map demo            play a made-up session. recap demo, agents demo
+                                     and gif demo work too
 `
 
 const STYLES = { now: '1', warn: '33', note: '33', bad: '31', dim: '2' }
 
+// The made-up session comes from no tool.
+const SAMPLE = { name: 'Sample', silent: [], missing: [] }
+
 function draw(recording, now, { isColor, columns }) {
-  const tool = TOOLS[recording.tool]
+  const tool = TOOLS[recording.tool] ?? SAMPLE
   const { map } = replay(recording)
   const cells = cellsOf(map, tool.silent)
   const paint = (style, text) => (isColor && style ? `\x1b[${style}m${text}\x1b[0m` : text)
@@ -53,7 +67,7 @@ function draw(recording, now, { isColor, columns }) {
     ...bars(map, now, Math.min(columns, 80)), ...lines(map, now), ...notices(map), ...history(map),
   ]
   return [...out, ...below.map(([text, tone]) => paint(STYLES[tone], tone === 'note' ? text : cut(text))),
-    paint('2', `Not reported by ${tool.name}: ${tool.missing.join(', ')}`)].join('\n') + '\n'
+    ...(tool.missing.length > 0 ? [paint('2', `Not reported by ${tool.name}: ${tool.missing.join(', ')}`)] : [])].join('\n') + '\n'
 }
 
 const look = () => ({ isColor: Boolean(process.stdout.isTTY) && !process.env.NO_COLOR, columns: process.stdout.columns || 100 })
@@ -89,13 +103,50 @@ function follow() {
   }, 1000)
   process.stdout.on('resize', paint)
   const stop = () => {
-    process.stdout.write('\x1b[?1049l\x1b[?25h')
+    process.stdout.write(SCREEN.close)
     process.exit(0)
   }
   process.on('SIGINT', stop)
   process.on('SIGTERM', stop)
-  process.stdout.write('\x1b[?1049h\x1b[?25l')
+  process.stdout.write(SCREEN.open)
   paint()
+}
+
+const SCREEN = { open: '\x1b[?1049h\x1b[?25l', close: '\x1b[?1049l\x1b[?25h' }
+
+/** Plays the made-up session in about 20 seconds, then leaves its last picture. */
+function demo() {
+  const { recording } = sample()
+  const last = recording.events.length
+  const at = (count) => draw({ ...recording, events: recording.events.slice(0, count) }, recording.events[count - 1][0], look())
+  const ending = `\nThis session is made up. More of it: youcisla-swarm-map recap demo, agents demo, gif demo\n`
+  if (!process.stdout.isTTY) return at(last) + ending
+  let count = 0
+  const stop = () => {
+    process.stdout.write(SCREEN.close + at(last) + ending)
+    process.exit(0)
+  }
+  process.on('SIGINT', stop)
+  process.on('SIGTERM', stop)
+  process.stdout.write(SCREEN.open)
+  setInterval(() => {
+    count += 1
+    if (count > last) stop()
+    process.stdout.write(`\x1b[H\x1b[J${at(count)}`)
+  }, 20_000 / last)
+}
+
+function agentsText({ recording, asked, answered }) {
+  const now = recording.events.at(-1)?.[0] ?? 0
+  const found = crew(recording, now, { asked, answered })
+  const { columns } = look()
+  return [...agentBars(found, now, Math.min(columns, 80)), ...agentLines(found, now)].map(([text]) => text).join('\n') + '\n'
+}
+
+function save(name, text) {
+  const file = path.resolve(name)
+  fs.writeFileSync(file, text)
+  return file
 }
 
 function setup(name) {
@@ -136,6 +187,7 @@ function fail(text) {
 }
 
 function find(number) {
+  if (number === 'demo') return sample(Date.now())
   const name = files()[Number(number) - 1]
   return name ? { name, recording: read(name) } : null
 }
@@ -156,6 +208,15 @@ function main([action, first, second]) {
     const { recording } = found
     return draw(recording, recording.events.at(-1)?.[0] ?? 0, look())
   }
+  if (action === 'demo') return demo()
+  if (action === 'recap' || action === 'agents' || action === 'gif') {
+    const found = find([first, second].find((word) => word && word !== '--markdown') ?? 1)
+    if (!found) return fail('There is no such session. See youcisla-swarm-map list')
+    const { recording } = found
+    if (action === 'agents') return agentsText(found)
+    if (action === 'recap') return ([first, second].includes('--markdown') ? recapMarkdown : recapText)(recording) + '\n'
+    return `Saved ${save(gifName(recording.startedAt), gifPage(recording))}\nOpen it in a browser and press "Save GIF".\n`
+  }
   if (action === 'compare') {
     const [a, b] = [first ?? '2', second ?? '1']
     const [left, right] = [find(a), find(b)]
@@ -165,9 +226,7 @@ function main([action, first, second]) {
   if (action === 'export') {
     const found = find(first ?? 1)
     if (!found) return fail('There is no such session. See youcisla-swarm-map list')
-    const file = path.resolve(fileName(found.recording))
-    fs.writeFileSync(file, page(found.recording))
-    return `Saved ${file}\n`
+    return `Saved ${save(fileName(found.recording), page(found.recording))}\n`
   }
   if (action === 'delete') {
     const chosen = first === 'all' ? files() : first ? [find(first)?.name].filter(Boolean) : null

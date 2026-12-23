@@ -549,6 +549,7 @@ def register(cli: click.Group) -> None:
     from .code_commands import code_group
     from .memory_commands import memory_group
     from .skill_commands import skills_group
+    from .tour import cmd_tour
 
     for command in (
         cmd_migrate,
@@ -563,6 +564,7 @@ def register(cli: click.Group) -> None:
         cmd_trace,
         cmd_compare,
         skills_group,
+        cmd_tour,
     ):
         cli.add_command(command)
     from . import adaptive_commands
