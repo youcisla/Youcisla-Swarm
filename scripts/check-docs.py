@@ -54,6 +54,8 @@ UNTRACKED_PATHS = {"docs/research/", "skills/index.json"}
 
 PY_MODULES = {"pytest", "pip", "youcisla_swarm", "youcisla_swarm.cli", "youcisla_swarm.mcp_server"}
 LINK_RE = re.compile(r"\[[^\]]*\]\(([^)\s]+)")
+# README.md links to files by full address, because PyPI does not resolve relative links.
+REPO_FILE_URL = "https://github.com/youcisla/Youcisla-Swarm/blob/main/"
 REPO_PATH_RE = re.compile(
     r"(?<![\w./-])((?:\./)?(?:scripts|docs|tests|hooks|schemas|agents|skills|community|assets)/[\w./*-]+)"
 )
@@ -253,12 +255,15 @@ def check_commands(path: Path, text: str, problems: list[str]) -> None:
 def check_links(path: Path, text: str, problems: list[str]) -> None:
     for number, line in enumerate(text.splitlines(), 1):
         for target in LINK_RE.findall(line):
+            base = path.parent
+            if target.startswith(REPO_FILE_URL):
+                target, base = target.removeprefix(REPO_FILE_URL), ROOT
             if target.startswith(("http://", "https://", "mailto:", "#")):
                 continue
             clean = target.split("#", 1)[0]
             if not clean or any(char in clean for char in "<>{}*$"):
                 continue
-            resolved = (path.parent / clean).resolve()
+            resolved = (base / clean).resolve()
             try:
                 resolved.relative_to(ROOT)
             except ValueError:
