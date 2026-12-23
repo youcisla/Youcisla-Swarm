@@ -1,12 +1,14 @@
 // The work map: a pane beside the chat that shows what Claude is doing.
-// It watches and never changes a call, a prompt or an answer. It makes no
-// network request, reads no file and calls no model. It writes a file only for
-// `/work-map export`. See docs/work-map.md.
+// It reads tool calls from the conversation once Claude Code has written them
+// down. Never add a hook on `tool.*`, `agent.spawn` or a permission event: such a
+// hook could approve or change a call, and everyone who installs the plugin is
+// warned about it. The map makes no network request, reads no file and calls no
+// model. It writes a file only for `/work-map export`. See docs/work-map.md.
 
-import { classify, clean, createMap, skillName } from './state.js'
+import { clean, createMap, skillName } from './state.js'
 import { pane } from './draw.js'
 import { page } from './page.js'
-import { createProgress, readDecision, readRoute } from './signals.js'
+import { createReader } from './transcript.js'
 import {
   MAX_RECORDINGS, append, compare, createRecording, fileName, redactNames, replay, summary,
 } from './recording.js'
@@ -18,6 +20,11 @@ const PREFIX = 'recording:'
 // something runs, and none at all when idle or closed.
 const SETTLE_MS = 250
 const TICK_MS = 1000
+// While Claude works and someone looks or records, the newest rows are read
+// twice a second. Otherwise the whole turn is read once, when it ends.
+const READ_MS = 500
+const NEWEST = 50
+const WHOLE_TURN = 2000
 const USAGE = [
   '/work-map                 show or hide the map',
   '/work-map record on|off   record what the map shows, on this computer',
@@ -33,11 +40,10 @@ const USAGE = [
 const SOURCES = {
   notes: 'Hooks and memory notes',
   skills: 'Skill text being loaded',
-  checks: 'Permission decisions',
+  asks: 'Permission prompts',
   usage: 'Context and cost of each turn',
 }
 
-const progress = createProgress()
 const heard = new Set() // the SOURCES that reported something
 let hasFinishedTurn = false
 const agents = new Map() // agent id -> { label, kept, item }
@@ -47,13 +53,18 @@ let playing = null // the recording in the pane: { data, title, at }
 let isOpen = false
 let isDrawQueued = false
 let isTicking = false
+let isWatching = false
+let isFollowed = false // whether the last read was moments ago, so times are known
+let reading = Promise.resolve() // one read at a time
 
 const map = createMap((now, ...event) => {
   if (recording) append(recording.data, now, ...event)
 })
+const reader = createReader(map)
 
 function draw($) {
   tick($)
+  watch($)
   if (!isOpen || isDrawQueued) return
   isDrawQueued = true
   $.clock.after(SETTLE_MS, () => {
@@ -67,19 +78,53 @@ function hear($, source) {
   draw($)
 }
 
-// Watching must never cost Claude an answer it already has.
-function safely(watch) {
+async function rows($, agentId, last) {
+  const found = await $.session.messages(agentId === undefined ? { last } : { agentId, last })
+  return Array.isArray(found) ? found : []
+}
+
+async function readRows($, last) {
+  const working = [...agents].filter(([, agent]) => agent.item !== undefined).map(([id]) => id)
+  for (const agentId of [undefined, ...working]) {
+    const found = await rows($, agentId, last)
+    reader.read(found, agentId, Date.now(), isFollowed)
+  }
+}
+
+/** Brings the map up to date. A failed read is made up for by the next one. */
+function follow($, last) {
+  reading = reading.then(() => readRows($, last)).catch(() => {})
+  return reading
+}
+
+// Stops by itself when nothing runs, or when nobody looks or records.
+function watch($) {
+  if (isWatching || !(isOpen || recording) || !map.isBusy()) return
+  isWatching = true
+  $.clock.after(READ_MS, async () => {
+    await follow($, isFollowed ? NEWEST : WHOLE_TURN)
+    isWatching = false
+    isFollowed = (isOpen || recording !== null) && map.isBusy()
+    if (isFollowed) draw($)
+  })
+}
+
+/** What an agent was asked to do, from Claude Code's list of agents. */
+async function nameAgent($, id, agent) {
   try {
-    return watch()
+    const found = (await $.agent.list()).find((other) => other.id === id)
+    if (!found) return
+    agent.label = clean(found.description || found.type)
+    agent.kept = clean(found.type)
   } catch {
-    return undefined
+    // It stays "agent".
   }
 }
 
 function startOver($) {
   map.reset()
   agents.clear()
-  progress.reset()
+  reader.reset()
   if (recording) startRecording()
   draw($)
 }
@@ -348,9 +393,12 @@ export function register(on) {
 
   on('turn.start', async ($, e, next) => {
     if (e.agentId === undefined) {
+      if (!reader.isKnown()) await rows($, undefined, WHOLE_TURN).then((old) => reader.skip(old), () => {})
       map.turnStarted(Date.now())
+      isFollowed = isOpen || recording !== null
     } else {
       const agent = agents.get(e.agentId) ?? { label: 'agent', kept: 'agent' }
+      if (!agents.has(e.agentId)) await nameAgent($, e.agentId, agent)
       if (agent.item === undefined) agent.item = map.begin({ area: 'agents', ...agent }, Date.now())
       agents.set(e.agentId, agent)
     }
@@ -359,6 +407,8 @@ export function register(on) {
   })
 
   on('turn.complete', async ($, e, next) => {
+    await follow($, WHOLE_TURN)
+    reader.close(e.agentId, Date.now())
     if (e.agentId === undefined) {
       map.turnEnded(Date.now())
       hasFinishedTurn = true
@@ -370,27 +420,16 @@ export function register(on) {
         agent.item = undefined
       }
     }
+    isFollowed = isFollowed && map.isBusy()
     draw($)
     return next(e)
-  })
-
-  // The spawn says what an agent is for. Its turn may already have started.
-  on('agent.spawn', async ($, e, next) => {
-    const spawned = await next(e)
-    if (spawned.agentId !== undefined) {
-      const label = clean(e.description || e.subagentType)
-      const kept = clean(e.subagentType)
-      const item = agents.get(spawned.agentId)?.item
-      agents.set(spawned.agentId, { label, kept, item })
-      map.rename(item, label, kept, Date.now())
-      draw($)
-    }
-    return spawned
   })
 
   on('skill.prompt', async ($, e, next) => {
     const name = skillName(e.skill)
     const isNew = !map.get().skills.includes(name)
+    // See the call that asked for it first, so the two count as one.
+    await follow($, NEWEST)
     map.skillLoaded(name, Date.now())
     hear($, 'skills')
     // Not awaited, so the skill loads without waiting for the answer.
@@ -398,48 +437,13 @@ export function register(on) {
     return next(e)
   })
 
-  on('tool.call', async ($, e, next) => {
-    // An agent is followed by its own turn, not by the call that starts it.
-    if (e.tool === 'Agent' || e.tool === 'Task') return next(e)
-    const isMain = e.agentId === undefined
-    const call = classify(e)
-    const item = map.begin(call, Date.now(), isMain)
-    draw($)
-    let isOk = false
-    try {
-      const result = await next(e)
-      isOk = !result.deny && !result.isError
-      safely(() => {
-        const now = Date.now()
-        const route = isOk && readRoute(call, result.result)
-        if (route) map.routed(clean(route.name), route.count, now)
-        const decision = !result.deny && readDecision(call, result.result)
-        if (decision) map.rename(item, `${call.label}: ${decision}`, `${call.label}: ${decision}`, now)
-        const steps = isOk && isMain && progress.read(e)
-        if (steps) map.progressed(steps.done, steps.total, now)
-      })
-      return result
-    } finally {
-      map.end(item, isOk, Date.now())
-      draw($)
+  // Claude Code tells the person that it waits for them. The answer is not reported.
+  on('classic.Notification', async ($, e, next) => {
+    if (e.notification_type === 'permission_prompt') {
+      map.mark('safety', 'waited for your approval', true, Date.now())
+      hear($, 'asks')
     }
-  })
-
-  // Only looks at the decision: what Claude may do stays exactly as decided.
-  on('tool.check', async ($, e, next) => {
-    const verdict = await next(e)
-    // Without an id somebody is only asking what would happen.
-    if (e.tool_use_id === undefined) return verdict
-    safely(() => {
-      if (verdict.decision !== 'allow') {
-        const call = classify({ ...e.input, tool: e.tool })
-        const by = verdict.rule ? ' by a rule' : verdict.hook ? ' by a hook' : ''
-        const what = verdict.decision === 'deny' ? 'refused' : 'approval asked'
-        map.mark('safety', clean(`${what}${by}: ${call.kept ?? call.label}`), verdict.decision !== 'deny', Date.now())
-      }
-      hear($, 'checks')
-    })
-    return verdict
+    return next(e)
   })
 
   // Text Claude Code adds for Claude by itself: hooks' output and memories.

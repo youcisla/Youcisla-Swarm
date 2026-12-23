@@ -3,15 +3,6 @@
 
 const MAX_TEXT = 200_000
 
-/** The text of a tool's result, whichever of the known shapes it has. */
-function textOf(result) {
-  if (typeof result === 'string') return result
-  if (Array.isArray(result)) return result.map((block) => block?.text ?? '').join('\n')
-  if (typeof result?.stdout === 'string') return result.stdout
-  if (result?.content !== undefined) return textOf(result.content)
-  return ''
-}
-
 function readJson(text) {
   try {
     return JSON.parse(text)
@@ -21,9 +12,9 @@ function readJson(text) {
 }
 
 /** What the Youcisla Swarm router chose, or null when this was no routing. */
-export function readRoute(item, result) {
+export function readRoute(item, answer) {
   if (item.signal !== 'route') return null
-  const text = textOf(result).slice(0, MAX_TEXT)
+  const text = String(answer ?? '').slice(0, MAX_TEXT)
   const names = readJson(text)?.results?.map?.((entry) => String(entry?.skill_id ?? ''))
   if (names) return { name: names[0] ?? '', count: names.length }
   if (/^No skills matched\./m.test(text)) return { name: '', count: 0 }
@@ -34,9 +25,9 @@ export function readRoute(item, result) {
 const DECISIONS = { allow: 'allowed', confirm: 'needs your approval', deny: 'denied' }
 
 /** What the Youcisla Swarm safety check answered, or null. */
-export function readDecision(item, result) {
+export function readDecision(item, answer) {
   if (item.signal !== 'decision') return null
-  const text = textOf(result).slice(0, MAX_TEXT)
+  const text = String(answer ?? '').slice(0, MAX_TEXT)
   const word = readJson(text)?.decision ?? /^(allow|confirm|deny): /m.exec(text)?.[1]
   return Object.hasOwn(DECISIONS, word ?? '') ? DECISIONS[word] : null
 }

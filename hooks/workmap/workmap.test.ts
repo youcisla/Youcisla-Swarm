@@ -16,14 +16,25 @@ const PANE = {
   },
 } as const
 
+const DONE = { turnId: 't', reason: 'answer', answer: '', durationMs: 1, isAborted: false } as const
+
+/** One row of the conversation, as Claude Code hands it to a plugin. */
+const row = (id: string, tool: string, input: Record<string, unknown>, isError = false) => ({
+  role: 'assistant' as const,
+  text: '',
+  toolUses: [{ tool_use_id: id, tool, input, text: isError ? 'no' : 'ok', ...(isError && { isError: true as const }) }],
+})
+
 test('the pane follows tool calls in every app', async ($, on) => {
   mock.clock(on)
-  on('tool.call', ($, e) => (e.tool === 'Bash' ? { deny: 'no' } : { result: 'ok' }))
+  const rows: ReturnType<typeof row>[] = []
+  on('session.messages', () => ({ value: rows }))
   on('turn.start', ($, e) => ({ turnId: e.turnId }))
+  on('turn.complete', () => ({ text: '' }))
 
   await $.turn.start({ text: 'hi', turnId: 't' })
-  await $.tool.call({ tool: 'Edit', file_path: '/w/cart.py', old_string: 'a', new_string: 'b' })
-  await $.tool.call({ tool: 'Bash', command: 'ls', description: 'List files' })
+  rows.push(row('1', 'Edit', { file_path: '/w/cart.py' }), row('2', 'Bash', { command: 'ls', description: 'List files' }, true))
+  await $.turn.complete(DONE)
 
   for (const surface of ['terminal', 'desktop', 'vscode'] as const) {
     const ui = await $.ui.mount({ ...PANE, surface })
@@ -88,7 +99,8 @@ test('a turn is recorded, listed, replayed and deleted', async ($, on) => {
   })
   on('session.redact', ($, e) => ({ value: e.text }))
   on('ui.open', () => ({ value: { isPlaced: true } }))
-  on('tool.call', () => ({ result: 'ok' }))
+  const rows: ReturnType<typeof row>[] = []
+  on('session.messages', () => ({ value: rows }))
   on('turn.start', ($, e) => ({ turnId: e.turnId }))
   on('turn.complete', () => ({ text: '' }))
   const run = (args: string) => $.command.run({ command: 'work-map', args })
@@ -96,8 +108,8 @@ test('a turn is recorded, listed, replayed and deleted', async ($, on) => {
 
   await run('record on')
   await $.turn.start({ text: 'hi', turnId: 't' })
-  await $.tool.call({ tool: 'Read', file_path: '/w/cart.py' })
-  await $.turn.complete({ turnId: 't', reason: 'answer', answer: '', durationMs: 1, isAborted: false })
+  rows.push(row('1', 'Read', { file_path: '/w/cart.py' }))
+  await $.turn.complete(DONE)
   expect(count()).toBe(1)
   expect((await run('list')).text).toMatch(/^1\. .* 1 steps? \(recording now\)$/)
 
@@ -113,21 +125,42 @@ test('a turn is recorded, listed, replayed and deleted', async ($, on) => {
   expect(count()).toBe(0)
 })
 
-test('permission decisions, hooks and context use reach the pane', async ($, on) => {
+test('an open pane shows a call while it runs', async ($, on) => {
+  const clock = mock.clock(on)
+  const saved = new Map<string, unknown>()
+  on('store.set', ($, e) => {
+    saved.set(e.key, e.value)
+    return { value: undefined }
+  })
+  on('ui.open', () => ({ value: { isPlaced: true } }))
+  on('turn.start', ($, e) => ({ turnId: e.turnId }))
+  const running = { tool_use_id: '1', tool: 'Bash', input: { command: 'sleep 60' } }
+  let isRunning = false
+  on('session.messages', () => ({ value: isRunning ? [{ role: 'assistant' as const, text: '', toolUses: [running] }] : [] }))
+
+  await $.command.run({ command: 'work-map', args: '' })
+  await $.turn.start({ text: 'hi', turnId: 't' })
+  isRunning = true
+  await clock.advance(1000)
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  expect(await ui.find({ type: 'Text', text: /▸ Shell: sleep/ })).toBeDefined()
+  await ui.unmount()
+})
+
+test('permission prompts, hooks and context use reach the pane', async ($, on) => {
   mock.clock(on)
-  on('tool.check', () => ({ decision: 'deny', reason: 'no', rule: 'Bash(git push:*)' }))
+  on('classic.Notification', () => ({}))
   on('prompt.attachment', ($, e) => ({ text: e.text }))
   on('session.measure', ($, e) => ({ changed: e.changed }))
 
-  const verdict = await $.tool.check({ tool: 'Bash', input: { command: 'git push' }, tool_use_id: 'a' })
-  expect(verdict.decision).toBe('deny')
+  await $.classic.Notification({ message: 'x', notification_type: 'permission_prompt' })
   await $.prompt.attachment({ type: 'hook_context', text: 'x', origin: { kind: 'hook', event: 'Stop' } })
   for (const tokens of [1000, 6000]) {
     await $.session.measure({ context: { tokens, window: 200000 }, rateLimits: [], changed: ['context'] })
   }
 
   const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
-  expect(await ui.find({ type: 'Text', text: /✗ Safety: refused by a rule: git/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /✓ Safety: waited for your approval/ })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: /Hooks: Stop/ })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: /5\.0k more tokens in context/ })).toBeDefined()
   await ui.unmount()

@@ -37,7 +37,10 @@ Apps (MCP servers) and Hooks.
 | A red outline | Something failed or was refused since your last message |
 
 The lines below name what is running and for how long, the skills used, and the
-last five results. Time spent waiting for your permission counts as running.
+last five results. A step can appear half a second late, because the map reads the
+conversation instead of standing between Claude and its tools. Steps that ran while
+the map was closed show no duration. Time spent waiting for your permission counts
+as running.
 
 **Edits since the last passing check** counts file edits that no test, linter or
 type checker has covered yet. Common check commands are recognised by name, so
@@ -55,7 +58,7 @@ already hidden by another may not be found.
 | Line or cell | Where it comes from |
 |---|---|
 | Router | The skill the Youcisla Swarm router put first, or that no skill fits. Shown when Claude asks the router through `youcisla-swarm plan` or the MCP server. A skill Claude picks by itself leaves no trace of the others |
-| Safety | Calls that needed approval or were refused, and by a rule or a hook where known. Also the Youcisla Swarm safety check, skill file check and skill evaluation |
+| Safety | That Claude Code told you it waits for your approval. A refused call shows as failed in its own cell. Also the Youcisla Swarm safety check, skill file check and skill evaluation |
 | Memory | Instruction files and notes added for Claude, memory files it read, and memory tools |
 | Hooks | Text a hook added for Claude. A hook that adds nothing is not reported |
 | Task list | How many items of Claude's own list are done |
@@ -88,19 +91,25 @@ agents that run side by side finish in a different order each time.
 
 ## Speed
 
-- Closed, it draws nothing and starts no timer.
+- Closed, it draws nothing and starts no timer. It reads the conversation once,
+  when a turn ends.
 - Idle, it draws nothing. There is no animation.
 - Working, it draws at most five times a second in total: changes are grouped
   into four drawings, and one more a second keeps the clock moving.
+- Open or recording, it reads the newest part of the conversation twice a second
+  while Claude works.
 - It does not touch Claude's streamed answer.
 
 ## Privacy
 
 The map runs on your computer. It makes no network request, reads no file and
-calls no model. It writes a file only when you use `/work-map export`. It looks
-at permission decisions and never changes one. It keeps names in memory until the conversation ends: a file's
+calls no model. It writes a file only when you use `/work-map export`. It keeps names in memory until the conversation ends: a file's
 name without its folder, a website's host, a program's name, a skill's name, and
 the short description Claude writes for a command or an agent.
+
+It cannot approve, refuse or change a tool call: it has no hook on tool calls or
+permission decisions, and reads calls from the conversation after Claude Code has
+written them down. The map does listen when skills, notes and turns pass by, and passes them on unchanged.
 
 Without recording, it saves only whether the map was open. A recording never
 holds those descriptions, a command's arguments, a prompt, an answer or a

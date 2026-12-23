@@ -47,6 +47,7 @@
     "!**/*.pyc",
     "!hooks/workmap/register.js",
     "!hooks/workmap/signals.js",
+    "!hooks/workmap/transcript.js",
     "!skills/index.json"
   ],
   "keywords": [

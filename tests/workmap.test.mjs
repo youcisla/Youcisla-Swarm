@@ -97,7 +97,8 @@ test('the picture holds no text from a call', () => {
 // A stand-in for Claude Code: records hooks and calls, and moves time by hand.
 async function start(saved = {}, commands = []) {
   const hooks = {}
-  const calls = { redraws: 0, open: 0, close: 0 }
+  const calls = { redraws: 0, open: 0, close: 0, reads: 0 }
+  const transcripts = new Map() // agent id, or undefined for Claude -> rows
   let timers = []
   let now = 0
   const element = (type) => (props) => ({ type, ...props })
@@ -105,7 +106,14 @@ async function start(saved = {}, commands = []) {
     clock: { after: (ms, run) => timers.push({ at: now + ms, run }) },
     command: { register: async () => {}, list: async () => commands },
     fs: { write: async (path, text) => void (calls.file = { path, text }) },
-    session: { redact: async (text) => text.replaceAll('hunter2', '[REDACTED]') },
+    agent: { list: async () => saved.agents ?? [] },
+    session: {
+      redact: async (text) => text.replaceAll('hunter2', '[REDACTED]'),
+      messages: async ({ agentId, last }) => {
+        calls.reads++
+        return structuredClone(transcripts.get(agentId) ?? []).slice(-last)
+      },
+    },
     store: { get: async (key) => saved[key], set: async (key, value) => void (saved[key] = structuredClone(value)),
       delete: async (key) => void delete saved[key],
       keys: async () => Object.keys(saved),
@@ -124,65 +132,114 @@ async function start(saved = {}, commands = []) {
   const { register } = await import(`../hooks/workmap/register.js?${Math.random()}`)
   register((event, ...rest) => void (hooks[event] = rest.at(-1)))
   const fire = (event, e = {}, next = async () => ({})) => hooks[event]($, e, next)
-  const advance = (ms) => {
+  const advance = async (ms) => {
     const end = now + ms
     for (;;) {
       timers.sort((a, b) => a.at - b.at)
       if (!timers.length || timers[0].at > end) break
       const timer = timers.shift()
       now = timer.at
-      timer.run()
+      await timer.run()
     }
     now = end
   }
   await fire('session.start')
+  // Claude Code writes a call down, then its answer. `answer` false leaves it running.
+  let id = 0
+  const write = ({ tool, ...input }, answer = {}, agentId) => {
+    const use = { tool_use_id: `u${++id}`, tool, input }
+    if (!transcripts.has(agentId)) transcripts.set(agentId, [])
+    transcripts.get(agentId).push({ role: 'assistant', text: '', toolUses: [use] })
+    const finish = (value) => void Object.assign(use, { text: 'ok' }, value)
+    if (answer) finish(answer)
+    return finish
+  }
+  // One call in a turn of its own, for tests about what a call shows.
+  const call = async (event, answer) => {
+    await fire('turn.start', {})
+    write(event, answer)
+    await fire('turn.complete', { reason: 'answer' })
+  }
   const run = async (args) => (await fire('command.run', { args })).text
   const view = async () => JSON.stringify(await fire('ui.render', {
     requestId: 'work-map', surface: 'terminal', props: { bodyColumns: 48, placement: 'dock', scroll: { bodyRows: 40 } },
   }))
-  return { run, view, fire, advance, calls, saved, pending: () => timers.length }
+  return { run, view, fire, write, call, advance, calls, saved, hooks, transcripts, pending: () => timers.length }
 }
 
-test('a closed map draws nothing and starts no timer', async () => {
+test('no hook of the map can approve, refuse or change a call', async () => {
+  const { hooks } = await start()
+  const forbidden = /^(?:\*|tool\.|agent\.|session\.append|turn\.step|classic\.(?:\*|PreToolUse|PostToolUse|Permission))/
+  assert.deepEqual(Object.keys(hooks).filter((event) => forbidden.test(event)), [])
+})
+
+test('a closed map draws nothing, starts no timer and reads once a turn', async () => {
   const app = await start()
-  for (let i = 0; i < 100; i++) await app.fire('tool.call', { tool: 'Read', file_path: 'a' })
-  app.advance(60_000)
-  assert.deepEqual(app.calls, { redraws: 0, open: 0, close: 0 })
+  await app.fire('turn.start', {})
+  const before = app.calls.reads
+  for (let i = 0; i < 100; i++) app.write({ tool: 'Read', file_path: 'a' })
+  await app.advance(60_000)
   assert.equal(app.pending(), 0)
+  await app.fire('turn.complete', { reason: 'answer' })
+  assert.deepEqual({ ...app.calls, reads: app.calls.reads - before }, { redraws: 0, open: 0, close: 0, reads: 1 })
+  assert.match(await app.view(), /✓ Read: a"/, 'how long it took is not known, so not claimed')
 })
 
 test('an open map groups a burst into few drawings and then rests', async () => {
   const app = await start()
   await app.fire('command.run', { args: '' })
-  app.advance(1000)
+  await app.advance(1000)
   const before = app.calls.redraws
-  for (let i = 0; i < 500; i++) await app.fire('tool.call', { tool: 'Read', file_path: 'a' })
-  app.advance(1000)
+  await app.fire('turn.start', {})
+  for (let i = 0; i < 500; i++) app.write({ tool: 'Read', file_path: 'a' })
+  await app.fire('turn.complete', { reason: 'answer' })
+  await app.advance(1000)
   assert.ok(app.calls.redraws - before <= 2, `${app.calls.redraws - before} drawings`)
-  const rested = app.calls.redraws
-  app.advance(3_600_000)
-  assert.equal(app.calls.redraws, rested, 'an idle hour draws nothing')
+  assert.match(await app.view(), /500/)
+  const { redraws, reads } = app.calls
+  await app.advance(3_600_000)
+  assert.deepEqual([app.calls.redraws, app.calls.reads], [redraws, reads], 'an idle hour draws and reads nothing')
   assert.equal(app.pending(), 0)
 })
 
-test('a running call redraws about once a second', async () => {
+test('a running call appears while it runs, with few reads and drawings', async () => {
   const app = await start()
   await app.fire('command.run', { args: '' })
-  let finish
-  const call = app.fire('tool.call', { tool: 'Bash', command: 'sleep 60' }, () => new Promise((done) => (finish = done)))
-  app.advance(60_000)
-  assert.ok(app.calls.redraws >= 59 && app.calls.redraws <= 62, `${app.calls.redraws}`)
-  finish({ result: 'ok' })
-  await call
-  app.advance(2000)
+  await app.fire('turn.start', {})
+  const finish = app.write({ tool: 'Bash', command: 'sleep 60' }, false)
+  await app.advance(1000)
+  assert.match(await app.view(), /▸ Shell: sleep/)
+  const { redraws, reads } = app.calls
+  await app.advance(60_000)
+  assert.ok(app.calls.redraws - redraws <= 300, `${app.calls.redraws - redraws} drawings`)
+  assert.ok(app.calls.reads - reads <= 121, `${app.calls.reads - reads} reads`)
+  finish({ isError: true })
+  await app.advance(1000)
+  assert.match(await app.view(), /✗ Shell: sleep/)
+  await app.fire('turn.complete', { reason: 'answer' })
+  await app.advance(2000)
   assert.equal(app.pending(), 0)
 })
 
-test('results and errors pass through untouched', async () => {
+test('a call without an answer when the turn ends was interrupted', async () => {
   const app = await start()
-  const result = { isError: true, result: 'boom' }
-  assert.equal(await app.fire('tool.call', { tool: 'Bash', command: 'x' }, async () => result), result)
-  await assert.rejects(app.fire('tool.call', { tool: 'Bash', command: 'x' }, async () => { throw new Error('stop') }), /stop/)
+  await app.call({ tool: 'Bash', command: 'sleep 60' }, false)
+  assert.match(await app.view(), /• Shell: sleep/)
+})
+
+test('calls from before the map was watching are not counted', async () => {
+  const app = await start()
+  app.write({ tool: 'Read', file_path: 'old.py' })
+  await app.call({ tool: 'Read', file_path: 'new.py' })
+  assert.match(await app.view(), /new\.py/)
+  assert.doesNotMatch(await app.view(), /old\.py/)
+})
+
+test('a conversation that cannot be read stops nothing', async () => {
+  const app = await start()
+  app.transcripts.get = () => { throw new Error('no') }
+  assert.deepEqual(await app.fire('turn.start', {}), {})
+  assert.deepEqual(await app.fire('turn.complete', { reason: 'answer' }), {})
 })
 
 test('the map comes back only for someone who left it open', async () => {
@@ -200,10 +257,12 @@ test('an agent shows its task while it works', async () => {
   const text = async () => JSON.stringify(await app.fire('ui.render', {
     requestId: 'work-map', surface: 'terminal', props: { bodyColumns: 48, placement: 'dock', scroll: { bodyRows: 40 } },
   }))
-  await app.fire('agent.spawn', { description: 'Review the cart' }, async () => ({ agentId: 'a1' }))
+  app.saved.agents = [{ id: 'a1', description: 'Review the cart', type: 'Explore' }]
   await app.fire('turn.start', { agentId: 'a1' })
   assert.match(await text(), /▸ Agents: Review the cart/)
+  app.write({ tool: 'Read', file_path: 'cart.py' }, {}, 'a1')
   await app.fire('turn.complete', { agentId: 'a1', reason: 'answer' })
+  assert.match(await text(), /✓ Read: cart\.py/)
   assert.match(await text(), /✓ Agents: Review the cart/)
 })
 
@@ -223,7 +282,7 @@ test('each seat gets a drawing that fits it', () => {
 const names = (saved) => Object.keys(saved).filter((key) => key.startsWith('recording:'))
 const turn = async (app, ...tools) => {
   await app.fire('turn.start', {})
-  for (const [event, result = { result: 'ok' }] of tools) await app.fire('tool.call', event, async () => result)
+  for (const [event, answer] of tools) app.write(event, answer)
   await app.fire('turn.complete', { reason: 'answer' })
 }
 
@@ -249,16 +308,16 @@ test('a secret planted in every place never reaches the disk', async () => {
     [{ tool: 'Bash', command: `/tmp/${secret}` }],
     [{ tool: 'Read', file_path: `/w/${secret}/${secret}.txt` }],
     [{ tool: 'WebFetch', url: `https://u:${secret}@${secret.replace('_', '-')}.example.com/${secret}` }],
-    [{ tool: 'Grep', pattern: secret }, { isError: true, result: secret }],
+    [{ tool: 'Grep', pattern: secret }, { isError: true, text: secret }],
     [{ tool: `mcp__x__${secret}`, key: secret }],
     [{ tool: 'Read', file_path: '/w/hunter2' }],
     [{ tool: 'Bash', command: 'ls', description: 'free text about a private matter' }],
   )
-  await app.fire('agent.spawn', { description: `Try ${secret}`, subagentType: 'Explore' }, async () => ({ agentId: 'a' }))
+  app.saved.agents = [{ id: 'a', description: `Try ${secret}`, type: 'Explore' }]
   await app.fire('turn.start', { agentId: 'a', text: secret })
   await app.fire('turn.complete', { agentId: 'a', reason: 'answer' })
   await turn(app)
-  const disk = JSON.stringify(app.saved)
+  const disk = JSON.stringify({ ...app.saved, agents: null })
   for (const word of ['entinel', 'hunter2', 'private matter']) assert.ok(!disk.toLowerCase().includes(word), word)
   assert.match(disk, /Explore/)
 })
@@ -275,8 +334,7 @@ test('names are hidden when masking fails', async () => {
 test('a recording stops at its limit and says so', async () => {
   const app = await start()
   await app.run('record on')
-  for (let i = 0; i < MAX_EVENTS; i++) await app.fire('tool.call', { tool: 'Read', file_path: 'a.py' })
-  await turn(app)
+  await turn(app, ...Array.from({ length: MAX_EVENTS }, () => [{ tool: 'Read', file_path: 'a.py' }]))
   await turn(app)
   const [key] = names(app.saved)
   assert.equal(app.saved[key].events.length, MAX_EVENTS)
@@ -363,15 +421,20 @@ test('the pane steps through a recording and returns to live', async () => {
 test('a skill whose text never arrives is named with the reason', async () => {
   const app = await start()
   const load = () => app.fire('skill.prompt', { skill: 'youcisla-swarm:verify-first' })
-  await app.fire('tool.call', { tool: 'Skill', skill: 'verify-first' }, async () => ({ isError: true }))
+  await app.call({ tool: 'Skill', skill: 'verify-first' }, { isError: true })
   assert.match(await app.view(), /verify-first: skill text not seen loading \(the call failed or was refused\)/)
-  await app.fire('tool.call', { tool: 'Skill', skill: 'verify-first' })
+  await app.call({ tool: 'Skill', skill: 'verify-first' })
   assert.match(await app.view(), /Skill text not seen loading: verify-first \(this app has not reported any skill text\)/)
-  await app.fire('tool.call', { tool: 'Skill', skill: 'verify-first' }, async () => (await load(), {}))
+  await app.fire('turn.start', {})
+  const finish = app.write({ tool: 'Skill', skill: 'verify-first' }, false)
+  await load()
+  assert.match(await app.view(), /"Skills"\]\},\{"type":"Text","children":\["3"/, 'the call and its text count as one')
+  finish()
+  await app.fire('turn.complete', { reason: 'answer' })
   assert.doesNotMatch(await app.view(), /not seen loading/)
-  await app.fire('tool.call', { tool: 'Read', file_path: '/s/plan-first/SKILL.md' })
+  await app.call({ tool: 'Read', file_path: '/s/plan-first/SKILL.md' })
   assert.match(await app.view(), /Skills: verify-first, plan-first/)
-  await app.fire('tool.call', { tool: 'Skill', skill: 'other' })
+  await app.call({ tool: 'Skill', skill: 'other' })
   assert.match(await app.view(), /other: skill text not seen loading \(Claude Code did not report it\)/)
 })
 
@@ -390,7 +453,7 @@ test('two skills with one name are pointed out', async () => {
 })
 
 const swarm = (name) => `mcp__youcisla-swarm__${name}`
-const block = (value) => ({ result: [{ type: 'text', text: JSON.stringify(value) }] })
+const block = (value) => ({ text: JSON.stringify(value) })
 
 test('Youcisla Swarm calls and memory files land in their own areas', () => {
   const cases = [
@@ -411,41 +474,31 @@ test('Youcisla Swarm calls and memory files land in their own areas', () => {
 
 test('the router is shown with its choice, or with none', async () => {
   const app = await start()
-  const plan = (result) => app.fire('tool.call', { tool: swarm('plan'), prompt: 'x' }, async () => result)
+  const plan = (result) => app.call({ tool: swarm('plan'), prompt: 'x' }, result)
   await plan(block({ results: [{ skill_id: 'verify-first' }, { skill_id: 'b' }] }))
   assert.match(await app.view(), /Router: verify-first, first of 2/)
   await plan(block({ results: [] }))
   assert.match(await app.view(), /Router: no skill fits this request/)
-  const shell = (stdout) => app.fire('tool.call', { tool: 'Bash', command: 'youcisla-swarm plan "x"' }, async () => ({ result: { stdout } }))
+  const shell = (stdout) => app.call({ tool: 'Bash', command: 'youcisla-swarm plan "x"' }, { text: stdout })
   await shell('1. plan-first  score=0.900  cost=1 tok\n   matched: x\n2. b  score=0.100  cost=1 tok\n')
   assert.match(await app.view(), /Router: plan-first, first of 2/)
   await shell('No skills matched. (Total available: 9)\n')
   assert.match(await app.view(), /Router: no skill fits/)
   await app.fire('turn.start', {})
   assert.doesNotMatch(await app.view(), /Router:/, 'a choice belongs to its own message')
-  for (const odd of [undefined, null, 7, { result: null }, block('text'), block({ results: 'x' }), block({ results: [null] })]) {
-    await plan(odd ?? {})
+  for (const odd of [{ text: undefined, result: null }, { text: 7 }, block('text'), block({ results: 'x' }), block({ results: [null] })]) {
+    await plan(odd)
   }
 })
 
-test('permission decisions are shown and never changed', async () => {
+test('a permission prompt and a safety check are shown', async () => {
   const app = await start()
-  const check = (decision, more = {}, e = {}) => {
-    const verdict = { decision, ...more }
-    return app.fire('tool.check', { tool: 'Bash', input: { command: 'git push', description: 'free text' }, tool_use_id: '1', ...e },
-      async () => verdict).then((result) => assert.equal(result, verdict))
-  }
-  await check('allow')
+  await app.fire('classic.Notification', { notification_type: 'idle_prompt', message: 'private' })
   assert.doesNotMatch(await app.view(), /Safety: /)
-  await check('ask')
-  assert.match(await app.view(), /✓ Safety: approval asked: git/)
-  await check('deny', { rule: 'Bash(git push:*)' })
-  assert.match(await app.view(), /✗ Safety: refused by a rule: git/)
-  assert.doesNotMatch(await app.view(), /free text/)
-  await check('deny', {}, { tool_use_id: undefined, input: { command: 'curl x' } })
-  assert.doesNotMatch(await app.view(), /curl/, 'a question about a call is not a call')
-  await check('deny', {}, { input: null })
-  await app.fire('tool.call', { tool: swarm('check_action'), kind: 'shell' }, async () => block({ decision: 'confirm' }))
+  await app.fire('classic.Notification', { notification_type: 'permission_prompt', message: 'private' })
+  assert.match(await app.view(), /✓ Safety: waited for your approval/)
+  assert.doesNotMatch(await app.view(), /private/)
+  await app.call({ tool: swarm('check_action'), kind: 'shell' }, block({ decision: 'confirm' }))
   assert.match(await app.view(), /Safety: safety check: needs your approval/)
 })
 
