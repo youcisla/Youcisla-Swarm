@@ -12,29 +12,28 @@
 <meta property="og:url" content="https://youcisla-agents.vercel.app/skills/engram-routing">
 <meta property="og:image" content="https://youcisla-agents.vercel.app/social-preview.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#ffc21a">
-<meta name="af-revision" content="642a9e36">
+<meta name="theme-color" content="#a9d3ff">
+<meta name="af-revision" content="1b23c794">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="/fonts/familjen-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css">
 <script src="/metrics.js" defer></script><script src="/site.js" defer></script>
 </head>
 <body class="detail">
 <a class="skip-link" href="#main">Skip to main content</a>
-<header class="site-header"><div class="wrap"><a class="brand" href="/"><svg viewBox="-20 -20 40 40" width="34" height="34" aria-hidden="true"><path fill="currentColor" transform="rotate(-35)" d="M14 0C11-2 7-2.4 5-2.6C3-9-4-15-13-18C-8-13-4-8-3.500-2.200C-7-2-11-1.500-17-4L-13 0L-17 4C-11 1.500-7 2-3.500 2.200C-4 8-8 13-13 18C-4 15 3 9 5 2.600C7 2.400 11 2 14 0Z"/></svg>Youcisla Swarm</a><button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="visually-hidden">Menu</span></button><nav id="site-nav" class="site-nav" aria-label="Main"><a href="/catalog">Skills</a><a href="/map">Map</a><a href="/docs">Docs</a><a href="/architecture">Architecture</a><a href="/why">Why</a><a href="https://github.com/youcisla/Youcisla-Swarm" rel="noopener">GitHub</a></nav></div></header>
+<header class="site-header"><div class="wrap"><a class="brand" href="/"><svg viewBox="-20 -20 40 40" width="34" height="34" aria-hidden="true"><path fill="currentColor" transform="rotate(-35)" d="M14 0C11-2 7-2.4 5-2.6C3-9-4-15-13-18C-8-13-4-8-3.500-2.200C-7-2-11-1.500-17-4L-13 0L-17 4C-11 1.500-7 2-3.500 2.200C-4 8-8 13-13 18C-4 15 3 9 5 2.600C7 2.400 11 2 14 0Z"/></svg>Youcisla Swarm</a><button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="visually-hidden">Menu</span></button><nav id="site-nav" class="site-nav" aria-label="Main"><a href="/catalog">Skills</a><a href="/docs">Docs</a><a href="https://github.com/youcisla/Youcisla-Swarm" rel="noopener">GitHub</a><a class="button" href="/#install">Install</a></nav></div></header>
 <main id="main" tabindex="-1">
-<header class="page-head"><div class="wrap"><nav class="breadcrumb" aria-label="Breadcrumb"><a href="/catalog">All skills and agents</a> <span aria-hidden="true">/</span> <span>Skill</span></nav><h1>engram-routing</h1><p class="lead">Use an approved, hash-keyed routing instinct to annotate a repeated prompt before the planner ranks skills. Use when a prompt pattern recurs and routing should reuse prior evidence.</p></div></header><div class="wrap detail-grid"><div class="aside"><dl class="meta-grid"><div><dt>Category</dt><dd>core</dd></div><div><dt>Version</dt><dd>0.2.0</dd></div><div><dt>License</dt><dd>MIT</dd></div><div><dt>Status</dt><dd>active</dd></div><div><dt>Length</dt><dd>90 lines</dd></div><div><dt>Source</dt><dd><code>skills/core/engram-routing/SKILL.md</code></dd></div></dl><p><a href="/map#engram-routing">See it on the map</a></p><p class="source-link"><a href="https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/engram-routing/SKILL.md" rel="noopener">View the source on GitHub</a></p></div><div><article class="prose"><p>The runtime includes an Engram-style lookup over approved routing instincts. It annotates the planner result, not replaces it, and is not a hard fast path.</p>
-<h2>Procedure</h2>
+<header class="page-head"><div class="wrap"><nav class="breadcrumb" aria-label="Breadcrumb"><a href="/catalog">All skills and agents</a> <span aria-hidden="true">/</span> <span>Skill</span></nav><h1>engram-routing</h1><p class="lead">Use an approved, hash-keyed routing instinct to annotate a repeated prompt before the planner ranks skills. Use when a prompt pattern recurs and routing should reuse prior evidence.</p></div></header><div class="wrap detail-grid"><nav class="toc" aria-label="On this page"><a href="#s-procedure">Procedure</a><a href="#s-how-lookup-works">How lookup works</a><a href="#s-inspect-and-approve">Inspect and approve</a><a href="#s-what-plan-does-with-a-hit">What /plan does with a hit</a><a href="#s-limits">Limits</a><a href="#s-anti-patterns">Anti-patterns</a><a href="#s-verification-checklist">Verification Checklist</a></nav><article class="prose"><p>The runtime includes an Engram-style lookup over approved routing instincts. It annotates the planner result, not replaces it, and is not a hard fast path.</p>
+<h2 id="s-procedure">Procedure</h2>
 <h3>What ships</h3>
 <ul><li><code>youcisla_swarm/logging_db/</code>: multi-head N-gram lookup, instinct storage</li><li><code>youcisla_swarm/daemon.py</code>: <code>GET /engram</code> and <code>/plan</code> annotation</li><li>CLI: <code>learn</code>, <code>instincts</code>, <code>instinct-approve</code></li></ul>
 <p>An instinct is a trigger pattern learned from execution history. It becomes eligible only after it is approved and its confidence clears the caller's threshold.</p>
-<h2>How lookup works</h2>
+<h2 id="s-how-lookup-works">How lookup works</h2>
 <ol><li>Normalize the prompt and derive ordered N-gram heads.</li><li>Look up approved instincts by their stored hashes.</li><li>Require at least two heads to agree, except legacy single-head rows.</li><li>Prefer a project-scoped row only after it has enough samples.</li><li>Return the best match with a gate score from keyword overlap.</li></ol>
 <p>The daemon uses a higher confidence floor for <code>/plan</code> annotation than for a direct <code>/engram</code> query. Inspect the current constants in <code>daemon.py</code> rather than assuming a value.</p>
-<h2>Inspect and approve</h2>
+<h2 id="s-inspect-and-approve">Inspect and approve</h2>
 <pre><code class="language-bash">youcisla-swarm learn
 youcisla-swarm instincts
 youcisla-swarm instincts --approved
@@ -44,17 +43,17 @@ youcisla-swarm instinct-approve &lt;id&gt;</code></pre>
 <p>Direct lookup:</p>
 <pre><code class="language-bash">curl &quot;http://127.0.0.1:8765/engram?prompt=review%20the%20auth%20middleware&quot;</code></pre>
 <p>A hit includes the skill id, trigger pattern, confidence, sample count, scope, and gate score. A miss returns null; that is a normal cold-start result.</p>
-<h2>What <code>/plan</code> does with a hit</h2>
+<h2 id="s-what-plan-does-with-a-hit">What <code>/plan</code> does with a hit</h2>
 <p><code>/plan</code> still runs the planner. When an Engram hit clears the confidence and gate-score checks, the response gains an <code>engram_cache_hit</code> field. Treat that field as evidence about routing, not as a substitute for the plan.</p>
-<h2>Limits</h2>
+<h2 id="s-limits">Limits</h2>
 <ul><li>A hash hit alone is weak evidence; the gate score must also clear its floor.</li><li>Unapproved instincts never route.</li><li>New prompts usually miss. Falling back to the planner is expected.</li><li>Lookup is an indexed database query, not a guarantee of constant-time</li></ul>
 <p>behavior under every load.</p>
 <ul><li>The table learns from completed executions; a fresh install has no history.</li></ul>
-<h2>Anti-patterns</h2>
+<h2 id="s-anti-patterns">Anti-patterns</h2>
 <ul><li>Hard-routing on hash equality without the gate score.</li><li>Approving instincts from a handful of runs.</li><li>Treating <code>/engram</code> as a complete planner.</li><li>Letting unapproved or stale patterns accumulate without review.</li><li>Claiming a hit rate the repository has not measured.</li></ul>
-<h2>Verification Checklist</h2>
-<ul><li class="check"><code>learn</code> runs against a populated execution log.</li><li class="check"><code>instincts --approved</code> lists the pattern used for the test.</li><li class="check"><code>/engram</code> returns a hit for the known prompt and null for an unrelated one.</li><li class="check"><code>/plan</code> still returns a full plan when an Engram hit exists.</li><li class="check">The response names the matched instinct and its confidence.</li></ul></article><section class="section"><h2>Install it</h2><div class="code-block"><div class="cmd"><pre id="detail-install" tabindex="0"><code>npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install</code></pre><button class="copy-btn" type="button" data-copy="detail-install">Copy</button><span class="copy-status visually-hidden" role="status" aria-live="polite"></span></div></div><p>This installs every skill. Your tool then lists this one as <code>engram-routing</code>. See <a href="/architecture#roots">where each tool keeps its skills</a>.</p></section><p class="back-link"><a href="/catalog">All skills and agents</a></p></div></div>
+<h2 id="s-verification-checklist">Verification Checklist</h2>
+<ul><li class="check"><code>learn</code> runs against a populated execution log.</li><li class="check"><code>instincts --approved</code> lists the pattern used for the test.</li><li class="check"><code>/engram</code> returns a hit for the known prompt and null for an unrelated one.</li><li class="check"><code>/plan</code> still returns a full plan when an Engram hit exists.</li><li class="check">The response names the matched instinct and its confidence.</li></ul></article><div class="aside"><h2>Install</h2><div class="code-block"><div class="cmd"><pre id="detail-install" tabindex="0"><code>npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install</code></pre><button class="copy-btn" type="button" data-copy="detail-install">Copy</button><span class="copy-status visually-hidden" role="status" aria-live="polite"></span></div></div><p class="fine">This installs every skill. See <a href="/architecture#roots">where each tool keeps them</a>.</p><dl class="meta-grid"><div><dt>Category</dt><dd>core</dd></div><div><dt>Version</dt><dd>0.2.0</dd></div><div><dt>License</dt><dd>MIT</dd></div><div><dt>Status</dt><dd>active</dd></div><div><dt>Length</dt><dd>90 lines</dd></div></dl><p><a href="https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/engram-routing/SKILL.md" rel="noopener">Source on GitHub</a></p></div></div>
 </main>
-<footer class="site-footer"><div class="wrap"><p>Youcisla Swarm is MIT-licensed, independent open-source work. Build revision <code>642a9e36</code>.</p><p class="footer-links"><a href="/catalog">Skills</a> <a href="/map">Map</a> <a href="/docs">Docs</a> <a href="/architecture">Architecture</a> <a href="https://github.com/youcisla/Youcisla-Swarm" rel="noopener">GitHub</a> <a href="https://www.npmjs.com/package/@youcisla/youcisla-swarm" rel="noopener">npm</a> <a href="https://pypi.org/project/youcisla-swarm/" rel="noopener">PyPI</a></p></div></footer>
+<footer class="site-footer"><div class="wrap"><p>Youcisla Swarm is MIT-licensed, independent open-source work. Build revision <code>1b23c794</code>.</p><p class="footer-links"><a href="/catalog">Skills</a> <a href="/docs">Docs</a> <a href="/architecture">Architecture</a> <a href="/why">Why</a> <a href="https://github.com/youcisla/Youcisla-Swarm" rel="noopener">GitHub</a> <a href="https://www.npmjs.com/package/@youcisla/youcisla-swarm" rel="noopener">npm</a> <a href="https://pypi.org/project/youcisla-swarm/" rel="noopener">PyPI</a></p></div></footer>
 </body>
 </html>

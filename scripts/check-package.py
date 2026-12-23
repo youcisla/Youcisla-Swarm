@@ -39,7 +39,8 @@ ROOT = Path(__file__).resolve().parent.parent
 
 # Budget for the installer payload after the deliberate-contract change.
 MAX_FILES = 110
-# Raised from 320 KiB for the terminal work map (hooks/workmap, about 45 KB).
+# Raised from 320 KiB for the terminal work map (hooks/workmap, about 45 KB) and for
+# uninstall, rollback and status in the installer (about 24 KB).
 MAX_BYTES = 384 * 1024
 
 REQUIRED_EXACT = (

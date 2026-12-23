@@ -232,9 +232,7 @@ CREATE TABLE IF NOT EXISTS request_keys (
 
 
 # Numbered, append-only. Never edit or reorder an applied entry.
-SCHEMA += "".join(
-    f"{statement};\n" for statement in (*_V11[:-1], _MEMORY_EVENTS, *_V12[:2], *_V13)
-)
+SCHEMA += "".join(f"{statement};\n" for statement in (*_V11[:-1], _MEMORY_EVENTS, *_V12[:2], *_V13))
 
 MIGRATIONS: list[tuple[int, str]] = [
     (1, "ALTER TABLE executions ADD COLUMN feedback INTEGER"),

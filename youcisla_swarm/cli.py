@@ -22,6 +22,7 @@ from .commands import register
 from .measure_commands import register as register_measurement
 from .paths import config_dir, legacy_dir, marker_path
 from .safety_commands import register as register_safety
+from .setup_commands import register as register_setup
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from .config import Config
@@ -1096,6 +1097,12 @@ def cmd_rejudge(ctx, execution_id, model):
     row = get_execution(LOG_DB_PATH, execution_id)
     if row is None:
         raise click.ClickException(f"execution not found: {execution_id}")
+    if not cfg.scope.model_calls:
+        raise CliFailure(
+            "Model calls are off. Turn them on with `youcisla-swarm setup --mode managed`.",
+            exit_code=errors.exit_code_for("policy"),
+            failure_kind="policy",
+        )
     text = read_output(row.get("output_ref")) or row.get("output") or ""
     if not text:
         raise click.ClickException("execution has no stored output to judge")
@@ -1768,6 +1775,7 @@ def cmd_eval(
 register(cli)
 register_safety(cli)
 register_measurement(cli)
+register_setup(cli)
 
 
 def main():

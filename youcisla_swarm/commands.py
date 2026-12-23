@@ -180,14 +180,23 @@ def cmd_layers(ctx, as_json):
 
 @click.command("hosts")
 @click.argument("name", required=False)
+@click.option("--versions", is_flag=True, help="Ask each installed tool for its version")
 @json_option
-def cmd_hosts(name, as_json):
+def cmd_hosts(name, versions, as_json):
     """Show what the installer provides for each coding tool."""
-    from .capabilities import FEATURES, HOSTS, host
+    from .capabilities import FEATURES, HOSTS, LOAD_TESTED, host, installed_version
 
     if name and name not in HOSTS:
         raise fail(f"unknown host {name!r}. Known: {', '.join(HOSTS)}", "not_found")
     rows = [host(known) for known in ([name] if name else HOSTS)]
+    if versions:
+        from concurrent.futures import ThreadPoolExecutor
+
+        with ThreadPoolExecutor(4) as pool:
+            for row, found in zip(
+                rows, pool.map(installed_version, [r["host"] for r in rows]), strict=True
+            ):
+                row["installed_version"] = found
     if as_json:
         show(rows)
         return
@@ -200,9 +209,14 @@ def cmd_hosts(name, as_json):
         click.echo(f"{row['host']:<15} {', '.join(provided)}")
         if name and row["note"]:
             click.echo(f"  {row['note']}")
-    click.echo(
-        "\nTested: that the installer writes these files. Not tested: that each tool loads them."
-    )
+        if row["verified"] == LOAD_TESTED and (name or versions):
+            click.echo(f"  Seen loading the skills: version {row['loaded_with']}, on Linux")
+        elif name or versions:
+            click.echo("  Not tested: that this tool loads the files.")
+        if versions:
+            click.echo(f"  On this computer: {row['installed_version'] or 'no version found'}")
+    if not name:
+        click.echo("\nThe installer is tested to write these files. `hosts NAME` says more.")
 
 
 # ----- context -----

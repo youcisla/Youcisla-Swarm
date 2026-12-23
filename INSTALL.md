@@ -125,6 +125,7 @@ npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install --list
 npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install --harness=codex --dry-run
 npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install --harness=codex
 npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install --harness=cursor --copy
+npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install --all   # every tool found
 ```
 
 | Target | Skill root |
@@ -208,31 +209,51 @@ youcisla-swarm doctor        # config / index / daemon / API key
 python scripts/check.py --fast      # docs, catalog, content and version gates
 ```
 
-## Uninstall
-
-The installer does not delete skills for you. Each installed root contains
-`.youcisla-swarm-installed.json`; that manifest lists exactly the entries the
-installer owns, so remove those and nothing else.
+## See what is installed
 
 ```bash
-# Remove the managed skills for one harness root (bash/Git Bash).
-root="$HOME/.claude/skills"
-python -c "import json,os,shutil,sys; m=json.load(open(os.path.join(sys.argv[1],'.youcisla-swarm-installed.json'))); [shutil.rmtree(os.path.join(sys.argv[1],s)) for s in m['skills']]; os.remove(os.path.join(sys.argv[1],'.youcisla-swarm-installed.json'))" "$root"
+youcisla-swarm setup                       # tools, clashes, switches, next step
+youcisla-swarm setup --mode assisted       # the runtime never calls a model
+youcisla-swarm setup --mode managed        # it may again, within your limits
+youcisla-swarm hosts --versions            # versions of the tools on this computer
+npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install --status   # without Python
 ```
 
-Repeat with the other roots you installed (the table above lists them), then:
+`setup` reports a skill that a tool also finds elsewhere with another text, and
+a Claude Code plugin that brings the same skills a second time.
+
+## Go back one version
 
 ```bash
-npm uninstall -g @youcisla/youcisla-swarm  # or uninstall the npx cache entry
+npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install --rollback
+```
+
+An update keeps the skills it replaces, so this puts them back. Only the last
+version is kept. Rule and command files are not rolled back. Skills that link to
+a checkout change with that checkout: go back there with Git.
+
+## Uninstall
+
+```bash
+npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install --uninstall --dry-run
+npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install --uninstall
+```
+
+Add `--harness=<name>` for one tool, or `--all` for every tool that is set up. The
+installer removes what it wrote and nothing else. A skill or rule that you made,
+edited or added a file to stays, and the output names it. A folder that another
+installed tool still reads stays too. Run it in the project folder for a
+`claude-project` install.
+
+Then remove the programs and, if you want, your settings and history:
+
+```bash
+npm uninstall -g @youcisla/youcisla-swarm  # only if you installed it globally
 pip uninstall youcisla-swarm               # if the runtime was installed
-rm -rf ~/.config/youcisla-swarm            # config, index, logs, daemon token
+rm -rf ~/.config/youcisla-swarm            # config, history, notes, daemon token
 rm -rf ~/.config/agent-foundry             # the same from before 0.8, if it exists
 rm -rf ~/.youcisla-swarm                   # manual clone, if you made one
 ```
-
-On Windows, the same paths live under `%USERPROFILE%` and
-`%APPDATA%<sep>youcisla-swarm`; delete the managed entries named in each
-root's manifest file rather than the whole skills directory.
 
 ## Requirements
 

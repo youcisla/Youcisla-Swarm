@@ -643,6 +643,178 @@ function checkIndexerSmoke() {
   }
 }
 
+// Every file below `dir`, so that a test can compare a home before and after.
+function filesIn(dir, prefix = '') {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+    const name = `${prefix}${e.name}`;
+    return e.isDirectory() ? [name + '/', ...filesIn(join(dir, e.name), `${name}/`)] : [name];
+  }).sort();
+}
+
+function lifecycle(label, body) {
+  const h = mkdtempSync(join(tmpdir(), 'af-life-'));
+  const call = (...args) => {
+    const r = runArgs(args, h, fixtureEnv(h));
+    return { status: r.status, text: `${r.stdout}${r.stderr}` };
+  };
+  const expect = (ok, message) => { if (!ok) failures.push(`${label}: ${message}`); };
+  try {
+    body({ h, call, expect });
+  } finally {
+    rmFixture(h);
+  }
+}
+
+// Uninstall leaves a home exactly as it was, for each tool and both modes.
+function checkUninstallLeavesNothing() {
+  for (const harness of Object.keys(roots)) {
+    for (const mode of [[], ['--copy']]) {
+      lifecycle(`uninstall ${harness} ${mode}`, ({ h, call, expect }) => {
+        const mine = join(h, '.claude', 'skills', 'my-skill');
+        mkdirSync(mine, { recursive: true });
+        writeFileSync(join(mine, 'SKILL.md'), 'mine\n');
+        const left = () => filesIn(h).filter((name) => !name.endsWith('/')).join('\n');
+        const before = left();
+        expect(call(`--harness=${harness}`, ...mode).status === 0, 'install failed');
+        const dry = call(`--harness=${harness}`, '--uninstall', '--dry-run');
+        expect(dry.status === 0 && dry.text.includes(`Would remove ${expected} skills`), `dry run said\n${dry.text}`);
+        expect(countSkills(join(h, '.config', 'youcisla-swarm', 'skills')) === expected, 'a dry run removed skills');
+        const r = call('--uninstall');
+        expect(r.status === 0, `exit ${r.status}\n${r.text}`);
+        const after = left();
+        expect(after === before, `left or lost files:\n${after}`);
+        expect(/Nothing is installed/.test(call('--uninstall').text), 'a second run found something');
+      });
+    }
+  }
+}
+
+function checkUninstallKeepsUserFiles() {
+  lifecycle('uninstall keeps', ({ h, call, expect }) => {
+    call('--harness=cursor', '--copy');
+    const root = join(h, '.cursor', 'skills');
+    const rule = join(h, '.cursor', 'rules', readdirSync(join(h, '.cursor', 'rules'))[0]);
+    writeFileSync(rule, 'my rule\n');
+    writeFileSync(join(root, 'api-design', 'SKILL.md'), 'my version\n');
+    writeFileSync(join(root, 'anti-slop', 'notes.md'), 'my notes\n');
+    const own = join(h, 'own');
+    mkdirSync(own);
+    writeFileSync(join(own, 'SKILL.md'), 'my linked skill\n');
+    rmSync(join(root, 'verify-first'), { recursive: true });
+    symlinkSync(own, join(root, 'verify-first'), 'junction');
+    writeFileSync(join(h, '.config', 'youcisla-swarm', 'config.toml'), '# mine\n');
+    const r = call('--uninstall', '--harness=cursor');
+    expect(r.status === 0, `exit ${r.status}\n${r.text}`);
+    expect(readFileSync(rule, 'utf8') === 'my rule\n', 'an edited rule was removed');
+    expect(readFileSync(join(root, 'api-design', 'SKILL.md'), 'utf8') === 'my version\n', 'an edited skill was removed');
+    expect(existsSync(join(root, 'anti-slop', 'notes.md')), 'a file added to a skill was removed');
+    expect(existsSync(join(root, 'verify-first', 'SKILL.md')), 'a link the user made was removed');
+    expect(countSkills(root) === 3, `${countSkills(root)} skills are left instead of 3`);
+    expect(existsSync(join(h, '.config', 'youcisla-swarm', 'config.toml')), 'the settings were removed');
+    expect(r.text.includes('Your settings and history are still in'), 'it did not say where the settings are');
+  });
+}
+
+// Codex and Zed read the same folder, and every tool shares the CLI index.
+function checkUninstallSharedFolders() {
+  lifecycle('uninstall shared', ({ h, call, expect }) => {
+    const shared = join(h, '.agents', 'skills');
+    const index = join(h, '.config', 'youcisla-swarm', 'skills');
+    for (const name of ['codex', 'zed', 'claude-code']) call(`--harness=${name}`);
+    expect(call('--uninstall').status === 1, 'it did not ask which tool to remove');
+    const r = call('--uninstall', '--harness=codex');
+    expect(r.status === 0 && /also used by zed/.test(r.text), `no reason given\n${r.text}`);
+    expect(countSkills(shared) === expected, 'the folder Zed needs was emptied');
+    call('--uninstall', '--harness=zed');
+    expect(!existsSync(shared), 'the shared folder was kept without a user');
+    expect(countSkills(index) === expected, 'the index Claude Code needs was removed');
+    // Without the record, as after an install by version 0.8.0.
+    call('--harness=codex');
+    rmSync(join(h, '.config', 'youcisla-swarm', 'install-state.json'));
+    call('--uninstall', '--harness=claude-code');
+    expect(countSkills(shared) === expected && countSkills(index) === expected, 'an older Codex install lost its skills');
+    expect(call('--uninstall', '--all').status === 0 && !existsSync(shared) && !existsSync(index), '--all left skills');
+  });
+}
+
+function checkLinkedHome() {
+  lifecycle('linked home', ({ h, expect }) => {
+    const real = join(h, 'real');
+    const linked = join(h, 'linked');
+    mkdirSync(real);
+    symlinkSync(real, linked, 'junction');
+    for (const harness of ['claude-code', 'claude-project']) {
+      runArgs([`--harness=${harness}`], real, fixtureEnv(linked));
+      const r = runArgs(['--uninstall'], real, fixtureEnv(linked));
+      expect(r.status === 0, `${harness}: exit ${r.status}\n${r.stderr}`);
+      expect(!existsSync(join(real, '.claude', 'skills')), `${harness}: skills are left`);
+    }
+  });
+}
+
+function checkAllAndStatus() {
+  lifecycle('--all', ({ h, call, expect }) => {
+    mkdirSync(join(h, '.claude'));
+    mkdirSync(join(h, '.qwen'));
+    const r = call('--all');
+    expect(r.status === 0, `exit ${r.status}\n${r.text}`);
+    const { tools } = JSON.parse(call('--status', '--json').text);
+    const set = tools.filter((t) => t.installed).map((t) => t.harness);
+    expect(set.join() === 'claude-code,qwen', `set up ${set}`);
+    const version = JSON.parse(readFileSync(join(REPO, 'package.json'), 'utf8')).version;
+    expect(tools.filter((t) => t.installed).every((t) => t.version === version && t.skills === expected), 'wrong version or count');
+    expect(call('--uninstall', '--rollback').status === 2, 'two actions were accepted at once');
+  });
+}
+
+// An update can be undone. The earlier package differs in one skill.
+function checkRollback() {
+  const base = mkdtempSync(join(tmpdir(), 'af-old-'));
+  try {
+    const old = join(base, 'old');
+    mkdirSync(join(old, 'scripts'), { recursive: true });
+    copyFileSync(INSTALLER, join(old, 'scripts', 'install.js'));
+    cpSync(join(REPO, 'skills'), join(old, 'skills'), { recursive: true });
+    writeFileSync(join(old, 'package.json'), '{"type":"module","version":"0.0.1"}\n');
+    writeFileSync(join(old, 'skills', 'core', 'api-design', 'SKILL.md'), '---\nname: api-design\n---\nold\n');
+    mkdirSync(join(old, 'skills', 'core', 'only-in-old'));
+    writeFileSync(join(old, 'skills', 'core', 'only-in-old', 'SKILL.md'), 'old\n');
+    for (const mode of [[], ['--copy']]) {
+      lifecycle(`rollback ${mode}`, ({ h, call, expect }) => {
+        const root = join(h, '.claude', 'skills');
+        const read = () => readFileSync(join(root, 'api-design', 'SKILL.md'), 'utf8');
+        const first = spawnSync(process.execPath, [join(old, 'scripts', 'install.js'), '--harness=claude-code', ...mode],
+          { cwd: h, env: { ...env, ...fixtureEnv(h) }, encoding: 'utf8' });
+        expect(first.status === 0, `first install exit ${first.status}\n${first.stderr}`);
+        expect(call('--rollback').status === 1, 'it went back without an earlier version');
+        call('--harness=claude-code', ...mode);
+        call('--harness=claude-code', ...mode); // Repeating an install keeps the way back.
+        expect(!read().endsWith('old\n') && !existsSync(join(root, 'only-in-old')), 'the update did not happen');
+        writeFileSync(join(h, 'mine'), '');
+        const r = call('--rollback');
+        expect(r.status === 0, `exit ${r.status}\n${r.text}`);
+        expect(read().endsWith('old\n') && existsSync(join(root, 'only-in-old', 'SKILL.md')), 'the earlier skills are not back');
+        expect(/version 0\.0\.1/.test(call('--status').text), 'the status does not show the earlier version');
+        expect(call('--rollback').status === 1, 'it went back twice');
+        expect(call('--uninstall').status === 0 && !existsSync(root), 'uninstall failed after going back');
+      });
+    }
+    lifecycle('rollback after an edit', ({ h, call, expect }) => {
+      const root = join(h, '.claude', 'skills');
+      spawnSync(process.execPath, [join(old, 'scripts', 'install.js'), '--harness=claude-code', '--copy'],
+        { cwd: h, env: { ...env, ...fixtureEnv(h) }, encoding: 'utf8' });
+      call('--harness=claude-code', '--copy');
+      writeFileSync(join(root, 'api-design', 'SKILL.md'), 'my version\n');
+      expect(call('--rollback').status === 0, 'going back failed');
+      expect(readFileSync(join(root, 'api-design', 'SKILL.md'), 'utf8') === 'my version\n', 'an edited skill was replaced');
+      expect(existsSync(join(root, 'only-in-old')), 'the other skills are not back');
+    });
+  } finally {
+    rmFixture(base);
+  }
+}
+
 const roots = {
   'claude-code': join(home, '.claude', 'skills'),
   'claude-project': join(project, '.claude', 'skills'),
@@ -730,6 +902,13 @@ try {
   checkInstalledPackageLayout();
   checkPackageCacheInstall();
   checkIndexerSmoke();
+
+  checkUninstallLeavesNothing();
+  checkUninstallKeepsUserFiles();
+  checkUninstallSharedFolders();
+  checkLinkedHome();
+  checkAllAndStatus();
+  checkRollback();
 } finally {
   rmSync(home, { recursive: true, force: true });
 }
