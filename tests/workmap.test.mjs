@@ -4,6 +4,8 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { describe, honeycomb, lines, pane } from '../hooks/workmap/draw.js'
 import { MAX_EVENTS, append, compare, createRecording, mask, redactNames, replay } from '../hooks/workmap/recording.js'
+import { page } from '../hooks/workmap/page.js'
+import { createProgress } from '../hooks/workmap/signals.js'
 import { AREAS, classify, clean, createMap } from '../hooks/workmap/state.js'
 
 const bash = (command, description) => classify({ tool: 'Bash', command, description })
@@ -102,6 +104,7 @@ async function start(saved = {}, commands = []) {
   const $ = {
     clock: { after: (ms, run) => timers.push({ at: now + ms, run }) },
     command: { register: async () => {}, list: async () => commands },
+    fs: { write: async (path, text) => void (calls.file = { path, text }) },
     session: { redact: async (text) => text.replaceAll('hunter2', '[REDACTED]') },
     store: { get: async (key) => saved[key], set: async (key, value) => void (saved[key] = structuredClone(value)),
       delete: async (key) => void delete saved[key],
@@ -363,11 +366,13 @@ test('a skill whose text never arrives is named with the reason', async () => {
   await app.fire('tool.call', { tool: 'Skill', skill: 'verify-first' }, async () => ({ isError: true }))
   assert.match(await app.view(), /verify-first: skill text not seen loading \(the call failed or was refused\)/)
   await app.fire('tool.call', { tool: 'Skill', skill: 'verify-first' })
-  assert.match(await app.view(), /not seen loading \(Claude Code did not report it\)/)
+  assert.match(await app.view(), /Skill text not seen loading: verify-first \(this app has not reported any skill text\)/)
   await app.fire('tool.call', { tool: 'Skill', skill: 'verify-first' }, async () => (await load(), {}))
   assert.doesNotMatch(await app.view(), /not seen loading/)
   await app.fire('tool.call', { tool: 'Read', file_path: '/s/plan-first/SKILL.md' })
   assert.match(await app.view(), /Skills: verify-first, plan-first/)
+  await app.fire('tool.call', { tool: 'Skill', skill: 'other' })
+  assert.match(await app.view(), /other: skill text not seen loading \(Claude Code did not report it\)/)
 })
 
 test('two skills with one name are pointed out', async () => {
@@ -382,4 +387,142 @@ test('two skills with one name are pointed out', async () => {
   const view = await app.view()
   assert.match(view, /More than one skill is named verify-first: youcisla-swarm, your own files/)
   assert.doesNotMatch(view, /named plan-first/)
+})
+
+const swarm = (name) => `mcp__youcisla-swarm__${name}`
+const block = (value) => ({ result: [{ type: 'text', text: JSON.stringify(value) }] })
+
+test('Youcisla Swarm calls and memory files land in their own areas', () => {
+  const cases = [
+    [bash('youcisla-swarm --config x.toml gate --value "rm -rf /"'), 'safety', 'safety check'],
+    [bash('cd a && youcisla-swarm workflow run ship'), 'plan', 'workflow'],
+    [bash('youcisla-swarm memory list'), 'memory', 'project memory'],
+    [bash('cd /w/youcisla-swarm && pytest'), 'checks', 'pytest'],
+    [bash('git clone https://x/youcisla-swarm here'), 'shell', 'git'],
+    [classify({ tool: swarm('verify_skills') }), 'safety', 'skill files check'],
+    [classify({ tool: swarm('get_skill'), skill_id: 'verify-first' }), 'skills', 'verify-first'],
+    [classify({ tool: swarm('list_models') }), 'apps', 'youcisla-swarm: list_models'],
+    [classify({ tool: 'mcp__notes__recall' }), 'memory', 'notes: recall'],
+    [classify({ tool: 'Read', file_path: '/w/CLAUDE.md' }), 'memory', 'CLAUDE.md'],
+    [classify({ tool: 'Read', file_path: '/w/memory.py' }), 'read', 'memory.py'],
+  ]
+  for (const [found, area, label] of cases) assert.deepEqual([found.area, found.label], [area, label])
+})
+
+test('the router is shown with its choice, or with none', async () => {
+  const app = await start()
+  const plan = (result) => app.fire('tool.call', { tool: swarm('plan'), prompt: 'x' }, async () => result)
+  await plan(block({ results: [{ skill_id: 'verify-first' }, { skill_id: 'b' }] }))
+  assert.match(await app.view(), /Router: verify-first, first of 2/)
+  await plan(block({ results: [] }))
+  assert.match(await app.view(), /Router: no skill fits this request/)
+  const shell = (stdout) => app.fire('tool.call', { tool: 'Bash', command: 'youcisla-swarm plan "x"' }, async () => ({ result: { stdout } }))
+  await shell('1. plan-first  score=0.900  cost=1 tok\n   matched: x\n2. b  score=0.100  cost=1 tok\n')
+  assert.match(await app.view(), /Router: plan-first, first of 2/)
+  await shell('No skills matched. (Total available: 9)\n')
+  assert.match(await app.view(), /Router: no skill fits/)
+  await app.fire('turn.start', {})
+  assert.doesNotMatch(await app.view(), /Router:/, 'a choice belongs to its own message')
+  for (const odd of [undefined, null, 7, { result: null }, block('text'), block({ results: 'x' }), block({ results: [null] })]) {
+    await plan(odd ?? {})
+  }
+})
+
+test('permission decisions are shown and never changed', async () => {
+  const app = await start()
+  const check = (decision, more = {}, e = {}) => {
+    const verdict = { decision, ...more }
+    return app.fire('tool.check', { tool: 'Bash', input: { command: 'git push', description: 'free text' }, tool_use_id: '1', ...e },
+      async () => verdict).then((result) => assert.equal(result, verdict))
+  }
+  await check('allow')
+  assert.doesNotMatch(await app.view(), /Safety: /)
+  await check('ask')
+  assert.match(await app.view(), /✓ Safety: approval asked: git/)
+  await check('deny', { rule: 'Bash(git push:*)' })
+  assert.match(await app.view(), /✗ Safety: refused by a rule: git/)
+  assert.doesNotMatch(await app.view(), /free text/)
+  await check('deny', {}, { tool_use_id: undefined, input: { command: 'curl x' } })
+  assert.doesNotMatch(await app.view(), /curl/, 'a question about a call is not a call')
+  await check('deny', {}, { input: null })
+  await app.fire('tool.call', { tool: swarm('check_action'), kind: 'shell' }, async () => block({ decision: 'confirm' }))
+  assert.match(await app.view(), /Safety: safety check: needs your approval/)
+})
+
+test('hooks and memories are counted, and silence is said out loud', async () => {
+  const app = await start()
+  await turn(app)
+  const picture = async () => JSON.stringify(await app.fire('ui.render', { requestId: 'work-map', surface: 'desktop', props: {} }))
+  assert.equal((await picture()).split('not reported').length - 1, 2)
+  assert.match(await app.run('sources'), /· Hooks and memory notes/)
+  await app.fire('prompt.attachment', { type: 'hook_context', text: 'private', origin: { kind: 'hook', event: 'PostToolUse' } })
+  await app.fire('prompt.attachment', { type: 'nested_memory', text: 'private', origin: { kind: 'engine' } })
+  await app.fire('prompt.attachment', { type: 'todo_reminder', text: 'private', origin: { kind: 'engine' } })
+  await app.fire('prompt.context', { blocks: [], instructionFiles: [{ path: '/a' }, { path: '/b' }] })
+  const view = await picture()
+  assert.match(view, /Hooks: PostToolUse/)
+  assert.match(view, /Memory: notes added for Claude/)
+  assert.match(view, /Memory: 2 instruction files read/)
+  assert.doesNotMatch(view, /not reported|private/)
+  assert.match(await app.run('sources'), /✓ Hooks and memory notes/)
+})
+
+test('the last turn shows what it added, only when that is known', async () => {
+  const app = await start()
+  const measure = (tokens, usd, changed = ['context', 'cost']) =>
+    app.fire('session.measure', { context: { tokens, window: 200_000 }, cost: usd === undefined ? undefined : { usd }, changed })
+  await measure(20_000, 0.1)
+  assert.doesNotMatch(await app.view(), /Last turn/, 'a first figure has nothing to compare with')
+  await measure(32_400, 0.15)
+  assert.match(await app.view(), /Last turn: 12k more tokens in context, about \$0\.05/)
+  await measure(32_400, 0.15, ['rateLimits'])
+  assert.match(await app.view(), /12k more/)
+  await measure(9_000, undefined)
+  assert.match(await app.view(), /Last turn: 23k fewer tokens in context"/)
+})
+
+test('the task list is followed in both of its forms', () => {
+  const progress = createProgress()
+  assert.equal(progress.read({ tool: 'Read' }), null)
+  assert.deepEqual(progress.read({ tool: 'TodoWrite', todos: [{ status: 'completed' }, { status: 'pending' }] }), { done: 1, total: 2 })
+  progress.read({ tool: 'TaskCreate' })
+  progress.read({ tool: 'TaskCreate' })
+  progress.read({ tool: 'TaskUpdate', taskId: '1', status: 'completed' })
+  assert.deepEqual(progress.read({ tool: 'TaskUpdate', taskId: '2', status: 'deleted' }), { done: 1, total: 1 })
+  assert.equal(progress.read({ tool: 'TaskUpdate', taskId: '1', owner: 'x' }), null)
+})
+
+test('/clear starts the map over even without the settings hook event', async () => {
+  const app = await start()
+  await turn(app, [{ tool: 'Edit', file_path: 'a.py' }])
+  await app.fire('session.end', { reason: 'clear' })
+  assert.doesNotMatch(await app.view(), /a\.py/)
+})
+
+test('the new events replay, compare and export', async () => {
+  const app = await start()
+  await app.run('record on')
+  const routed = (id) => [{ tool: swarm('plan') }, block({ results: id ? [{ skill_id: id }] : [] })]
+  await turn(app, routed('verify-first'), [{ tool: 'Edit', file_path: '/w/<img src=x>.py' }],
+    [{ tool: 'TodoWrite', todos: [{ status: 'completed' }] }])
+  await app.fire('prompt.attachment', { type: 'x', origin: { kind: 'hook', event: 'Stop' } })
+  await app.fire('session.measure', { context: { tokens: 1 }, changed: ['context'] })
+  await turn(app)
+  const [key] = names(app.saved)
+  const again = replay(app.saved[key]).map
+  assert.equal(again.cells.hooks.count, 1)
+  assert.deepEqual(again.progress, { done: 1, total: 1 })
+
+  const make = (name) => {
+    const recording = createRecording(0)
+    createMap((now, ...event) => append(recording, now, ...event)).routed(name, 1, 1)
+    return recording
+  }
+  assert.match(compare(make('a'), make(''), '2', '1'), /1 {2}Plan: router, no skill fits/)
+
+  await app.run('list')
+  assert.match(await app.run('export 1'), /^Saved work-map-\d{8}-\d{4}\.html/)
+  assert.equal(app.calls.file.text, page(app.saved[key]))
+  assert.doesNotMatch(app.calls.file.text, /<img|<script|https?:\/\/(?!www\.w3\.org)/)
+  assert.match(app.calls.file.text, /verify-first/)
 })

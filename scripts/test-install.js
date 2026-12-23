@@ -548,6 +548,14 @@ function checkInstalledPackageLayout() {
     cpSync(join(REPO, 'skills'), join(pkg, 'skills'), { recursive: true });
     cpSync(join(REPO, 'agents'), join(pkg, 'agents'), { recursive: true });
     const manifest = JSON.parse(readFileSync(join(pkg, 'package.json'), 'utf8'));
+    // The work map ships without the two files that only Claude Code needs.
+    const left = manifest.files.filter((entry) => entry.startsWith('!hooks/workmap/')).map((entry) => entry.slice(1));
+    cpSync(join(REPO, 'hooks', 'workmap'), join(pkg, 'hooks', 'workmap'), { recursive: true });
+    for (const file of left) rmSync(join(pkg, file));
+    const map = spawnSync(process.execPath, [join(pkg, 'hooks', 'workmap', 'cli.js'), 'setup', 'codex'], {
+      cwd: pkg, env: fixtureEnv(h), encoding: 'utf8',
+    });
+    if (map.status !== 0 || !map.stdout.includes('PreToolUse')) failures.push(`installed work map: exit ${map.status}\n${map.stderr}`);
     for (const target of Object.values(manifest.bin || {})) {
       if (!existsSync(join(pkg, target))) {
         failures.push(`installed layout: bin target missing from payload: ${target}`);

@@ -11,7 +11,7 @@ export const MAX_EVENTS = 2000
 export const MAX_RECORDINGS = 10
 
 // Where a kind of event keeps its name.
-const NAME_AT = { begin: 4, name: 3, skill: 2 }
+const NAME_AT = { begin: 4, name: 3, skill: 2, mark: 3, route: 2 }
 
 // Shapes of secrets that could hide in a file, host or tool name.
 const SECRETS = [
@@ -72,6 +72,10 @@ export function replay(recording, count = recording.events.length) {
     else if (kind === 'name') map.rename(ids.get(v[0]), v[1], v[1], at)
     else if (kind === 'end') map.end(ids.get(v[0]), v[1], at)
     else if (kind === 'skill') map.skillLoaded(v[0], at)
+    else if (kind === 'mark') map.mark(v[0], v[1], v[2], at)
+    else if (kind === 'route') map.routed(v[0], v[1], at)
+    else if (kind === 'steps') map.progressed(v[0], v[1], at)
+    else if (kind === 'use') map.measured(v[0], v[1], at)
   }
   return { map: map.get(), now }
 }
@@ -79,11 +83,15 @@ export function replay(recording, count = recording.events.length) {
 /** The main conversation's steps in order. Agents' own steps race, so they are left out. */
 export function steps(recording) {
   const byId = new Map()
-  for (const [, kind, ...v] of recording.events) {
-    if (kind === 'begin' && v[3]) byId.set(v[0], { area: v[1], label: v[2], outcome: 'not finished' })
+  for (const [at, kind, ...v] of recording.events) {
+    if (kind === 'begin' && v[3]) byId.set(v[0], { at, area: v[1], label: v[2], outcome: 'not finished' })
+    if (kind === 'route') byId.set(`route ${byId.size}`, { at, area: 'plan', label: 'router', outcome: v[0] || 'no skill fits' })
     const step = byId.get(v[0])
     if (kind === 'name' && step) step.label = v[1]
-    if (kind === 'end' && step) step.outcome = v[1] ? 'ok' : 'failed'
+    if (kind === 'end' && step) {
+      step.outcome = v[1] ? 'ok' : v[1] === null ? 'ended, result not reported' : 'failed'
+      step.ms = at - step.at
+    }
   }
   return [...byId.values()]
 }
@@ -109,16 +117,22 @@ export function compare(a, b, nameA, nameB) {
   return out.join('\n')
 }
 
-export function summary(recording) {
-  const { events, startedAt, isCut } = recording
+function stamp(startedAt) {
   const when = new Date(startedAt)
   const two = (n) => String(n).padStart(2, '0')
-  const date = `${when.getFullYear()}-${two(when.getMonth() + 1)}-${two(when.getDate())} ${two(when.getHours())}:${two(when.getMinutes())}`
+  return `${when.getFullYear()}-${two(when.getMonth() + 1)}-${two(when.getDate())} ${two(when.getHours())}:${two(when.getMinutes())}`
+}
+
+/** A file name for a recording's page. */
+export const fileName = ({ startedAt }) => `work-map-${stamp(startedAt).replace(/[-:]/g, '').replace(' ', '-')}.html`
+
+export function summary(recording) {
+  const { events, startedAt, isCut } = recording
   const count = (test) => events.filter(test).length
   const started = count((event) => event[1] === 'begin')
-  const failed = count((event) => event[1] === 'end' && !event[3])
+  const failed = count((event) => event[1] === 'end' && event[3] === false)
   return [
-    date,
+    stamp(startedAt),
     duration(events.at(-1)?.[0] ?? 0),
     `${started} ${started === 1 ? 'step' : 'steps'}`,
     ...(failed ? [`${failed} failed`] : []),

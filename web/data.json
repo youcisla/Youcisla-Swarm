@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "version": "0.8.0",
-  "revision": "c44679dc",
+  "revision": "a187bb25",
   "generated": "2026-12-23",
   "counts": {
     "skills": 41,
@@ -19,7 +19,7 @@
       "version": "0.1.0",
       "license": "MIT",
       "status": "active",
-      "lines": 73,
+      "lines": 72,
       "url": "https://youcisla-agents.vercel.app/skills/anti-slop",
       "path": "skills/core/anti-slop/SKILL.md",
       "deps": []
@@ -32,7 +32,7 @@
       "version": "0.1.0",
       "license": "MIT",
       "status": "active",
-      "lines": 89,
+      "lines": 88,
       "url": "https://youcisla-agents.vercel.app/skills/api-design",
       "path": "skills/core/api-design/SKILL.md",
       "deps": []
@@ -45,7 +45,7 @@
       "version": "0.1.0",
       "license": "MIT",
       "status": "active",
-      "lines": 94,
+      "lines": 93,
       "url": "https://youcisla-agents.vercel.app/skills/automation-pick",
       "path": "skills/core/automation-pick/SKILL.md",
       "deps": []
@@ -58,7 +58,7 @@
       "version": "0.1.0",
       "license": "MIT",
       "status": "active",
-      "lines": 86,
+      "lines": 85,
       "url": "https://youcisla-agents.vercel.app/skills/bottleneck-gating",
       "path": "skills/core/bottleneck-gating/SKILL.md",
       "deps": [
@@ -74,7 +74,7 @@
       "version": "0.1.0",
       "license": "MIT",
       "status": "active",
-      "lines": 113,
+      "lines": 112,
       "url": "https://youcisla-agents.vercel.app/skills/budget-guard",
       "path": "skills/core/budget-guard/SKILL.md",
       "deps": [
@@ -91,7 +91,7 @@
       "version": "0.1.0",
       "license": "MIT",
       "status": "active",
-      "lines": 69,
+      "lines": 68,
       "url": "https://youcisla-agents.vercel.app/skills/cache-identity",
       "path": "skills/core/cache-identity/SKILL.md",
       "deps": [
@@ -108,7 +108,7 @@
       "version": "0.2.0",
       "license": "MIT",
       "status": "active",
-      "lines": 83,
+      "lines": 82,
       "url": "https://youcisla-agents.vercel.app/skills/constraint-then-solve",
       "path": "skills/core/constraint-then-solve/SKILL.md",
       "deps": []
@@ -121,7 +121,7 @@
       "version": "0.1.0",
       "license": "MIT",
       "status": "active",
-      "lines": 86,
+      "lines": 85,
       "url": "https://youcisla-agents.vercel.app/skills/context-optimization",
       "path": "skills/core/context-optimization/SKILL.md",
       "deps": []
@@ -134,7 +134,7 @@
       "version": "0.1.0",
       "license": "MIT",
       "status": "active",
-      "lines": 99,
+      "lines": 98,
       "url": "https://youcisla-agents.vercel.app/skills/cron-troubleshoot",
       "path": "skills/core/cron-troubleshoot/SKILL.md",
       "deps": []
@@ -147,7 +147,7 @@
       "version": "0.1.0",
       "license": "MIT",
       "status": "active",
-      "lines": 110,
+      "lines": 109,
       "url": "https://youcisla-agents.vercel.app/skills/e2e-test-strategy",
       "path": "skills/core/e2e-test-strategy/SKILL.md",
       "deps": []
@@ -160,7 +160,7 @@
       "version": "0.2.0",
       "license": "MIT",
       "status": "active",
-      "lines": 92,
+      "lines": 90,
       "url": "https://youcisla-agents.vercel.app/skills/engram-routing",
       "path": "skills/core/engram-routing/SKILL.md",
       "deps": []
@@ -173,7 +173,7 @@
       "version": "0.1.0",
       "license": "MIT",
       "status": "active",
-      "lines": 110,
+      "lines": 109,
       "url": "https://youcisla-agents.vercel.app/skills/execution-observability",
       "path": "skills/core/execution-observability/SKILL.md",
       "deps": []
@@ -186,7 +186,7 @@
       "version": "0.1.0",
       "license": "MIT",
       "status": "active",
-      "lines": 106,
+      "lines": 105,
       "url": "https://youcisla-agents.vercel.app/skills/fallback-model-routing",
       "path": "skills/core/fallback-model-routing/SKILL.md",
       "deps": [
@@ -198,12 +198,12 @@
     {
       "id": "feedback-loop",
       "name": "feedback-loop",
-      "description": "A weekly loop after launch that turns measured numbers into adjustments, with instruments set up before shipping. Use when shipping a feature, launching a product, or noticing nobody acts on data.",
+      "description": "After shipping, set up the loop: instrument → measure → review weekly → adjust. Use when shipping a feature, launching a product, or noticing nobody acts on data.",
       "category": "core",
       "version": "0.1.0",
       "license": "MIT",
       "status": "active",
-      "lines": 99,
+      "lines": 100,
       "url": "https://youcisla-agents.vercel.app/skills/feedback-loop",
       "path": "skills/core/feedback-loop/SKILL.md",
       "deps": []
@@ -216,7 +216,7 @@
       "version": "0.1.0",
       "license": "MIT",
       "status": "active",
-      "lines": 69,
+      "lines": 68,
       "url": "https://youcisla-agents.vercel.app/skills/judge-integrity",
       "path": "skills/core/judge-integrity/SKILL.md",
       "deps": [
@@ -233,7 +233,7 @@
       "version": "0.2.0",
       "license": "MIT",
       "status": "active",
-      "lines": 119,
+      "lines": 118,
       "url": "https://youcisla-agents.vercel.app/skills/knowledge-extract",
       "path": "skills/core/knowledge-extract/SKILL.md",
       "deps": []
@@ -246,7 +246,7 @@
       "version": "0.1.0",
       "license": "MIT",
       "status": "active",
-      "lines": 97,
+      "lines": 96,
       "url": "https://youcisla-agents.vercel.app/skills/landscape-first",
       "path": "skills/core/landscape-first/SKILL.md",
       "deps": [
@@ -263,7 +263,7 @@
       "version": "0.1.0",
       "license": "MIT",
       "status": "active",
-      "lines": 103,
+      "lines": 102,
       "url": "https://youcisla-agents.vercel.app/skills/measure-first",
       "path": "skills/core/measure-first/SKILL.md",
       "deps": [
@@ -275,12 +275,12 @@
     {
       "id": "plan-before-code",
       "name": "plan-before-code",
-      "description": "No implementation without an agreed spec for non-trivial work: brainstorm, spec and confirmation come ahead of code. Use before any feature, component, behavior change, or refactor with more than one reasonable approach.",
+      "description": "No implementation without an agreed spec for non-trivial work. Brainstorm, write the spec, confirm it, then code. Use before any feature, component, behavior change, or refactor with more than one reasonable approach.",
       "category": "core",
       "version": "0.2.0",
       "license": "MIT",
       "status": "active",
-      "lines": 97,
+      "lines": 98,
       "url": "https://youcisla-agents.vercel.app/skills/plan-before-code",
       "path": "skills/core/plan-before-code/SKILL.md",
       "deps": []
@@ -288,12 +288,12 @@
     {
       "id": "plan-then-act",
       "name": "plan-then-act",
-      "description": "Execution cadence for work with a plan: the plan stated in one sentence ahead of the first tool call, and every step bounded. Use when a task has multiple steps and the order matters.",
+      "description": "Plan first, then act. State the plan in one sentence before making the first tool call, then keep each step bounded. Use when a task has multiple steps and the order matters.",
       "category": "core",
       "version": "0.2.0",
       "license": "MIT",
       "status": "active",
-      "lines": 84,
+      "lines": 85,
       "url": "https://youcisla-agents.vercel.app/skills/plan-then-act",
       "path": "skills/core/plan-then-act/SKILL.md",
       "deps": [
@@ -308,7 +308,7 @@
       "version": "0.1.0",
       "license": "MIT",
       "status": "active",
-      "lines": 84,
+      "lines": 83,
       "url": "https://youcisla-agents.vercel.app/skills/prompt-discipline",
       "path": "skills/core/prompt-discipline/SKILL.md",
       "deps": []
@@ -321,7 +321,7 @@
       "version": "0.1.0",
       "license": "MIT",
       "status": "active",
-      "lines": 92,
+      "lines": 91,
       "url": "https://youcisla-agents.vercel.app/skills/pushback-when-wrong",
       "path": "skills/core/pushback-when-wrong/SKILL.md",
       "deps": [
@@ -338,7 +338,7 @@
       "version": "0.3.0",
       "license": "MIT",
       "status": "active",
-      "lines": 100,
+      "lines": 99,
       "url": "https://youcisla-agents.vercel.app/skills/quality-protocol",
       "path": "skills/core/quality-protocol/SKILL.md",
       "deps": [
@@ -358,7 +358,7 @@
       "version": "0.1.0",
       "license": "MIT",
       "status": "active",
-      "lines": 81,
+      "lines": 80,
       "url": "https://youcisla-agents.vercel.app/skills/re-verify-findings",
       "path": "skills/core/re-verify-findings/SKILL.md",
       "deps": [
@@ -374,7 +374,7 @@
       "version": "0.2.0",
       "license": "MIT",
       "status": "active",
-      "lines": 80,
+      "lines": 79,
       "url": "https://youcisla-agents.vercel.app/skills/read-before-build",
       "path": "skills/core/read-before-build/SKILL.md",
       "deps": []
@@ -387,7 +387,7 @@
       "version": "0.1.0",
       "license": "MIT",
       "status": "active",
-      "lines": 83,
+      "lines": 81,
       "url": "https://youcisla-agents.vercel.app/skills/session-closeout",
       "path": "skills/core/session-closeout/SKILL.md",
       "deps": []
@@ -400,7 +400,7 @@
       "version": "0.2.0",
       "license": "MIT",
       "status": "active",
-      "lines": 118,
+      "lines": 116,
       "url": "https://youcisla-agents.vercel.app/skills/session-distill",
       "path": "skills/core/session-distill/SKILL.md",
       "deps": [
@@ -415,7 +415,7 @@
       "version": "0.2.0",
       "license": "MIT",
       "status": "active",
-      "lines": 81,
+      "lines": 80,
       "url": "https://youcisla-agents.vercel.app/skills/show-your-work",
       "path": "skills/core/show-your-work/SKILL.md",
       "deps": []
@@ -423,12 +423,12 @@
     {
       "id": "structured-output-contract",
       "name": "structured-output-contract",
-      "description": "When output feeds a program, the schema is a contract: strict parsing, validated required fields and types, one repair attempt, and failing closed instead of guessing. Use when JSON, tool arguments, or any machine-read value is required.",
+      "description": "When output feeds a program, define the schema before calling the model. Parse strictly, validate required fields and types, allow one repair attempt, then fail closed instead of guessing. Use when JSON, tool arguments, or any machine-read value is required.",
       "category": "core",
       "version": "0.1.0",
       "license": "MIT",
       "status": "active",
-      "lines": 99,
+      "lines": 101,
       "url": "https://youcisla-agents.vercel.app/skills/structured-output-contract",
       "path": "skills/core/structured-output-contract/SKILL.md",
       "deps": []
@@ -441,7 +441,7 @@
       "version": "0.1.0",
       "license": "MIT",
       "status": "active",
-      "lines": 91,
+      "lines": 90,
       "url": "https://youcisla-agents.vercel.app/skills/verify-first",
       "path": "skills/core/verify-first/SKILL.md",
       "deps": [
@@ -453,12 +453,12 @@
     {
       "id": "workflow-decompose",
       "name": "workflow-decompose",
-      "description": "Decompose any workflow into a DAG of trigger, conditions, actions, retries and observability. Mental model for n8n, Temporal, Airflow, GitHub Actions, or hand-rolled scripts. Use when designing or debugging an automation.",
+      "description": "Decompose any workflow into a DAG: trigger → conditions → actions → retries → observability. Mental model for n8n, Temporal, Airflow, GitHub Actions, or hand-rolled scripts. Use when designing or debugging an automation.",
       "category": "core",
       "version": "0.1.0",
       "license": "MIT",
       "status": "active",
-      "lines": 92,
+      "lines": 93,
       "url": "https://youcisla-agents.vercel.app/skills/workflow-decompose",
       "path": "skills/core/workflow-decompose/SKILL.md",
       "deps": []
@@ -471,7 +471,7 @@
       "version": "1.0.0",
       "license": "MIT",
       "status": "active",
-      "lines": 92,
+      "lines": 89,
       "url": "https://youcisla-agents.vercel.app/skills/agent-memory-vault",
       "path": "skills/optional/agent-memory-vault/SKILL.md",
       "deps": []
@@ -479,12 +479,12 @@
     {
       "id": "agent-team-standards",
       "name": "agent-team-standards",
-      "description": "Lock a project's agent skill names and versions in a manifest and report drift against that manifest. Use when a team needs reproducible skill versions across CI, cron, and developer machines.",
+      "description": "Lock a project's agent skill names and versions in a manifest, then report drift against that manifest. Use when a team needs reproducible skill versions across CI, cron, and developer machines.",
       "category": "optional",
       "version": "1.0.0",
       "license": "MIT",
       "status": "active",
-      "lines": 95,
+      "lines": 93,
       "url": "https://youcisla-agents.vercel.app/skills/agent-team-standards",
       "path": "skills/optional/agent-team-standards/SKILL.md",
       "deps": []
@@ -497,7 +497,7 @@
       "version": "1.0.0",
       "license": "MIT",
       "status": "active",
-      "lines": 86,
+      "lines": 84,
       "url": "https://youcisla-agents.vercel.app/skills/autonomous-briefing",
       "path": "skills/optional/autonomous-briefing/SKILL.md",
       "deps": []
@@ -510,7 +510,7 @@
       "version": "1.0.0",
       "license": "MIT",
       "status": "active",
-      "lines": 78,
+      "lines": 73,
       "url": "https://youcisla-agents.vercel.app/skills/book-to-skill",
       "path": "skills/optional/book-to-skill/SKILL.md",
       "deps": []
@@ -523,7 +523,7 @@
       "version": "0.2.0",
       "license": "Apache-2.0",
       "status": "active",
-      "lines": 83,
+      "lines": 81,
       "url": "https://youcisla-agents.vercel.app/skills/chrome-devtools-mcp-bridge",
       "path": "skills/optional/chrome-devtools-mcp-bridge/SKILL.md",
       "deps": []
@@ -536,7 +536,7 @@
       "version": "0.1.0",
       "license": "MIT",
       "status": "active",
-      "lines": 94,
+      "lines": 92,
       "url": "https://youcisla-agents.vercel.app/skills/design-language",
       "path": "skills/optional/design-language/SKILL.md",
       "deps": []
@@ -549,7 +549,7 @@
       "version": "0.1.0",
       "license": "MIT",
       "status": "active",
-      "lines": 99,
+      "lines": 98,
       "url": "https://youcisla-agents.vercel.app/skills/funnel-pr-guard",
       "path": "skills/optional/funnel-pr-guard/SKILL.md",
       "deps": []
@@ -557,12 +557,12 @@
     {
       "id": "persistent-memory",
       "name": "persistent-memory",
-      "description": "Decide whether a cross-session memory backend is worth adopting, and which capture, retention, redaction, and injection limits it needs. Use when an agent must recall decisions across sessions and the harness has no built-in memory.",
+      "description": "Decide when a cross-session memory backend is worth adopting, then set capture, retention, redaction, and injection limits before enabling it. Use when an agent must recall decisions across sessions and the harness has no built-in memory.",
       "category": "optional",
       "version": "0.2.0",
       "license": "Apache-2.0",
       "status": "active",
-      "lines": 76,
+      "lines": 74,
       "url": "https://youcisla-agents.vercel.app/skills/persistent-memory",
       "path": "skills/optional/persistent-memory/SKILL.md",
       "deps": []
@@ -575,7 +575,7 @@
       "version": "0.1.0",
       "license": "MIT",
       "status": "active",
-      "lines": 90,
+      "lines": 89,
       "url": "https://youcisla-agents.vercel.app/skills/sql-migration-trio",
       "path": "skills/optional/sql-migration-trio/SKILL.md",
       "deps": []
@@ -588,7 +588,7 @@
       "version": "0.2.0",
       "license": "MIT",
       "status": "active",
-      "lines": 81,
+      "lines": 79,
       "url": "https://youcisla-agents.vercel.app/skills/token-compression",
       "path": "skills/optional/token-compression/SKILL.md",
       "deps": []

@@ -6,7 +6,8 @@
   "type": "module",
   "main": "scripts/install.js",
   "bin": {
-    "youcisla-swarm-install": "scripts/install.js"
+    "youcisla-swarm-install": "scripts/install.js",
+    "youcisla-swarm-map": "hooks/workmap/cli.js"
   },
   "engines": {
     "node": ">=22.14"
@@ -32,6 +33,7 @@
     ".antigravity",
     ".codebuddy",
     ".joycode",
+    "hooks/workmap/*.js",
     "docs/harness-compatibility.md",
     "CHANGELOG.md",
     "AUTHORSHIP.md",
@@ -43,6 +45,8 @@
     "scripts/install.ps1",
     "!**/__pycache__/**",
     "!**/*.pyc",
+    "!hooks/workmap/register.js",
+    "!hooks/workmap/signals.js",
     "!skills/index.json"
   ],
   "keywords": [

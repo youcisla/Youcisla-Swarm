@@ -4,43 +4,42 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>agent-team-standards - Youcisla Swarm</title>
-<meta name="description" content="Lock a project&#x27;s agent skill names and versions in a manifest and report drift against that manifest. Use when a team needs reproducible skill versions across CI, cron, and developer machines.">
+<meta name="description" content="Lock a project&#x27;s agent skill names and versions in a manifest, then report drift against that manifest. Use when a team needs reproducible skill versions across CI, cron, and developer machines.">
 <link rel="canonical" href="https://youcisla-agents.vercel.app/skills/agent-team-standards">
 <meta property="og:type" content="website">
 <meta property="og:title" content="agent-team-standards - Youcisla Swarm">
-<meta property="og:description" content="Lock a project&#x27;s agent skill names and versions in a manifest and report drift against that manifest. Use when a team needs reproducible skill versions across CI, cron, and developer machines.">
+<meta property="og:description" content="Lock a project&#x27;s agent skill names and versions in a manifest, then report drift against that manifest. Use when a team needs reproducible skill versions across CI, cron, and developer machines.">
 <meta property="og:url" content="https://youcisla-agents.vercel.app/skills/agent-team-standards">
 <meta property="og:image" content="https://youcisla-agents.vercel.app/social-preview.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#ffc21a">
-<meta name="af-revision" content="c44679dc">
+<meta name="theme-color" content="#a9d3ff">
+<meta name="af-revision" content="a187bb25">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="/fonts/familjen-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css">
 <script src="/metrics.js" defer></script><script src="/site.js" defer></script>
 </head>
 <body class="detail">
 <a class="skip-link" href="#main">Skip to main content</a>
-<header class="site-header"><div class="wrap"><a class="brand" href="/"><svg viewBox="-20 -20 40 40" width="34" height="34" aria-hidden="true"><path fill="currentColor" transform="rotate(-35)" d="M14 0C11-2 7-2.4 5-2.6C3-9-4-15-13-18C-8-13-4-8-3.500-2.200C-7-2-11-1.500-17-4L-13 0L-17 4C-11 1.500-7 2-3.500 2.200C-4 8-8 13-13 18C-4 15 3 9 5 2.600C7 2.400 11 2 14 0Z"/></svg>Youcisla Swarm</a><button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="visually-hidden">Menu</span></button><nav id="site-nav" class="site-nav" aria-label="Main"><a href="/catalog">Skills</a><a href="/map">Map</a><a href="/docs">Docs</a><a href="/architecture">Architecture</a><a href="/why">Why</a><a href="https://github.com/youcisla/Youcisla-Swarm" rel="noopener">GitHub</a></nav></div></header>
+<header class="site-header"><div class="wrap"><a class="brand" href="/"><svg viewBox="-20 -20 40 40" width="34" height="34" aria-hidden="true"><path fill="currentColor" transform="rotate(-35)" d="M14 0C11-2 7-2.4 5-2.6C3-9-4-15-13-18C-8-13-4-8-3.500-2.200C-7-2-11-1.500-17-4L-13 0L-17 4C-11 1.500-7 2-3.500 2.200C-4 8-8 13-13 18C-4 15 3 9 5 2.600C7 2.400 11 2 14 0Z"/></svg>Youcisla Swarm</a><button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="visually-hidden">Menu</span></button><nav id="site-nav" class="site-nav" aria-label="Main"><a href="/catalog">Skills</a><a href="/docs">Docs</a><a href="https://github.com/youcisla/Youcisla-Swarm" rel="noopener">GitHub</a><a class="button" href="/#install">Install</a></nav></div></header>
 <main id="main" tabindex="-1">
-<header class="page-head"><div class="wrap"><nav class="breadcrumb" aria-label="Breadcrumb"><a href="/catalog">All skills and agents</a> <span aria-hidden="true">/</span> <span>Skill</span></nav><h1>agent-team-standards</h1><p class="lead">Lock a project&#x27;s agent skill names and versions in a manifest and report drift against that manifest. Use when a team needs reproducible skill versions across CI, cron, and developer machines.</p></div></header><div class="wrap detail-grid"><div class="aside"><dl class="meta-grid"><div><dt>Category</dt><dd>optional</dd></div><div><dt>Version</dt><dd>1.0.0</dd></div><div><dt>License</dt><dd>MIT</dd></div><div><dt>Status</dt><dd>active</dd></div><div><dt>Length</dt><dd>95 lines</dd></div><div><dt>Source</dt><dd><code>skills/optional/agent-team-standards/SKILL.md</code></dd></div></dl><p><a href="/map#agent-team-standards">See it on the map</a></p><p class="source-link"><a href="https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/optional/agent-team-standards/SKILL.md" rel="noopener">View the source on GitHub</a></p></div><div><article class="prose"><p>A manifest records which skills and versions a project expects. The shipped script compares a live skills tree with that manifest. It does not install, upgrade, or remove anything.</p>
-<h2>Procedure</h2>
+<header class="page-head"><div class="wrap"><nav class="breadcrumb" aria-label="Breadcrumb"><a href="/catalog">All skills and agents</a> <span aria-hidden="true">/</span> <span>Skill</span></nav><h1>agent-team-standards</h1><p class="lead">Lock a project&#x27;s agent skill names and versions in a manifest, then report drift against that manifest. Use when a team needs reproducible skill versions across CI, cron, and developer machines.</p></div></header><div class="wrap detail-grid"><nav class="toc" aria-label="On this page"><a href="#s-procedure">Procedure</a><a href="#s-commands">Commands</a><a href="#s-what-each-command-actually-does">What each command actually does</a><a href="#s-manifest-example">Manifest example</a><a href="#s-installation-is-separate">Installation is separate</a><a href="#s-anti-patterns">Anti-patterns</a><a href="#s-verification-checklist">Verification Checklist</a></nav><article class="prose"><p>A manifest records which skills and versions a project expects. The shipped script compares a live skills tree with that manifest. It does not install, upgrade, or remove anything.</p>
+<h2 id="s-procedure">Procedure</h2>
 <h3>What ships</h3>
 <p><code>skills/optional/agent-team-standards/scripts/ats.py</code> (standard library only).</p>
 <p>The script scans <code>HERMES_SKILLS_ROOT</code>, which defaults to <code>~/AppData/Local/hermes/skills</code> on Windows. That root must contain category folders, each holding skill folders with a <code>SKILL.md</code>:</p>
 <pre><code>&lt;HERMES_SKILLS_ROOT&gt;/&lt;category&gt;/&lt;skill&gt;/SKILL.md</code></pre>
-<h2>Commands</h2>
+<h2 id="s-commands">Commands</h2>
 <pre><code class="language-bash">python skills/optional/agent-team-standards/scripts/ats.py lock --project-dir=. --output=agent-teams.lock.json
 python skills/optional/agent-team-standards/scripts/ats.py validate --manifest=agent-teams.lock.json
 python skills/optional/agent-team-standards/scripts/ats.py diff --manifest=agent-teams.lock.json
 python skills/optional/agent-team-standards/scripts/ats.py apply --manifest=agent-teams.lock.json</code></pre>
-<h2>What each command actually does</h2>
+<h2 id="s-what-each-command-actually-does">What each command actually does</h2>
 <table><thead><tr><th>Command</th><th>Behavior</th></tr></thead><tbody><tr><td><code>lock</code></td><td>Scans the skills root and writes <code>name</code>, <code>category</code>, <code>version</code>, <code>path</code>, and <code>installed</code> for each skill.</td></tr><tr><td><code>validate</code></td><td>Checks manifest shape, required fields, and duplicate names.</td></tr><tr><td><code>diff</code></td><td>Lists matching, mismatched, extra, and missing skills.</td></tr><tr><td><code>apply</code></td><td>Reports missing and out-of-date skills. It is a dry run and changes nothing.</td></tr></tbody></table>
 <p>The <code>config_fragments</code> key is emitted empty. Do not expect it to carry models or <code>AGENTS.md</code> content.</p>
-<h2>Manifest example</h2>
+<h2 id="s-manifest-example">Manifest example</h2>
 <pre><code class="language-json">{
   &quot;schema_version&quot;: &quot;1.0&quot;,
   &quot;project&quot;: &quot;my-project&quot;,
@@ -56,13 +55,13 @@ python skills/optional/agent-team-standards/scripts/ats.py apply --manifest=agen
   ],
   &quot;config_fragments&quot;: {}
 }</code></pre>
-<h2>Installation is separate</h2>
+<h2 id="s-installation-is-separate">Installation is separate</h2>
 <p>To make a machine match the manifest, use your package manager or install script, then run <code>diff</code> again. A green <code>apply</code> means "no drift reported", not "installed".</p>
-<h2>Anti-patterns</h2>
+<h2 id="s-anti-patterns">Anti-patterns</h2>
 <ul><li>Pinning versions without recording where each skill came from.</li><li>Editing the manifest by hand instead of regenerating it with <code>lock</code>.</li><li>Treating <code>apply</code> as an installer.</li><li>Locking every project to one global standard.</li></ul>
-<h2>Verification Checklist</h2>
-<ul><li class="check"><code>lock</code> writes a manifest whose skill count matches the scanned root.</li><li class="check"><code>validate</code> exits 0 on the generated manifest and nonzero on a broken one.</li><li class="check"><code>diff</code> names every intentionally missing skill.</li><li class="check"><code>apply</code> output is understood as a report, not a change.</li></ul></article><section class="section"><h2>Install it</h2><div class="code-block"><div class="cmd"><pre id="detail-install" tabindex="0"><code>npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install</code></pre><button class="copy-btn" type="button" data-copy="detail-install">Copy</button><span class="copy-status visually-hidden" role="status" aria-live="polite"></span></div></div><p>This installs every skill. Your tool then lists this one as <code>agent-team-standards</code>. See <a href="/architecture#roots">where each tool keeps its skills</a>.</p></section><p class="back-link"><a href="/catalog">All skills and agents</a></p></div></div>
+<h2 id="s-verification-checklist">Verification Checklist</h2>
+<ul><li class="check"><code>lock</code> writes a manifest whose skill count matches the scanned root.</li><li class="check"><code>validate</code> exits 0 on the generated manifest and nonzero on a broken one.</li><li class="check"><code>diff</code> names every intentionally missing skill.</li><li class="check"><code>apply</code> output is understood as a report, not a change.</li></ul></article><div class="aside"><h2>Install</h2><div class="code-block"><div class="cmd"><pre id="detail-install" tabindex="0"><code>npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install</code></pre><button class="copy-btn" type="button" data-copy="detail-install">Copy</button><span class="copy-status visually-hidden" role="status" aria-live="polite"></span></div></div><p class="fine">This installs every skill. See <a href="/architecture#roots">where each tool keeps them</a>.</p><dl class="meta-grid"><div><dt>Category</dt><dd>optional</dd></div><div><dt>Version</dt><dd>1.0.0</dd></div><div><dt>License</dt><dd>MIT</dd></div><div><dt>Status</dt><dd>active</dd></div><div><dt>Length</dt><dd>93 lines</dd></div></dl><p><a href="https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/optional/agent-team-standards/SKILL.md" rel="noopener">Source on GitHub</a></p></div></div>
 </main>
-<footer class="site-footer"><div class="wrap"><p>Youcisla Swarm is MIT-licensed, independent open-source work. Build revision <code>c44679dc</code>.</p><p class="footer-links"><a href="/catalog">Skills</a> <a href="/map">Map</a> <a href="/docs">Docs</a> <a href="/architecture">Architecture</a> <a href="https://github.com/youcisla/Youcisla-Swarm" rel="noopener">GitHub</a> <a href="https://www.npmjs.com/package/@youcisla/youcisla-swarm" rel="noopener">npm</a> <a href="https://pypi.org/project/youcisla-swarm/" rel="noopener">PyPI</a></p></div></footer>
+<footer class="site-footer"><div class="wrap"><p>Youcisla Swarm is MIT-licensed, independent open-source work. Build revision <code>a187bb25</code>.</p><p class="footer-links"><a href="/catalog">Skills</a> <a href="/docs">Docs</a> <a href="/architecture">Architecture</a> <a href="/why">Why</a> <a href="https://github.com/youcisla/Youcisla-Swarm" rel="noopener">GitHub</a> <a href="https://www.npmjs.com/package/@youcisla/youcisla-swarm" rel="noopener">npm</a> <a href="https://pypi.org/project/youcisla-swarm/" rel="noopener">PyPI</a></p></div></footer>
 </body>
 </html>
