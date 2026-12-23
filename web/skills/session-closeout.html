@@ -13,7 +13,7 @@
 <meta property="og:image" content="https://youcisla-agents.vercel.app/social-preview.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#a9d3ff">
-<meta name="af-revision" content="a36e26be">
+<meta name="af-revision" content="91372b75">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -52,6 +52,6 @@
 <h2 id="s-terminal-state">Terminal State</h2>
 <ul><li>Every exit path writes a terminal status: completed, failed, or interrupted. A crash must leave <code>running</code> as an unambiguous signal, not a permanent lie.</li><li>Repair stale <code>running</code> rows at startup with an explicit age threshold.</li><li>Check that every output reference resolves before closeout; a dangling locator is a data-loss report.</li><li>Recompute derived aggregates only after the terminal write, and record the config fingerprint used.</li><li>Closeout is not deletion: keep summaries and artifact references, drop only what retention policy names.</li></ul></article><div class="aside"><h2>Install</h2><div class="code-block"><div class="cmd"><pre id="detail-install" tabindex="0"><code>npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install</code></pre><button class="copy-btn" type="button" data-copy="detail-install">Copy</button><span class="copy-status visually-hidden" role="status" aria-live="polite"></span></div></div><p class="fine">This installs every skill. See <a href="/architecture#roots">where each tool keeps them</a>.</p><dl class="meta-grid"><div><dt>Category</dt><dd>core</dd></div><div><dt>Version</dt><dd>0.1.0</dd></div><div><dt>License</dt><dd>MIT</dd></div><div><dt>Status</dt><dd>active</dd></div><div><dt>Length</dt><dd>81 lines</dd></div></dl><p><a href="https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/session-closeout/SKILL.md" rel="noopener">Source on GitHub</a></p></div></div>
 </main>
-<footer class="site-footer"><div class="wrap"><p>Youcisla Swarm is MIT-licensed, independent open-source work. Build revision <code>a36e26be</code>.</p><p class="footer-links"><a href="/catalog">Skills</a> <a href="/docs">Docs</a> <a href="/architecture">Architecture</a> <a href="/why">Why</a> <a href="https://github.com/youcisla/Youcisla-Swarm" rel="noopener">GitHub</a> <a href="https://www.npmjs.com/package/@youcisla/youcisla-swarm" rel="noopener">npm</a> <a href="https://pypi.org/project/youcisla-swarm/" rel="noopener">PyPI</a></p></div></footer>
+<footer class="site-footer"><div class="wrap"><p>Youcisla Swarm is MIT-licensed, independent open-source work. Build revision <code>91372b75</code>.</p><p class="footer-links"><a href="/catalog">Skills</a> <a href="/docs">Docs</a> <a href="/architecture">Architecture</a> <a href="/why">Why</a> <a href="https://github.com/youcisla/Youcisla-Swarm" rel="noopener">GitHub</a> <a href="https://www.npmjs.com/package/@youcisla/youcisla-swarm" rel="noopener">npm</a> <a href="https://pypi.org/project/youcisla-swarm/" rel="noopener">PyPI</a></p></div></footer>
 </body>
 </html>

@@ -55,6 +55,10 @@ window.AF_METRICS = {
       "scope": "fast"
     },
     {
+      "name": "workmap",
+      "scope": "fast"
+    },
+    {
       "name": "ruff",
       "scope": "all"
     },
@@ -99,6 +103,6 @@ window.AF_METRICS = {
       "scope": "release"
     }
   ],
-  "generated_at": "2026-12-23T21:10:18+00:00",
-  "revision": "a36e26b"
+  "generated_at": "2026-12-23T21:13:27+00:00",
+  "revision": "91372b7"
 };

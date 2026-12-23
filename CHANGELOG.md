@@ -4,6 +4,10 @@ All notable changes to Youcisla Swarm, called Agent Foundry until 0.8. Everythin
 
 ## Unreleased
 
+- Added: a live work map for Claude Code. `/work-map` opens a pane beside the
+  chat that shows what Claude is doing, which skills it used, what failed, and
+  how many edits no check has covered yet. It draws nothing while idle or
+  closed. See `docs/work-map.md`.
 - Changed: routing understands everyday wording better. Each skill now has
   example requests, and a single word from a description, such as "cron", no
   longer decides alone. The right skill comes first for 44 of 82 everyday
