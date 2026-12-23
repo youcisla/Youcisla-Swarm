@@ -80,7 +80,8 @@ def repository_files(root: Path) -> list[Path]:
     if not names:  # not a repository, or a folder that git ignores
         names = [path.relative_to(root) for path in root.rglob("*") if path.is_file()]
     kept = []
-    for name in sorted(set(names)):
+    # Windows compares paths without case, so sort by text to get one order everywhere.
+    for name in sorted(set(names), key=Path.as_posix):
         if _SKIP_PARTS & set(name.parts) or _SECRET_NAME.search(name.name):
             continue
         path = root / name
