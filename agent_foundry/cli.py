@@ -140,6 +140,9 @@ def _start_daemon(cfg: Config) -> bool:
         pid_file.write_text(str(proc.pid))
     except Exception:
         return False
+    finally:
+        # The child holds its own handle.
+        log_file.close()
 
     for _ in range(50):
         if _ensure_daemon(cfg):
