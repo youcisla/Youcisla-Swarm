@@ -362,5 +362,7 @@ is reversible through the tag, but do it deliberately.
 
 After the release, update the GitHub repository description, topics, social
 preview, and latest release. Add the registry links to the site and README.
+After the first PyPI release, change the runtime and MCP commands in `README.md`
+from the GitHub address to `youcisla-swarm`.
 Upload `web/social-preview.png` in GitHub repository Settings > Social preview;
 the REST endpoint returned 404 during setup, so use the web UI.

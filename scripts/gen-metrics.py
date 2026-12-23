@@ -232,15 +232,19 @@ def _format_value(payload: dict, row: str) -> str:
 
 def render_readme_block(payload: dict) -> str:
     rows = (
-        ("version", "package.json"),
-        ("skills", "skills/ (filesystem)"),
-        ("agents", "agents/ (filesystem)"),
-        ("adapters", "scripts/install.js"),
-        ("commands", "youcisla_swarm/cli.py (Click tree)"),
-        ("http_endpoints", "youcisla_swarm/daemon.py (routes)"),
-        ("routing_top1", "evals/routing/baseline.json"),
-        ("routing_top3", "evals/routing/baseline.json"),
-        ("gates", "scripts/check.py"),
+        ("version", "Version", "package.json"),
+        ("skills", "Skills", "skills/ (filesystem)"),
+        ("agents", "Agents", "agents/ (filesystem)"),
+        ("adapters", "Supported install targets", "scripts/install.js"),
+        ("commands", "Commands", "youcisla_swarm/cli.py (Click tree)"),
+        ("http_endpoints", "HTTP endpoints", "youcisla_swarm/daemon.py (routes)"),
+        ("routing_top1", "Routing test, right skill first", "evals/routing/baseline.json"),
+        (
+            "routing_top3",
+            "Routing test, right skill in the top three",
+            "evals/routing/baseline.json",
+        ),
+        ("gates", "Checks", "scripts/check.py"),
     )
     lines = [
         START_MARKER,
@@ -249,10 +253,8 @@ def render_readme_block(payload: dict) -> str:
         "| Metric | Value | Source |",
         "|---|---|---|",
     ]
-    for row, source in rows:
-        lines.append(
-            f"| {row.replace('_', ' ').title()} | {_format_value(payload, row)} | `{source}` |"
-        )
+    for row, label, source in rows:
+        lines.append(f"| {label} | {_format_value(payload, row)} | `{source}` |")
     lines.extend(
         [
             "",
