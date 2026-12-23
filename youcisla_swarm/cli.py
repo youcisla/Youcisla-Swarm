@@ -19,6 +19,7 @@ import click
 
 from . import errors
 from .commands import register
+from .measure_commands import register as register_measurement
 from .paths import config_dir, legacy_dir, marker_path
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
@@ -1727,6 +1728,7 @@ def cmd_eval(
 
 
 register(cli)
+register_measurement(cli)
 
 
 def main():

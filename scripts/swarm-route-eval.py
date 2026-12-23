@@ -29,6 +29,7 @@ import platform
 import re
 import subprocess
 import sys
+import time
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
@@ -37,10 +38,12 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from youcisla_swarm.catalog import derive_triggers
 from youcisla_swarm.config import PlannerConfig
 from youcisla_swarm.indexer import build_index
 from youcisla_swarm.models import SkillIndex
 from youcisla_swarm.planner import rank_skills
+from youcisla_swarm.reporting import percentile
 
 DEFAULT_PROMPTS = REPO_ROOT / "evals" / "routing" / "prompts.jsonl"
 DEFAULT_BASELINE = REPO_ROOT / "evals" / "routing" / "baseline.json"
@@ -49,6 +52,10 @@ DEFAULT_SKILLS = REPO_ROOT / "skills"
 
 SCHEMA_VERSION = 1
 SPLITS = ("all", "dev", "holdout")
+EVERYDAY_PROMPTS = (
+    REPO_ROOT / "evals" / "routing" / "paraphrases.jsonl",
+    REPO_ROOT / "evals" / "routing" / "situations.jsonl",
+)
 REQUIRED_FIELDS = (
     "id",
     "prompt",
@@ -209,6 +216,138 @@ def validate_corpus(
         "optional_skills_covered": len(set(optional) & covered),
     }
     return errors, stats
+
+
+def _skill_tokens(index: SkillIndex) -> dict[str, int]:
+    """Estimated tokens of each skill text, four characters per token."""
+    return {
+        sid: Path(path).stat().st_size // 4
+        for sid, path in index.skill_paths.items()
+        if Path(path).is_file()
+    }
+
+
+def load_everyday(paths: tuple[Path, ...] = EVERYDAY_PROMPTS) -> list[dict]:
+    """Requests in ordinary words, and requests that need no skill."""
+    return [
+        json.loads(line)
+        for path in paths
+        if path.is_file()
+        for line in path.read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
+
+
+def everyday_report(rows: list[dict], index: SkillIndex, cfg: PlannerConfig) -> dict:
+    """What wrong first choices cost, in tokens of skill text read for nothing.
+
+    The labelled corpus above has no wrong choice left to count, so this uses
+    the harder prompts. Token counts are estimates, four characters per token.
+    """
+    tokens = _skill_tokens(index)
+    counts: Counter = Counter()
+    for row in rows:
+        first = (_ranked_ids(row["prompt"], index, cfg) or [None])[0]
+        needed = bool(row["acceptable"])
+        counts["needed" if needed else "not_needed"] += 1
+        size = tokens.get(first, 0) if first else 0
+        counts["tokens_read"] += size
+        if first is None:
+            counts["missed" if needed else "silent"] += 1
+        elif first in row["acceptable"]:
+            counts["right"] += 1
+        else:
+            kind = "wrong" if needed else "unneeded"
+            counts[kind] += 1
+            counts[f"tokens_{kind}"] += size
+            counts["decoy_first"] += first.startswith("decoy-")
+    lost = counts["tokens_wrong"] + counts["tokens_unneeded"]
+    keys = ("needed", "right", "wrong", "missed", "not_needed", "silent", "unneeded")
+    return {
+        **{key: counts[key] for key in (*keys, "decoy_first", "tokens_read")},
+        "tokens_lost_to_wrong_skills": counts["tokens_wrong"],
+        "tokens_lost_to_unneeded_skills": counts["tokens_unneeded"],
+        "share_lost": _round(lost / counts["tokens_read"]) if counts["tokens_read"] else 0.0,
+    }
+
+
+def _latency(cases: list[dict], index: SkillIndex, cfg: PlannerConfig) -> dict:
+    """Time per prompt. Kept apart from the metrics, which must not vary."""
+    _ranked_ids(cases[0]["prompt"], index, cfg)
+    samples = []
+    for case in cases:
+        start = time.perf_counter()
+        _ranked_ids(case["prompt"], index, cfg)
+        samples.append((time.perf_counter() - start) * 1000)
+    return {
+        "samples": len(samples),
+        "p50_ms": round(percentile(samples, 50), 3),
+        "p95_ms": round(percentile(samples, 95), 3),
+    }
+
+
+_DECOY_FIELDS = (
+    "greenhouse irrigation", "violin repair", "ferry timetable", "museum loan", "beehive inspection",
+    "wedding seating", "sourdough baking", "marathon training", "stamp collection", "sail trimming",
+    "orchard pruning", "theatre lighting", "horse feeding", "pottery glazing", "tax receipt",
+    "choir rehearsal", "aquarium cleaning", "chess opening", "bicycle fitting", "garden layout",
+)  # fmt: skip
+_DECOY_WORK = ("planner", "review", "checklist", "report", "audit", "schedule", "summary", "design")
+
+
+def with_decoys(index: SkillIndex, count: int) -> SkillIndex:
+    """Add made-up skills. Odd ones are off topic, even ones copy half of a real one.
+
+    A near copy shares every other word with the real description and claims
+    another field, so it competes for the same prompts without being right.
+    """
+    real = [skill for skill in index.skills if not skill.is_fallback]
+    decoys = []
+    for number in range(count):
+        field = _DECOY_FIELDS[number % len(_DECOY_FIELDS)]
+        work = _DECOY_WORK[(number // len(_DECOY_FIELDS)) % len(_DECOY_WORK)]
+        source = real[number % len(real)]
+        if number % 2:
+            description = f"{field.capitalize()} {work}. Use when a {field} needs a {work}."
+            body = {}
+        else:
+            half = " ".join(source.description.split()[::2])
+            description = f"For {field} only: {half}"[:500]
+            body = dict(list(source.body_terms.items())[::2])
+        sid = f"decoy-{number}-{field.replace(' ', '-')}"
+        decoys.append(
+            source.model_copy(
+                update={
+                    "id": sid,
+                    "name": sid,
+                    "description": description,
+                    "trigger_patterns": derive_triggers(description),
+                    "body_terms": body,
+                    "sha256": hashlib.sha256(sid.encode()).hexdigest(),
+                    "requires": [],
+                    "conflicts": [],
+                }
+            )
+        )
+    return index.model_copy(update={"skills": [*index.skills, *decoys]})
+
+
+def scale_report(
+    rows: list[dict], index: SkillIndex, cfg: PlannerConfig, sizes: list[int]
+) -> list[dict]:
+    """How the right answers and the time change as the catalog grows."""
+    report = []
+    for size in sizes:
+        larger = with_decoys(index, size)
+        report.append(
+            {
+                "decoys": size,
+                "skills": len(skill_ids(larger)),
+                **everyday_report(rows, larger, cfg),
+                "latency": _latency(rows, larger, cfg),
+            }
+        )
+    return report
 
 
 def _ranked_ids(prompt: str, index: SkillIndex, cfg: PlannerConfig) -> list[str]:
@@ -521,6 +660,28 @@ def _print_metrics(result: dict) -> None:
         )
 
 
+def _print_everyday(result: dict) -> None:
+    latency = result["latency"]
+    print()
+    print(f"time per prompt: middle {latency['p50_ms']} ms, slow end {latency['p95_ms']} ms")
+    row = result["everyday"]
+    print(
+        f"everyday prompts: right {row['right']}/{row['needed']}, wrong {row['wrong']}, "
+        f"missed {row['missed']}; silent {row['silent']}/{row['not_needed']} when none fits"
+    )
+    print(
+        f"tokens lost to wrong skills {row['tokens_lost_to_wrong_skills']}, to unneeded ones "
+        f"{row['tokens_lost_to_unneeded_skills']}: {row['share_lost']:.1%} of "
+        f"{row['tokens_read']} read (estimate)"
+    )
+    for row in result.get("scale", []):
+        print(
+            f"with {row['skills']} skills: right {row['right']}/{row['needed']}, "
+            f"silent {row['silent']}/{row['not_needed']}, a decoy first {row['decoy_first']} "
+            f"time(s), middle {row['latency']['p50_ms']} ms"
+        )
+
+
 def _print_failures(result: dict) -> None:
     failures = result["failures"]
     print()
@@ -546,7 +707,9 @@ def _print_failures(result: dict) -> None:
             print(f"  {row['id']}: expected {row['expected']}, got {row['predicted']}")
 
 
-def _corpus_result(prompts_path: Path, skills_path: Path) -> tuple[dict, list[str]]:
+def _corpus_result(
+    prompts_path: Path, skills_path: Path, decoys: list[int] | None = None
+) -> tuple[dict, list[str]]:
     cases = load_prompts(prompts_path)
     index = build_index(skills_path, strict=False)
     errors, stats = validate_corpus(cases, index, source=str(prompts_path.name))
@@ -558,6 +721,11 @@ def _corpus_result(prompts_path: Path, skills_path: Path) -> tuple[dict, list[st
     cfg = PlannerConfig(semantic_enabled=False, rerank_enabled=False)
     result = evaluate(cases, index, cfg)
     result["corpus"] = stats
+    everyday = load_everyday()
+    result["everyday"] = everyday_report(everyday, index, cfg)
+    result["latency"] = _latency(cases, index, cfg)
+    if decoys:
+        result["scale"] = scale_report(everyday, index, cfg, decoys)
     return result, errors + [f"index warning: {warn}" for warn in index.warnings]
 
 
@@ -609,7 +777,9 @@ def _self_test(prompts_path: Path, skills_path: Path) -> int:
         "per_skill": {skill_id: {"cases": 2, "top1": 2} for skill_id in skill_ids(index)},
     }
     thresholds = default_thresholds()
-    failing = gate_check(first, perfect, thresholds)
+    worse = dict(first)
+    worse["metrics"] = {split: {"top1_rate": 0.5, "top3_rate": 0.5, "mrr": 0.5} for split in SPLITS}
+    failing = gate_check(worse, perfect, thresholds)
     if not any("regressed" in failure for failure in failing):
         print("self-test failed: gate did not detect a simulated regression")
         return 1
@@ -656,6 +826,13 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="rewrite the committed baseline from this run",
     )
+    parser.add_argument(
+        "--decoys",
+        type=int,
+        nargs="+",
+        metavar="N",
+        help="also route with N made-up skills added, for example 60 160 460",
+    )
     parser.add_argument("--self-test", action="store_true", help="run offline self-checks")
     parser.add_argument("--strict-corpus", action="store_true", help="exit 2 on any index warning")
     args = parser.parse_args(argv)
@@ -667,7 +844,7 @@ def main(argv: list[str] | None = None) -> int:
         print("error: --update-baseline cannot be combined with --check", file=sys.stderr)
         return 2
 
-    result, warnings = _corpus_result(args.prompts, args.skills)
+    result, warnings = _corpus_result(args.prompts, args.skills, args.decoys)
     corpus_errors = [w for w in warnings if not w.startswith("index warning:")]
     index_warnings = [w for w in warnings if w.startswith("index warning:")]
     if corpus_errors:
@@ -711,6 +888,7 @@ def main(argv: list[str] | None = None) -> int:
     else:
         _print_run_header(result)
         _print_metrics(result)
+        _print_everyday(result)
         _print_failures(result)
         if gate_ran:
             _print_gate(gate_failures)

@@ -325,6 +325,9 @@ their own frontmatter. Each skill:
 | `youcisla-swarm browse` | Browse/search the catalog, or `--read <id>` |
 | `youcisla-swarm mcp` | Start the MCP stdio server (plan/execute/list_skills/search_skills/get_skill/verify_skills/check_action/runtime_status/execution_history/list_models) |
 | `youcisla-swarm eval --tasks <file>` | Paired skill eval: with vs without, reports lift |
+| `youcisla-swarm measure runs` | Times and cost per successful run, from your own log |
+| `youcisla-swarm measure report <result>` | A readable page and chart from an `eval` result |
+| `youcisla-swarm optimize propose <skill>` | Write changed copies of a skill to test with `compare` |
 | `youcisla-swarm serve` | Start the daemon (lazy-started on first command) |
 
 Every command also has an HTTP endpoint on the daemon for programmatic use:

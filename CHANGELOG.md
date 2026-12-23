@@ -4,6 +4,19 @@ All notable changes to Youcisla Swarm, called Agent Foundry until 0.8. Everythin
 
 ## Unreleased
 
+- Added: `measure runs` shows how long your runs take and what one successful run
+  costs, failures included. Calls made by `eval` and `compare` are left out.
+- Added: `measure sample-size` says how many tasks a study needs, and what it
+  would cost. `measure report` turns a result file into a page with a chart.
+- Added: `optimize propose` writes copies of a skill with one change each,
+  `optimize routes` checks them without a model, and `optimize adopt` uses one
+  that `compare` accepted. `optimize restore` undoes it. See `docs/measurement.md`.
+- Added: `optimize tasks` turns your own prompts into test tasks, with secrets
+  and contact details removed.
+- Added: `eval` records the time of each call and says how far missing pairs
+  could move the result. `calibrate` shows how often you and the judge agree.
+- Changed: `compare` refuses tasks without a check before it calls the model.
+
 - Added: a live work map for Claude Code. `/work-map` opens a pane beside the
   chat that shows what Claude is doing, which skills it used, what failed, and
   how many edits no check has covered yet. It draws nothing while idle or

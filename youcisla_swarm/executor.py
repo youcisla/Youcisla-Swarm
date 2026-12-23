@@ -1002,6 +1002,7 @@ def execute(
                 failure_kind=kind,
                 cost_status=cost_status,
                 calls=call_log,
+                request_meta={"origin": policy.origin} if policy.origin else None,
             )
             finish_request(execution_id, err[:error_limit])
         record_observation(
@@ -1241,6 +1242,8 @@ def execute(
         constraint_kind=constraint_kind,
         enforced_by=enforced_by,
     )
+    if policy.origin:
+        meta["origin"] = policy.origin
     config = run_config(
         skill_id=request.skill_id,
         models=chain,
