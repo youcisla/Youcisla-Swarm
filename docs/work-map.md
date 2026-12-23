@@ -1,7 +1,15 @@
 # Work map
 
 A pane beside the Claude Code chat that shows what Claude is doing right now.
-It is part of the Claude Code plugin. Other tools do not have it.
+It is part of the Claude Code plugin. Other tools do not have it, and the npm
+installer copies only the skills. To install the plugin, type in Claude Code:
+
+```text
+/plugin marketplace add youcisla/Youcisla-Swarm
+/plugin install youcisla-swarm
+```
+
+Then:
 
 ```text
 /work-map

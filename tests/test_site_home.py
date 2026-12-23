@@ -124,6 +124,15 @@ def test_shown_repo_map_answers_are_current():
     assert stored == demo.record(), "run python scripts/gen-map-demo.py"
 
 
+def test_the_shown_work_map_is_what_the_plugin_draws():
+    script = str(ROOT / "scripts/gen-work-map-demo.mjs")
+    result = subprocess.run(
+        ["node", script, "--print"], capture_output=True, text=True, encoding="utf-8", check=True
+    )
+    stored = json.loads(home.WORK_MAP_DEMO.read_text(encoding="utf-8"))
+    assert json.loads(result.stdout) == stored, "run node scripts/gen-work-map-demo.mjs"
+
+
 def test_first_sentence():
     assert home.first_sentence("Plan first. Then act.") == "Plan first."
     assert home.first_sentence("Use when caching: build a key. More.") == "Build a key."

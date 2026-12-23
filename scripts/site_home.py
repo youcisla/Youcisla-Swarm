@@ -139,6 +139,8 @@ RUNTIME: tuple[tuple[str, str], ...] = (
 
 #: Real answers of `repo-map` on data/demo-shop, recorded by scripts/gen-map-demo.py.
 MAP_DEMO = Path(__file__).resolve().parent.parent / "data" / "map-demo.json"
+#: The plugin's own drawing of made-up activity, by scripts/gen-work-map-demo.mjs.
+WORK_MAP_DEMO = MAP_DEMO.with_name("work-map-demo.json")
 
 
 def first_sentence(text: str) -> str:
@@ -287,6 +289,28 @@ def _install(adapters: tuple[tuple[str, str, str], ...], command: str, targets: 
     )
 
 
+def work_map_svg() -> str:
+    return json.loads(WORK_MAP_DEMO.read_text(encoding="utf-8"))["svg"] + "\n"
+
+
+def _work_map(repo_url: str, command: str) -> str:
+    demo = json.loads(WORK_MAP_DEMO.read_text(encoding="utf-8"))
+    lines = "".join(f'<li class="{tone}">{html.escape(text)}</li>' for text, tone in demo["lines"])
+    return (
+        '<section class="band work-map"><div class="wrap install"><div>'
+        "<h2>See what Claude is doing</h2>"
+        "<p>In Claude Code, <code>/work-map</code> opens a live map beside the chat. It shows "
+        "the work happening now, the skills used, what failed, and the edits that no check "
+        "has covered yet.</p>"
+        "<p>It draws nothing while it is closed or idle, and it sends nothing.</p>"
+        f'<p><a href="{repo_url}/blob/main/docs/work-map.md">How to read the map</a></p></div>'
+        '<div><figure><div class="pane"><img src="/work-map.svg" width="416" height="300" '
+        f'loading="lazy" alt="{html.escape(demo["alt"])}"><ul>{lines}</ul></div>'
+        "<figcaption class=fine>Drawn by the plugin from made-up activity.</figcaption></figure>"
+        f"{command}</div></div></section>"
+    )
+
+
 def _groups(groups: list[tuple[str, str, list[dict]]], count: str, summary: str) -> str:
     blocks = "".join(
         f"<li><h3>{html.escape(title)}</h3><p>{html.escape(note)}</p><p class=ids>"
@@ -363,8 +387,9 @@ def render_home(
     commands: dict[str, str],
     inline: Callable[[str], str],
     bird: str,
+    repo_url: str,
 ) -> str:
-    """`bird` is the logo as SVG. `commands` holds rendered copy blocks: tools, runtime."""
+    """`bird` is the logo as SVG. `commands` holds rendered copy blocks: tools, runtime, plugin."""
     return (
         '<section class="hero"><div class="birds" aria-hidden="true">'
         + bird * 6
@@ -376,6 +401,7 @@ def render_home(
         '<a class="button quiet" href="/catalog">Browse the skills</a></p>'
         f"{_finder(skills, inline)}</div></section>"
         + _install(adapters, commands["tools"], targets)
+        + _work_map(repo_url, commands["plugin"])
         + _groups(grouped(skills), count, summary)
         + _runtime(commands["runtime"])
         + _LIMITS

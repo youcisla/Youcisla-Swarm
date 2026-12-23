@@ -1,0 +1,38 @@
+{
+  "alt": "Work map: Plan 1, Think 2, Skills 2, Read 5, Edit 3, Shell 1, Checks 2 (1 failed)",
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"416\" height=\"300\" viewBox=\"0 0 416 300\" font-family=\"system-ui, sans-serif\" text-anchor=\"middle\"><polygon points=\"106.0,8.0 152.8,35.0 152.8,89.0 106.0,116.0 59.2,89.0 59.2,35.0\" fill=\"#5b3473\" stroke=\"#8b6a9c\" stroke-width=\"1\" stroke-linejoin=\"round\"/><text x=\"106\" y=\"48\" fill=\"#ffffff\" font-size=\"15\" font-weight=\"600\">Plan</text><text x=\"106\" y=\"74\" fill=\"#ffffff\" font-size=\"22\" font-weight=\"700\">1</text><polygon points=\"208.0,8.0 254.8,35.0 254.8,89.0 208.0,116.0 161.2,89.0 161.2,35.0\" fill=\"#6f3f8a\" stroke=\"#8b6a9c\" stroke-width=\"1\" stroke-linejoin=\"round\"/><text x=\"208\" y=\"48\" fill=\"#ffffff\" font-size=\"15\" font-weight=\"600\">Think</text><text x=\"208\" y=\"74\" fill=\"#ffffff\" font-size=\"22\" font-weight=\"700\">2</text><polygon points=\"310.0,8.0 356.8,35.0 356.8,89.0 310.0,116.0 263.2,89.0 263.2,35.0\" fill=\"#6f3f8a\" stroke=\"#ffc21a\" stroke-width=\"2\" stroke-linejoin=\"round\"/><text x=\"310\" y=\"48\" fill=\"#ffffff\" font-size=\"15\" font-weight=\"600\">Skills</text><text x=\"310\" y=\"74\" fill=\"#ffffff\" font-size=\"22\" font-weight=\"700\">2</text><polygon points=\"55.0,96.0 101.8,123.0 101.8,177.0 55.0,204.0 8.2,177.0 8.2,123.0\" fill=\"#8449a2\" stroke=\"#8b6a9c\" stroke-width=\"1\" stroke-linejoin=\"round\"/><text x=\"55\" y=\"136\" fill=\"#ffffff\" font-size=\"15\" font-weight=\"600\">Read</text><text x=\"55\" y=\"162\" fill=\"#ffffff\" font-size=\"22\" font-weight=\"700\">5</text><polygon points=\"157.0,96.0 203.8,123.0 203.8,177.0 157.0,204.0 110.2,177.0 110.2,123.0\" fill=\"#6f3f8a\" stroke=\"#ffc21a\" stroke-width=\"3\" stroke-linejoin=\"round\"/><text x=\"157\" y=\"136\" fill=\"#ffffff\" font-size=\"15\" font-weight=\"600\">Edit</text><text x=\"157\" y=\"162\" fill=\"#ffffff\" font-size=\"22\" font-weight=\"700\">3</text><polygon points=\"259.0,96.0 305.8,123.0 305.8,177.0 259.0,204.0 212.2,177.0 212.2,123.0\" fill=\"#5b3473\" stroke=\"#8b6a9c\" stroke-width=\"1\" stroke-linejoin=\"round\"/><text x=\"259\" y=\"136\" fill=\"#ffffff\" font-size=\"15\" font-weight=\"600\">Shell</text><text x=\"259\" y=\"162\" fill=\"#ffffff\" font-size=\"22\" font-weight=\"700\">1</text><polygon points=\"361.0,96.0 407.8,123.0 407.8,177.0 361.0,204.0 314.2,177.0 314.2,123.0\" fill=\"#ffc21a\" stroke=\"#ff4f38\" stroke-width=\"4\" stroke-linejoin=\"round\"/><text x=\"361\" y=\"136\" fill=\"#2b1237\" font-size=\"15\" font-weight=\"600\">Checks</text><text x=\"361\" y=\"162\" fill=\"#2b1237\" font-size=\"22\" font-weight=\"700\">2</text><text x=\"361\" y=\"179\" fill=\"#2b1237\" font-size=\"12\">1 failed</text><polygon points=\"106.0,184.0 152.8,211.0 152.8,265.0 106.0,292.0 59.2,265.0 59.2,211.0\" fill=\"#4a2a5e\" stroke=\"#8b6a9c\" stroke-width=\"1\" stroke-linejoin=\"round\"/><text x=\"106\" y=\"224\" fill=\"#ffffff\" font-size=\"15\" font-weight=\"600\">Agents</text><polygon points=\"208.0,184.0 254.8,211.0 254.8,265.0 208.0,292.0 161.2,265.0 161.2,211.0\" fill=\"#4a2a5e\" stroke=\"#8b6a9c\" stroke-width=\"1\" stroke-linejoin=\"round\"/><text x=\"208\" y=\"224\" fill=\"#ffffff\" font-size=\"15\" font-weight=\"600\">Web</text><polygon points=\"310.0,184.0 356.8,211.0 356.8,265.0 310.0,292.0 263.2,265.0 263.2,211.0\" fill=\"#4a2a5e\" stroke=\"#8b6a9c\" stroke-width=\"1\" stroke-linejoin=\"round\"/><text x=\"310\" y=\"224\" fill=\"#ffffff\" font-size=\"15\" font-weight=\"600\">Apps</text></svg>",
+  "lines": [
+    [
+      "▸ Checks: pytest  4s",
+      "now"
+    ],
+    [
+      "3 edits since the last passing check",
+      "warn"
+    ],
+    [
+      "Skills: read-before-build, verify-first",
+      "dim"
+    ],
+    [
+      "✓ Edit: prices.py  2s",
+      "dim"
+    ],
+    [
+      "✓ Edit: cart.py  2s",
+      "dim"
+    ],
+    [
+      "✗ Checks: pytest  6s",
+      "bad"
+    ],
+    [
+      "✓ Edit: test_cart.py  2s",
+      "dim"
+    ],
+    [
+      "✓ Skills: verify-first  1s",
+      "dim"
+    ]
+  ]
+}

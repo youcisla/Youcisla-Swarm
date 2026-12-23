@@ -18,7 +18,7 @@ All notable changes to Youcisla Swarm, called Agent Foundry until 0.8. Everythin
 - Changed: a new website. Describe a task on the home page and it shows the
   skills that fit, with what each one does, avoids and checks. The matching runs
   in the page and sends nothing. The catalog search works the same way and is
-  grouped by the help you need. `/graph` leads to the catalog.
+  grouped by the help you need. The page also shows the plugin's work map.
 
 ## 0.8.0 - 2026-12-23
 

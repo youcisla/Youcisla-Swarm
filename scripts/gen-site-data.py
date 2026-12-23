@@ -41,7 +41,7 @@ TICK = chr(96)
 
 sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(REPO / "scripts"))
-from site_home import finder_data, first_sentence, grouped, render_home
+from site_home import finder_data, first_sentence, grouped, render_home, work_map_svg
 
 from youcisla_swarm.catalog import build_manifest, parse_document
 
@@ -191,7 +191,7 @@ INSTALL_COMMANDS = {
     ),
     "pip": "pip install youcisla-swarm",
     "mcp": "uvx youcisla-swarm mcp",
-    "claude": "/plugin marketplace add youcisla/Youcisla-Swarm",
+    "claude": "/plugin marketplace add youcisla/Youcisla-Swarm\n/plugin install youcisla-swarm",
 }
 
 
@@ -885,9 +885,15 @@ def render_index(skills: list[dict], metrics: dict, metrics_present: bool, revis
         commands={
             "tools": code_block(INSTALL_COMMANDS["skills"], "tool-install"),
             "runtime": code_block(INSTALL_COMMANDS["pip"], "runtime-install"),
+            "plugin": code_block(
+                INSTALL_COMMANDS["claude"],
+                "plugin-install",
+                "Type these in Claude Code, one at a time",
+            ),
         },
         inline=render_inline,
         bird=MARK,
+        repo_url=REPO_URL,
     )
     return page(
         title="Youcisla Swarm - skills for AI coding assistants",
@@ -1481,6 +1487,7 @@ def render_site(
         "architecture.html": render_architecture(metrics, metrics_present, revision),
         "docs.html": render_docs(metrics, metrics_present, revision),
         "finder-data.js": finder_data(skills, render_inline),
+        "work-map.svg": work_map_svg(),
         "404.html": render_404(metrics_present, revision),
     }
     for skill in skills:
