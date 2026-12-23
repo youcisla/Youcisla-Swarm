@@ -40,6 +40,33 @@ type checker has covered yet. Common check commands are recognised by name, so
 a check inside your own script counts as Shell. The number says that a check
 passed after the edits, not that the check covered them.
 
+**Skill text not seen loading** appears when Claude asked for a skill and its
+text never arrived. The reason is either that the call failed or was refused, or
+that Claude Code did not report the text. **More than one skill is named …**
+appears when a skill that was just loaded shares its name with another command
+or skill you can run. Claude Code lists only what it can run, so a skill that is
+already hidden by another may not be found.
+
+## Record, replay and compare
+
+Recording is off until you turn it on, and then stays on for new sessions until
+you turn it off. The pane shows "● Recording" meanwhile.
+
+| Command | What it does |
+|---|---|
+| `/work-map record on` | Start recording, `record off` stops it |
+| `/work-map list` | List recordings, newest first |
+| `/work-map replay 1` | Open recording 1 in the pane and step through it |
+| `/work-map compare 2 1` | Find the first step where two recordings differ, and compare counts |
+| `/work-map delete 1` | Delete one recording, `delete all` deletes them all |
+
+A recording holds the order, time, area, name and result of each step. It is
+saved at the end of each turn, so a crash can lose the last one. Each recording
+keeps 2,000 events and says so when it was cut. The ten newest are kept.
+
+Comparing ignores times. It follows the main conversation, because steps inside
+agents that run side by side finish in a different order each time.
+
 ## Speed
 
 - Closed, it draws nothing and starts no timer.
@@ -53,8 +80,15 @@ passed after the edits, not that the check covered them.
 The map runs on your computer. It makes no network request, reads no file and
 calls no model. It keeps names in memory until the conversation ends: a file's
 name without its folder, a website's host, a program's name, a skill's name, and
-the short description Claude writes for a command or an agent. The only thing it
-saves is whether the map was open.
+the short description Claude writes for a command or an agent.
+
+Without recording, it saves only whether the map was open. A recording never
+holds those descriptions, a command's arguments, a prompt, an answer or a
+file's content. Names that look like a key, a token or an email address are
+hidden, first by the map and then by Claude Code's own masking. If that masking
+fails, all new names are hidden. This is a best effort: an unusual secret used as
+a file name could stay readable. Recordings live in Claude Code's plugin storage
+on your computer. The text a `/work-map` command prints can be read by Claude.
 
 ## Where it works
 
