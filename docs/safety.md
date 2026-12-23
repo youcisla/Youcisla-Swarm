@@ -119,6 +119,7 @@ youcisla-swarm backup restore
   does not upgrade. The three latest of these copies are kept.
 - `restore` uses the newest usable copy, or the one you name. The present database
   is kept, also when it is damaged. A crash leaves the old or the restored one.
+- Stop the daemon before a restore. What another program writes during it is lost.
 - A restore keeps the newer audit log when the present database can be read, and
   withdraws all approvals.
 - Copies contain your prompts and answers. `prune` does not reach them: delete them

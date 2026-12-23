@@ -486,7 +486,8 @@ def _find_copy(name: str) -> Path:
 @click.pass_context
 def backup_restore(ctx, file, yes):
     """Put FILE back, or the newest usable copy. The present database is kept."""
-    from .logging_db.backup import BackupError, check, list_backups, restore
+    from .logging_db.backup import BackupError, check, list_backups
+    from .logging_db.restore import restore
 
     if file:
         source = _find_copy(file)

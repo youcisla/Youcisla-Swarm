@@ -12,7 +12,14 @@ from pathlib import Path
 from unittest.mock import patch
 
 from youcisla_swarm import approvals, audit_log
-from youcisla_swarm.logging_db import SCHEMA_VERSION, backup, init_db, log_execution, migrations
+from youcisla_swarm.logging_db import (
+    SCHEMA_VERSION,
+    backup,
+    init_db,
+    log_execution,
+    migrations,
+    restore,
+)
 from youcisla_swarm.logging_db.connections import connect
 from youcisla_swarm.policy import PolicyAction, evaluate
 
@@ -62,7 +69,7 @@ class BackupTests(unittest.TestCase):
     def test_copy_and_restore(self):
         copy = backup.create(self.db)
         self.add("second")
-        report = backup.restore(self.db, copy)
+        report = restore.restore(self.db, copy)
         self.assertEqual(self.prompts(), ["first"])
         self.assertEqual(self.prompts(Path(report["previous"])), ["first", "second"])
         self.assertFalse(report["previous_was_damaged"])
@@ -153,7 +160,7 @@ class BackupTests(unittest.TestCase):
             init_db(self.db)
         with self.assertRaises(backup.BackupError):
             backup.create(self.db)
-        report = backup.restore(self.db, copy)
+        report = restore.restore(self.db, copy)
         self.assertEqual(self.prompts(), ["first"])
         self.assertTrue(report["previous_was_damaged"])
         self.assertTrue(Path(report["previous"]).exists())
@@ -163,7 +170,7 @@ class BackupTests(unittest.TestCase):
         for content in (b"", b"text", self.db.read_bytes()[:5000]):
             bad.write_bytes(content)
             with self.subTest(len(content)), self.assertRaises(backup.BackupError):
-                backup.restore(self.db, bad)
+                restore.restore(self.db, bad)
         self.assertEqual(self.prompts(), ["first"])
 
     def test_a_copy_from_a_newer_version_is_refused(self):
@@ -174,13 +181,13 @@ class BackupTests(unittest.TestCase):
             source.backup(target)
         self.set_version(SCHEMA_VERSION)
         with self.assertRaisesRegex(backup.BackupError, "newer"):
-            backup.restore(self.db, copy / "n.db")
+            restore.restore(self.db, copy / "n.db")
 
     def test_an_older_copy_is_upgraded(self):
         self.set_version(SCHEMA_VERSION - 1)
         copy = backup.create(self.db)
         self.set_version(SCHEMA_VERSION)
-        self.assertEqual(backup.restore(self.db, copy)["schema_version"], SCHEMA_VERSION)
+        self.assertEqual(restore.restore(self.db, copy)["schema_version"], SCHEMA_VERSION)
         self.assertEqual(backup.check(copy)["schema_version"], SCHEMA_VERSION - 1)
 
     def test_a_restore_keeps_the_audit_log_and_withdraws_approvals(self):
@@ -190,7 +197,7 @@ class BackupTests(unittest.TestCase):
         copy = backup.create(self.db)
         audit_log.rotate(self.db)
         audit_log.append(self.db, "test", {"n": 2})
-        self.assertTrue(backup.restore(self.db, copy)["audit_log_kept"])
+        self.assertTrue(restore.restore(self.db, copy)["audit_log_kept"])
         report = audit_log.verify(self.db)
         self.assertEqual((report["ok"], report["entries"]), (True, 4), report)
         self.assertEqual(approvals.list_answers(self.db)[0]["status"], "revoked")
@@ -201,7 +208,7 @@ class BackupTests(unittest.TestCase):
         with closing(connect(self.db)) as other, patch.object(backup, "LOCK_SECONDS", 0.0):
             other.execute("BEGIN IMMEDIATE")
             with self.assertRaisesRegex(backup.BackupError, "in use"):
-                backup.restore(self.db, copy)
+                restore.restore(self.db, copy)
             other.execute("ROLLBACK")
         self.assertEqual(self.prompts(), ["first", "second"])
 
@@ -211,14 +218,14 @@ class BackupTests(unittest.TestCase):
         for step in (1, 2, 3):  # safety copy, prepared file, live database
             code = (
                 "import os, sys\nfrom pathlib import Path\n"
-                "from youcisla_swarm.logging_db import backup\n"
-                "real, calls = backup._copy, []\n"
+                "from youcisla_swarm.logging_db import restore\n"
+                "real, calls = restore.copy_into, []\n"
                 "def copy(source, target):\n"
                 "    calls.append(1)\n"
                 f"    if len(calls) == {step}: os._exit(9)\n"
                 "    real(source, target)\n"
-                "backup._copy = copy\n"
-                "backup.restore(Path(sys.argv[1]), Path(sys.argv[2]))\n"
+                "restore.copy_into = restore.create.__globals__['copy_into'] = copy\n"
+                "restore.restore(Path(sys.argv[1]), Path(sys.argv[2]))\n"
             )
             result = subprocess.run(
                 [sys.executable, "-c", code, str(self.db), str(copy)],
@@ -235,7 +242,7 @@ class BackupTests(unittest.TestCase):
                         for row in backup.list_backups(self.db)
                     )
                 )
-        backup.restore(self.db, copy)
+        restore.restore(self.db, copy)
         self.assertEqual(self.prompts(), ["first"])
 
 

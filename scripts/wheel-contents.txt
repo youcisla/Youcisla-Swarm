@@ -36,6 +36,7 @@ youcisla_swarm/logging_db/identity.py
 youcisla_swarm/logging_db/instincts.py
 youcisla_swarm/logging_db/learning.py
 youcisla_swarm/logging_db/migrations.py
+youcisla_swarm/logging_db/restore.py
 youcisla_swarm/logging_db/retention.py
 youcisla_swarm/logging_db/schema.py
 youcisla_swarm/logging_db/sessions.py
