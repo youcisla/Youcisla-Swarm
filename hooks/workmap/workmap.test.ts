@@ -72,3 +72,43 @@ test('the session start registers the command', async ($, on) => {
   await $.session.start({ surface: 'terminal', isInteractive: true, cwd: '/w' })
   expect(names).toEqual(['work-map'])
 })
+
+test('a turn is recorded, listed, replayed and deleted', async ($, on) => {
+  mock.clock(on)
+  const saved = new Map<string, unknown>()
+  on('store.get', ($, e) => ({ value: saved.get(e.key) }))
+  on('store.keys', () => ({ value: [...saved.keys()] }))
+  on('store.set', ($, e) => {
+    saved.set(e.key, e.value)
+    return { value: undefined }
+  })
+  on('store.delete', ($, e) => {
+    saved.delete(e.key)
+    return { value: undefined }
+  })
+  on('session.redact', ($, e) => ({ value: e.text }))
+  on('ui.open', () => ({ value: { isPlaced: true } }))
+  on('tool.call', () => ({ result: 'ok' }))
+  on('turn.start', ($, e) => ({ turnId: e.turnId }))
+  on('turn.complete', () => ({ text: '' }))
+  const run = (args: string) => $.command.run({ command: 'work-map', args })
+  const count = () => [...saved.keys()].filter((key) => key.startsWith('recording:')).length
+
+  await run('record on')
+  await $.turn.start({ text: 'hi', turnId: 't' })
+  await $.tool.call({ tool: 'Read', file_path: '/w/cart.py' })
+  await $.turn.complete({ turnId: 't', reason: 'answer', answer: '', durationMs: 1, isAborted: false })
+  expect(count()).toBe(1)
+  expect((await run('list')).text).toMatch(/^1\. .* 1 steps? \(recording now\)$/)
+
+  await run('replay 1')
+  for (const surface of ['terminal', 'desktop', 'vscode'] as const) {
+    const ui = await $.ui.mount({ ...PANE, surface })
+    await ui.press({ key: 'last' })
+    await ui.press({ key: 'back' })
+    expect(await ui.find({ type: 'Text', text: 'Event 3 of 4' })).toBeDefined()
+    await ui.unmount()
+  }
+  await run('delete all')
+  expect(count()).toBe(0)
+})
