@@ -12,44 +12,45 @@
 <meta property="og:url" content="https://youcisla-agents.vercel.app/skills/re-verify-findings">
 <meta property="og:image" content="https://youcisla-agents.vercel.app/social-preview.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0a0a0b">
-<meta name="af-revision" content="535705de">
+<meta name="theme-color" content="#ffc21a">
+<meta name="af-revision" content="c08df6bc">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/familjen-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css">
 <script src="/metrics.js" defer></script><script src="/site.js" defer></script>
 </head>
 <body class="detail">
 <a class="skip-link" href="#main">Skip to main content</a>
-<header class="site-header"><div class="wrap"><a class="brand" href="/">Youcisla Swarm</a><button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="visually-hidden">Menu</span></button><nav id="site-nav" class="site-nav" aria-label="Main"><a href="/catalog">Skills</a><a href="/docs">Docs</a><a href="/architecture">Architecture</a><a href="/why">Why</a><a href="https://github.com/youcisla/Youcisla-Swarm" rel="noopener">GitHub</a></nav></div></header>
+<header class="site-header"><div class="wrap"><a class="brand" href="/"><svg viewBox="-20 -20 40 40" width="34" height="34" aria-hidden="true"><path fill="currentColor" transform="rotate(-35)" d="M14 0C11-2 7-2.4 5-2.6C3-9-4-15-13-18C-8-13-4-8-3.500-2.200C-7-2-11-1.500-17-4L-13 0L-17 4C-11 1.500-7 2-3.500 2.200C-4 8-8 13-13 18C-4 15 3 9 5 2.600C7 2.400 11 2 14 0Z"/></svg>Youcisla Swarm</a><button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="visually-hidden">Menu</span></button><nav id="site-nav" class="site-nav" aria-label="Main"><a href="/catalog">Skills</a><a href="/docs">Docs</a><a href="/architecture">Architecture</a><a href="/why">Why</a><a href="https://github.com/youcisla/Youcisla-Swarm" rel="noopener">GitHub</a></nav></div></header>
 <main id="main" tabindex="-1">
-<div class="wrap narrow"><nav class="breadcrumb" aria-label="Breadcrumb"><a href="/catalog">All skills and agents</a> <span aria-hidden="true">/</span> <span>re-verify-findings</span></nav><header class="page-head"><p class="kicker">Skill</p><h1>re-verify-findings</h1><p class="lead">Before executing any audit finding, claimed bug, or reported issue, re-verify it against LIVE sources (repo, DB, API, browser). Never accept stale assertions — a significant fraction of external claims are already fixed or wrong by the time you see them. Use after any prior verification claimed a finding.</p></header><dl class="meta-grid"><div><dt>Category</dt><dd>core</dd></div><div><dt>Version</dt><dd>0.1.0</dd></div><div><dt>License</dt><dd>MIT</dd></div><div><dt>Status</dt><dd>active</dd></div><div><dt>Length</dt><dd>80 lines</dd></div><div><dt>Source</dt><dd><code>skills/core/re-verify-findings/SKILL.md</code></dd></div></dl><p class="deps">Composes with <a href="/skills/pushback-when-wrong">pushback-when-wrong</a> <a href="/skills/verify-first">verify-first</a> </p><section class="section-inline"><h2>Install and discovery</h2><div class="code-block"><pre id="detail-install"><code>npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install</code></pre></div><button class="copy-btn" type="button" data-copy="detail-install">Copy command</button><span class="copy-status" role="status" aria-live="polite"></span><p>After the installer runs, this record is available as <code>re-verify-findings</code>. See the <a href="/docs">docs</a> for harness roots and verification steps.</p></section><section class="section-inline"><h2>Contents</h2><article class="prose"><h2>Re-Verify Findings</h2>
-<p>Never execute a finding without re-verifying it against current code.</p>
-<h3>When to Use</h3>
+<header class="page-head"><div class="wrap"><nav class="breadcrumb" aria-label="Breadcrumb"><a href="/catalog">All skills and agents</a> <span aria-hidden="true">/</span> <span>Skill</span></nav><h1>re-verify-findings</h1><p class="lead">Before executing any audit finding, claimed bug, or reported issue, re-verify it against LIVE sources (repo, DB, API, browser). Never accept stale assertions — a significant fraction of external claims are already fixed or wrong by the time you see them. Use after any prior verification claimed a finding.</p></div></header><div class="wrap detail-grid"><div class="aside"><dl class="meta-grid"><div><dt>Category</dt><dd>core</dd></div><div><dt>Version</dt><dd>0.1.0</dd></div><div><dt>License</dt><dd>MIT</dd></div><div><dt>Status</dt><dd>active</dd></div><div><dt>Length</dt><dd>80 lines</dd></div><div><dt>Source</dt><dd><code>skills/core/re-verify-findings/SKILL.md</code></dd></div></dl><p class="deps">Composes with <a href="/skills/pushback-when-wrong">pushback-when-wrong</a> <a href="/skills/verify-first">verify-first</a> </p><p class="source-link"><a href="https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/re-verify-findings/SKILL.md" rel="noopener">View the source on GitHub</a></p></div><div><article class="prose"><p>Never execute a finding without re-verifying it against current code.</p>
+<h2>When to Use</h2>
 <p>Activates on any prompt containing "audit", "fix", "bug", "issue", "according to", "was reported", "the plan says", "as stated in".</p>
 <ul><li>Before executing any plan, fix, or audit item</li><li>When user says "the audit found X" or "as reported by Y"</li><li>When inheriting work from another agent or model</li><li>Before deploying a fix for a claimed problem</li></ul>
-<h3>Procedure</h3>
-<h4>1 — Tag every claim as hypothesis</h4>
+<h2>Procedure</h2>
+<h3>1 — Tag every claim as hypothesis</h3>
 <p>Every claim from an external source gets a status before execution:</p>
 <ul><li>✅ confirmed (verified against live source)</li><li>🔧 already fixed (verified current code is correct)</li><li>❌ wrong (brief contradicts reality)</li></ul>
 <p>Do NOT accept the brief's severity without verifying.</p>
-<h4>2 — Verify against every live source available</h4>
+<h3>2 — Verify against every live source available</h3>
 <table><thead><tr><th>Source</th><th>What to check</th></tr></thead><tbody><tr><td>Repo (read_file/grep/git)</td><td>Is the claimed code still present? Exact line number?</td></tr><tr><td>Git log</td><td>Was it already fixed? When?</td></tr><tr><td>Live DB (SQL query)</td><td>Schema, data, migration state match claim?</td></tr><tr><td>Live API (curl/browser)</td><td>Does the deployed endpoint behave as claimed?</td></tr><tr><td>Stripe/3rd-party MCP</td><td>Does the connected account have what the claim asserts?</td></tr><tr><td>Browser (live app)</td><td>Does the UI actually look/behave as described?</td></tr></tbody></table>
-<h4>3 — Document discrepancies</h4>
+<h3>3 — Document discrepancies</h3>
 <p>When a claim is wrong or stale, state clearly:</p>
 <pre><code>Claim: [from the brief/audit]
 Reality: [what you verified]
 Implication: [plan change or skip]</code></pre>
 <p>This goes in the final report so the user understands why an item was skipped or modified.</p>
-<h3>Anti-patterns</h3>
+<h2>Anti-patterns</h2>
 <p>Accepting the brief's claim at face value, executing, then discovering the fix was unnecessary. Wastes work and erodes trust.</p>
 <ul><li>Executing the finding exactly as written.</li><li>Accepting the audit's severity without checking.</li><li>Skipping a stale item without recording why.</li></ul>
-<h3>Composes With</h3>
+<h2>Composes With</h2>
 <ul><li><code>verify-first</code> — broader discipline this is a subset of</li><li><code>pushback-when-wrong</code> — the delivery vehicle for the discrepancy</li></ul>
-<h3>Verification Checklist</h3>
-<ul><li>[ ] Every finding has confirmed, fixed, wrong, or new status.</li><li>[ ] The claimed line or behavior was checked in current source.</li><li>[ ] Discrepancies state claim, reality, and implication.</li><li>[ ] Skipped items have a recorded reason.</li><li>[ ] Severity was verified, not inherited.</li></ul></article></section><p class="source-link"><a href="https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/re-verify-findings/SKILL.md" rel="noopener">View the source on GitHub</a></p><p class="back-link"><a href="/catalog">&larr; Back to all skills and agents</a></p></div>
+<h2>Verification Checklist</h2>
+<ul><li class="check">Every finding has confirmed, fixed, wrong, or new status.</li><li class="check">The claimed line or behavior was checked in current source.</li><li class="check">Discrepancies state claim, reality, and implication.</li><li class="check">Skipped items have a recorded reason.</li><li class="check">Severity was verified, not inherited.</li></ul></article><section class="section"><h2>Install it</h2><div class="code-block"><div class="cmd"><pre id="detail-install" tabindex="0"><code>npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install</code></pre><button class="copy-btn" type="button" data-copy="detail-install">Copy</button><span class="copy-status visually-hidden" role="status" aria-live="polite"></span></div></div><p>This installs every skill. Your tool then lists this one as <code>re-verify-findings</code>. See <a href="/architecture#roots">where each tool keeps its skills</a>.</p></section><p class="back-link"><a href="/catalog">All skills and agents</a></p></div></div>
 </main>
-<footer class="site-footer"><div class="wrap"><p>Youcisla Swarm is MIT-licensed, independent open-source work. Build revision <code>535705de</code>.</p><p class="footer-links"><a href="/catalog">Skills</a> <a href="/docs">Docs</a> <a href="/architecture">Architecture</a> <a href="https://github.com/youcisla/Youcisla-Swarm" rel="noopener">GitHub</a> <a href="https://www.npmjs.com/package/@youcisla/youcisla-swarm" rel="noopener">npm</a> <a href="https://pypi.org/project/youcisla-swarm/" rel="noopener">PyPI</a></p></div></footer>
+<footer class="site-footer"><div class="wrap"><p>Youcisla Swarm is MIT-licensed, independent open-source work. Build revision <code>c08df6bc</code>.</p><p class="footer-links"><a href="/catalog">Skills</a> <a href="/docs">Docs</a> <a href="/architecture">Architecture</a> <a href="https://github.com/youcisla/Youcisla-Swarm" rel="noopener">GitHub</a> <a href="https://www.npmjs.com/package/@youcisla/youcisla-swarm" rel="noopener">npm</a> <a href="https://pypi.org/project/youcisla-swarm/" rel="noopener">PyPI</a></p></div></footer>
 </body>
 </html>
