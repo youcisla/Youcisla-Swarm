@@ -22,6 +22,7 @@ counts as a pass for release.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import shutil
@@ -232,6 +233,21 @@ def run_gate(gate: Gate, env: dict[str, str]) -> dict[str, object]:
     }
 
 
+def tracked_state() -> str | None:
+    """Uncommitted tracked content, or None outside a git checkout."""
+    try:
+        proc = subprocess.run(
+            ["git", "diff", "HEAD", "--binary"],
+            cwd=ROOT,
+            capture_output=True,
+            timeout=60,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return hashlib.sha256(proc.stdout).hexdigest() if proc.returncode == 0 else None
+
+
 def fallback_command(gate: Gate) -> list[str] | None:
     if gate.name == "content-lint" and not (ROOT / "scripts" / "foundry-lint.py").exists():
         return _script("foundry-eval.py")
@@ -297,7 +313,13 @@ def main(argv: list[str] | None = None) -> int:
             if not args.json:
                 print(f"SKIP {gate.name}: script not present yet")
             continue
+        before = tracked_state()
         result = run_gate(gate, env)
+        if before != tracked_state():
+            # A verification gate must never edit the files it verifies.
+            result["status"] = "fail"
+            result["exit"] = result["exit"] or 1
+            result["stderr"] = f"{result['stderr']}\ngate modified tracked files; see git diff"
         result["detail"] = gate.detail
         results.append(result)
         if not args.json:
