@@ -834,6 +834,19 @@ Report skills that overlap or do too much, with advice.
 |---|---|---|---|
 | `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
 
+## `youcisla-swarm skills usage`
+
+Count how often Claude Code loaded a skill by itself, per model.
+
+Reads the session files on this computer and sends nothing. The result holds
+names of models and of our skills, and numbers. No prompt or file name.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `--days` | integer range | `30` |  |
+| `--folder` | directory | `Sentinel.UNSET` | Session files. Default: where Claude Code keeps them |
+| `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
+
 ## `youcisla-swarm skills versions`
 
 List the stored texts of an installed skill, newest first.

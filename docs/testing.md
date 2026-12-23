@@ -62,10 +62,7 @@ Consequences:
   `tests`. Rule set: `E,F,I,UP,B,SIM,RUF`. `BLE001`/`S110` are not selected:
   best-effort cleanup paths swallow broad exceptions deliberately and are
   reviewed by hand.
-- `mypy youcisla_swarm` runs at a ratchet profile (annotations present, strictness
-  can rise). Six legacy modules are listed in `[[tool.mypy.overrides]]` while
-  their Round-2 refactors land; remove an override when the module is clean.
-  New code must not add errors.
+- `mypy youcisla_swarm` checks every module. Do not add an override to skip one.
 - Coverage floor: `--cov-fail-under=65`. The measured baseline at the Round-2
   start was 66 % (4040 statements). Raise the floor with the measurement, never
   lower it to make a change pass.
@@ -102,22 +99,26 @@ python scripts/swarm-route-eval.py --decoys 60 160 460  # with made-up skills ad
   `tests/test_routing_paraphrases.py` gates it. Result on both splits, 82 and 40
   prompts, and on the 44 unrelated and 13 protected ones in `situations.jsonl`:
 
-  | Prompts | Before examples | Examples | Examples and local model |
-  | --- | --- | --- | --- |
-  | Right skill first | 33/82 | 44/82 | 53/82 |
-  | Same, `test` split only | 18/41 | 23/41 | 23/41 |
-  | Right skill in the top three | 42/82 | 56/82 | 59/82 |
-  | No skill returned, though one fits | 23/82 | 19/82 | 20/82 |
-  | No skill returned, and none fits (`none-*`) | 35/40 | 37/40 | 40/40 |
-  | No skill returned, and none fits (`situations`) | 27/44 | 34/44 | 41/44 |
-  | Protected cases missed | 9/13 | 4/13 | 2/13 |
+  | Prompts | No examples | 3 long examples | 3 and local model | 8 or 9 examples |
+  | --- | --- | --- | --- | --- |
+  | Right skill first | 33/82 | 44/82 | 53/82 | 58/82 |
+  | Same, `test` split only | 18/41 | 23/41 | 23/41 | 30/41 |
+  | Right skill in the top three | 42/82 | 56/82 | 59/82 | 66/82 |
+  | No skill returned, though one fits | 23/82 | 19/82 | 20/82 | 13/82 |
+  | No skill returned, and none fits (`none-*`) | 35/40 | 37/40 | 40/40 | 40/40 |
+  | No skill returned, and none fits (`situations`) | 27/44 | 34/44 | 41/44 | 35/44 |
+  | Protected cases missed | 9/13 | 4/13 | 2/13 | 4/13 |
 
-  Every prompt was written by an AI assistant and had been read before this
-  change, so no split is a blind test.
-- Example requests: `youcisla_swarm/routing_examples.jsonl` holds three everyday
-  requests per skill, taken from the positive rows of
-  `evals/activation/prompts.jsonl`. Those rows can no longer measure routing. A
-  test fails if an example also appears in `evals/routing/`.
+  The last column is what is installed now, without a local model. The local
+  model was not measured again with the new examples. Every prompt was written by
+  an AI assistant. The author of the new examples had not read
+  `paraphrases.jsonl`; the two numbers that decide when to stay silent were chosen
+  on its `dev` split only.
+- Example requests: `youcisla_swarm/routing_examples.jsonl` holds eight or nine
+  requests per skill. Three are long and come from the positive rows of
+  `evals/activation/prompts.jsonl`, so those rows can no longer measure routing.
+  The others are short, as people type them. A test fails if an example also
+  appears in `evals/routing/`.
 - `evals/routing/languages.jsonl` holds 39 requests and 12 unrelated prompts in
   French, Spanish and German, each with its English version. With
   `other_languages` on, 23 of 39 get the right skill first and no unrelated

@@ -75,6 +75,7 @@ youcisla_swarm/similarity.py
 youcisla_swarm/skill_commands.py
 youcisla_swarm/skill_evidence.json
 youcisla_swarm/skill_facts.py
+youcisla_swarm/skill_usage.py
 youcisla_swarm/skill_versions.py
 youcisla_swarm/spill.py
 youcisla_swarm/studies.py

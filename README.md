@@ -192,9 +192,9 @@ to use it, what to do, what to avoid, and how to check the result. Search them o
 
 | Agent | Model | Job |
 |---|---|---|
-| [`af-critic`](https://github.com/youcisla/Youcisla-Swarm/blob/main/agents/af-critic/AGENT.md) | `opus` | Score output on correctness, slop, scope. Returns JSON. |
-| [`af-planner`](https://github.com/youcisla/Youcisla-Swarm/blob/main/agents/af-planner/AGENT.md) | `opus` | Decompose a request into a skill/agent plan. Returns JSON. |
-| [`af-orchestrator`](https://github.com/youcisla/Youcisla-Swarm/blob/main/agents/af-orchestrator/AGENT.md) | `opus` | Dispatch subtasks to specialized agents and skills, then merge results. |
+| [`af-critic`](https://github.com/youcisla/Youcisla-Swarm/blob/main/agents/af-critic/AGENT.md) | your current model | Score output on correctness, slop, scope. Returns JSON. |
+| [`af-planner`](https://github.com/youcisla/Youcisla-Swarm/blob/main/agents/af-planner/AGENT.md) | your current model | Decompose a request into a skill/agent plan. Returns JSON. |
+| [`af-orchestrator`](https://github.com/youcisla/Youcisla-Swarm/blob/main/agents/af-orchestrator/AGENT.md) | your current model | Dispatch subtasks to specialized agents and skills, then merge results. |
 
 </details>
 
@@ -267,6 +267,7 @@ show past runs. See [docs/mcp.md](https://github.com/youcisla/Youcisla-Swarm/blo
 | Settings | [docs/configuration.md](https://github.com/youcisla/Youcisla-Swarm/blob/main/docs/configuration.md) |
 | How it is built | [docs/architecture.md](https://github.com/youcisla/Youcisla-Swarm/blob/main/docs/architecture.md) |
 | What is built and what is left | [feature inventory](https://github.com/youcisla/Youcisla-Swarm/blob/main/docs/plans/FEATURE_INVENTORY.md) |
+| How good it is today, with the proof for each point | [scorecard](https://github.com/youcisla/Youcisla-Swarm/blob/main/docs/scorecard.md) |
 
 **Packages:** [npm](https://www.npmjs.com/package/@youcisla/youcisla-swarm) for the skills,
 [PyPI](https://pypi.org/project/youcisla-swarm/) for the runtime (the page opens with its first

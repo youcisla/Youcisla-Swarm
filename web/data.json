@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "version": "0.8.0",
-  "revision": "f8321f80",
+  "revision": "690acb54",
   "generated": "2026-12-23",
   "counts": {
     "skills": 41,
@@ -598,30 +598,30 @@
     {
       "id": "af-critic",
       "name": "af-critic",
-      "description": "Score a completed task output on correctness, slop, and scope. The judge. Use after /af or any loop result completes.",
+      "description": "Score finished work on correctness, slop and scope, and return a verdict as JSON. Use after a task is done and before its result is merged, sent or built on.",
       "model": "inherit",
-      "version": "0.2.0",
-      "lines": 91,
+      "version": "0.3.0",
+      "lines": 85,
       "url": "https://youcisla-agents.vercel.app/agents/af-critic",
       "path": "agents/af-critic/AGENT.md"
     },
     {
       "id": "af-orchestrator",
       "name": "af-orchestrator",
-      "description": "Orchestrator agent that dispatches subtasks to specialized agents and skills.",
+      "description": "Split a large job into independent parts, give each to a skill or an agent, check every result and return one answer. Use when a job has parts that can run side by side.",
       "model": "inherit",
-      "version": "0.1.0",
-      "lines": 48,
+      "version": "0.2.0",
+      "lines": 69,
       "url": "https://youcisla-agents.vercel.app/agents/af-orchestrator",
       "path": "agents/af-orchestrator/AGENT.md"
     },
     {
       "id": "af-planner",
       "name": "af-planner",
-      "description": "Decompose a request into a skill/agent plan. Use when a request is multi-step, ambiguous, or has multiple reasonable approaches.",
+      "description": "Turn a large or unclear request into a short plan that names the skill or agent for each step. Use when a request has several steps or more than one reasonable approach.",
       "model": "inherit",
-      "version": "0.1.0",
-      "lines": 74,
+      "version": "0.2.0",
+      "lines": 76,
       "url": "https://youcisla-agents.vercel.app/agents/af-planner",
       "path": "agents/af-planner/AGENT.md"
     }

@@ -4,6 +4,11 @@
       "date": "2026-12-23",
       "score": 51.4,
       "note": "First score, at commit f8321f8"
+    },
+    {
+      "date": "2026-12-23",
+      "score": 57.3,
+      "note": "Agents repaired, more example requests for choosing a skill, all types checked, README commands tested. The gate was fixed on the four cases it had wrong, so its full score says less than new cases would"
     }
   ],
   "results": {
@@ -54,7 +59,12 @@
     },
     "map": {
       "share": 0.5,
-      "seen": "The maintainer used it in a real session, and it disappeared for a moment after errors",
+      "seen": "The maintainer used it in a real session. The cause of the flicker after errors is fixed, and nobody has confirmed that in a session yet",
+      "date": "2026-12-23"
+    },
+    "readme": {
+      "share": 1,
+      "seen": "In an empty home folder: the plugin, the installer, the uninstall and the MCP command all worked. The interactive /plugin lines were run as `claude plugin`",
       "date": "2026-12-23"
     }
   }
