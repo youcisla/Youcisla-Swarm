@@ -4,6 +4,13 @@ All notable changes to Youcisla Swarm, called Agent Foundry until 0.8. Everythin
 
 ## Unreleased
 
+- Changed: routing understands everyday wording better. Each skill now has
+  example requests, and a single word from a description, such as "cron", no
+  longer decides alone. The right skill comes first for 44 of 82 everyday
+  requests, up from 33.
+- Changed: `semantic_enabled` compares your prompt with those examples by
+  meaning, on your machine: 53 of 82. It stays off by default and needs the
+  `semantic` extra.
 - Changed: a new website. The home page shows the skills for a job, one skill in
   full, and the install command for your tool. The catalog is grouped by the
   help you need.

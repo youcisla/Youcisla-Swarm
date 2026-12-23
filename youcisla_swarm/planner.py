@@ -9,8 +9,9 @@ from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
+from .catalog import derive_triggers
 from .config import PlannerConfig
-from .lexical import model_for
+from .lexical import examples, model_for
 from .models import (
     CallRecord,
     PlanRequest,
@@ -23,12 +24,14 @@ from .models import (
 
 # Lexical scores are scaled to sit beside the configured pattern, name and
 # semantic weights. A prompt gets no skill unless one of them explains enough of
-# it: a wrong skill costs tokens and misdirects the answer. The two floors were
-# chosen on the dev rows of `evals/routing/` only, as the highest ones that cost
-# no correct choice there.
+# it: a wrong skill costs tokens and misdirects the answer. The floors trade
+# a few missed skills for fewer wrong ones; see "Offline routing evaluation" in
+# docs/testing.md.
 _LEXICAL_WEIGHT = 0.1
 _ABSTAIN_BELOW = 0.12
-_MIN_COVERAGE = 0.15
+_MIN_COVERAGE = 0.25
+#: Words plus similarity a skill needs when the semantic model is on.
+_SEMANTIC_SUPPORT = 0.45
 
 
 def _cost_penalty(total_cost: int, divisor: float) -> float:
@@ -44,13 +47,23 @@ def _match_patterns(prompt: str, patterns: Iterable[str]) -> list[str]:
         try:
             if re.search(pat, prompt, re.IGNORECASE | re.DOTALL):
                 matched.append(pat)
-                continue
+            continue
         except re.error:
             pass
         raw = pat.replace(r"\b", "").replace("\\\\", "")
         if raw and raw.lower() in p_lower:
             matched.append(pat)
     return matched
+
+
+def _useful_patterns(skill: SkillManifest) -> list[str]:
+    """The skill's patterns, minus single words cut from its description.
+
+    One word such as "cron" or "auth" outweighed everything else in the prompt.
+    The word model already counts it. Patterns an author wrote are kept.
+    """
+    derived = set(derive_triggers(skill.description))
+    return [p for p in skill.trigger_patterns if p not in derived or r"\ " in p or r"\s" in p]
 
 
 def _name_in_prompt(prompt: str, skill: SkillManifest) -> bool:
@@ -114,27 +127,31 @@ def _graph_related(skill_id: str, graph_path: Path | None, depth: int = 1) -> li
 
 
 def _semantic_scores(prompt: str, skills: list[SkillManifest], model_name: str) -> dict[str, float]:
-    """Cosine similarity of prompt vs skill descriptions. Empty if unavailable."""
+    """Similarity of the prompt to each skill's closest example. Empty if unavailable.
+
+    A skill without examples is compared by its description.
+    """
     try:
         from sentence_transformers import SentenceTransformer  # type: ignore
     except Exception:
         return {}
 
+    texts = [(s.id, text) for s in skills for text in examples().get(s.id, (s.description,))]
     signature = hashlib.sha1(
-        (model_name + "|" + "|".join(f"{s.id}:{s.description}" for s in skills)).encode()
+        (model_name + "|" + "|".join(f"{sid}:{text}" for sid, text in texts)).encode()
     ).hexdigest()
     if _SEM_CACHE["key"] != signature:
         try:
             model = _SEM_CACHE["model"]
             if model is None or _SEM_CACHE.get("model_name") != model_name:
                 model = SentenceTransformer(model_name)
-            vectors = model.encode([s.description for s in skills], normalize_embeddings=True)
+            vectors = model.encode([text for _, text in texts], normalize_embeddings=True)
             _SEM_CACHE.update(
                 {
                     "key": signature,
                     "model": model,
                     "model_name": model_name,
-                    "ids": [s.id for s in skills],
+                    "ids": [sid for sid, _ in texts],
                     "vectors": [list(map(float, v)) for v in vectors],
                 }
             )
@@ -149,7 +166,8 @@ def _semantic_scores(prompt: str, skills: list[SkillManifest], model_name: str) 
 
     out: dict[str, float] = {}
     for sid, vec in zip(_SEM_CACHE["ids"], _SEM_CACHE["vectors"], strict=False):
-        out[sid] = sum(a * b for a, b in zip(q, vec, strict=False))  # vectors are normalized
+        similarity = sum(a * b for a, b in zip(q, vec, strict=False))  # vectors are normalized
+        out[sid] = max(similarity, out.get(sid, -1.0))
     return out
 
 
@@ -259,7 +277,7 @@ def rank_skills(
         if skill.is_fallback:
             continue
 
-        matched = _match_patterns(prompt, skill.trigger_patterns)
+        matched = _match_patterns(prompt, _useful_patterns(skill))
         score = len(matched) * cfg.pattern_match_weight
 
         if _name_in_prompt(prompt, skill):
@@ -267,13 +285,15 @@ def rank_skills(
         named = score > 0
 
         words = lexical.get(skill.id, 0.0) * _LEXICAL_WEIGHT
-        meaning = max(0.0, semantic.get(skill.id, 0.0)) * cfg.semantic_weight
-        score += words + meaning
+        similarity = max(0.0, semantic.get(skill.id, 0.0))
+        score += words + similarity * cfg.semantic_weight
 
         if score <= 0:
             continue
-        supported = supported or named or meaning >= _ABSTAIN_BELOW
-        if not supported and words >= _ABSTAIN_BELOW:
+        supported = supported or named
+        if semantic:
+            supported = supported or words + similarity >= _SEMANTIC_SUPPORT
+        elif not supported and words >= _ABSTAIN_BELOW:
             supported = model.coverage(prompt, skill.id) >= _MIN_COVERAGE
 
         total_cost = skill.total_cost()

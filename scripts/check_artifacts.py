@@ -88,7 +88,11 @@ MANIFEST = ROOT / "scripts" / "wheel-contents.txt"
 REPO_PKG = ROOT / "youcisla_swarm"
 #: The last version of the package under its old name.
 OLD_PKG = ROOT / "compat" / "agent-foundry-runtime"
-REQUIRED_DATA = ("youcisla_swarm/judge_rubric.md", "youcisla_swarm/py.typed")
+REQUIRED_DATA = (
+    "youcisla_swarm/judge_rubric.md",
+    "youcisla_swarm/py.typed",
+    "youcisla_swarm/routing_examples.jsonl",
+)
 FORBIDDEN_PREFIXES = ("plans/", "docs/research/", "tests/", "web/demo/", ".git/")
 
 

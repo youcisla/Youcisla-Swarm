@@ -35,8 +35,8 @@
         "verify-first"
       ],
       "note": "top-1 evidence present",
-      "top1": 1,
-      "top1_rate": 0.5,
+      "top1": 2,
+      "top1_rate": 1.0,
       "top3": 2,
       "top3_rate": 1.0
     },

@@ -47,7 +47,7 @@ Last verified: 2026-10-25 against `pyproject.toml`, `requirements-ci.txt`,
 
 | Dependency | Constraint | Why it is optional | Review / owner | Expiry |
 |---|---|---|---|---|
-| `sentence-transformers` | `>=2.7` (`semantic` extra) | Semantic reranking. Pulls a large torch stack; disabled by default and never imported unless `semantic_enabled = true`. | Reviewed 2026-10-25; owner: maintainers. Installing it is a user decision. | 2027-04-30 |
+| `sentence-transformers` | `>=2.7` (`semantic` extra) | Matches prompts to skills by meaning, with a local model of about 90 MB. Pulls a large torch stack; disabled by default and never imported unless `semantic_enabled = true`. | Reviewed 2026-10-25; owner: maintainers. Installing it is a user decision. | 2027-04-30 |
 
 ## Build and release tooling (not shipped)
 
