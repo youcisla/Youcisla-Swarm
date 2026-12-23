@@ -1,6 +1,6 @@
 import unittest
 
-from agent_foundry.policy import (
+from youcisla_swarm.policy import (
     PolicyAction,
     evaluate,
     split_shell_segments,

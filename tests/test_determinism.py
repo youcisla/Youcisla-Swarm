@@ -1,10 +1,10 @@
 import unittest
 from pathlib import Path
 
-from agent_foundry.executor import execute
-from agent_foundry.models import ExecuteRequest
-from agent_foundry.replay import trace_digest
 from tests.provider_stub import CompletionStub
+from youcisla_swarm.executor import execute
+from youcisla_swarm.models import ExecuteRequest
+from youcisla_swarm.replay import trace_digest
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -28,7 +28,7 @@ class DeterminismTests(unittest.TestCase):
                 options={"spill_enabled": False},
             )
 
-        with patch("agent_foundry.executor.complete", stub):
+        with patch("youcisla_swarm.executor.complete", stub):
             serial = [run_once().trace_digest for _ in range(4)]
             with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
                 concurrent_digests = list(pool.map(lambda _: run_once().trace_digest, range(4)))

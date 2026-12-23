@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# activate.sh — Cross-platform venv activator for Agent Foundry.
+# activate.sh — Cross-platform venv activator for Youcisla Swarm.
 #
 # Detects the OS and activates the .venv regardless of platform:
 #   - Windows (Git Bash / MSYS): sources .venv/Scripts/activate
@@ -61,11 +61,11 @@ esac
 if [ -n "$VIRTUAL_ENV" ]; then
     case "$(uname -s 2>/dev/null || echo Windows)" in
         MINGW*|CYGWIN*|MSYS*)
-            export AGENT_FOUNDRY_PY="$VIRTUAL_ENV/Scripts/python.exe"
+            export YOUCISLA_SWARM_PY="$VIRTUAL_ENV/Scripts/python.exe"
             ;;
         *)
-            export AGENT_FOUNDRY_PY="$VIRTUAL_ENV/bin/python"
+            export YOUCISLA_SWARM_PY="$VIRTUAL_ENV/bin/python"
             ;;
     esac
-    echo "✓ Agent Foundry venv activated (Python: $AGENT_FOUNDRY_PY)"
+    echo "✓ Youcisla Swarm venv activated (Python: $YOUCISLA_SWARM_PY)"
 fi

@@ -5,7 +5,7 @@ description: 'Decompose any workflow into a DAG: trigger → conditions → acti
   or hand-rolled scripts. Use when designing or debugging an automation.'
 version: 0.1.0
 license: MIT
-author: Agent Foundry Contributors
+author: Youcisla Swarm Contributors
 source: local
 status: active
 ---

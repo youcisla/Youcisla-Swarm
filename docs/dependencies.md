@@ -62,7 +62,7 @@ they gate the artifact. The CI `audit` job installs the hashed lock with
 ```bash
 python scripts/gen-sbom.py --check                   # policy + environment gate
 python scripts/gen-sbom.py --print                   # CycloneDX 1.5 JSON on stdout
-python scripts/gen-sbom.py --out dist/sbom/agent-foundry.cdx.json
+python scripts/gen-sbom.py --out dist/sbom/youcisla-swarm.cdx.json
 ```
 
 The SBOM uses CycloneDX 1.5, deterministic `serialNumber` (UUIDv5 of the

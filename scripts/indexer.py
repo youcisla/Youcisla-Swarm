@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build `skills/index.json` from the shared catalog parser.
 
-This is the build-time consumer of `agent_foundry.catalog`: parsing,
+This is the build-time consumer of `youcisla_swarm.catalog`: parsing,
 trigger derivation, and record normalization are shared with the runtime
 indexer and the content lint. The CLI/output shape is unchanged for one
 release; `sha256`, `author`, and `source` are additive fields.
@@ -24,10 +24,10 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT))
 
-from agent_foundry.catalog import (
+from youcisla_swarm.catalog import (
     build_manifest as catalog_build_manifest,
 )
-from agent_foundry.catalog import (
+from youcisla_swarm.catalog import (
     iter_skill_paths,
     load_skill,
 )
@@ -98,7 +98,7 @@ def build_output(manifests: list[dict]) -> dict:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Build Agent-Foundry skill index")
+    parser = argparse.ArgumentParser(description="Build Youcisla-Swarm skill index")
     parser.add_argument(
         "--validate",
         action="store_true",

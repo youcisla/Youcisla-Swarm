@@ -1,6 +1,6 @@
 # Auto-Learning System
 
-Agent Foundry ships two manual tools for turning session work into reusable
+Youcisla Swarm ships two manual tools for turning session work into reusable
 material. Neither tool is wired into a harness automatically:
 
 1. **Session artifact** (`hooks/session-end.sh`) — write a structured
@@ -30,10 +30,10 @@ change that:
 
 | Variable | Effect |
 |---|---|
-| `AGENT_FOUNDRY_SESSION_PERSIST=1` | Appends the raw transcript to the artifact |
-| `AGENT_FOUNDRY_SESSION_DISTILL=1` | Sends the transcript to the local daemon for model distillation |
+| `YOUCISLA_SWARM_SESSION_PERSIST=1` | Appends the raw transcript to the artifact |
+| `YOUCISLA_SWARM_SESSION_DISTILL=1` | Sends the transcript to the local daemon for model distillation |
 
-Both can also be set in `${AGENT_FOUNDRY_SESSION_CONFIG:-~/.config/agent-foundry/session-end.conf}`
+Both can also be set in `${YOUCISLA_SWARM_SESSION_CONFIG:-~/.config/youcisla-swarm/session-end.conf}`
 as `KEY=VALUE` lines. The environment wins when both are set.
 
 ### Distillation and fallback
@@ -95,7 +95,7 @@ fill in. The script refuses to write outside `plans/`.
 
 ```
 1. Fill in the trigger phrase, procedure, anti-patterns, and verification checks
-2. Run ./.venv/Scripts/python.exe scripts/foundry-eval.py --target <draft>/SKILL.md
+2. Run ./.venv/Scripts/python.exe scripts/swarm-lint.py --target <draft>/SKILL.md
 3. Move the folder to skills/core/<name> and change status: draft to active
 4. Run bash scripts/validate.sh
 5. Regenerate hooks/skill-index.txt
@@ -115,7 +115,7 @@ Review "Patterns observed"
    |
 [2] auto-extract.sh -> plans/skills/drafts/<name>/SKILL.md
    |
-Human review + foundry-eval gate
+Human review + swarm-lint gate
    |
 Promote to skills/core/<name>/ + regenerate skill index
 ```

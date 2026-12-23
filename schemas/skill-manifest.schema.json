@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "Agent-Foundry Skill Manifest",
+  "title": "Youcisla-Swarm Skill Manifest",
   "description": "Machine-readable manifest for a skill. Derived from YAML frontmatter in SKILL.md, extended with operational metadata (cost, time, execution type).",
   "type": "object",
   "properties": {
@@ -28,7 +28,7 @@
     },
     "author": {
       "type": "string",
-      "default": "Agent Foundry Contributors",
+      "default": "Youcisla Swarm Contributors",
       "description": "Author of this skill. Required for catalog-wide attestation."
     },
     "location": {

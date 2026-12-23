@@ -24,7 +24,7 @@ lift, and a machine-callable surface for other agents.
 3. **One runtime, several surfaces.** CLI, HTTP daemon, and MCP stdio share the
    same planner/executor functions. The MCP server is dependency-free JSON-RPC
    so it can ship inside the existing package.
-4. **Evaluation is paired.** `agent-foundry eval` runs each task with and
+4. **Evaluation is paired.** `youcisla-swarm eval` runs each task with and
    without a skill and reports lift. The task layout follows SkillsBench v1.1.
 5. **Integrity is checked.** Skill files carry a SHA-256 in the index and are
    refused if the bytes changed after indexing.

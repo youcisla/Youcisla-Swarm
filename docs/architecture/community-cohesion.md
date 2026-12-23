@@ -25,7 +25,7 @@ A low cohesion score does **not** mean the cluster should be split. It usually m
 | 9 | 0.362 | `log_execution`, `get_stats`, `init_db` | **Tight.** Logging + stats aggregation. |
 | 10 | 0.293 | `buildCommand`, `outputDirectory`, `framework` | **Vercel config schema fields.** String nodes. |
 | 11 | 0.333 | `core`, `optional` | **Category enum.** |
-| 12 | 0.667 | `check_one_skill`, `check_one_agent` | **Tight.** `foundry-eval` is a self-contained gate. |
+| 12 | 0.667 | `check_one_skill`, `check_one_agent` | **Tight.** `swarm-lint` is a self-contained gate. |
 | 13 | 0.600 | `audit_skill`, `main`, `Path` | **Tight.** `provenance-audit` is self-contained. |
 
 ## How to use this list
@@ -43,4 +43,4 @@ A genuinely bloated module would show:
 - God nodes with only one or two connections
 - Surprising connections going *out* of the community to many other places
 
-Agent Foundry does not show any of these. The current graph is healthy.
+Youcisla Swarm does not show any of these. The current graph is healthy.

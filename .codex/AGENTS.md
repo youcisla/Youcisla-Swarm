@@ -1,4 +1,4 @@
-# Agent Foundry — Codex CLI Guide
+# Youcisla Swarm — Codex CLI Guide
 
 This supplements the root `AGENTS.md` with Codex-specific guidance. After
 `bash scripts/install.sh --harness=codex`, this file lives at
@@ -32,18 +32,18 @@ a shared parent folder.
 
 ## MCP Servers
 
-Agent Foundry does **not** require MCP servers. `agent-foundry mcp` is the
-stdio MCP server; `agent-foundry serve` is the HTTP daemon. Recommended MCP
+Youcisla Swarm does **not** require MCP servers. `youcisla-swarm mcp` is the
+stdio MCP server; `youcisla-swarm serve` is the HTTP daemon. Recommended MCP
 baseline:
 
 ```toml
-[mcp_servers.agent-foundry]
-command = "agent-foundry"
+[mcp_servers.youcisla-swarm]
+command = "youcisla-swarm"
 args = ["mcp"]
 startup_timeout_sec = 10
 ```
 
-This lets Codex route LLM calls through the Foundry's plan → execute → log
+This lets Codex route LLM calls through the plan → execute → log
 pipeline. Without it, Codex runs skills in isolation (no budget guard, no
 judge, no execution log).
 
@@ -61,7 +61,7 @@ the user specifically asks for a scoped change.
 ## Multi-Agent Support
 
 Codex supports multi-agent workflows behind `features.multi_agent`. Agent
-Foundry ships two native roles:
+Youcisla Swarm ships two native roles:
 
 - `af-planner` — decomposes a request into a skill/agent plan
 - `af-critic` — judges a completed output on correctness/slop/scope
@@ -99,11 +99,11 @@ Since Codex lacks hooks, security enforcement is instruction-based:
 
 ## Daemon Lifecycle
 
-Agent Foundry uses a lazy-started daemon. If you want Codex to invoke
+Youcisla Swarm uses a lazy-started daemon. If you want Codex to invoke
 the orchestrator, start the daemon explicitly first:
 
 ```bash
-agent-foundry serve --port 8765 &  # or rely on lazy-start
+youcisla-swarm serve --port 8765 &  # or rely on lazy-start
 ```
 
 The daemon serves on `http://127.0.0.1:8765` with endpoints:

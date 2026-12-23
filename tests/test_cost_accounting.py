@@ -7,15 +7,15 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from agent_foundry.config import Config
-from agent_foundry.executor import (
+from youcisla_swarm.config import Config
+from youcisla_swarm.executor import (
     accounting_for,
     complete_chain,
     execute,
     summarize_calls,
 )
-from agent_foundry.logging_db import get_execution_accounting
-from agent_foundry.models import CallRecord, ExecuteRequest, LoopRequest
+from youcisla_swarm.logging_db import get_execution_accounting
+from youcisla_swarm.models import CallRecord, ExecuteRequest, LoopRequest
 
 
 def _fake_index():
@@ -51,7 +51,7 @@ class CallMeterTests(unittest.TestCase):
                 raise ValueError("boom")
             return ("ok", 10, 0.5, {"prompt_tokens": 6, "completion_tokens": 4})
 
-        with patch("agent_foundry.executor.complete", side_effect=fake):
+        with patch("youcisla_swarm.executor.complete", side_effect=fake):
             text, _tokens, _cost, used, _attempts, _usage = complete_chain(
                 [{"role": "user", "content": "hi"}],
                 models=["primary-model", "fallback-model"],
@@ -70,7 +70,7 @@ class CallMeterTests(unittest.TestCase):
 
     def test_missing_usage_is_not_reported_and_not_free(self):
         calls: list[CallRecord] = []
-        with patch("agent_foundry.executor.complete", return_value=("ok", 10, 0.005)):
+        with patch("youcisla_swarm.executor.complete", return_value=("ok", 10, 0.005)):
             complete_chain([{"role": "user", "content": "hi"}], models=["m"], calls=calls)
         # A cost without usage is a price-derived estimate, never "reported".
         self.assertEqual(calls[0].cost_status, "estimated")
@@ -80,7 +80,7 @@ class CallMeterTests(unittest.TestCase):
 
     def test_no_usage_and_no_cost_is_unknown(self):
         calls: list[CallRecord] = []
-        with patch("agent_foundry.executor.complete", return_value=("ok", 0, 0.0)):
+        with patch("youcisla_swarm.executor.complete", return_value=("ok", 0, 0.0)):
             complete_chain([{"role": "user", "content": "hi"}], models=["m"], calls=calls)
         self.assertEqual(calls[0].cost_status, "unknown")
         total, status = accounting_for(calls, 0.0, {})
@@ -100,7 +100,7 @@ class ExecuteAccountingTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             db = Path(d) / "log.db"
             with patch(
-                "agent_foundry.executor.complete",
+                "youcisla_swarm.executor.complete",
                 return_value=(
                     "answer",
                     10,
@@ -133,7 +133,7 @@ class ExecuteAccountingTests(unittest.TestCase):
     def test_missing_usage_is_estimated_not_reported(self):
         with tempfile.TemporaryDirectory() as d:
             db = Path(d) / "log.db"
-            with patch("agent_foundry.executor.complete", return_value=("answer", 10, 0.005)):
+            with patch("youcisla_swarm.executor.complete", return_value=("answer", 10, 0.005)):
                 resp = execute(
                     ExecuteRequest(skill_id="generic-reasoning", prompt="hi"),
                     model="test-model",
@@ -146,7 +146,7 @@ class ExecuteAccountingTests(unittest.TestCase):
     def test_per_call_budget_blocks_before_dispatch(self):
         with tempfile.TemporaryDirectory() as d:
             db = Path(d) / "log.db"
-            with patch("agent_foundry.executor.complete") as complete:
+            with patch("youcisla_swarm.executor.complete") as complete:
                 resp = execute(
                     ExecuteRequest(skill_id="generic-reasoning", prompt="hi"),
                     model="test-model",
@@ -173,7 +173,7 @@ class PersistContentTests(unittest.TestCase):
             db = Path(d) / "log.db"
             spill = Path(d) / "spill"
             with patch(
-                "agent_foundry.executor.complete",
+                "youcisla_swarm.executor.complete",
                 return_value=(
                     "0123456789",
                     10,
@@ -212,19 +212,19 @@ class LoopAccountingTests(unittest.TestCase):
             db = Path(d) / "log.db"
             cfg = _loop_cfg(d)
             with (
-                patch("agent_foundry.loop.get_index_cached") as get_index,
-                patch("agent_foundry.loop._pick_skill") as pick,
+                patch("youcisla_swarm.loop.load_index") as get_index,
+                patch("youcisla_swarm.loop._pick_skill") as pick,
                 patch(
-                    "agent_foundry.loop.complete_chain",
+                    "youcisla_swarm.loop.complete_chain",
                     return_value=("answer", 5, 0.001, "used-model", 1, {}),
                 ),
-                patch("agent_foundry.logging_db.create_loop_session", return_value=1),
-                patch("agent_foundry.logging_db.claim_loop_session", return_value=True),
-                patch("agent_foundry.logging_db.start_attempt", return_value=None),
+                patch("youcisla_swarm.logging_db.create_loop_session", return_value=1),
+                patch("youcisla_swarm.logging_db.claim_loop_session", return_value=True),
+                patch("youcisla_swarm.logging_db.start_attempt", return_value=None),
             ):
                 get_index.return_value = _fake_index()
                 pick.return_value = ("generic-reasoning", [], None)
-                from agent_foundry.loop import run_loop
+                from youcisla_swarm.loop import run_loop
 
                 resp = run_loop(LoopRequest(prompt="hi"), cfg=cfg, db_path=db)
             self.assertTrue(resp.success)
@@ -245,9 +245,9 @@ class RerankAccountingTests(unittest.TestCase):
     def test_rerank_is_recorded_even_when_its_answer_is_unusable(self):
         import types
 
-        from agent_foundry.config import PlannerConfig
-        from agent_foundry.indexer import build_index
-        from agent_foundry.planner import rank_skills
+        from youcisla_swarm.config import PlannerConfig
+        from youcisla_swarm.indexer import build_index
+        from youcisla_swarm.planner import rank_skills
 
         response = types.SimpleNamespace(
             choices=[types.SimpleNamespace(message=types.SimpleNamespace(content="not json"))],
@@ -273,8 +273,8 @@ class RerankAccountingTests(unittest.TestCase):
         )
 
     def test_rerank_adds_to_the_execution_total(self):
-        from agent_foundry.executor import accounting_for
-        from agent_foundry.models import CallRecord
+        from youcisla_swarm.executor import accounting_for
+        from youcisla_swarm.models import CallRecord
 
         rerank = CallRecord(role="rerank", cost_usd=0.02, cost_status="reported")
         primary = CallRecord(cost_usd=0.10, cost_status="reported")

@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 from click.testing import CliRunner
 
-from agent_foundry.cli import cli
+from youcisla_swarm.cli import cli
 
 ARTIFACT = str(Path("data") / "evals" / "run-1.json")
 
@@ -71,7 +71,7 @@ class EvalCliTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as d:
             tasks = _tasks_file(Path(d))
-            with patch("agent_foundry.eval.run_eval", return_value=RESULT):
+            with patch("youcisla_swarm.eval.run_eval", return_value=RESULT):
                 result = CliRunner().invoke(cli, ["eval", "--tasks", str(tasks)])
         self.assertEqual(result.exit_code, 0, result.output)
         self.assertIn("evidence: insufficient_evidence", result.output)
@@ -88,7 +88,7 @@ class EvalCliTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as d:
             tasks = _tasks_file(Path(d))
-            with patch("agent_foundry.eval.run_eval", return_value=RESULT):
+            with patch("youcisla_swarm.eval.run_eval", return_value=RESULT):
                 result = CliRunner().invoke(cli, ["eval", "--tasks", str(tasks), "--json"])
         self.assertEqual(result.exit_code, 0, result.output)
         payload = json.loads(result.output)
@@ -100,7 +100,7 @@ class EvalCliTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as d:
             tasks = _tasks_file(Path(d))
-            with patch("agent_foundry.eval.run_eval", return_value=RESULT):
+            with patch("youcisla_swarm.eval.run_eval", return_value=RESULT):
                 result = CliRunner().invoke(
                     cli,
                     ["eval", "--tasks", str(tasks), "--json", "--require-valid"],
@@ -119,7 +119,7 @@ class EvalCliTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as d:
             tasks = _tasks_file(Path(d))
-            with patch("agent_foundry.eval.run_eval", side_effect=fake_run_eval):
+            with patch("youcisla_swarm.eval.run_eval", side_effect=fake_run_eval):
                 result = CliRunner().invoke(
                     cli,
                     [

@@ -118,17 +118,17 @@ def adapter_counts() -> tuple[int, int]:
 
 def command_count() -> int:
     """Count Click commands through the real command tree."""
-    from agent_foundry.cli import cli
+    from youcisla_swarm.cli import cli
 
     commands = getattr(cli, "commands", None)
     if not commands:
-        raise ValueError("agent_foundry.cli has no Click command tree")
+        raise ValueError("youcisla_swarm.cli has no Click command tree")
     return len(commands)
 
 
 def http_endpoint_count() -> int:
     """Count FastAPI route decorators in the daemon without importing it."""
-    tree = ast.parse((ROOT / "agent_foundry" / "daemon.py").read_text(encoding="utf-8"))
+    tree = ast.parse((ROOT / "youcisla_swarm" / "daemon.py").read_text(encoding="utf-8"))
     methods = {"get", "post", "put", "delete", "patch", "options", "head"}
     count = 0
     for node in ast.walk(tree):
@@ -149,7 +149,7 @@ def gate_list() -> list[dict]:
     """Read the named gates from scripts/check.py when it exists."""
     if not CHECK_PY.is_file():
         return []
-    spec = importlib.util.spec_from_file_location("foundry_check_metrics", CHECK_PY)
+    spec = importlib.util.spec_from_file_location("swarm_check_metrics", CHECK_PY)
     if spec is None or spec.loader is None:
         return []
     module = importlib.util.module_from_spec(spec)
@@ -236,8 +236,8 @@ def render_readme_block(payload: dict) -> str:
         ("skills", "skills/ (filesystem)"),
         ("agents", "agents/ (filesystem)"),
         ("adapters", "scripts/install.js"),
-        ("commands", "agent_foundry/cli.py (Click tree)"),
-        ("http_endpoints", "agent_foundry/daemon.py (routes)"),
+        ("commands", "youcisla_swarm/cli.py (Click tree)"),
+        ("http_endpoints", "youcisla_swarm/daemon.py (routes)"),
         ("routing_top1", "evals/routing/baseline.json"),
         ("routing_top3", "evals/routing/baseline.json"),
         ("gates", "scripts/check.py"),

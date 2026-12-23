@@ -2,20 +2,26 @@
 
 # Configuration
 
-The runtime reads config.toml from ~/.config/agent-foundry/config.toml;
+The runtime reads config.toml from ~/.config/youcisla-swarm/config.toml;
 use --config to point at another file. Missing keys fall back to the
 defaults below. A malformed value is warned about and replaced by the
-default, or refused when AGENT_FOUNDRY_STRICT_CONFIG=1 is set. That
+default, or refused when YOUCISLA_SWARM_STRICT_CONFIG=1 is set. That
 environment variable is the only supported override for configuration
 values.
 
-The file is two TOML tables plus two root keys:
+The file has these TOML tables plus two root keys:
 
 ```toml
 [core]
 # runtime paths and limits
 [planner]
 # ranking weights
+[layers]
+# more places for skills
+[scope]
+# what the runtime may do
+[memory]
+# project notes
 ```
 
 ## `[core]`
@@ -24,22 +30,22 @@ Runtime paths, provider defaults, daemon and executor limits.
 
 | Key | Type | Default | Range | Effect |
 |---|---|---|---|---|
-| `skills_dir` | str | `~/.config/agent-foundry/skills` |  | Directory the indexer scans for each skill folder. |
-| `index_path` | str | `~/.config/agent-foundry/skills-index.json` |  | JSON index written by init/index. |
+| `skills_dir` | str | `~/.config/youcisla-swarm/skills` |  | Directory the indexer scans for each skill folder. |
+| `index_path` | str | `~/.config/youcisla-swarm/skills-index.json` |  | JSON index written by init/index. |
 | `default_llm` | str | `claude-sonnet-5-5` |  | LiteLLM model used when no --model is given. While unchanged, the model Claude Code is set to use wins; see docs/models.md. |
-| `fallback_llms` | list[str] | (required) |  | Ordered fallbacks tried after a provider failure. |
+| `fallback_llms` | list[str] | `[]` |  | Ordered fallbacks tried after a provider failure. |
 | `token_budget` | int | `100000` | 0..1000000000 | Prompt token ceiling enforced by the budget guard. |
 | `daemon_port` | int | `8765` | 1..65535 | Local HTTP port for the lazy-started daemon. |
-| `daemon_trusted_hosts` | list[str] | (required) |  | Host header allowlist for daemon requests. |
+| `daemon_trusted_hosts` | list[str] | `['localhost', '127.0.0.1', '::1']` |  | Host header allowlist for daemon requests. |
 | `daemon_allow_remote` | bool | `False` |  | Expose the daemon beyond loopback (auth still required). |
-| `daemon_token_path` | str | `~/.config/agent-foundry/daemon.token` |  |  |
+| `daemon_token_path` | str | `~/.config/youcisla-swarm/daemon.token` |  |  |
 | `index_cache_ttl_seconds` | int | `60` | 0..1000000000 |  |
 | `harness_type` | str | `claude-code` |  |  |
 | `executor_timeout_seconds` | int | `120` | 1..1000000 | Per-request provider timeout. |
 | `executor_max_tokens` | int | `0` | 0..1000000000 |  |
 | `executor_retries` | int | `2` | 0..100 | Additional attempts after a transport failure. |
 | `attest_strict` | bool | `False` |  |  |
-| `attest_key_path` | str | `~/.config/agent-foundry/attest.key` |  |  |
+| `attest_key_path` | str | `~/.config/youcisla-swarm/attest.key` |  |  |
 | `policy_mode` | str | `warn` | one of `off`, `warn`, `enforce` | warn reports policy hits; enforce withholds denied content. |
 | `prompt_contract_enabled` | bool | `True` |  | Inject the instruction-precedence contract into prompts. |
 | `strict_config` | bool | `False` |  |  |
@@ -63,6 +69,7 @@ Runtime paths, provider defaults, daemon and executor limits.
 | `per_call_token_budget` | int | `0` | 0..1000000000 | Per-request provider token ceiling (0 = disabled). |
 | `retention_days` | int | `0` | 0..36500 | Prune rows older than this many days (0 = keep). |
 | `daemon_max_concurrency` | int | `8` | 1..1000 |  |
+| `mcp_tools` | list[str] | `[]` |  | MCP tools to offer. Empty offers all of them. |
 
 ## `[planner]`
 
@@ -79,6 +86,42 @@ Skill ranking weights. Frozen; change the TOML, not the object.
 | `semantic_weight` | float | `0.35` | 0.0..1.0 |  |
 | `rerank_enabled` | bool | `False` |  | Ask the model to reorder the top candidates. |
 | `rerank_top_k` | int | `10` | 1..1000 |  |
+
+## `[layers]`
+
+Skills from more places than the installer.
+
+| Key | Type | Default | Range | Effect |
+|---|---|---|---|---|
+| `user_skills_dir` | str | "" (empty) |  | Your own skills. They win over installed ones, except protected ones. |
+| `project_skills` | bool | `False` |  | Also read .youcisla-swarm/skills in the current project. Turn on only for projects you trust. |
+| `protected_skills` | list[str] | `[]` |  | More skill ids that a project may not replace. |
+
+## `[scope]`
+
+What the runtime may do. The defaults set no limit. It cannot stop a coding tool from acting on its own.
+
+| Key | Type | Default | Range | Effect |
+|---|---|---|---|---|
+| `allowed_models` | list[str] | `[]` |  | Model names or patterns such as deepseek/*. Empty allows every model. |
+| `allowed_skills` | list[str] | `[]` |  | Skill ids or patterns that may run. Empty allows every skill. |
+| `denied_skills` | list[str] | `[]` |  | Skill ids or patterns that never run. |
+| `max_cost_usd_per_day` | float | `0.0` | 0.0..1000000000 | Known cost of the last 24 hours at which calls stop (0 = no limit). |
+| `max_calls_per_hour` | int | `0` | 0..1000000 | Executions of the last hour at which calls stop (0 = no limit). |
+| `write_roots` | list[str] | `[]` |  | Folders the gate allows writes in. Empty uses the workspace. |
+| `allowed_hosts` | list[str] | `[]` |  | Hosts the gate allows. Empty leaves the normal rules in place. |
+| `audit` | bool | `False` |  | Write every decision to a signed local log. A call is refused when the log cannot be written. |
+
+## `[memory]`
+
+Short project notes. Off by default.
+
+| Key | Type | Default | Range | Effect |
+|---|---|---|---|---|
+| `enabled` | bool | `False` |  | Allow project notes to be stored and used. |
+| `max_tokens` | int | `400` | 1..1000000 | Most tokens of notes added to one prompt. |
+| `min_confidence` | float | `0.4` | 0.0..1.0 | Notes below this are not used. |
+| `ttl_days` | int | `90` | 0..36500 | Days until a new note expires. |
 
 ## Root keys
 

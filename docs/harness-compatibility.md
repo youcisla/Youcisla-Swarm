@@ -1,18 +1,20 @@
 # Harness compatibility
 
-Verified against vendor documentation on 2026-10-18. Agent Foundry ships one
+Verified against vendor documentation on 2026-10-18. Youcisla Swarm ships one
 canonical skill set; adapters only translate discovery paths.
 
 Last verified: 2026-10-25 with `node scripts/test-install.js` (layout matrix for
 all 14 targets) and `python scripts/smoke-test.py <root>` for claude-code,
 codex and cursor (real indexer run).
 
-The skill installer (`agent-foundry-install`, Node 22.14+) never installs the
+The skill installer (`youcisla-swarm-install`, Node 22.14+) never installs the
 Python runtime. Install it separately with `pip install agent-foundry-runtime`;
-runtime commands use the distinct `agent-foundry-runtime` bin, so PATH order
-between the npm and PyPI packages does not matter. The bare `agent-foundry`
-name remains a compatibility alias from both packages until at least
-2027-06-30.
+runtime commands use the `youcisla-swarm` command. The old command names from
+before 0.8 work until at least 2027-06-30.
+
+`youcisla-swarm hosts` prints what the installer provides for each tool. It says
+which files are written. It does not claim that a tool loaded them: only the
+tool itself can show that.
 
 ## Discovery matrix
 
@@ -40,7 +42,7 @@ Some tools (Windsurf, Cline, Copilot, Aider, Continue) consume rules or
 point their native rule file at this repo's `AGENTS.md`, or copy the relevant
 block into `.windsurfrules`, `.clinerules`, `.github/copilot-instructions.md`,
 or the tool's documented rule directory. Skills remain available through the
-CLI (`agent-foundry-runtime run`) and MCP, even when the harness cannot load
+CLI (`youcisla-swarm run`) and MCP, even when the harness cannot load
 them natively.
 
 ## Dos
@@ -49,14 +51,14 @@ them natively.
    `<root>/<skill>/SKILL.md`. The repo's `core/` and `optional/` grouping is an
    authoring detail, not an install layout. The only exceptions are harnesses
    that define category folders themselves (Hermes and OpenClaw); those adapters
-   group under `agent-foundry/` inside the harness's own root.
+   group under `youcisla-swarm/` inside the harness's own root.
 2. **Use the shared root when possible.** `~/.agents/skills/` is read by
    Codex, Cursor, Gemini CLI, Kimi, Zed, OpenCode, OpenClaw, jcode, and Hermes
    (when configured), so one install reaches many harnesses.
 3. **Prefer links.** Directory symlinks stay current; on Windows use
    junctions, which do not need administrator rights. Offer `--copy` for
    portable installs.
-4. **Record what you installed.** `.agent-foundry-installed.json` lets a
+4. **Record what you installed.** `.youcisla-swarm-installed.json` lets a
    re-run refresh its own entries and delete only skills that disappeared
    upstream.
 5. **Preserve user files.** Copy global instructions only when the target does
@@ -72,7 +74,7 @@ them natively.
 ## Don'ts
 
 1. **Don't nest a parent skill folder.** Most harnesses scan one level only.
-   A `~/.claude/skills/agent-foundry/core/api-design/SKILL.md` layout is
+   A `~/.claude/skills/youcisla-swarm/core/api-design/SKILL.md` layout is
    invisible. Do not add a grouping layer on a harness that expects direct
    children; only Hermes and OpenClaw define category folders themselves.
 2. **Don't assume plugin format portability.** Claude plugins, Gemini

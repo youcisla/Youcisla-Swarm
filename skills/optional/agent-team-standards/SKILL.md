@@ -3,11 +3,11 @@ name: agent-team-standards
 description: "Lock a project's agent skill names and versions in a manifest, then report drift against that manifest. Use when a team needs reproducible skill versions across CI, cron, and developer machines."
 version: 1.0.0
 license: MIT
-author: Agent Foundry Contributors
+author: Youcisla Swarm Contributors
 status: active
 source: local
 category: optional
-tags: [agent-foundry, agent, team, standards, lockfile, governance, reproducible]
+tags: [youcisla-swarm, agent, team, standards, lockfile, governance, reproducible]
 platforms: [linux, macos, windows]
 ---
 

@@ -5,7 +5,7 @@ description: 'Every assertion about the codebase, product, or market is a hypoth
   verify first, act second. Apply before committing to any claim.'
 version: 0.1.0
 license: MIT
-author: Agent Foundry Contributors
+author: Youcisla Swarm Contributors
 source: local
 status: active
 ---

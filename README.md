@@ -1,7 +1,7 @@
 <!-- mcp-name: io.github.youcisla/agent-foundry -->
 <div align="center">
 
-# Agent Foundry
+# Youcisla Swarm
 
 **Skill and agent runtime for AI coding assistants.**
 
@@ -28,10 +28,10 @@ Apache-2.0 license; see [LICENSES.md](LICENSES.md).
 
 ---
 
-## Why Agent Foundry
+## Why Youcisla Swarm
 
 > Models hallucinate. They over-comment. They reach for `npm install` when
-> you asked for a one-line fix. Agent Foundry steers the model back to the
+> you asked for a one-line fix. Youcisla Swarm steers the model back to the
 > actual work.
 
 Three layers:
@@ -40,7 +40,7 @@ Three layers:
 |---|---|---|
 | **🧠 Skills** | Disciplines the model applies (how to think, not what to know) | `skills/core/<name>/SKILL.md` |
 | **🤖 Agents** | Roles the orchestrator can dispatch (critic, planner, orchestrator) | `agents/af-*/AGENT.md` |
-| **⚙️ Orchestrator** | Local daemon that ranks, dispatches, executes, logs, judges | `agent_foundry/` (Python) |
+| **⚙️ Orchestrator** | Local daemon that ranks, dispatches, executes, logs, judges | `youcisla_swarm/` (Python) |
 
 Each layer is portable. A skill body is a plain markdown file with a trigger
 phrase. An agent is a role definition. The orchestrator is a Python package
@@ -73,15 +73,15 @@ package plus bin form selects the Node installer even when the Python package
 is also installed:
 
 ```bash
-npx --yes --package @youcisla/agent-foundry agent-foundry-install
-npx --yes --package @youcisla/agent-foundry agent-foundry-install --list
+npx --yes --package @youcisla/agent-foundry youcisla-swarm-install
+npx --yes --package @youcisla/agent-foundry youcisla-swarm-install --list
 ```
 
 A global install exposes the same bin:
 
 ```bash
 npm install -g @youcisla/agent-foundry
-agent-foundry-install --list
+youcisla-swarm-install --list
 ```
 
 The same package is mirrored on GitHub Packages:
@@ -91,17 +91,19 @@ The same package is mirrored on GitHub Packages:
 
 ```bash
 pip install agent-foundry-runtime
-agent-foundry-runtime init
-agent-foundry-runtime doctor
+youcisla-swarm init
+youcisla-swarm doctor
 uvx agent-foundry-runtime mcp   # MCP stdio server, no install needed
 ```
 
 Registry name: `io.github.youcisla/agent-foundry`.
 
-`agent-foundry` still works as a compatibility alias from either package, but
-two packages can install the same name. Scripts should use
-`agent-foundry-install` (Node) and `agent-foundry-runtime` (Python). The alias
-is kept until at least 2027-06-30.
+Youcisla Swarm was called Agent Foundry until 0.8. The packages keep their old
+names on npm, PyPI and the MCP registry for now, and the old commands
+`agent-foundry`, `agent-foundry-install` and `agent-foundry-runtime` still work
+until at least 2027-06-30. Coming from an older version? Run
+`youcisla-swarm migrate` once, see
+[docs/identity-migration.md](docs/identity-migration.md).
 
 Every harness gets each skill as a direct child of its real discovery root.
 See [docs/harness-compatibility.md](docs/harness-compatibility.md) for the
@@ -124,10 +126,13 @@ In Claude Code (or any harness that accepts slash commands):
 Without a harness:
 
 ```bash
-agent-foundry-runtime plan  "kill generic AI slop"
-agent-foundry-runtime run   "refactor the API design"
-agent-foundry-runtime doctor
+youcisla-swarm plan  "kill generic AI slop"
+youcisla-swarm run   "refactor the API design"
+youcisla-swarm doctor
 ```
+
+Jobs with several steps, spending limits, project memory and your own skills are
+described in [docs/workflows.md](docs/workflows.md).
 
 ### 3. Or browse first
 
@@ -137,7 +142,7 @@ full catalog, an interactive knowledge graph, and one-click install.
 ### 4. Or connect over MCP
 
 ```bash
-agent-foundry-runtime mcp   # stdio MCP server: plan, execute, list_skills, search_skills, get_skill, verify_skills, check_action, runtime_status, execution_history, list_models
+youcisla-swarm mcp   # stdio MCP server: plan, execute, list_skills, search_skills, get_skill, verify_skills, check_action, runtime_status, execution_history, list_models
 ```
 
 Or run the published package directly:
@@ -151,7 +156,7 @@ Registered name: `io.github.youcisla/agent-foundry`.
 ### 5. Measure a skill instead of trusting it
 
 ```bash
-agent-foundry-runtime eval --tasks tasks.json
+youcisla-swarm eval --tasks tasks.json
 ```
 
 Each task runs twice, with and without the skill, and reports the pass-rate
@@ -166,7 +171,7 @@ reused.
 
 ```text
 Your prompt  (/af build a react component)
-   └─▶ Agent Foundry daemon
+   └─▶ Youcisla Swarm daemon
          └─▶ planner · rank_skills
                └─▶ executor · LiteLLM  ⇄  LLM provider (Claude, OpenAI, …)
                      └─▶ SQLite · executions.db
@@ -188,14 +193,14 @@ Published through three channels: npm (`@youcisla/agent-foundry`), PyPI
 skills/         41 disciplines (31 core + 10 optional)    ─┐ feed
 agents/         af-planner · af-critic · af-orchestrator  │ the
                                                           ▼ indexer
-agent_foundry/  config.py ─▶ daemon.py (FastAPI) ─▶ mcp_server.py (stdio MCP)
+youcisla_swarm/  config.py ─▶ daemon.py (FastAPI) ─▶ mcp_server.py (stdio MCP)
                 indexer.py ─▶ planner.py ─▶ loop.py  ⇄  executor.py
                 loop.py ─▶ judge.py (af-critic) ─▶ logging_db/
 scripts/        install.js ─▶ 14 harness skill roots + CLI index
 ```
 
 The daemon is lazy-started by the CLI, so there is no systemd/launchd requirement.
-Everything runs locally. Your data stays in `~/.config/agent-foundry/executions.db`.
+Everything runs locally. Your data stays in `~/.config/youcisla-swarm/executions.db`.
 
 ### The loop, end to end
 
@@ -291,31 +296,31 @@ their own frontmatter. Each skill:
 
 | Command | What it does |
 |---|---|
-| `agent-foundry-runtime init [--force]` | Write config and the first skill index |
-| `agent-foundry-runtime index` | Rebuild the skill index from disk |
-| `agent-foundry-runtime plan "<prompt>"` | Rank skills for a prompt |
-| `agent-foundry-runtime run "<prompt>"` | Plan + execute the top-ranked skill |
-| `agent-foundry-runtime resume <session_id> "<prompt>"` | Continue a loop session with a follow-up |
-| `agent-foundry-runtime session <session_id>` | Inspect a stored loop session |
-| `agent-foundry-runtime execute <skill_id> "<prompt>"` | Run a specific skill |
-| `agent-foundry-runtime doctor` | Health-check: config, index, daemon, API key |
-| `agent-foundry-runtime status` | Routing accuracy, fallback rate, average cost |
-| `agent-foundry-runtime consult "<need>"` | Recommend skills for a need |
-| `agent-foundry-runtime cost-report` | Token and time estimates per skill |
-| `agent-foundry-runtime feedback <id> <score>` | Attach a human score to an execution |
-| `agent-foundry-runtime rejudge <id> [--model]` | Re-score stored output without re-running the completion |
-| `agent-foundry-runtime calibrate [--bins N]` | Compare judge scores with human feedback |
-| `agent-foundry-runtime prune --older-than-days N [--dry-run]` | Delete old executions, observations, policy decisions, and perf stats |
-| `agent-foundry-runtime learn [--scope project\|global]` | Learn trigger weights from judged executions |
-| `agent-foundry-runtime instincts [--explain <id>] [--proposals]` | List instincts, explain evidence, or write review-only proposals |
-| `agent-foundry-runtime instinct-approve <id>` | Approve an instinct and persist it |
-| `agent-foundry-runtime attest` | Sign a manifest of skill file hashes and frontmatter digests |
-| `agent-foundry-runtime verify [--strict]` | Verify the installed manifest and signature |
-| `agent-foundry-runtime gate --kind <kind> --value <value>` | Classify an action as allow, confirm, or deny |
-| `agent-foundry-runtime browse` | Browse/search the catalog, or `--read <id>` |
-| `agent-foundry-runtime mcp` | Start the MCP stdio server (plan/execute/list_skills/search_skills/get_skill/verify_skills/check_action/runtime_status/execution_history/list_models) |
-| `agent-foundry-runtime eval --tasks <file>` | Paired skill eval: with vs without, reports lift |
-| `agent-foundry-runtime serve` | Start the daemon (lazy-started on first command) |
+| `youcisla-swarm init [--force]` | Write config and the first skill index |
+| `youcisla-swarm index` | Rebuild the skill index from disk |
+| `youcisla-swarm plan "<prompt>"` | Rank skills for a prompt |
+| `youcisla-swarm run "<prompt>"` | Plan + execute the top-ranked skill |
+| `youcisla-swarm resume <session_id> "<prompt>"` | Continue a loop session with a follow-up |
+| `youcisla-swarm session <session_id>` | Inspect a stored loop session |
+| `youcisla-swarm execute <skill_id> "<prompt>"` | Run a specific skill |
+| `youcisla-swarm doctor` | Health-check: config, index, daemon, API key |
+| `youcisla-swarm status` | Routing accuracy, fallback rate, average cost |
+| `youcisla-swarm consult "<need>"` | Recommend skills for a need |
+| `youcisla-swarm cost-report` | Token and time estimates per skill |
+| `youcisla-swarm feedback <id> <score>` | Attach a human score to an execution |
+| `youcisla-swarm rejudge <id> [--model]` | Re-score stored output without re-running the completion |
+| `youcisla-swarm calibrate [--bins N]` | Compare judge scores with human feedback |
+| `youcisla-swarm prune --older-than-days N [--dry-run]` | Delete old executions, observations, policy decisions, and perf stats |
+| `youcisla-swarm learn [--scope project\|global]` | Learn trigger weights from judged executions |
+| `youcisla-swarm instincts [--explain <id>] [--proposals]` | List instincts, explain evidence, or write review-only proposals |
+| `youcisla-swarm instinct-approve <id>` | Approve an instinct and persist it |
+| `youcisla-swarm attest` | Sign a manifest of skill file hashes and frontmatter digests |
+| `youcisla-swarm verify [--strict]` | Verify the installed manifest and signature |
+| `youcisla-swarm gate --kind <kind> --value <value>` | Classify an action as allow, confirm, or deny |
+| `youcisla-swarm browse` | Browse/search the catalog, or `--read <id>` |
+| `youcisla-swarm mcp` | Start the MCP stdio server (plan/execute/list_skills/search_skills/get_skill/verify_skills/check_action/runtime_status/execution_history/list_models) |
+| `youcisla-swarm eval --tasks <file>` | Paired skill eval: with vs without, reports lift |
+| `youcisla-swarm serve` | Start the daemon (lazy-started on first command) |
 
 Every command also has an HTTP endpoint on the daemon for programmatic use:
 `/health`, `/site-data`, `/events`, `/index`, `/plan`, `/engram`, `/execute`,
@@ -340,18 +345,18 @@ Skills and runtime are separate, explicit steps:
 
 ```bash
 # Skills only: Node 22.14+, no Python
-npx --yes --package @youcisla/agent-foundry agent-foundry-install --harness=codex
+npx --yes --package @youcisla/agent-foundry youcisla-swarm-install --harness=codex
 
 # Runtime only: Python 3.10-3.14, no Node
-pip install agent-foundry-runtime && agent-foundry-runtime init
-# init warns until content is installed with agent-foundry-install
+pip install agent-foundry-runtime && youcisla-swarm init
+# init warns until content is installed with youcisla-swarm-install
 ```
 
 Run the runtime from source (any OS):
 
 ```bash
-git clone https://github.com/youcisla/Youcisla-Swarm.git ~/.agent-foundry
-cd ~/.agent-foundry && pip install -e .
+git clone https://github.com/youcisla/Youcisla-Swarm.git ~/.youcisla-swarm
+cd ~/.youcisla-swarm && pip install -e .
 ```
 
 See [INSTALL.md](INSTALL.md) for the full matrix of harnesses, install lanes, and platforms.
@@ -397,8 +402,8 @@ them by hand.
 | Skills | 41 (31 core + 10 optional) | `skills/ (filesystem)` |
 | Agents | 3 | `agents/ (filesystem)` |
 | Adapters | 14 | `scripts/install.js` |
-| Commands | 25 | `agent_foundry/cli.py (Click tree)` |
-| Http Endpoints | 15 | `agent_foundry/daemon.py (routes)` |
+| Commands | 35 | `youcisla_swarm/cli.py (Click tree)` |
+| Http Endpoints | 15 | `youcisla_swarm/daemon.py (routes)` |
 | Routing Top1 | 98.2% (prompts echo skill wording; see docs/testing.md) | `evals/routing/baseline.json` |
 | Routing Top3 | 100.0% | `evals/routing/baseline.json` |
 | Gates | 21 named gates | `scripts/check.py` |
@@ -473,7 +478,7 @@ See [docs/launch-plan.md](docs/launch-plan.md) for the full design spec.
 
 **MIT**, except the two optional skills that declare Apache-2.0 in their own
 frontmatter. All skills, agents, and authored artifacts are original work by
-the Agent Foundry Contributors. See [AUTHORSHIP.md](AUTHORSHIP.md) for
+the Youcisla Swarm Contributors. See [AUTHORSHIP.md](AUTHORSHIP.md) for
 the attribution policy, [LICENSES.md](LICENSES.md) for the per-artifact
 license ledger, and [SECURITY.md](SECURITY.md) for the private vulnerability
 reporting and supply-chain policy.

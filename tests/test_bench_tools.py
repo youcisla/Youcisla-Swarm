@@ -11,7 +11,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-BENCH_SCRIPT = ROOT / "scripts" / "foundry-bench.py"
+BENCH_SCRIPT = ROOT / "scripts" / "swarm-bench.py"
 PERF_SCRIPT = ROOT / "scripts" / "bench.py"
 
 
@@ -27,8 +27,8 @@ def _run(*args: str) -> subprocess.CompletedProcess:
 
 
 def _seed(db: Path, duration_ms: float, samples: int = 3) -> None:
-    from agent_foundry.logging_db import init_db
-    from agent_foundry.perf_cache import record_sample
+    from youcisla_swarm.logging_db import init_db
+    from youcisla_swarm.perf_cache import record_sample
 
     init_db(db)
     for _ in range(samples):
@@ -42,7 +42,7 @@ def _seed(db: Path, duration_ms: float, samples: int = 3) -> None:
         )
 
 
-class FoundryBenchEvidenceTests(unittest.TestCase):
+class BenchEvidenceTests(unittest.TestCase):
     def test_missing_baseline_refuses_to_pass(self):
         with tempfile.TemporaryDirectory() as d:
             db = Path(d) / "log.db"
@@ -80,7 +80,7 @@ class FoundryBenchEvidenceTests(unittest.TestCase):
             )
             self.assertEqual(refresh.returncode, 0, refresh.stderr)
             empty_db = Path(d) / "empty.db"
-            from agent_foundry.logging_db import init_db
+            from youcisla_swarm.logging_db import init_db
 
             init_db(empty_db)
             result = _run(str(BENCH_SCRIPT), "--db", str(empty_db), "--baseline", str(baseline))

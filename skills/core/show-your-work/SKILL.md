@@ -3,7 +3,7 @@ name: show-your-work
 description: "Publish the evidence, rejected alternatives, and open uncertainties behind a non-obvious decision without exposing private reasoning. Use when explaining a decision or defending a result."
 version: 0.2.0
 license: MIT
-author: Agent Foundry Contributors
+author: Youcisla Swarm Contributors
 source: local
 status: active
 evidence: mapped

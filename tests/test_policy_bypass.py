@@ -2,7 +2,7 @@
 
 import unittest
 
-from agent_foundry.policy import PolicyAction, evaluate, scan_text, suggest_prefix_rule
+from youcisla_swarm.policy import PolicyAction, evaluate, scan_text, suggest_prefix_rule
 
 RISKY = {
     "recursive-force-delete": [

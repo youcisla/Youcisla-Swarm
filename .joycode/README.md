@@ -1,4 +1,4 @@
-# Agent Foundry — JoyCode Adapter
+# Youcisla Swarm — JoyCode Adapter
 
 **Status:** Beta — adapter structure defined.
 
@@ -10,7 +10,7 @@ JoyCode uses skills + commands + agents under `.joycode/` (project) or
 ```text
 .joycode/
   rules/
-    agent-foundry.md
+    youcisla-swarm.md
   skills/
     api-design/SKILL.md
     plan-before-code/SKILL.md

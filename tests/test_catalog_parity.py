@@ -23,8 +23,8 @@ if str(SCRIPTS) not in sys.path:
 
 from frontmatter_lite import parse_frontmatter as parse_lite
 
-from agent_foundry import catalog
-from agent_foundry.indexer import _stats_match, build_index, write_index
+from youcisla_swarm import catalog
+from youcisla_swarm.indexer import _stats_match, build_index, write_index
 
 SKILLS_DIR = ROOT / "skills"
 

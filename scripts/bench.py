@@ -50,10 +50,10 @@ def _workdir(prefix: str = "af-bench-") -> Path:
 
     tempfile.TemporaryDirectory creates mode 0o700 directories, which some
     confined environments translate into an ACL the process cannot write to.
-    Honor AGENT_FOUNDRY_TMP (set by scripts/check.py) and create the directory
+    Honor YOUCISLA_SWARM_TMP (set by scripts/check.py) and create the directory
     with platform-default permissions instead.
     """
-    base = Path(os.environ.get("AGENT_FOUNDRY_TMP") or tempfile.gettempdir())
+    base = Path(os.environ.get("YOUCISLA_SWARM_TMP") or tempfile.gettempdir())
     base.mkdir(parents=True, exist_ok=True)
     for _ in range(100):
         candidate = base / f"{prefix}{os.getpid()}-{uuid.uuid4().hex[:8]}"
@@ -110,7 +110,7 @@ def _subprocess_ms(command: list[str]) -> float:
 
 
 def bench_cli_help(iterations: int) -> dict:
-    command = [sys.executable, "-m", "agent_foundry.cli", "--help"]
+    command = [sys.executable, "-m", "youcisla_swarm.cli", "--help"]
     cold = _subprocess_ms(command)
     warm = _loop(lambda: _subprocess_ms(command), iterations)
     result = _distribution(warm)
@@ -119,7 +119,7 @@ def bench_cli_help(iterations: int) -> dict:
 
 
 def _temp_index(workdir: Path) -> Path:
-    from agent_foundry.indexer import build_index, write_index
+    from youcisla_swarm.indexer import build_index, write_index
 
     index_path = workdir / "skills-index.json"
     write_index(build_index(ROOT / "skills"), index_path)
@@ -127,10 +127,10 @@ def _temp_index(workdir: Path) -> Path:
 
 
 def bench_plan(index_path: Path, iterations: int) -> dict:
-    from agent_foundry.config import Config
-    from agent_foundry.indexer import read_index
-    from agent_foundry.models import PlanRequest
-    from agent_foundry.planner import plan as planner_run
+    from youcisla_swarm.config import Config
+    from youcisla_swarm.indexer import read_index
+    from youcisla_swarm.models import PlanRequest
+    from youcisla_swarm.planner import plan as planner_run
 
     index = read_index(index_path)
     if index is None:
@@ -153,14 +153,14 @@ def bench_plan(index_path: Path, iterations: int) -> dict:
 
 
 def bench_index(iterations: int) -> dict:
-    from agent_foundry.indexer import build_index
+    from youcisla_swarm.indexer import build_index
 
     return _distribution(_loop(lambda: build_index(ROOT / "skills"), iterations))
 
 
 def bench_mcp_roundtrip(index_path: Path, iterations: int) -> dict:
-    from agent_foundry.config import Config
-    from agent_foundry.mcp_server import McpServer
+    from youcisla_swarm.config import Config
+    from youcisla_swarm.mcp_server import McpServer
 
     config = Config()
     import dataclasses
@@ -175,7 +175,7 @@ def bench_mcp_roundtrip(index_path: Path, iterations: int) -> dict:
 
 
 def bench_db_growth(rows: int) -> dict:
-    from agent_foundry.logging_db import init_db, log_execution
+    from youcisla_swarm.logging_db import init_db, log_execution
 
     directory = _workdir("af-bench-db-")
     try:
@@ -264,7 +264,7 @@ def compare_with_baseline(report: dict, baseline: dict) -> tuple[list[dict], lis
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Agent Foundry benchmark harness")
+    parser = argparse.ArgumentParser(description="Youcisla Swarm benchmark harness")
     parser.add_argument(
         "--iterations", type=int, default=DEFAULT_ITERATIONS, help="Repeats per metric"
     )

@@ -1,3 +1,4 @@
+import dataclasses
 import unittest
 
 try:  # Python 3.11+
@@ -5,7 +6,14 @@ try:  # Python 3.11+
 except ModuleNotFoundError:  # Python 3.10 (tomli is a conditional dependency)
     import tomli as tomllib
 
-from agent_foundry.config import DEFAULT_CONFIG, CoreConfig, PlannerConfig
+from youcisla_swarm.config import (
+    DEFAULT_CONFIG,
+    CoreConfig,
+    LayersConfig,
+    MemoryConfig,
+    PlannerConfig,
+    ScopeConfig,
+)
 
 
 class ConfigContractTests(unittest.TestCase):
@@ -13,6 +21,12 @@ class ConfigContractTests(unittest.TestCase):
         data = tomllib.loads(DEFAULT_CONFIG)
         self.assertEqual(set(data["core"]), set(CoreConfig.__dataclass_fields__))
         self.assertEqual(set(data["planner"]), set(PlannerConfig.__dataclass_fields__))
+        for name, section in (
+            ("layers", LayersConfig),
+            ("scope", ScopeConfig),
+            ("memory", MemoryConfig),
+        ):
+            self.assertEqual(data[name], dataclasses.asdict(section()), name)
 
     def test_default_values_match(self):
         data = tomllib.loads(DEFAULT_CONFIG)

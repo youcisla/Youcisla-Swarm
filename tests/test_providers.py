@@ -16,14 +16,14 @@ from unittest.mock import patch
 
 from click.testing import CliRunner
 
-from agent_foundry import providers
-from agent_foundry.cli import cli
-from agent_foundry.config import Config
-from agent_foundry.eval import estimate_run, run_eval
-from agent_foundry.executor import _cost_status, complete
-from agent_foundry.local_auth import config_fingerprint
-from agent_foundry.model_catalog import DEFAULT_MODEL
-from agent_foundry.providers import missing_credentials, provider_model, session_model
+from youcisla_swarm import providers
+from youcisla_swarm.cli import cli
+from youcisla_swarm.config import Config
+from youcisla_swarm.eval import estimate_run, run_eval
+from youcisla_swarm.executor import _cost_status, complete
+from youcisla_swarm.local_auth import config_fingerprint
+from youcisla_swarm.model_catalog import DEFAULT_MODEL
+from youcisla_swarm.providers import missing_credentials, provider_model, session_model
 
 ROOT = Path(__file__).resolve().parents[1]
 TASKS = ROOT / "evals" / "behaviour" / "tasks.json"
@@ -252,7 +252,7 @@ class EvalProviderTests(unittest.TestCase):
         def reply(messages, **_):
             return ("x", 2, cost, {"prompt_tokens": 1, "completion_tokens": 1} | usage)
 
-        with TemporaryDirectory() as d, patch("agent_foundry.executor.complete", reply):
+        with TemporaryDirectory() as d, patch("youcisla_swarm.executor.complete", reply):
             base = Config()
             core = dataclasses.replace(base.core, index_path=str(Path(d) / "none.json"))
             return run_eval(
@@ -285,8 +285,8 @@ class EvalProviderTests(unittest.TestCase):
 class InstallTests(unittest.TestCase):
     def test_old_packages_stop_a_study_before_any_call(self):
         with (
-            patch("agent_foundry.providers.importlib.metadata.version", return_value="0.1.0"),
-            patch("agent_foundry.executor.complete", side_effect=AssertionError("called")),
+            patch("youcisla_swarm.providers.importlib.metadata.version", return_value="0.1.0"),
+            patch("youcisla_swarm.executor.complete", side_effect=AssertionError("called")),
         ):
             result = CliRunner().invoke(
                 cli, ["eval", "--tasks", str(TASKS), "--skills-dir", str(ROOT / "skills")]

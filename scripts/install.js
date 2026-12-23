@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * install.js — Cross-platform installer for Agent Foundry.
+ * install.js — Cross-platform installer for Youcisla Swarm.
  *
  * Node.js >=22.14. Zero external dependencies. Mirrors the architecture used by
  * ECC and Ruflo: one Node entry point, thin shell wrappers (.sh/.bat/.ps1)
@@ -26,7 +26,7 @@
 
 import { existsSync, lstatSync, mkdirSync, rmSync, symlinkSync, linkSync, cpSync,
          readdirSync, statSync, copyFileSync, readFileSync, writeFileSync,
-         realpathSync, unlinkSync, readlinkSync, openSync, closeSync } from 'node:fs';
+         realpathSync, unlinkSync, readlinkSync, rmdirSync, openSync, closeSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { homedir, platform, arch } from 'node:os';
@@ -186,7 +186,100 @@ function existsLstat(p) {
 // them grouped under core/ and optional/, so every adapter installs one link
 // per skill instead of linking the grouped tree.
 const SKILL_ROOTS = [join(REPO, 'skills', 'core'), join(REPO, 'skills', 'optional')];
-const MANAGED_MARKER = '.agent-foundry-installed.json';
+const MANAGED_MARKER = '.youcisla-swarm-installed.json';
+
+// Names from before the product was renamed from Agent Foundry. They are read
+// so an upgrade replaces the old install instead of adding a second one.
+const LEGACY_NAME = 'agent-foundry';
+const LEGACY_MARKER = '.agent-foundry-installed.json';
+
+// Every version of the user-side files this installer has shipped before. A
+// file with one of these hashes was never edited, so it can be updated.
+const SHIPPED_BEFORE = new Set([
+  // .cursor/rules/agent-foundry-orchestrator.mdc
+  '331c90976c05e8033ff3816d26c4d538bd87003745ac640cfd51633e55541263',
+  // .cursor/rules/agent-foundry-skills.mdc
+  '9281a245d21f4c2fffedb07b751ef81afeb23cc6f2d2a723d9f16e0f11bfd143',
+  'f3a9210eaf9aedbec5c084635655bbf37fee3af7ec12e149c5231ed0d595e10c',
+  '08dda0f857a2a6b19129a3cd4d4bddc0107670d29e2620c477adcd9eeae3ac54',
+  '0d8132f3713acf5cadb931a8f159e4ffc8457c064180901d222c1bb413591a47',
+  // .cursor/hooks.json
+  '6135bfa7bf7f7ea0b063bc661999a7f5433f3ca98dc5a7ea7ab283080eb0cd6a',
+  // .antigravity/rules/agent-foundry.md
+  '3daf609d0f7574d76f892399a8e5de8ce37866aca06b23ae3fbab22d0a56c4f6',
+  '6a37d410ebd87954430fb345520a751ff48317b04ff5b779a69c4d231630066e',
+  // .codebuddy/commands/af.md
+  '5fb8e23cfb23346e956c202d094eee84355fc692c063340c9102e9f414c47db7',
+  // .joycode/commands/af.md
+  '8618c4aca88cb779b03a8edf53c08fe0ba45ab3e7305f3f34be1e27852c77744',
+  // .opencode/instructions/PLAN.md
+  '6ac65592a2e5e0bddf735b0b5a9c6a465eeefd58e57b501db49c1955bfa0fff2',
+  // .opencode/instructions/VERIFY.md
+  '812a153186c569126f1e464f94b39513b5bca7e9702a80d20f0fbcb61f1e5856',
+  // .codex/AGENTS.md
+  'fc791b5df29db119ac95e2a0e895738817c9653943e3af61c8b46a953af725e4',
+  '48d515a3df80ba4ce0b87b1fcc3eb90716a72e190cc16b2d6ededdb1714f2e74',
+  '6c344c3754a2d11a3061d2ee5c703368041e299bd391d8640c9e36dff2a44bce',
+  'c0ea97f4268b508495b4f0eafb3d5b50933236fae294524fe74e2ca09f70e078',
+  'cba8eb365ccdc1aded02349a07409a80aa29785e53bfcfb9c44dfc8aed7887ae',
+  '29d5b9508cb331566b4a31cdb7e64d7c6d87acaad4f52cde1908de810540378f',
+  '58064f5f9408f86c55054e6b59d2056f160fb8e305c6af28e8352984eac90761',
+  '4fc7c4c52fd7f250d144884d08111906f329194f95bc6ce9c2843119f8ebf2e1',
+  // .gemini/AGENTS.md
+  '3bd702a3f6c08c1eb85365d582c77450ece737fe19e02c74ad71daae5bc21d38',
+  '399f9812eb996296bf6764206a5fd02f1a89760e5203a5787e5402d89c94e74f',
+  'bbea09d7801cc0b2218f0c9cc5f8b55a0714e98da6e4d3bf412141075b735582',
+  'f2e8894fdda4e31823a288a4b6e2dcf3b404f90b429edd63866b884c30b5ac46',
+  '6f6dc91f9b8413d8a46175e4501a1273078cd2337dfa58260450aea7b6283b6d',
+]);
+
+function isUneditedOldCopy(path) {
+  try { return SHIPPED_BEFORE.has(sha256File(path)); } catch { return false; }
+}
+
+// Remove an old file only when it is exactly what an earlier version wrote.
+function retireOldFile(path) {
+  if (!existsLstat(path)) return;
+  if (isUneditedOldCopy(path)) {
+    rmIfExists(path);
+    vlog(`removed old copy: ${path}`);
+  } else {
+    log(`  ! kept ${path}: it was edited; review it and delete it if it is not needed`);
+  }
+}
+
+function removeIfEmpty(dir) {
+  try { rmdirSync(dir); } catch {}
+}
+
+// Remove a skills folder an earlier version managed under the old name.
+function retireOldSkills(target) {
+  if (!existsLstat(join(target, LEGACY_MARKER))) return true;
+  let old;
+  try {
+    old = readManaged(target);
+  } catch (e) {
+    if (!(e instanceof MarkerError)) throw e;
+    markerGuidance(target, e.message);
+    return false;
+  }
+  let ok = true;
+  for (const name of old.skills) {
+    ok = removeOwnedEntry(target, name, old.entryMap.get(name)).removed && ok;
+  }
+  if (ok) {
+    rmIfExists(join(target, LEGACY_MARKER));
+    rmIfExists(join(target, `${LEGACY_MARKER}.sig`));
+    removeIfEmpty(target);
+  }
+  return ok;
+}
+
+function markerPath(target) {
+  const marker = join(target, MANAGED_MARKER);
+  const legacy = join(target, LEGACY_MARKER);
+  return !existsLstat(marker) && existsLstat(legacy) ? legacy : marker;
+}
 
 function sha256File(path) {
   return createHash('sha256').update(readFileSync(path)).digest('hex');
@@ -229,7 +322,7 @@ function insideRepo(p) {
 // version 3 adds a per-entry file inventory so copied trees can be proven
 // unchanged before removal.
 const MANIFEST_VERSION = 3;
-const LOCK_NAME = '.agent-foundry-install.lock';
+const LOCK_NAME = '.youcisla-swarm-install.lock';
 const LOCK_TIMEOUT_MS = 15000;
 const LOCK_RETRY_MS = 50;
 const STALE_LOCK_MS = 120000;
@@ -252,7 +345,7 @@ function isValidSkillId(name) {
 }
 
 function readManaged(target) {
-  const marker = join(target, MANAGED_MARKER);
+  const marker = markerPath(target);
   if (!existsLstat(marker)) return { skills: [], entries: [], entryMap: new Map() };
   let data;
   try {
@@ -302,7 +395,7 @@ function readManaged(target) {
 
 function markerGuidance(target, message) {
   err(`refusing to modify ${target}: ${message}`);
-  err(`repair: inspect ${join(target, MANAGED_MARKER)}. If its entries are correct,`);
+  err(`repair: inspect ${markerPath(target)}. If its entries are correct,`);
   err('        delete that marker and re-run the installer; otherwise restore it from a backup.');
 }
 
@@ -316,6 +409,8 @@ function writeManaged(target, skills, entries = []) {
     skills,
     entries,
   }, null, 2) + '\n');
+  rmIfExists(join(target, LEGACY_MARKER));
+  rmIfExists(join(target, `${LEGACY_MARKER}.sig`));
 }
 
 // Complete copied-tree inventory: hashes, directories, and link targets.
@@ -598,9 +693,11 @@ function copyFileIfMissing(src, dst, dry) {
       vlog(`unchanged: ${dst}`);
       return true;
     }
-    err(`conflict: ${dst} differs from ${src}; not overwritten`);
-    log(`    merge manually, then re-run: ${src} -> ${dst}`);
-    return false;
+    if (!isUneditedOldCopy(dst)) {
+      err(`conflict: ${dst} differs from ${src}; not overwritten`);
+      log(`    merge manually, then re-run: ${src} -> ${dst}`);
+      return false;
+    }
   }
   if (dry) {
     log(`Would copy: ${src} -> ${dst} (only if missing)`);
@@ -613,9 +710,15 @@ function copyFileIfMissing(src, dst, dry) {
 }
 
 const SHARED_SKILLS = () => join(home(), '.agents', 'skills');
-// Dedicated root for the CLI indexer, so `agent-foundry plan` ranks only
-// Agent Foundry skills instead of every third-party skill in a harness root.
-const INDEX_SKILLS = () => join(home(), '.config', 'agent-foundry', 'skills');
+// Dedicated root for the CLI indexer, so `youcisla-swarm plan` ranks only
+// Youcisla Swarm skills instead of every third-party skill in a harness root.
+// An old config directory stays in use until `youcisla-swarm migrate` moves it.
+const INDEX_SKILLS = () => {
+  const config = join(home(), '.config');
+  const old = join(config, LEGACY_NAME);
+  const current = join(config, 'youcisla-swarm');
+  return join(existsSync(old) && !existsSync(current) ? old : current, 'skills');
+};
 
 function pkgVersion() {
   try {
@@ -643,12 +746,14 @@ function copyFiles(srcDir, dstDir, dry, { ext = null, label = '' } = {}) {
     if (existsLstat(dst)) {
       if (sameFileContent(src, dst)) {
         vlog(`unchanged: ${dst}`);
-      } else {
+        continue;
+      }
+      if (!isUneditedOldCopy(dst)) {
         err(`conflict: ${dst} differs from ${src}; not overwritten`);
         log(`    merge manually, then re-run: ${src} -> ${dst}`);
         ok = false;
+        continue;
       }
-      continue;
     }
     copyFileSync(src, dst);
     copied++;
@@ -703,6 +808,10 @@ const HARNESSES = {
                      dry, { ext: '.mdc', label: 'Cursor rule(s)' }) && ok;
       ok = copyFileIfMissing(join(REPO, '.cursor', 'hooks.json'),
                              join(home(), '.cursor', 'hooks.json'), dry) && ok;
+      if (!dry) {
+        retireOldFile(join(home(), '.cursor', 'rules', 'agent-foundry-orchestrator.mdc'));
+        retireOldFile(join(home(), '.cursor', 'rules', 'agent-foundry-skills.mdc'));
+      }
       if (!dry) log('Cursor: restart to pick up skills, rules, and hooks.');
       return ok;
     },
@@ -713,7 +822,8 @@ const HARNESSES = {
     install: (dry) => {
       // Hermes scans category folders under ~/.hermes/skills.
       const root = join(hermesRoot(), 'skills');
-      return installSkills(root, dry, { group: 'agent-foundry', label: 'Hermes' });
+      const ok = installSkills(root, dry, { group: 'youcisla-swarm', label: 'Hermes' });
+      return (dry || retireOldSkills(join(root, LEGACY_NAME))) && ok;
     },
   },
   'gemini-cli': {
@@ -724,7 +834,7 @@ const HARNESSES = {
       let ok = installSkills(join(gemini, 'skills'), dry, { label: 'Gemini CLI' });
 
       // Also ship a real extension so commands/context/MCP travel together.
-      const ext = join(gemini, 'extensions', 'agent-foundry');
+      const ext = join(gemini, 'extensions', 'youcisla-swarm');
       if (dry) {
         log(`Would create Gemini extension: ${ext}`);
       } else {
@@ -742,9 +852,9 @@ const HARNESSES = {
           ok = false;
         }
         writeFileSync(join(ext, 'gemini-extension.json'), JSON.stringify({
-          name: 'agent-foundry',
+          name: 'youcisla-swarm',
           version: pkgVersion(),
-          description: 'Curated, harness-agnostic agent skills from Agent Foundry.',
+          description: 'Curated, harness-agnostic agent skills from Youcisla Swarm.',
           contextFileName: 'GEMINI.md',
         }, null, 2) + '\n');
         copyFileSync(join(REPO, '.gemini', 'AGENTS.md'), join(ext, 'GEMINI.md'));
@@ -752,6 +862,16 @@ const HARNESSES = {
       }
       // The extension contract is extensions/<name>/skills/<skill>/SKILL.md.
       ok = installSkills(join(ext, 'skills'), dry, { label: 'Gemini extension' }) && ok;
+      const oldExt = join(gemini, 'extensions', LEGACY_NAME);
+      if (!dry && existsSync(oldExt)) {
+        ok = retireOldSkills(oldExt) && retireOldSkills(join(oldExt, 'skills')) && ok;
+        // The installer rewrote both files on every run, so they are its own.
+        if (!existsSync(join(oldExt, 'skills'))) {
+          rmIfExists(join(oldExt, 'gemini-extension.json'));
+          retireOldFile(join(oldExt, 'GEMINI.md'));
+          removeIfEmpty(oldExt);
+        }
+      }
       return ok;
     },
   },
@@ -762,8 +882,15 @@ const HARNESSES = {
       const cfg = join(home(), '.config', 'opencode');
       let ok = installSkills(join(cfg, 'skills'), dry, { label: 'OpenCode' });
       ok = copyTree(join(REPO, '.opencode', 'instructions'),
-                    join(cfg, 'agent-foundry', 'instructions'), dry,
+                    join(cfg, 'youcisla-swarm', 'instructions'), dry,
                     'OpenCode instructions') && ok;
+      if (!dry) {
+        const old = join(cfg, LEGACY_NAME);
+        retireOldFile(join(old, 'instructions', 'PLAN.md'));
+        retireOldFile(join(old, 'instructions', 'VERIFY.md'));
+        removeIfEmpty(join(old, 'instructions'));
+        removeIfEmpty(old);
+      }
       if (!dry) {
         log('');
         log('Optional: merge agents/commands into your opencode.json:');
@@ -794,6 +921,11 @@ const HARNESSES = {
       ok = copyFiles(join(REPO, '.antigravity', 'rules'),
                      join(home(), '.gemini', 'antigravity-cli', 'rules'), dry,
                      { ext: '.md', label: 'Antigravity CLI rule(s)' }) && ok;
+      if (!dry) {
+        for (const product of ['config', 'antigravity-cli']) {
+          retireOldFile(join(home(), '.gemini', product, 'rules', 'agent-foundry.md'));
+        }
+      }
       return ok;
     },
   },
@@ -839,9 +971,9 @@ const HARNESSES = {
     status: 'tested',
     install: (dry) => {
       const ok = installSkills(join(home(), '.openclaw', 'skills'), dry,
-                               { group: 'agent-foundry', label: 'OpenClaw' });
+                               { group: 'youcisla-swarm', label: 'OpenClaw' });
       installSkills(SHARED_SKILLS(), dry, { label: 'cross-tool agents' });
-      return ok;
+      return (dry || retireOldSkills(join(home(), '.openclaw', 'skills', LEGACY_NAME))) && ok;
     },
   },
   'zed': {
@@ -892,7 +1024,7 @@ function printHelp() {
   const list = Object.entries(HARNESSES)
     .map(([k, v]) => `  ${k.padEnd(16)} ${STATUS_BADGE[v.status] || ' '} ${v.label}`)
     .join('\n');
-  console.log(`Agent Foundry installer
+  console.log(`Youcisla Swarm installer
 
 Usage:
   node scripts/install.js                          auto-detect harness
@@ -947,7 +1079,7 @@ if (!installer) {
   process.exit(1);
 }
 
-log(`Agent Foundry installer — ${osKind()} ${arch()}`);
+log(`Youcisla Swarm installer — ${osKind()} ${arch()}`);
 log(`Target: ${opts.harness} (${installer.label})`);
 log(`Repo:   ${REPO}`);
 log(`Mode:   ${opts.dryRun ? 'dry-run' : 'install'}`);
@@ -966,7 +1098,7 @@ if (ok && opts.dryRun) {
 }
 
 if (ok && !opts.dryRun) {
-  ok = installSkills(INDEX_SKILLS(), false, { label: 'Agent Foundry CLI index' }) && ok;
+  ok = installSkills(INDEX_SKILLS(), false, { label: 'Youcisla Swarm CLI index' }) && ok;
   log('');
   log('Done. Restart your harness so it picks up the new skills.');
 }

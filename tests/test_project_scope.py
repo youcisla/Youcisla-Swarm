@@ -13,16 +13,16 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from agent_foundry.config import Config
-from agent_foundry.executor import execute
-from agent_foundry.indexer import build_index, write_index
-from agent_foundry.logging_db import (
+from youcisla_swarm.config import Config
+from youcisla_swarm.executor import execute
+from youcisla_swarm.indexer import build_index, write_index
+from youcisla_swarm.logging_db import (
     _ngram_hashes,
     engram_lookup,
     init_db,
     learn,
 )
-from agent_foundry.models import ExecuteRequest, LoopRequest
+from youcisla_swarm.models import ExecuteRequest, LoopRequest
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -178,7 +178,7 @@ class ProjectTransportTests(unittest.TestCase):
             tmp = Path(d)
             cfg = _cfg(tmp)
             db = tmp / "log.db"
-            with patch("agent_foundry.executor.complete", return_value=("answer", 5, 0.0)):
+            with patch("youcisla_swarm.executor.complete", return_value=("answer", 5, 0.0)):
                 execute(
                     ExecuteRequest(
                         skill_id="generic-reasoning",
@@ -197,13 +197,13 @@ class ProjectTransportTests(unittest.TestCase):
             self.assertEqual(row[0], "proj-explicit")
 
     def test_loop_carries_explicit_project_identity(self):
-        from agent_foundry.loop import run_loop
+        from youcisla_swarm.loop import run_loop
 
         with tempfile.TemporaryDirectory() as d:
             tmp = Path(d)
             cfg = _cfg(tmp)
             db = tmp / "log.db"
-            with patch("agent_foundry.executor.complete", return_value=("answer", 5, 0.0)):
+            with patch("youcisla_swarm.executor.complete", return_value=("answer", 5, 0.0)):
                 run_loop(
                     LoopRequest(prompt="hello", project_id="loop-project"),
                     cfg=cfg,

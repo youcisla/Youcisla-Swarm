@@ -170,7 +170,7 @@
       ],
       "locations": [],
       "producer": "cmd:python scripts/gen-metrics.py",
-      "artifact": "agent_foundry/cli.py",
+      "artifact": "youcisla_swarm/cli.py",
       "measured_at": "generated",
       "revision": "generated",
       "caveat": "Counted by introspecting the real Click command tree."
@@ -186,7 +186,7 @@
       ],
       "locations": [],
       "producer": "cmd:python scripts/gen-metrics.py",
-      "artifact": "agent_foundry/daemon.py",
+      "artifact": "youcisla_swarm/daemon.py",
       "measured_at": "generated",
       "revision": "generated",
       "caveat": "Counted from FastAPI route decorators."
@@ -247,8 +247,8 @@
       "locations": [
         "README.md"
       ],
-      "producer": "cmd:python scripts/foundry-eval.py",
-      "artifact": "scripts/foundry-eval.py",
+      "producer": "cmd:python scripts/swarm-lint.py",
+      "artifact": "scripts/swarm-lint.py",
       "measured_at": "2026-10-25",
       "revision": "03615c7",
       "expires_after_days": 365,
@@ -265,8 +265,8 @@
       "locations": [
         "README.md"
       ],
-      "producer": "cmd:python scripts/foundry-eval.py",
-      "artifact": "scripts/foundry-eval.py",
+      "producer": "cmd:python scripts/swarm-lint.py",
+      "artifact": "scripts/swarm-lint.py",
       "measured_at": "2026-10-25",
       "revision": "03615c7",
       "expires_after_days": 365,

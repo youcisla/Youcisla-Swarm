@@ -144,7 +144,7 @@ def load_behavioural(evals_dir: Path) -> dict[str, dict]:
 
 
 def _paired_run_evidence(data: dict, path: Path) -> dict[str, dict]:
-    """Evidence from an artifact written by `agent-foundry-runtime eval`.
+    """Evidence from an artifact written by `youcisla-swarm eval`.
 
     Only a valid run counts, and only for the exact skill text it tested.
     """
@@ -376,8 +376,8 @@ def compute_records(
     evals_dir: Path,
     output_dir: Path,
 ) -> tuple[list[dict], dict]:
-    route = load_script("foundry-route-eval.py", "foundry_route_eval")
-    lint = load_script("foundry-lint.py", "foundry_lint")
+    route = load_script("swarm-route-eval.py", "swarm_route_eval")
+    lint = load_script("swarm-lint.py", "swarm_lint")
     if not baseline.is_file():
         raise SystemExit(f"error: routing baseline missing: {baseline}")
     routing = routing_evidence(route, skills_dir)

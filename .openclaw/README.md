@@ -1,4 +1,4 @@
-# Agent Foundry — OpenClaw Adapter
+# Youcisla Swarm — OpenClaw Adapter
 
 **Status:** Beta — OpenClaw is a newer harness. Structure is best-guess.
 
@@ -7,9 +7,9 @@
 ```
 .openclaw/
   rules/
-    agent-foundry.md
+    youcisla-swarm.md
   skills/
-    agent-foundry/
+    youcisla-swarm/
       SKILL.md
 ```
 

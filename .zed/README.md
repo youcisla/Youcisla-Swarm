@@ -1,4 +1,4 @@
-# Agent Foundry — Zed Adapter
+# Youcisla Swarm — Zed Adapter
 
 **Status:** Beta — skills install into Zed's supported global root.
 

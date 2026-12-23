@@ -14,16 +14,16 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from agent_foundry.config import Config
-from agent_foundry.executor import execute
-from agent_foundry.indexer import build_index, write_index
-from agent_foundry.invocation import (
+from youcisla_swarm.config import Config
+from youcisla_swarm.executor import execute
+from youcisla_swarm.indexer import build_index, write_index
+from youcisla_swarm.invocation import (
     InvocationPolicy,
     build_invocation,
     request_digest,
 )
-from agent_foundry.logging_db import claim_request, get_request
-from agent_foundry.models import ExecuteRequest, LoopRequest
+from youcisla_swarm.logging_db import claim_request, get_request
+from youcisla_swarm.models import ExecuteRequest, LoopRequest
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -72,7 +72,7 @@ class ExecuteIdempotencyTests(unittest.TestCase):
                 except Exception as exc:  # pragma: no cover - surfaced below
                     failures.append(exc)
 
-            with patch("agent_foundry.executor.complete", side_effect=recorder):
+            with patch("youcisla_swarm.executor.complete", side_effect=recorder):
                 worker = threading.Thread(target=first)
                 worker.start()
                 self.assertTrue(started.wait(10), "first dispatch never started")
@@ -90,7 +90,7 @@ class ExecuteIdempotencyTests(unittest.TestCase):
             self.assertEqual(second.failure_kind, "request_incomplete")
 
             # A later retry returns the stored outcome without a new dispatch.
-            with patch("agent_foundry.executor.complete", side_effect=recorder):
+            with patch("youcisla_swarm.executor.complete", side_effect=recorder):
                 replay = execute(
                     _req(request_id="req-1"),
                     model=cfg.core.default_llm,
@@ -107,7 +107,7 @@ class ExecuteIdempotencyTests(unittest.TestCase):
             cfg = _cfg(tmp)
             db = tmp / "log.db"
             with patch(
-                "agent_foundry.executor.complete", return_value=("answer", 5, 0.0)
+                "youcisla_swarm.executor.complete", return_value=("answer", 5, 0.0)
             ) as complete:
                 execute(
                     _req(request_id="req-2"),
@@ -132,7 +132,7 @@ class ExecuteIdempotencyTests(unittest.TestCase):
             cfg = _cfg(tmp)
             db = tmp / "log.db"
             with patch(
-                "agent_foundry.executor.complete", return_value=("answer", 5, 0.0)
+                "youcisla_swarm.executor.complete", return_value=("answer", 5, 0.0)
             ) as complete:
                 first = execute(
                     _req(request_id="a"),
@@ -185,7 +185,7 @@ class ExecuteIdempotencyTests(unittest.TestCase):
                 conn.commit()
             finally:
                 conn.close()
-            with patch("agent_foundry.executor.complete") as complete:
+            with patch("youcisla_swarm.executor.complete") as complete:
                 resp = execute(
                     request,
                     model=cfg.core.default_llm,
@@ -206,7 +206,7 @@ class ExecuteIdempotencyTests(unittest.TestCase):
             policy = build_invocation(cfg, request)
             policy = dataclasses.replace(policy, persist_content=False)
             with patch(
-                "agent_foundry.executor.complete", return_value=("secret body", 5, 0.0)
+                "youcisla_swarm.executor.complete", return_value=("secret body", 5, 0.0)
             ) as complete:
                 first = execute(
                     request,
@@ -231,14 +231,14 @@ class ExecuteIdempotencyTests(unittest.TestCase):
 
 class LoopIdempotencyTests(unittest.TestCase):
     def test_repeated_loop_id_replays_without_second_dispatch(self):
-        from agent_foundry.loop import run_loop
+        from youcisla_swarm.loop import run_loop
 
         with tempfile.TemporaryDirectory() as d:
             tmp = Path(d)
             cfg = _cfg(tmp)
             db = tmp / "log.db"
             with patch(
-                "agent_foundry.executor.complete", return_value=("loop answer", 5, 0.0)
+                "youcisla_swarm.executor.complete", return_value=("loop answer", 5, 0.0)
             ) as complete:
                 first = run_loop(
                     LoopRequest(prompt="hello", request_id="loop-1"),

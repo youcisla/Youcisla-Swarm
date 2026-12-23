@@ -13,8 +13,8 @@ node scripts/install.js --harness=gemini-cli
 This writes:
 
 - 41 skill links under `~/.gemini/skills/`
-- `~/.gemini/extensions/agent-foundry/gemini-extension.json`
-- `~/.gemini/extensions/agent-foundry/GEMINI.md`
+- `~/.gemini/extensions/youcisla-swarm/gemini-extension.json`
+- `~/.gemini/extensions/youcisla-swarm/GEMINI.md`
 - 41 skill links under the extension's `skills/` directory
 
 Restart the CLI and run `/extensions list` or `/skills` to verify.

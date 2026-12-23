@@ -2,7 +2,7 @@
 
 # CLI reference
 
-Generated from the Click command tree in agent_foundry/cli.py.
+Generated from the Click command tree of the runtime.
 Every command also accepts --help.
 
 ## Global options
@@ -11,7 +11,7 @@ Every command also accepts --help.
 |---|---|---|---|
 | `--config` | path |  | Path to config.toml |
 
-## `agent-foundry-runtime attest`
+## `youcisla-swarm attest`
 
 Sign the installed skill manifest with a local key.
 
@@ -19,7 +19,23 @@ Sign the installed skill manifest with a local key.
 |---|---|---|---|
 | `--root` | path |  | Installed skills root (default: cfg.core.skills_dir) |
 
-## `agent-foundry-runtime browse`
+## `youcisla-swarm audit`
+
+The signed log of allowed and refused calls.
+
+## `youcisla-swarm audit export`
+
+Print every entry as one JSON object per line.
+
+## `youcisla-swarm audit verify`
+
+Check that no entry was changed, moved or removed from the middle.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
+
+## `youcisla-swarm browse`
 
 Browse the skill catalog without leaving the terminal.
 
@@ -28,7 +44,7 @@ Browse the skill catalog without leaving the terminal.
 | `--search` | text | `''` | Filter by id, name, description, or tag |
 | `--read` | text |  | Print one skill's SKILL.md |
 
-## `agent-foundry-runtime calibrate`
+## `youcisla-swarm calibrate`
 
 Compare stored judge scores with human feedback.
 
@@ -36,7 +52,27 @@ Compare stored judge scores with human feedback.
 |---|---|---|---|
 | `--bins` | integer | `5` |  |
 
-## `agent-foundry-runtime consult`
+## `youcisla-swarm compare`
+
+Test a changed skill against the current one. This calls the model.
+
+Prints ACCEPT, REJECT or INCONCLUSIVE and never installs anything. Some
+tasks need `"split": "holdout"`. Do not look at those while you edit.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `TASKS` | file |  |  |
+| `--candidate` | directory | `Sentinel.UNSET` | Directory with the changed skill, as <skill>/SKILL.md |
+| `--control` | flag | `Sentinel.UNSET` | Compare the current skill with itself |
+| `--model` | text |  |  |
+| `--repeats` | integer range | `1` |  |
+| `--max-cost-usd` | float | `Sentinel.UNSET` | Stop before spending more |
+| `--quality-margin` | float range | `0.1` |  |
+| `--min-saving` | float range | `0.05` |  |
+| `--skills-dir` | directory | `Sentinel.UNSET` | The current skills |
+| `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
+
+## `youcisla-swarm consult`
 
 Recommend components to install or enable for a need.
 
@@ -44,7 +80,7 @@ Recommend components to install or enable for a need.
 |---|---|---|---|
 | `NEED` | text |  |  |
 
-## `agent-foundry-runtime cost-report`
+## `youcisla-swarm cost-report`
 
 Print static skill cost estimates, or actual spend with --actual.
 
@@ -58,7 +94,7 @@ Print static skill cost estimates, or actual spend with --actual.
 | `--skill` | text |  | Only runs for one skill |
 | `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
 
-## `agent-foundry-runtime doctor`
+## `youcisla-swarm doctor`
 
 Health-check: config, content/index, dependencies, provider, daemon. Exits nonzero on failure.
 
@@ -66,7 +102,7 @@ Health-check: config, content/index, dependencies, provider, daemon. Exits nonze
 |---|---|---|---|
 | `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
 
-## `agent-foundry-runtime eval`
+## `youcisla-swarm eval`
 
 Run a paired skill eval (with vs without skill) and report honest evidence.
 
@@ -90,7 +126,7 @@ Run a paired skill eval (with vs without skill) and report honest evidence.
 | `--estimate` | flag | `Sentinel.UNSET` | Print call count, tokens and estimated cost without calling a model |
 | `--require-valid` | flag | `Sentinel.UNSET` | Exit nonzero when the evidence is insufficient |
 
-## `agent-foundry-runtime execute`
+## `youcisla-swarm execute`
 
 Run a specific skill on a prompt.
 
@@ -103,7 +139,7 @@ Run a specific skill on a prompt.
 | `--temperature` | float |  |  |
 | `--force` | flag | `Sentinel.UNSET` | Skip budget confirmation |
 
-## `agent-foundry-runtime feedback`
+## `youcisla-swarm feedback`
 
 Rate an execution: 1 = thumbs_up, -1 = thumbs_down.
 
@@ -112,7 +148,7 @@ Rate an execution: 1 = thumbs_up, -1 = thumbs_down.
 | `EXECUTION_ID` | integer |  |  |
 | `SCORE` | integer |  |  |
 
-## `agent-foundry-runtime gate`
+## `youcisla-swarm gate`
 
 Classify one action against the local policy rules.
 
@@ -125,7 +161,16 @@ Classify one action against the local policy rules.
 | `--workspace` | text | `'.'` | Workspace root for file_write checks |
 | `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
 
-## `agent-foundry-runtime index`
+## `youcisla-swarm hosts`
+
+Show what the installer provides for each coding tool.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `NAME` | text |  |  |
+| `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
+
+## `youcisla-swarm index`
 
 Rebuild the skill index from disk.
 
@@ -134,7 +179,7 @@ Rebuild the skill index from disk.
 | `--strict` | flag | `Sentinel.UNSET` | Fail on malformed, unreadable, or duplicate skills |
 | `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
 
-## `agent-foundry-runtime init`
+## `youcisla-swarm init`
 
 Create config.toml and build the initial skill index.
 
@@ -143,7 +188,7 @@ Create config.toml and build the initial skill index.
 | `--force` | flag | `Sentinel.UNSET` | Overwrite existing config |
 | `--skills-dir` | text |  | Override skills directory |
 
-## `agent-foundry-runtime instinct-approve`
+## `youcisla-swarm instinct-approve`
 
 Approve a suggested instinct.
 
@@ -151,7 +196,7 @@ Approve a suggested instinct.
 |---|---|---|---|
 | `INSTINCT_ID` | integer |  |  |
 
-## `agent-foundry-runtime instincts`
+## `youcisla-swarm instincts`
 
 List learned trigger-pattern instincts.
 
@@ -162,7 +207,15 @@ List learned trigger-pattern instincts.
 | `--proposals` | flag | `Sentinel.UNSET` | Cluster instincts into reviewable proposals |
 | `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
 
-## `agent-foundry-runtime learn`
+## `youcisla-swarm layers`
+
+Show where skills come from, and which ones were replaced or refused.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
+
+## `youcisla-swarm learn`
 
 Analyze execution log and generate trigger-pattern instincts.
 
@@ -171,11 +224,90 @@ Analyze execution log and generate trigger-pattern instincts.
 | `--scope` | choice |  | Use the observation ledger with this scope |
 | `--project-id` | text |  | Override the project key |
 
-## `agent-foundry-runtime mcp`
+## `youcisla-swarm mcp`
 
-Run the MCP stdio server (ten tools; see `agent_foundry.mcp_server`).
+Run the MCP stdio server (ten tools; see `youcisla_swarm.mcp_server`).
 
-## `agent-foundry-runtime plan`
+## `youcisla-swarm memory`
+
+Short project notes that you approve before they are used.
+
+## `youcisla-swarm memory add`
+
+Store a note. It is not used until you approve it.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `TEXT` | text |  |  |
+| `--source` | text | `Sentinel.UNSET` | Where this comes from |
+| `--evidence` | text | `''` | A file, commit or run that shows it |
+| `--kind` | choice | `'fact'` |  |
+
+## `youcisla-swarm memory approve`
+
+Allow a note to be added to prompts.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `NOTE_ID` | integer |  |  |
+| `--all-projects` | flag | `Sentinel.UNSET` | Use the note in every project |
+
+## `youcisla-swarm memory forget`
+
+Delete notes for good.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `NOTE_ID` | integer |  |  |
+| `--project` | flag | `Sentinel.UNSET` | Delete every note of this project |
+| `--expired` | flag | `Sentinel.UNSET` | Delete every expired note |
+| `--yes` | flag | `Sentinel.UNSET` | Skip the question |
+
+## `youcisla-swarm memory list`
+
+List the notes of this project and the shared ones.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `--all-projects` | flag | `Sentinel.UNSET` |  |
+| `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
+
+## `youcisla-swarm memory outcome`
+
+Raise or lower confidence. A correction retires the note.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `NOTE_ID` | integer |  |  |
+| `RESULT` | choice |  |  |
+| `--event` | text | `Sentinel.UNSET` | What showed it, such as a run id. Counted once |
+| `--reason` | text | `''` |  |
+
+## `youcisla-swarm memory show`
+
+Print one note with its history.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `NOTE_ID` | integer |  |  |
+
+## `youcisla-swarm migrate`
+
+Move settings and history from the old Agent Foundry folder.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `--dry-run` | flag | `Sentinel.UNSET` | Show the steps without changing anything |
+
+## `youcisla-swarm overhead`
+
+Estimate the tokens that skills and MCP tools add to a session.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
+
+## `youcisla-swarm plan`
 
 Rank skills for a prompt.
 
@@ -183,8 +315,11 @@ Rank skills for a prompt.
 |---|---|---|---|
 | `PROMPT` | text |  |  |
 | `--max` | integer range |  | Top N |
+| `--explain` | flag | `Sentinel.UNSET` | Also show the kind, size and risk of the task |
+| `--compose` | flag | `Sentinel.UNSET` | Also pick the smallest set of skills to load |
+| `--max-tokens` | integer range | `6000` | Skill text limit for --compose |
 
-## `agent-foundry-runtime prune`
+## `youcisla-swarm prune`
 
 Delete old execution, session, learning, and artifact content.
 
@@ -202,7 +337,7 @@ Delete old execution, session, learning, and artifact content.
 | `--yes` | flag | `Sentinel.UNSET` | Skip the confirmation prompt |
 | `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
 
-## `agent-foundry-runtime rejudge`
+## `youcisla-swarm rejudge`
 
 Re-score a stored execution without re-running the completion.
 
@@ -211,7 +346,17 @@ Re-score a stored execution without re-running the completion.
 | `EXECUTION_ID` | integer |  |  |
 | `--model` | text |  | Judge model override |
 
-## `agent-foundry-runtime resume`
+## `youcisla-swarm repo-map`
+
+List the files and symbols that match QUERY, within a token limit.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `QUERY` | text |  |  |
+| `--max-tokens` | integer range | `1500` |  |
+| `--path` | directory | `'.'` |  |
+
+## `youcisla-swarm resume`
 
 Continue a loop session with a follow-up prompt.
 
@@ -223,7 +368,7 @@ Continue a loop session with a follow-up prompt.
 | `--seed` | integer |  |  |
 | `--temperature` | float |  |  |
 
-## `agent-foundry-runtime run`
+## `youcisla-swarm run`
 
 Plan + execute the top-ranked skill.
 
@@ -236,8 +381,9 @@ Plan + execute the top-ranked skill.
 | `--temperature` | float |  |  |
 | `--force` | flag | `Sentinel.UNSET` | Skip budget confirmation prompt |
 | `--judge` | flag | `Sentinel.UNSET` | Score output via af-critic after execution |
+| `--repo-map` | flag | `Sentinel.UNSET` | Send matching file and symbol names too |
 
-## `agent-foundry-runtime serve`
+## `youcisla-swarm serve`
 
 Run the daemon (foreground by default).
 
@@ -247,7 +393,7 @@ Run the daemon (foreground by default).
 | `--host` | text | `'127.0.0.1'` | Bind host |
 | `--detach` | flag | `Sentinel.UNSET` | Detach mode (used by lazy-start) |
 
-## `agent-foundry-runtime session`
+## `youcisla-swarm session`
 
 Show a stored loop session.
 
@@ -256,7 +402,7 @@ Show a stored loop session.
 | `SESSION_ID` | integer |  |  |
 | `--json` | flag | `Sentinel.UNSET` | Machine-readable output (default) |
 
-## `agent-foundry-runtime status`
+## `youcisla-swarm status`
 
 Show routing, fallback, failure-kind, and cost-status distributions.
 
@@ -265,7 +411,18 @@ Show routing, fallback, failure-kind, and cost-status distributions.
 | `--markdown` | flag | `Sentinel.UNSET` | Output in portable markdown |
 | `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
 
-## `agent-foundry-runtime verify`
+## `youcisla-swarm trace`
+
+Show what happened in RUN (an execution id or a workflow id).
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `RUN` | text |  |  |
+| `--compare` | text |  | Show where another run first differs |
+| `--html` | file | `Sentinel.UNSET` | Write a page here |
+| `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
+
+## `youcisla-swarm verify`
 
 Verify the installed manifest, signature, and skill hashes.
 
@@ -274,3 +431,59 @@ Verify the installed manifest, signature, and skill hashes.
 | `--root` | path |  | Installed skills root (default: cfg.core.skills_dir) |
 | `--strict` | flag | `Sentinel.UNSET` | Fail on missing or unsigned skills as well as tampering |
 | `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
+
+## `youcisla-swarm workflow`
+
+Run several steps as one job that can be stopped and resumed.
+
+## `youcisla-swarm workflow cancel`
+
+Stop a run. A call that is under way still finishes.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `RUN_ID` | text |  |  |
+
+## `youcisla-swarm workflow output`
+
+Print the answer of one step.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `RUN_ID` | text |  |  |
+| `STEP_ID` | text |  |  |
+
+## `youcisla-swarm workflow resume`
+
+Continue a run that stopped. Finished steps are not repeated.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `RUN_ID` | text |  |  |
+| `--retry-unknown` | flag | `Sentinel.UNSET` | Repeat calls that may already have been paid for |
+| `--retry-failed` | flag | `Sentinel.UNSET` | Give failed steps one more try |
+
+## `youcisla-swarm workflow run`
+
+Run FILE from the start. This calls the model for every step.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `FILE` | file |  |  |
+
+## `youcisla-swarm workflow status`
+
+Show one run, or list the latest ones.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `RUN_ID` | text |  |  |
+| `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
+
+## `youcisla-swarm workflow validate`
+
+Check FILE and show the order of its steps. Calls no model.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `FILE` | file |  |  |

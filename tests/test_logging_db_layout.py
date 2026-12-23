@@ -1,6 +1,6 @@
 """N32: layout contract for the decomposed logging_db package.
 
-The historical monolithic agent_foundry/logging_db.py module is now a package
+The historical monolithic youcisla_swarm/logging_db.py module is now a package
 whose __init__ re-exports the same names. These tests pin what a mechanical
 split can silently break:
 
@@ -18,10 +18,10 @@ import sys
 import unittest
 from pathlib import Path
 
-import agent_foundry.logging_db as logging_db
+import youcisla_swarm.logging_db as logging_db
 
 ROOT = Path(__file__).resolve().parent.parent
-PACKAGE = ROOT / "agent_foundry" / "logging_db"
+PACKAGE = ROOT / "youcisla_swarm" / "logging_db"
 
 #: One file larger than this must be listed in SIZE_EXCEPTIONS with a reason.
 SIZE_GUIDELINE = 600
@@ -145,10 +145,10 @@ def _find_cycles(graph: dict[str, set[str]]) -> list[list[str]]:
 class PackageLayoutTests(unittest.TestCase):
     def test_package_resolves_and_old_module_is_gone(self):
         self.assertEqual(Path(logging_db.__file__).name, "__init__.py")
-        old_module = ROOT / "agent_foundry" / "logging_db.py"
+        old_module = ROOT / "youcisla_swarm" / "logging_db.py"
         self.assertFalse(
             old_module.exists(),
-            "agent_foundry/logging_db.py reappeared next to the package; keep one "
+            "youcisla_swarm/logging_db.py reappeared next to the package; keep one "
             "implementation only (the package wins the import anyway)",
         )
 
@@ -161,7 +161,7 @@ class PackageLayoutTests(unittest.TestCase):
         self.assertEqual(missing, [], f"names dropped from the public surface: {missing}")
         self.assertEqual(set(logging_db.__all__), set(PUBLIC_NAMES))
         imported: dict[str, object] = {}
-        statement = "from agent_foundry.logging_db import " + ", ".join(sorted(PUBLIC_NAMES))
+        statement = "from youcisla_swarm.logging_db import " + ", ".join(sorted(PUBLIC_NAMES))
         exec(statement, imported)
         absent = sorted(name for name in PUBLIC_NAMES if name not in imported)
         self.assertEqual(absent, [], f"from-import failed for: {absent}")
@@ -220,7 +220,7 @@ class ImportBoundaryTests(unittest.TestCase):
         self.assertEqual(violations, [], "private sibling imports: " + "; ".join(violations))
 
     def test_every_submodule_imports_in_a_fresh_interpreter(self):
-        probe = "\n".join(f"import agent_foundry.logging_db.{module}" for module in SUBMODULES)
+        probe = "\n".join(f"import youcisla_swarm.logging_db.{module}" for module in SUBMODULES)
         completed = subprocess.run(
             [sys.executable, "-c", probe],
             cwd=ROOT,

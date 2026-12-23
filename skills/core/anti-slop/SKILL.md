@@ -5,7 +5,7 @@ description: Kill generic AI patterns before they ship — filler prose, over-co
   UI, copy, or code that will be read by a human, including comments and READMEs.
 version: 0.1.0
 license: MIT
-author: Agent Foundry Contributors
+author: Youcisla Swarm Contributors
 source: local
 status: active
 evidence: mapped

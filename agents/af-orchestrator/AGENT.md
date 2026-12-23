@@ -4,7 +4,7 @@ description: "Orchestrator agent that dispatches subtasks to specialized agents 
 model: inherit
 tools: [read, bash, delegate_task]
 version: 0.1.0
-author: Agent Foundry Contributors
+author: Youcisla Swarm Contributors
 license: MIT
 status: active
 source: local

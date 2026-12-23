@@ -31,26 +31,24 @@ python scripts/new-skill.py my-skill --category optional   # scaffold
 python scripts/check.py --contributor                      # gates
 ```
 
-Individual compatibility shims remain available for a single check:
+To run a single check:
 
 ```bash
-python scripts/foundry-lint.py --target skills/optional/<your-skill>
+python scripts/swarm-lint.py --target skills/optional/<your-skill>
 bash scripts/nox.sh
-python scripts/foundry-eval.py
 ```
 
 - `scripts/new-skill.py` — scaffolds the frontmatter and required sections and
   runs the content lint on the new folder.
-- `scripts/foundry-lint.py` — frontmatter fields, folder/name match, trigger
+- `scripts/swarm-lint.py` — frontmatter fields, folder/name match, trigger
   clause, required sections, body size and prohibited tool vocabulary.
 - `scripts/nox.sh` — provenance: no external project names, copied prose, or
   unlicensed assets.
-- `scripts/foundry-eval.py` — static quality evaluation of the whole catalog.
 
 ## Draft, review, promote
 
 - Draft privately: `python scripts/new-skill.py my-skill --draft` writes to
-  `.agent-foundry-drafts/` (gitignored, not installed).
+  `.youcisla-swarm-drafts/` (gitignored, not installed).
 - Review: a maintainer reviews accuracy, scope, originality and duplication.
 - Promote: move the folder under `skills/<category>/`, set `status: active`,
   then run `python scripts/check.py --contributor`.

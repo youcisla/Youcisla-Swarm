@@ -11,9 +11,9 @@ from unittest.mock import patch
 
 from click.testing import CliRunner
 
-from agent_foundry.cli import cli
-from agent_foundry.logging_db import init_db
-from agent_foundry.reporting import (
+from youcisla_swarm.cli import cli
+from youcisla_swarm.logging_db import init_db
+from youcisla_swarm.reporting import (
     actual_spend_report,
     normalize_since,
     reliability_distributions,
@@ -214,7 +214,7 @@ class CostReportCliTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.db = Path(tmp.name) / "executions.db"
         _seed(self.db)
-        self.patch = patch("agent_foundry.config.LOG_DB_PATH", self.db)
+        self.patch = patch("youcisla_swarm.config.LOG_DB_PATH", self.db)
         self.patch.start()
         self.addCleanup(self.patch.stop)
 

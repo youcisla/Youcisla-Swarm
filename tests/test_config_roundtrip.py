@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from agent_foundry.config import SCHEMA_VERSION, Config
+from youcisla_swarm.config import SCHEMA_VERSION, Config
 
 
 class ConfigRoundTripTests(unittest.TestCase):
@@ -81,7 +81,7 @@ class ConfigRoundTripTests(unittest.TestCase):
                 encoding="utf-8",
             )
             with (
-                patch.dict(os.environ, {"AGENT_FOUNDRY_STRICT_CONFIG": "1"}),
+                patch.dict(os.environ, {"YOUCISLA_SWARM_STRICT_CONFIG": "1"}),
                 self.assertRaises(ValueError),
             ):
                 Config.load(path)

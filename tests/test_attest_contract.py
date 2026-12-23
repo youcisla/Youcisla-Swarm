@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from agent_foundry.attest import (
+from youcisla_swarm.attest import (
     MANIFEST_NAME,
     attest_root,
     load_or_create_key,

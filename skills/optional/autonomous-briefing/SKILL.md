@@ -3,11 +3,11 @@ name: autonomous-briefing
 description: "Assemble a dated briefing from external research and dataset scripts, labeling unavailable sections instead of inventing content. Use when you want a repeatable morning scan rather than an open-ended research session."
 version: 1.0.0
 license: MIT
-author: Agent Foundry Contributors
+author: Youcisla Swarm Contributors
 status: active
 source: local
 category: optional
-tags: [agent-foundry, briefing, orchestration, cron, daily, scaffold]
+tags: [youcisla-swarm, briefing, orchestration, cron, daily, scaffold]
 platforms: [linux, macos, windows]
 ---
 

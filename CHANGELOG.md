@@ -1,9 +1,30 @@
 # Changelog
 
-All notable changes to Agent Foundry. Everything here is original work by the Agent Foundry contributors, released under MIT.
+All notable changes to Youcisla Swarm, called Agent Foundry until 0.8. Everything here is original work by the Youcisla Swarm contributors, released under MIT.
 
 ## Unreleased
 
+- Changed: Agent Foundry is now called Youcisla Swarm everywhere: commands,
+  Python package, settings folder, environment variables, plugin and docs. The
+  old commands, variables, folder and `import agent_foundry` keep working until
+  at least 2027-06-30. `youcisla-swarm migrate` moves your settings. The npm,
+  PyPI and MCP registry names stay the same for now.
+- Added: `workflow` runs several steps as one job with limits on calls, cost and
+  time. A stopped job continues with `workflow resume`, and a call that may
+  already be paid for is never repeated without your permission.
+- Added: `plan --explain` shows the kind, size and risk of a task.
+  `plan --compose` picks the smallest set of skills that fits a token limit.
+- Added: `[scope]` in `config.toml` limits models, skills, daily cost, hourly
+  calls, writable folders and hosts. `audit verify` checks a signed log.
+- Added: optional project memory. Notes expire and are used only after you
+  approve them.
+- Added: skills from your own folder or from the project, with a fixed order and
+  a list of skills a project cannot replace. `layers` shows the result.
+- Added: `repo-map`, `overhead`, `hosts` and `trace`.
+- Added: `compare` tests a changed skill against the current one and answers
+  ACCEPT, REJECT or INCONCLUSIVE.
+- Changed: routing stays silent more often when no skill covers the prompt.
+- Fixed: the cost of judge calls inside a loop is recorded.
 - Added: the runtime works with the provider you already use. With no model
   configured it follows the model and endpoint Claude Code is set to use, such
   as DeepSeek. `docs/models.md` lists the setup for each provider.

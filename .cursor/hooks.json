@@ -3,9 +3,9 @@
   "hooks": {
     "sessionStart": [
       {
-        "command": "cat .cursor/rules/agent-foundry-orchestrator.mdc >> /dev/null",
+        "command": "cat .cursor/rules/youcisla-swarm-orchestrator.mdc >> /dev/null",
         "event": "sessionStart",
-        "description": "Load Agent Foundry instructions into context"
+        "description": "Load Youcisla Swarm instructions into context"
       }
     ]
   }

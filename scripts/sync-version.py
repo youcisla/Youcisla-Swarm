@@ -23,7 +23,7 @@ def file_targets(version: str) -> list[tuple[Path, str, str]]:
     """(path, pattern, replacement) triples."""
     return [
         (
-            ROOT / "agent_foundry" / "__init__.py",
+            ROOT / "youcisla_swarm" / "__init__.py",
             r'(?m)^__version__\s*=\s*"[^"]+"',
             f'__version__ = "{version}"',
         ),

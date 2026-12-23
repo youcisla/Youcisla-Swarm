@@ -58,9 +58,9 @@ def pytest_configure(config: pytest.Config) -> None:
         config.option.basetemp = base
 
 
-_ENV_PREFIXES = ("AGENT_FOUNDRY_", "AF_")
+_ENV_PREFIXES = ("YOUCISLA_SWARM_", "AGENT_FOUNDRY_", "AF_")
 
-# Redirect HOME before agent_foundry is imported: config.py resolves
+# Redirect HOME before youcisla_swarm is imported: config.py resolves
 # CONFIG_PATH/LOG_DB_PATH from Path.home() at import time.
 _TEST_HOME = Path(_safe_mkdtemp(prefix="af-test-home-"))
 os.environ["HOME"] = str(_TEST_HOME)
@@ -83,13 +83,13 @@ def _reset_runtime_state():
     """Kill order dependence: module caches, env overrides, budget state."""
     saved = {k: v for k, v in os.environ.items() if k.startswith(_ENV_PREFIXES)}
     try:
-        from agent_foundry import indexer
+        from youcisla_swarm import indexer
 
         indexer.invalidate_cache()
     except Exception:
         pass
     try:
-        from agent_foundry import planner
+        from youcisla_swarm import planner
 
         planner._GRAPH_CACHE.clear()
         planner._SEM_CACHE.update({"key": None, "model": None, "ids": [], "vectors": []})
@@ -105,8 +105,8 @@ def _reset_runtime_state():
 def pytest_collection_modifyitems(config, items):
     """Keep the default suite offline; live/paid tests are opt-in."""
     gates = {
-        "live": "AGENT_FOUNDRY_RUN_LIVE",
-        "paid": "AGENT_FOUNDRY_RUN_PAID",
+        "live": "YOUCISLA_SWARM_RUN_LIVE",
+        "paid": "YOUCISLA_SWARM_RUN_PAID",
     }
     for item in items:
         for marker, env_var in gates.items():

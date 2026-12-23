@@ -1,4 +1,4 @@
-"""Generate the Agent Foundry static site into web/.
+"""Generate the Youcisla Swarm static site into web/.
 
 One entry point owns every public output: safe Markdown rendering, page
 rendering, inline SVG diagrams, the machine-readable catalog, the sitemap and
@@ -40,7 +40,7 @@ PYPI_URL = "https://pypi.org/project/agent-foundry-runtime/"
 TICK = chr(96)
 
 sys.path.insert(0, str(REPO))
-from agent_foundry.catalog import build_manifest, parse_document
+from youcisla_swarm.catalog import build_manifest, parse_document
 
 # ---------------------------------------------------------------------------
 # Publication allowlist (tracked files only; fail closed).
@@ -63,7 +63,7 @@ PUBLIC_ROOTS = {
     ".opencode",
     ".qwen",
     ".zed",
-    "agent_foundry",
+    "youcisla_swarm",
     "agents",
     "assets",
     "community",
@@ -101,7 +101,7 @@ EXCLUDED_COMPONENTS = {
     "graphify-out",
     ".graphify-cache",
     "cache",
-    "agent_foundry.egg-info",
+    "youcisla_swarm.egg-info",
     "agent_foundry_runtime.egg-info",
     ".remember",
     ".impeccable",
@@ -164,7 +164,7 @@ ADAPTERS = (
     ("claude-code", "Claude Code", "~/.claude/skills/<skill>"),
     ("codex", "Codex CLI", "~/.agents/skills/<skill>"),
     ("cursor", "Cursor", "~/.cursor/skills/<skill>"),
-    ("hermes", "Hermes", "~/.hermes/skills/agent-foundry/<skill>"),
+    ("hermes", "Hermes", "~/.hermes/skills/youcisla-swarm/<skill>"),
     ("gemini-cli", "Gemini CLI", "~/.gemini/skills/<skill>"),
     ("opencode", "OpenCode", "~/.config/opencode/skills/<skill>"),
     ("antigravity", "Antigravity", "~/.gemini/config/skills/<skill>"),
@@ -172,13 +172,13 @@ ADAPTERS = (
     ("joycode", "JoyCode", "~/.joycode/skills/<skill>"),
     ("qwen", "Qwen Code", "~/.qwen/skills/<skill>"),
     ("kimi", "Kimi CLI", "~/.kimi-code/skills/<skill>"),
-    ("openclaw", "OpenClaw", "~/.openclaw/skills/agent-foundry/<skill>"),
+    ("openclaw", "OpenClaw", "~/.openclaw/skills/youcisla-swarm/<skill>"),
     ("claude-project", "Claude Code (project)", "<project>/.claude/skills/<skill>"),
     ("zed", "Zed", "~/.agents/skills/<skill>"),
 )
 
 INSTALL_COMMANDS = {
-    "skills": "npx --yes --package @youcisla/agent-foundry agent-foundry-install",
+    "skills": "npx --yes --package @youcisla/agent-foundry youcisla-swarm-install",
     "npm": "npm install -g @youcisla/agent-foundry",
     "git": (
         "git clone https://github.com/youcisla/Youcisla-Swarm.git && cd "
@@ -749,7 +749,7 @@ def _nav(current: str) -> str:
         links.append('<a href="' + href + '"' + attr + ">" + label + "</a>")
     return (
         '<header class="site-header"><div class="wrap">'
-        '<a class="brand" href="/">Agent Foundry</a>'
+        '<a class="brand" href="/">Youcisla Swarm</a>'
         '<button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" '
         'aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span>'
         '<span class="visually-hidden">Menu</span></button>'
@@ -765,7 +765,7 @@ def _nav(current: str) -> str:
 def _footer(revision: str) -> str:
     return (
         '<footer class="site-footer"><div class="wrap">'
-        "<p>Agent Foundry is MIT-licensed, independent open-source work. "
+        "<p>Youcisla Swarm is MIT-licensed, independent open-source work. "
         "Build revision <code>" + html.escape(revision) + "</code>.</p>"
         '<p class="footer-links"><a href="/catalog">Skills</a> '
         '<a href="/docs">Docs</a> <a href="/architecture">Architecture</a> '
@@ -891,7 +891,7 @@ def render_index(metrics: dict, metrics_present: bool, revision: str) -> str:
         '<div class="wrap">'
         '<section class="hero">'
         "<h1>Disciplined skills for AI coding assistants, installed locally</h1>"
-        '<p class="lead">Agent Foundry is an MIT-licensed, local-first skill runtime. '
+        '<p class="lead">Youcisla Swarm is an MIT-licensed, local-first skill runtime. '
         "It installs original skills and agents into the harness you already use, then offers a local "
         "daemon and MCP server for planning, execution, logging, and verification.</p>"
         '<p class="lead-note">No cloud account, no telemetry, no third-party skill content. '
@@ -939,7 +939,7 @@ def render_index(metrics: dict, metrics_present: bool, revision: str) -> str:
                 "<div><h3>Runtime is healthy</h3>"
                 "<p>When the Python package is installed, the doctor command reports config, indexed skills, "
                 "daemon status, and whether a provider key is present:</p>"
-                + code_block("agent-foundry doctor", "verify-runtime")
+                + code_block("youcisla-swarm doctor", "verify-runtime")
                 + '<p class="fine">A missing API key is reported but does not block skills-only use.</p></div>'
                 "</div>"
             ),
@@ -1036,7 +1036,7 @@ def render_index(metrics: dict, metrics_present: bool, revision: str) -> str:
         "</div>"
     )
     return page(
-        title="Agent Foundry - disciplined skills for AI coding assistants",
+        title="Youcisla Swarm - disciplined skills for AI coding assistants",
         description="MIT-licensed, local-first skill runtime for AI coding assistants: original skills and "
         "agents, a local daemon, an MCP server, and a static catalog.",
         path="/",
@@ -1105,8 +1105,8 @@ def render_catalog(
         '<script type="application/json" id="af-record-ids">' + ids_json + "</script>"
     )
     return page(
-        title="Skills and agents - Agent Foundry",
-        description="Browse every Agent Foundry skill and agent with category filters and standalone detail "
+        title="Skills and agents - Youcisla Swarm",
+        description="Browse every Youcisla Swarm skill and agent with category filters and standalone detail "
         "pages. Plain Markdown source, MIT-licensed.",
         path="/catalog",
         main=main,
@@ -1162,7 +1162,7 @@ def _detail_shell(
         "</div>"
     )
     return page(
-        title=name + " - Agent Foundry",
+        title=name + " - Youcisla Swarm",
         description=description,
         path=path,
         main=main,
@@ -1245,8 +1245,8 @@ def render_why(metrics: dict, metrics_present: bool, revision: str) -> str:
     )
     main = (
         '<div class="wrap narrow">'
-        '<header class="page-head"><h1>Why Agent Foundry</h1>'
-        '<p class="lead">Most agent tooling competes on the number of skills. Agent Foundry competes on '
+        '<header class="page-head"><h1>Why Youcisla Swarm</h1>'
+        '<p class="lead">Most agent tooling competes on the number of skills. Youcisla Swarm competes on '
         "whether each skill is original, reviewable, and installable into the tool you already use.</p>"
         "</header>"
         + section(
@@ -1300,8 +1300,8 @@ def render_why(metrics: dict, metrics_present: bool, revision: str) -> str:
         + "</div>"
     )
     return page(
-        title="Why Agent Foundry - original, reviewable, local skills",
-        description="Why Agent Foundry exists: original reviewable skills, local execution, repository gates, "
+        title="Why Youcisla Swarm - original, reviewable, local skills",
+        description="Why Youcisla Swarm exists: original reviewable skills, local execution, repository gates, "
         "and explicit limits instead of unverified claims.",
         path="/why",
         main=main,
@@ -1389,8 +1389,8 @@ def render_architecture(metrics: dict, metrics_present: bool, revision: str) -> 
         "</div>"
     )
     return page(
-        title="Architecture - Agent Foundry",
-        description="Agent Foundry architecture: static site, Markdown skill corpus, harness installer, and an "
+        title="Architecture - Youcisla Swarm",
+        description="Youcisla Swarm architecture: static site, Markdown skill corpus, harness installer, and an "
         "optional local Python runtime with a loopback daemon and MCP server.",
         path="/architecture",
         main=main,
@@ -1411,7 +1411,7 @@ def render_docs(metrics: dict, metrics_present: bool, revision: str) -> str:
     mcp_json = (
         "{\n"
         '  "mcpServers": {\n'
-        '    "agent-foundry": {\n'
+        '    "youcisla-swarm": {\n'
         '      "command": "uvx",\n'
         '      "args": ["agent-foundry-runtime", "mcp"]\n'
         "    }\n"
@@ -1446,7 +1446,7 @@ def render_docs(metrics: dict, metrics_present: bool, revision: str) -> str:
                     "Dry run one target",
                 )
                 + "<p>Run the installer from the repository clone. The npm package exposes the same installer as "
-                "the <code>agent-foundry-install</code> binary.</p>"
+                "the <code>youcisla-swarm-install</code> binary.</p>"
             ),
             "install-skills",
         )
@@ -1463,7 +1463,7 @@ def render_docs(metrics: dict, metrics_present: bool, revision: str) -> str:
                     "Run the MCP server without installing",
                 )
                 + "<p>Provider configuration is local. Set the key your model configuration expects in the "
-                "environment or config file; <code>agent-foundry doctor</code> reports whether a key is present "
+                "environment or config file; <code>youcisla-swarm doctor</code> reports whether a key is present "
                 "without printing it.</p>"
             ),
             "install-runtime",
@@ -1477,8 +1477,8 @@ def render_docs(metrics: dict, metrics_present: bool, revision: str) -> str:
                 )
                 + "<p>For the runtime, the doctor command checks configuration, the index, the daemon, and the "
                 "provider key. A failure exits nonzero so it can gate a setup script.</p>"
-                + code_block("agent-foundry doctor", "docs-verify-doctor", "Health check")
-                + code_block("agent-foundry index", "docs-verify-index", "Rebuild the skill index")
+                + code_block("youcisla-swarm doctor", "docs-verify-doctor", "Health check")
+                + code_block("youcisla-swarm index", "docs-verify-index", "Rebuild the skill index")
             ),
             "verify",
         )
@@ -1497,11 +1497,11 @@ def render_docs(metrics: dict, metrics_present: bool, revision: str) -> str:
         + section(
             "Local daemon",
             (
-                "<p><code>agent-foundry serve</code> starts a FastAPI daemon on <code>127.0.0.1:8765</code>. "
+                "<p><code>youcisla-swarm serve</code> starts a FastAPI daemon on <code>127.0.0.1:8765</code>. "
                 "Most CLI commands start it lazily when needed. Requests need a bearer token stored in a "
                 "user-owned file, and the daemon refuses non-loopback binding unless explicitly configured.</p>"
                 + command_note
-                + code_block("agent-foundry serve", "docs-daemon-serve", "Start the daemon")
+                + code_block("youcisla-swarm serve", "docs-daemon-serve", "Start the daemon")
                 + code_block(
                     "curl -s http://127.0.0.1:8765/health", "docs-daemon-health", "Check liveness"
                 )
@@ -1511,12 +1511,12 @@ def render_docs(metrics: dict, metrics_present: bool, revision: str) -> str:
         + section(
             "Configuration and retention",
             (
-                "<p>Configuration lives in <code>~/.config/agent-foundry/config.toml</code> (platform-aware). "
+                "<p>Configuration lives in <code>~/.config/youcisla-swarm/config.toml</code> (platform-aware). "
                 "Executions are stored in a local SQLite database. Content retention can be disabled; pruning is "
                 "explicit and supports a dry run.</p>"
-                + code_block("agent-foundry init", "docs-config-init", "Write the default config")
+                + code_block("youcisla-swarm init", "docs-config-init", "Write the default config")
                 + code_block(
-                    "agent-foundry prune --dry-run", "docs-config-prune", "Inspect retention first"
+                    "youcisla-swarm prune --dry-run", "docs-config-prune", "Inspect retention first"
                 )
             ),
             "config",
@@ -1539,11 +1539,11 @@ def render_docs(metrics: dict, metrics_present: bool, revision: str) -> str:
             "Troubleshooting",
             (
                 '<table class="data-table"><thead><tr><th>Symptom</th><th>Check</th></tr></thead><tbody>'
-                "<tr><td>No configuration found</td><td>Run <code>agent-foundry init</code>, then "
-                "<code>agent-foundry doctor</code>.</td></tr>"
+                "<tr><td>No configuration found</td><td>Run <code>youcisla-swarm init</code>, then "
+                "<code>youcisla-swarm doctor</code>.</td></tr>"
                 "<tr><td>Index is empty</td><td>Install the skill corpus, then run "
-                "<code>agent-foundry index</code>.</td></tr>"
-                "<tr><td>Daemon unreachable</td><td>Run <code>agent-foundry serve</code> in another terminal; "
+                "<code>youcisla-swarm index</code>.</td></tr>"
+                "<tr><td>Daemon unreachable</td><td>Run <code>youcisla-swarm serve</code> in another terminal; "
                 "check the printed port and token path.</td></tr>"
                 "<tr><td>Provider error</td><td>Confirm the key and model id in your local configuration; doctor "
                 "reports only presence, not the value.</td></tr>"
@@ -1560,8 +1560,8 @@ def render_docs(metrics: dict, metrics_present: bool, revision: str) -> str:
         "</div>"
     )
     return page(
-        title="Documentation - Agent Foundry",
-        description="Install Agent Foundry skills and the optional local runtime, verify discovery, configure "
+        title="Documentation - Youcisla Swarm",
+        description="Install Youcisla Swarm skills and the optional local runtime, verify discovery, configure "
         "MCP and the daemon, and troubleshoot a local setup.",
         path="/docs",
         main=main,
@@ -1579,7 +1579,7 @@ def render_404(metrics_present: bool, revision: str) -> str:
         '<a class="button secondary" href="/">Go home</a></p></div>'
     )
     return page(
-        title="Page not found - Agent Foundry",
+        title="Page not found - Youcisla Swarm",
         description="The requested page does not exist.",
         path="/404",
         main=main,
@@ -1944,7 +1944,7 @@ def self_test() -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Generate the Agent Foundry static site.")
+    parser = argparse.ArgumentParser(description="Generate the Youcisla Swarm static site.")
     parser.add_argument(
         "--check", action="store_true", help="build to a stage and diff against web/"
     )

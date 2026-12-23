@@ -6,7 +6,7 @@ three sections the lint enforces (Procedure, Anti-patterns, Verification
 Checklist). Then runs the content lint against the new folder.
 
 Drafting stays out of the active roots: --draft writes to
-.agent-foundry-drafts/<name>/SKILL.md (gitignored private staging) and prints
+.youcisla-swarm-drafts/<name>/SKILL.md (gitignored private staging) and prints
 the promotion step. A draft is private until a maintainer promotes it.
 
 Usage:
@@ -25,7 +25,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 NAME_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
-DRAFT_ROOT = ROOT / ".agent-foundry-drafts"
+DRAFT_ROOT = ROOT / ".youcisla-swarm-drafts"
 
 TEMPLATE = """---
 name: {name}
@@ -123,7 +123,7 @@ def main(argv: list[str] | None = None) -> int:
     text = TEMPLATE.format(
         name=args.name,
         description=trigger,
-        author="Agent Foundry Contributors",
+        author="Youcisla Swarm Contributors",
         status=status,
         title=title,
         intro="Describe the discipline this skill applies in one sentence.",
@@ -139,7 +139,7 @@ def main(argv: list[str] | None = None) -> int:
     skill_file.write_text(text, encoding="utf-8")
     print(f"created {relative}/SKILL.md")
 
-    lint = ROOT / "scripts" / "foundry-lint.py"
+    lint = ROOT / "scripts" / "swarm-lint.py"
     if lint.exists():
         result = subprocess.run(
             [sys.executable, str(lint), "--target", str(folder)],
@@ -158,7 +158,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.draft:
         print(
-            "draft is private (.agent-foundry-drafts/ is gitignored). "
+            "draft is private (.youcisla-swarm-drafts/ is gitignored). "
             "Promote it with: python scripts/new-skill.py "
             f"{args.name} --category {args.category} --force (after review)"
         )

@@ -3,11 +3,11 @@ name: book-to-skill
 description: "Turn a book, PDF, or long article into a skill draft with reference chapters and a glossary. Use when converting long-form source material into a reviewable draft rather than a finished skill."
 version: 1.0.0
 license: MIT
-author: Agent Foundry Contributors
+author: Youcisla Swarm Contributors
 status: active
 source: local
 category: optional
-tags: [agent-foundry, skill-authoring, book, pdf, extraction, knowledge-base]
+tags: [youcisla-swarm, skill-authoring, book, pdf, extraction, knowledge-base]
 platforms: [linux, macos, windows]
 ---
 
@@ -55,7 +55,7 @@ and does not add `license`, `author`, `status`, or `source` metadata.
 1. Add frontmatter: `license`, `author`, `status: draft`, `source: local`.
 2. State one trigger sentence, then a procedure with verifiable steps.
 3. Add at least two anti-patterns and at least two verification checks.
-4. Run `./.venv/Scripts/python.exe scripts/foundry-eval.py --target <draft>/SKILL.md`.
+4. Run `./.venv/Scripts/python.exe scripts/swarm-lint.py --target <draft>/SKILL.md`.
 5. Promote only after the evaluator passes and a human reviews the draft.
 
 ## Anti-patterns
@@ -70,4 +70,4 @@ and does not add `license`, `author`, `status`, or `source` metadata.
 - [ ] Every reference chapter is present and non-empty.
 - [ ] The glossary is reviewed and definitions are filled in or removed.
 - [ ] The draft has a single trigger, procedure, anti-patterns, and checks.
-- [ ] `foundry-eval` passes before the draft leaves `plans/`.
+- [ ] `swarm-lint` passes before the draft leaves `plans/`.

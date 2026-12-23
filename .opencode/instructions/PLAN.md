@@ -1,3 +1,3 @@
 ## Planning Discipline
 
-Always plan before coding. Match the request against Agent Foundry's skill catalog. Use the `plan` command to rank skills. If the request spans multiple domains, break it into one skill per sub-task.
+Always plan before coding. Match the request against Youcisla Swarm's skill catalog. Use the `plan` command to rank skills. If the request spans multiple domains, break it into one skill per sub-task.

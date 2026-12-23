@@ -5,7 +5,7 @@ description: "A plan or design document is an aspiration, not a specification. B
   whose claims about current code can be checked."
 version: 0.2.0
 license: MIT
-author: Agent Foundry Contributors
+author: Youcisla Swarm Contributors
 source: local
 status: active
 example: none

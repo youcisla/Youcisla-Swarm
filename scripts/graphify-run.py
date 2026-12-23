@@ -24,7 +24,7 @@ OUT.mkdir(exist_ok=True)
 
 
 # Cross-platform Python discovery — used if `uv tool install` is unavailable.
-#   1. AGENT_FOUNDRY_PY env var (preferred override)
+#   1. YOUCISLA_SWARM_PY env var (preferred override)
 #   2. .venv in the repo (created by 'uv venv' or 'python -m venv')
 #   3. system python / python3 on PATH
 def _discover_python() -> str:
@@ -32,7 +32,7 @@ def _discover_python() -> str:
 
     venv = REPO / ".venv"
     candidates = [
-        os.environ.get("AGENT_FOUNDRY_PY"),
+        os.environ.get("YOUCISLA_SWARM_PY"),
         str(
             venv
             / ("Scripts" if os.name == "nt" else "bin")
@@ -44,7 +44,7 @@ def _discover_python() -> str:
     for c in candidates:
         if c and Path(c).exists():
             return c
-    raise SystemExit("No python interpreter found. Set AGENT_FOUNDRY_PY or install Python 3.11+.")
+    raise SystemExit("No python interpreter found. Set YOUCISLA_SWARM_PY or install Python 3.11+.")
 
 
 # Validate the hardcoded Windows path; fall back to discovery if missing.

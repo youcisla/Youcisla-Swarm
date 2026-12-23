@@ -3,7 +3,7 @@ name: token-compression
 description: "Compress large tool outputs, logs, and retrieved chunks before they crowd out context, while preserving the lines that carry decisions. Use when one tool result is large enough to dominate the working context."
 version: 0.2.0
 license: MIT
-author: Agent Foundry Contributors
+author: Youcisla Swarm Contributors
 status: active
 evidence: mapped
 source: local

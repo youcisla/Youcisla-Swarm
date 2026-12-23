@@ -7,7 +7,7 @@ import unittest
 from collections import Counter
 from pathlib import Path
 
-from agent_foundry.eval import verify_output
+from youcisla_swarm.eval import verify_output
 
 ROOT = Path(__file__).resolve().parent.parent
 TASKS = json.loads((ROOT / "evals" / "behaviour" / "tasks.json").read_text(encoding="utf-8"))

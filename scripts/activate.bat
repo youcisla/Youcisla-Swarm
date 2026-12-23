@@ -1,5 +1,5 @@
 @echo off
-REM activate.bat — Windows CMD venv activator for Agent Foundry.
+REM activate.bat — Windows CMD venv activator for Youcisla Swarm.
 REM
 REM Use this from cmd.exe / Windows Terminal (CMD profile):
 REM   scripts\activate.bat
@@ -15,6 +15,6 @@ if not exist ".venv\Scripts\activate.bat" (
 call ".venv\Scripts\activate.bat"
 
 if defined VIRTUAL_ENV (
-    set "AGENT_FOUNDRY_PY=%VIRTUAL_ENV%\Scripts\python.exe"
-    echo Agent Foundry venv activated (Python: %AGENT_FOUNDRY_PY%)
+    set "YOUCISLA_SWARM_PY=%VIRTUAL_ENV%\Scripts\python.exe"
+    echo Youcisla Swarm venv activated (Python: %YOUCISLA_SWARM_PY%)
 )

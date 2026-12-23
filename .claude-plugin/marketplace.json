@@ -1,13 +1,16 @@
 {
   "name": "agent-foundry",
   "owner": {
-    "name": "Agent Foundry Contributors"
+    "name": "Youcisla Swarm Contributors"
   },
   "plugins": [
     {
-      "name": "agent-foundry",
+      "name": "youcisla-swarm",
       "source": "./",
       "description": "Curated agent skills for the local orchestrator. Original work, MIT-licensed, harness-agnostic."
     }
-  ]
+  ],
+  "renames": {
+    "agent-foundry": "youcisla-swarm"
+  }
 }

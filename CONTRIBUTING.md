@@ -1,6 +1,6 @@
 # Contributing
 
-Agent Foundry takes skills, agents, docs and runtime changes. The goal of this
+Youcisla Swarm takes skills, agents, docs and runtime changes. The goal of this
 guide is that a stranger can make one valid change and run the same gates CI
 runs, without reading the whole repository.
 
@@ -47,11 +47,10 @@ A skip is printed with a reason and is never counted as a pass for release.
 4. Check install layout: a skill is a direct child of
    `skills/core/` or `skills/optional/`; never add a grouped parent folder
    (see [docs/harness-compatibility.md](docs/harness-compatibility.md)).
-5. Run the content and eval gates:
+5. Run the content gate:
 
    ```bash
-   python scripts/foundry-lint.py --target skills/optional/<your-skill>
-   python scripts/foundry-eval.py
+   python scripts/swarm-lint.py --target skills/optional/<your-skill>
    ```
 
 6. Add an evidence record for the skill (what it changes, when it fires, and one
@@ -60,7 +59,7 @@ A skip is printed with a reason and is never counted as a pass for release.
 ### Draft, review, promote
 
 - Private drafting: `python scripts/new-skill.py my-skill --draft` writes to
-  `.agent-foundry-drafts/`, which is gitignored. It is not installed and is not
+  `.youcisla-swarm-drafts/`, which is gitignored. It is not installed and is not
   part of a pull request.
 - Review: a maintainer checks accuracy, scope, originality and non-duplication
   before promotion.
@@ -83,7 +82,7 @@ contract. Run `python scripts/check.py --gate content-lint` after editing one.
 
 ## Runtime and tooling changes
 
-- Runtime code: `agent_foundry/`; tests: `tests/`.
+- Runtime code: `youcisla_swarm/`; tests: `tests/`.
 - Run `python scripts/check.py --all` before opening a pull request.
 - Keep diffs small and keep the existing tests green. New behaviour needs a
   test; fixed behaviour needs a regression fixture.

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# post-commit — Agent Foundry
+# post-commit — Youcisla Swarm
 #
 # Runs after every `git commit`. Detects whether the commit touched
 # npm-relevant files (package.json, scripts/, skills/, agents/) and
@@ -35,7 +35,7 @@ if [[ -n "$RELEVANT" ]]; then
 
   echo ""
   echo "┌─────────────────────────────────────────────────────────────────┐"
-  echo "│  Agent Foundry: npm-relevant changes detected ($COUNT files)  │"
+  echo "│  Youcisla Swarm: npm-relevant changes detected ($COUNT files)  │"
   echo "├─────────────────────────────────────────────────────────────────┤"
   echo "│  Local version:     $LOCAL_VER"
   echo "│  Published version: $PUBLISHED_VER"

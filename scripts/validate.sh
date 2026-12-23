@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # validate.sh - compatibility shim.
 #
-# The canonical skill lint lives in scripts/foundry-lint.py and runs through the
+# The canonical skill lint lives in scripts/swarm-lint.py and runs through the
 # one gate entry point: scripts/check.py --gate content-lint. This shim keeps
 # existing invocations working and is read-only (it never regenerates site data).
 set -euo pipefail

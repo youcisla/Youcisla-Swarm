@@ -16,7 +16,7 @@ node scripts/install.js --harness=opencode
 ```
 
 This links 41 skills into `~/.config/opencode/skills/` and copies the
-instruction files into `~/.config/opencode/agent-foundry/instructions/`.
+instruction files into `~/.config/opencode/youcisla-swarm/instructions/`.
 
 Agent and command definitions are not auto-merged into
 `~/.config/opencode/opencode.json`; the installer prints both paths so you can

@@ -7,7 +7,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from frontmatter_lite import parse_frontmatter as parse_lite
 
-from agent_foundry.indexer import parse_frontmatter, summarize_description
+from youcisla_swarm.indexer import parse_frontmatter, summarize_description
 
 
 class FrontmatterTests(unittest.TestCase):

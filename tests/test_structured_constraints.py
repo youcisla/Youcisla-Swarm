@@ -3,8 +3,8 @@
 import unittest
 from unittest.mock import patch
 
-from agent_foundry.executor import execute, schema_errors
-from agent_foundry.models import ExecuteRequest
+from youcisla_swarm.executor import execute, schema_errors
+from youcisla_swarm.models import ExecuteRequest
 
 SCHEMA = {
     "type": "object",
@@ -15,7 +15,7 @@ SCHEMA = {
 
 
 def _run(text, **kwargs):
-    with patch("agent_foundry.executor.complete", return_value=(text, 5, 0.0)):
+    with patch("youcisla_swarm.executor.complete", return_value=(text, 5, 0.0)):
         return execute(
             ExecuteRequest(skill_id="generic-reasoning", prompt="p", **kwargs),
             model="test-model",
@@ -79,7 +79,7 @@ class StructuredConstraintTests(unittest.TestCase):
 
     def test_one_bounded_repair_still_applies(self):
         with patch(
-            "agent_foundry.executor.complete",
+            "youcisla_swarm.executor.complete",
             side_effect=[("not json", 5, 0.0), ('{"status": "ok"}', 5, 0.0)],
         ):
             resp = execute(

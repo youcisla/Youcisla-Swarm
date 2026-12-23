@@ -8,15 +8,15 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from agent_foundry.config import Config
-from agent_foundry.logging_db import (
+from youcisla_swarm.config import Config
+from youcisla_swarm.logging_db import (
     claim_loop_session,
     commit_loop_turn,
     create_loop_session,
     get_loop_session,
 )
-from agent_foundry.loop import resume_loop
-from agent_foundry.models import LoopResumeRequest
+from youcisla_swarm.loop import resume_loop
+from youcisla_swarm.models import LoopResumeRequest
 
 
 def _fake_index():
@@ -93,10 +93,10 @@ class SessionClaimTests(unittest.TestCase):
                 req = LoopResumeRequest(session_id=sid, prompt="next", expected_revision=0)
                 with (
                     patch(
-                        "agent_foundry.loop.get_index_cached",
+                        "youcisla_swarm.loop.load_index",
                         return_value=_fake_index(),
                     ),
-                    patch("agent_foundry.loop.complete_chain", side_effect=fake_complete),
+                    patch("youcisla_swarm.loop.complete_chain", side_effect=fake_complete),
                 ):
                     barrier.wait(timeout=5)
                     results.append(resume_loop(req, cfg=cfg, db_path=db))

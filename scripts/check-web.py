@@ -464,7 +464,7 @@ def self_test() -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Run the Agent Foundry web gate.")
+    parser = argparse.ArgumentParser(description="Run the Youcisla Swarm web gate.")
     parser.add_argument(
         "--self-test", action="store_true", help="prove each rule fails on a defect"
     )

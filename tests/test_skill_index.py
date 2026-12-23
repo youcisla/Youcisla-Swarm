@@ -33,7 +33,7 @@ class SkillIndexTests(unittest.TestCase):
 
 class IndexLifecycleTests(unittest.TestCase):
     def test_duplicate_ids_reported_not_overwritten(self):
-        from agent_foundry.indexer import build_index
+        from youcisla_swarm.indexer import build_index
 
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
@@ -47,7 +47,7 @@ class IndexLifecycleTests(unittest.TestCase):
                 build_index(root, strict=True)
 
     def test_malformed_skill_is_reported(self):
-        from agent_foundry.indexer import build_index
+        from youcisla_swarm.indexer import build_index
 
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
@@ -58,7 +58,7 @@ class IndexLifecycleTests(unittest.TestCase):
             self.assertTrue(any("no frontmatter" in w for w in idx.warnings))
 
     def test_addition_invalidates_cached_index(self):
-        from agent_foundry.indexer import _stats_match, build_index, write_index
+        from youcisla_swarm.indexer import _stats_match, build_index, write_index
 
         with tempfile.TemporaryDirectory() as d:
             root = Path(d) / "skills"
@@ -73,7 +73,7 @@ class IndexLifecycleTests(unittest.TestCase):
             self.assertFalse(_stats_match(idx))
 
     def test_flat_optional_skill_category(self):
-        from agent_foundry.indexer import build_index
+        from youcisla_swarm.indexer import build_index
 
         with tempfile.TemporaryDirectory() as d:
             root = Path(d) / "skills"

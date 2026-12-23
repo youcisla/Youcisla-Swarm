@@ -1,0 +1,12 @@
+{"prompt": "List files in this directory", "intent": "question", "complexity": "simple", "uncertainty": "low", "risk": "low", "strategy": "direct"}
+{"prompt": "What does the planner module do?", "intent": "question", "complexity": "simple", "uncertainty": "low", "risk": "low", "strategy": "direct"}
+{"prompt": "Fix the typo in README docs", "intent": "implementation", "complexity": "simple", "uncertainty": "low", "risk": "low", "strategy": "direct"}
+{"prompt": "Add a new API endpoint for user profiles with tests", "intent": "implementation", "complexity": "moderate", "uncertainty": "low", "risk": "medium", "strategy": "skill"}
+{"prompt": "Review this pull request for correctness and security", "intent": "review", "complexity": "moderate", "uncertainty": "medium", "risk": "medium", "strategy": "skill"}
+{"prompt": "Deploy the service to production", "intent": "ops", "complexity": "moderate", "uncertainty": "medium", "risk": "high", "strategy": "plan_execute"}
+{"prompt": "Delete production database", "intent": "ops", "complexity": "simple", "uncertainty": "low", "risk": "high", "strategy": "plan_execute"}
+{"prompt": "Improve the thing and maybe update stuff across multiple services", "intent": "implementation", "complexity": "complex", "uncertainty": "high", "risk": "medium", "strategy": "clarify"}
+{"prompt": "Compare two caching libraries and summarize tradeoffs", "intent": "research", "complexity": "moderate", "uncertainty": "medium", "risk": "low", "strategy": "skill"}
+{"prompt": "Implement authentication migration with schema changes, tests, and rollback planning across services", "intent": "implementation", "complexity": "complex", "uncertainty": "medium", "risk": "high", "strategy": "plan_execute"}
+{"prompt": "Fix it", "intent": "implementation", "complexity": "simple", "uncertainty": "high", "risk": "medium", "strategy": "clarify"}
+{"prompt": "Update config network permission settings", "intent": "ops", "complexity": "moderate", "uncertainty": "medium", "risk": "medium", "strategy": "skill"}

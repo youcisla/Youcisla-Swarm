@@ -51,18 +51,18 @@ Consequences:
 
 - No test writes the real user home; `HOME`, `USERPROFILE` and `XDG_CONFIG_HOME`
   point at a throwaway directory for the session.
-- A confined/test environment may set `AGENT_FOUNDRY_TMP` to control the root.
+- A confined/test environment may set `YOUCISLA_SWARM_TMP` to control the root.
 - Product code that creates private directories uses mode `0o700` on POSIX only;
   on Windows the platform default ACL is used (the user profile already
   provides the boundary).
 
 ## Static analysis
 
-- `ruff check` and `ruff format --check` run over `agent_foundry`, `scripts` and
+- `ruff check` and `ruff format --check` run over `youcisla_swarm`, `scripts` and
   `tests`. Rule set: `E,F,I,UP,B,SIM,RUF`. `BLE001`/`S110` are not selected:
   best-effort cleanup paths swallow broad exceptions deliberately and are
   reviewed by hand.
-- `mypy agent_foundry` runs at a ratchet profile (annotations present, strictness
+- `mypy youcisla_swarm` runs at a ratchet profile (annotations present, strictness
   can rise). Six legacy modules are listed in `[[tool.mypy.overrides]]` while
   their Round-2 refactors land; remove an override when the module is clean.
   New code must not add errors.
@@ -77,10 +77,10 @@ real skill index and calls `planner.rank_skills` on the pure lexical path: no
 provider call, no semantic model, no LLM rerank, and no graph file.
 
 ```bash
-python scripts/foundry-route-eval.py              # full report, exit 0
-python scripts/foundry-route-eval.py --check      # regression gate
-python scripts/foundry-route-eval.py --json       # machine-readable result
-python scripts/foundry-route-eval.py --self-test  # offline self-checks
+python scripts/swarm-route-eval.py              # full report, exit 0
+python scripts/swarm-route-eval.py --check      # regression gate
+python scripts/swarm-route-eval.py --json       # machine-readable result
+python scripts/swarm-route-eval.py --self-test  # offline self-checks
 ```
 
 - Corpus: `evals/routing/prompts.jsonl` — 113 original prompts covering all 41
@@ -163,7 +163,7 @@ python scripts/gen-skill-evidence.py --json
   L3 only when at least three deterministic-verifier tasks are stored and the
   artifact path resolves. No paid run is required or implied.
 
-- An artifact written by `agent-foundry-runtime eval` is read directly. It counts
+- An artifact written by `youcisla-swarm eval` is read directly. It counts
   only when the run is `valid`, and only while the skill text it tested is
   unchanged. Negative and inconclusive verdicts are recorded too.
 
@@ -175,10 +175,10 @@ sample answer; `tests/test_behaviour_tasks.py` scores the samples offline.
 
 ```bash
 # Size and price the run. Calls no model.
-agent-foundry-runtime eval --tasks evals/behaviour/tasks.json --repeats 3 \
+youcisla-swarm eval --tasks evals/behaviour/tasks.json --repeats 3 \
   --skills-dir skills --estimate
 # Paid: runs every task with and without its skill, three times.
-agent-foundry-runtime eval --tasks evals/behaviour/tasks.json --repeats 3 \
+youcisla-swarm eval --tasks evals/behaviour/tasks.json --repeats 3 \
   --skills-dir skills --max-cost-usd 10 --save-outputs --model <provider/model>
 ```
 
@@ -212,13 +212,13 @@ gate in the default suite and a measured harness that is only claimed when
 run.
 
 Structural gate (`tests/test_import_budget.py`): importing
-`agent_foundry.cli` must not import `pydantic`, `fastapi`,
-`agent_foundry.executor`, `agent_foundry.daemon`, `agent_foundry.mcp_server`,
-`agent_foundry.loop`, `agent_foundry.logging_db`, or
-`agent_foundry.planner`. Config, indexer, logging and reporting imports are
+`youcisla_swarm.cli` must not import `pydantic`, `fastapi`,
+`youcisla_swarm.executor`, `youcisla_swarm.daemon`, `youcisla_swarm.mcp_server`,
+`youcisla_swarm.loop`, `youcisla_swarm.logging_db`, or
+`youcisla_swarm.planner`. Config, indexer, logging and reporting imports are
 deferred into the command that needs them. The help-latency assertion is a
 generous 2.5 s ceiling that catches an accidental heavy import or a blocking
-network call, not machine noise. `AGENT_FOUNDRY_PERF=1` prints the measured
+network call, not machine noise. `YOUCISLA_SWARM_PERF=1` prints the measured
 number.
 
 Measured harness: `python scripts/bench.py --json` reports p50/p95 for
@@ -234,7 +234,7 @@ Python 3.13.14, 5 iterations unless noted, machine otherwise idle):
 
 | Metric | Measured |
 | --- | --- |
-| `import agent_foundry.cli` (in-process) | ~330 ms |
+| `import youcisla_swarm.cli` (in-process) | ~330 ms |
 | CLI `--help` subprocess, cold | 469 ms |
 | CLI `--help` subprocess, warm p50 / p95 | 437 ms / 500 ms |
 | `plan` over the installed index, p50 / p95 | 2.4 ms / 15.1 ms |
@@ -256,7 +256,7 @@ this repository currently carries
 Comparing against it from a different environment reports "environment
 differs; not comparing" instead of a false regression.
 
-Benchmark evidence rules (`scripts/foundry-bench.py`) sit next to the
+Benchmark evidence rules (`scripts/swarm-bench.py`) sit next to the
 harness: a missing or malformed baseline, an identity mismatch
 (environment/revision/model/cohort), or fewer than `--min-samples` samples
 (default 3) refuses to pass (exit 2/3) instead of passing silently.
@@ -267,8 +267,8 @@ Tests marked `live` or `paid` are opt-in:
 
 ```bash
 python -m pytest tests -q                    # skips both markers
-AGENT_FOUNDRY_RUN_LIVE=1 python -m pytest tests -q -m live
-AGENT_FOUNDRY_RUN_PAID=1 python -m pytest tests -q -m paid
+YOUCISLA_SWARM_RUN_LIVE=1 python -m pytest tests -q -m live
+YOUCISLA_SWARM_RUN_PAID=1 python -m pytest tests -q -m paid
 ```
 
 Markers are registered in `pyproject.toml` under `[tool.pytest.ini_options]`.

@@ -3,7 +3,7 @@ name: knowledge-extract
 description: "Turn a repeatedly observed behavior into a skill draft with a trigger, procedure, anti-patterns, and checks. Use when the same correction or workflow has appeared at least three times."
 version: 0.2.0
 license: MIT
-author: Agent Foundry Contributors
+author: Youcisla Swarm Contributors
 source: local
 status: active
 ---
@@ -66,7 +66,7 @@ name: <kebab-name>
 description: "<what it does>. Use when <specific situation>."
 version: 0.1.0
 license: MIT
-author: Agent Foundry Contributors
+author: Youcisla Swarm Contributors
 status: draft
 source: local
 ---
@@ -84,7 +84,7 @@ one, say it does not ship and describe the manual fallback.
 ## Step 4 - Validate
 
 ```bash
-./.venv/Scripts/python.exe scripts/foundry-eval.py --target plans/skills/drafts/<name>/SKILL.md
+./.venv/Scripts/python.exe scripts/swarm-lint.py --target plans/skills/drafts/<name>/SKILL.md
 bash scripts/validate.sh
 ```
 
@@ -115,4 +115,4 @@ promotes drafts automatically.
 - [ ] The draft lives under `plans/skills/drafts/`.
 - [ ] The description has exactly one trigger phrase.
 - [ ] The checklist tests this skill's actual output.
-- [ ] `foundry-eval` passes before promotion.
+- [ ] `swarm-lint` passes before promotion.

@@ -5,7 +5,7 @@ description: Enforce the four coding rules — think before acting, minimum viab
   write, or substantive response.
 version: 0.1.0
 license: MIT
-author: Agent Foundry Contributors
+author: Youcisla Swarm Contributors
 source: local
 status: active
 ---

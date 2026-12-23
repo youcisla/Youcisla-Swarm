@@ -14,8 +14,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from agent_foundry.config import Config
-from agent_foundry.eval import (
+from youcisla_swarm.config import Config
+from youcisla_swarm.eval import (
     build_artifact,
     estimate_run,
     paired_statistics,
@@ -23,7 +23,7 @@ from agent_foundry.eval import (
     sign_test_p,
     verify_output,
 )
-from agent_foundry.indexer import build_index, write_index
+from youcisla_swarm.indexer import build_index, write_index
 
 ROOT = Path(__file__).resolve().parent.parent
 GENERIC_MARKER = "You are a helpful assistant"
@@ -72,7 +72,7 @@ class HarnessEvidenceTests(unittest.TestCase):
                 tmp,
                 [{"id": "t1", "prompt": "hello", "skill": "api-design"}],
             )
-            with patch("agent_foundry.executor.complete", _provider("ok", "ok")):
+            with patch("youcisla_swarm.executor.complete", _provider("ok", "ok")):
                 result = run_eval(
                     tasks,
                     cfg=cfg,
@@ -101,7 +101,7 @@ class HarnessEvidenceTests(unittest.TestCase):
                     }
                 ],
             )
-            with patch("agent_foundry.executor.complete", _provider("ok", "ok")):
+            with patch("youcisla_swarm.executor.complete", _provider("ok", "ok")):
                 result = run_eval(tasks, cfg=cfg, min_paired_sample=1, write_artifact=False)
             self.assertIsNone(result["tasks"][0]["with_skill_pass"])
             self.assertIn("invalid_verifier", result["reasons"])
@@ -127,7 +127,7 @@ class HarnessEvidenceTests(unittest.TestCase):
                     }
                 ],
             )
-            with patch("agent_foundry.executor.complete", completion):
+            with patch("youcisla_swarm.executor.complete", completion):
                 result = run_eval(tasks, cfg=cfg, min_paired_sample=1, write_artifact=False)
             task = result["tasks"][0]
             self.assertEqual(task["with_skill"]["state"], "provider_failure")
@@ -162,7 +162,7 @@ class HarnessEvidenceTests(unittest.TestCase):
                 ],
             )
             provider = _provider("ok", "ok")
-            with patch("agent_foundry.executor.complete", provider):
+            with patch("youcisla_swarm.executor.complete", provider):
                 result = run_eval(tasks, cfg=cfg, min_paired_sample=1, write_artifact=False)
             self.assertEqual(result["tasks"][0]["order"], ["with_skill", "no_skill"])
             self.assertEqual(result["tasks"][1]["order"], ["no_skill", "with_skill"])
@@ -191,7 +191,7 @@ class HarnessEvidenceTests(unittest.TestCase):
                 ],
             )
             with patch(
-                "agent_foundry.executor.complete",
+                "youcisla_swarm.executor.complete",
                 _provider("pagination", "pagination"),
             ):
                 result = run_eval(tasks, cfg=cfg, min_paired_sample=8, write_artifact=False)
@@ -217,7 +217,7 @@ class HarnessEvidenceTests(unittest.TestCase):
                 ],
             )
             with patch(
-                "agent_foundry.executor.complete",
+                "youcisla_swarm.executor.complete",
                 _provider("pagination cursor", "nothing useful"),
             ):
                 result = run_eval(tasks, cfg=cfg, min_paired_sample=3, write_artifact=False)
@@ -248,7 +248,7 @@ class StudyRunTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             tmp = Path(d)
             tasks = _tasks(tmp, _ok_tasks(count))
-            with patch("agent_foundry.executor.complete", provider):
+            with patch("youcisla_swarm.executor.complete", provider):
                 return run_eval(tasks, cfg=_cfg(tmp), write_artifact=False, **kwargs)
 
     def test_repeats_do_not_inflate_the_sample(self):
@@ -298,7 +298,7 @@ class StudyRunTests(unittest.TestCase):
             tasks = _tasks(tmp, _ok_tasks(1, skill="no-such-skill"))
             provider = _provider("yes", "no")
             with (
-                patch("agent_foundry.executor.complete", provider),
+                patch("youcisla_swarm.executor.complete", provider),
                 self.assertRaisesRegex(ValueError, "no-such-skill"),
             ):
                 run_eval(tasks, cfg=_cfg(tmp), write_artifact=False)
@@ -326,7 +326,7 @@ class StudyRunTests(unittest.TestCase):
         self.assertEqual(error, "error detail withheld by outbound policy")
 
     def test_one_failed_call_is_tried_again(self):
-        with patch("agent_foundry.eval.RETRY_PAUSE_SECONDS", 0):
+        with patch("youcisla_swarm.eval.RETRY_PAUSE_SECONDS", 0):
             result = self._run(8, self._failing(4), max_cost_usd=1.0)
         self.assertEqual(result["status"], "valid")
         self.assertEqual(result["statistics"]["tasks_better"], 8)
@@ -340,7 +340,7 @@ class StudyRunTests(unittest.TestCase):
             tasks = _tasks(tmp, _ok_tasks(1))
             with self.assertRaisesRegex(RuntimeError, "--skills-dir"):
                 run_eval(tasks, cfg=cfg, write_artifact=False)
-            with patch("agent_foundry.executor.complete", _provider("yes", "no")):
+            with patch("youcisla_swarm.executor.complete", _provider("yes", "no")):
                 result = run_eval(tasks, cfg=cfg, write_artifact=False, skills_dir=ROOT / "skills")
         self.assertTrue(result["tasks"][0]["with_skill_pass"])
 
@@ -354,7 +354,7 @@ class StudyRunTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             tmp = Path(d)
             provider = _provider("yes", "no")
-            with patch("agent_foundry.executor.complete", provider):
+            with patch("youcisla_swarm.executor.complete", provider):
                 sized = estimate_run(
                     _tasks(tmp, _ok_tasks(3)), cfg=_cfg(tmp), model="no-such/model", repeats=2
                 )
@@ -423,7 +423,7 @@ class ArtifactTests(unittest.TestCase):
                 }
             ],
         )
-        with patch("agent_foundry.executor.complete", _provider("ok", "ok")):
+        with patch("youcisla_swarm.executor.complete", _provider("ok", "ok")):
             return run_eval(tasks, cfg=cfg, min_paired_sample=1, **kwargs)
 
     def test_artifact_is_written_and_stable(self):

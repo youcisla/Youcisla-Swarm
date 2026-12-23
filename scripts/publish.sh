@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# publish.sh — Agent Foundry emergency local publish path.
+# publish.sh — Youcisla Swarm emergency local publish path.
 #
 # The release workflow (.github/workflows/release.yml) is the supported path.
 # This script exists for recovery and is split into two explicit phases:
@@ -150,7 +150,7 @@ fi
 
 VERSION_SURFACES=(
   package.json
-  agent_foundry/__init__.py
+  youcisla_swarm/__init__.py
   pyproject.toml
   .claude-plugin/plugin.json
   claude_code_plugin.json
@@ -208,11 +208,11 @@ git push origin "$TAG"
 
 # 10. Verify.
 echo ""
-if command -v agent-foundry >/dev/null 2>&1; then
-  if agent-foundry --list >/dev/null 2>&1; then
-    echo "  agent-foundry bin: ok"
+if command -v youcisla-swarm-install >/dev/null 2>&1; then
+  if youcisla-swarm-install --list >/dev/null 2>&1; then
+    echo "  youcisla-swarm-install bin: ok"
   else
-    echo "  agent-foundry bin: FAIL" >&2
+    echo "  youcisla-swarm-install bin: FAIL" >&2
     exit 1
   fi
 fi

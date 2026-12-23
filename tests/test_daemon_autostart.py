@@ -10,8 +10,8 @@ from unittest import mock
 
 from click.testing import CliRunner
 
-from agent_foundry import cli as cli_module
-from agent_foundry.config import Config
+from youcisla_swarm import cli as cli_module
+from youcisla_swarm.config import Config
 
 
 class DaemonAutostartTests(unittest.TestCase):
@@ -21,14 +21,14 @@ class DaemonAutostartTests(unittest.TestCase):
             cfg = Config(config_path=home / "config.toml")
             with (
                 mock.patch.object(Path, "home", return_value=home),
-                mock.patch("agent_foundry.local_auth.ensure_token", return_value="t"),
+                mock.patch("youcisla_swarm.local_auth.ensure_token", return_value="t"),
                 mock.patch.object(cli_module, "_ensure_daemon", return_value=True),
                 mock.patch.object(subprocess, "Popen") as popen,
             ):
                 popen.return_value.pid = 1
                 self.assertTrue(cli_module._start_daemon(cfg))
             argv = popen.call_args.args[0]
-            self.assertEqual(argv[1:3], ["-m", "agent_foundry.cli"])
+            self.assertEqual(argv[1:3], ["-m", "youcisla_swarm.cli"])
 
             serve = cli_module.cli.commands["serve"]
             with mock.patch.object(serve, "callback") as callback:

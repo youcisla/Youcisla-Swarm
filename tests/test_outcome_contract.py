@@ -1,6 +1,6 @@
 """N08 outcome contract: daemon status map, CLI exit codes, config truth.
 
-The table tests pin the contract from agent_foundry.errors so a new failure
+The table tests pin the contract from youcisla_swarm.errors so a new failure
 kind cannot ship without a status, an exit code, and a retryable flag. The
 daemon tests drive real FastAPI routes through TestClient; the CLI tests fake
 the daemon HTTP response and assert the process exit code.
@@ -19,10 +19,10 @@ from unittest.mock import patch
 
 from click.testing import CliRunner
 
-from agent_foundry import errors
-from agent_foundry.cli import cli
-from agent_foundry.config import Config
-from agent_foundry.indexer import build_index, write_index
+from youcisla_swarm import errors
+from youcisla_swarm.cli import cli
+from youcisla_swarm.config import Config
+from youcisla_swarm.indexer import build_index, write_index
 
 ROOT = Path(__file__).resolve().parent.parent
 AUTH = {"Authorization": "Bearer test-token"}
@@ -84,12 +84,12 @@ def _setup_daemon(test: unittest.TestCase, *, build_content: bool = True, **core
         **core,
     )
     cfg = dataclasses.replace(Config(), core=cfg_core)
-    db_patch = patch("agent_foundry.daemon.LOG_DB_PATH", base / "log.db")
+    db_patch = patch("youcisla_swarm.daemon.LOG_DB_PATH", base / "log.db")
     db_patch.start()
     test.addCleanup(db_patch.stop)
     from fastapi.testclient import TestClient
 
-    from agent_foundry.daemon import create_app
+    from youcisla_swarm.daemon import create_app
 
     return TestClient(create_app(cfg)), cfg
 
@@ -125,9 +125,9 @@ class DaemonContractTests(unittest.TestCase):
         cfg = dataclasses.replace(Config(), core=core)
         from fastapi.testclient import TestClient
 
-        from agent_foundry.daemon import create_app
+        from youcisla_swarm.daemon import create_app
 
-        with patch("agent_foundry.daemon.LOG_DB_PATH", base / "log.db"):
+        with patch("youcisla_swarm.daemon.LOG_DB_PATH", base / "log.db"):
             client = TestClient(create_app(cfg))
             response = client.post(
                 "/execute", json={"skill_id": "api-design", "prompt": "x"}, headers=AUTH
@@ -141,7 +141,7 @@ class DaemonContractTests(unittest.TestCase):
         self.assertEqual(response.status_code, 409)
         body = response.json()
         self.assertEqual(body["failure_kind"], "content_missing")
-        self.assertIn("agent-foundry-install", body["error"])
+        self.assertIn("youcisla-swarm-install", body["error"])
 
     def test_validation_error_is_enveloped(self):
         client, _cfg = _setup_daemon(self)
@@ -184,7 +184,7 @@ class DaemonContractTests(unittest.TestCase):
         client, _cfg = _setup_daemon(self, daemon_max_concurrency=1)
         other = TestClient(client.app)
         body = {"session_id": 1, "prompt": "x"}
-        with patch("agent_foundry.daemon.resume_loop", side_effect=blocking):
+        with patch("youcisla_swarm.daemon.resume_loop", side_effect=blocking):
             worker = threading.Thread(
                 target=lambda: client.post("/loop/resume", json=body, headers=AUTH)
             )
@@ -201,7 +201,7 @@ class DaemonContractTests(unittest.TestCase):
             self.assertEqual(client.post("/loop/resume", json=body, headers=AUTH).status_code, 422)
 
     def test_max_concurrency_returns_503_with_retry_after(self):
-        from agent_foundry.models import ExecuteResponse
+        from youcisla_swarm.models import ExecuteResponse
 
         entered = threading.Event()
         release = threading.Event()
@@ -226,7 +226,7 @@ class DaemonContractTests(unittest.TestCase):
                 headers=AUTH,
             )
 
-        with patch("agent_foundry.daemon.executor_run", side_effect=blocking):
+        with patch("youcisla_swarm.daemon.executor_run", side_effect=blocking):
             worker = threading.Thread(target=first_request)
             worker.start()
             self.assertTrue(entered.wait(10))
@@ -270,12 +270,12 @@ def _duplicate_catalog(test: unittest.TestCase):
         daemon_token_path=str(token),
     )
     cfg = dataclasses.replace(Config(), core=core)
-    db_patch = patch("agent_foundry.daemon.LOG_DB_PATH", base / "log.db")
+    db_patch = patch("youcisla_swarm.daemon.LOG_DB_PATH", base / "log.db")
     db_patch.start()
     test.addCleanup(db_patch.stop)
     from fastapi.testclient import TestClient
 
-    from agent_foundry.daemon import create_app
+    from youcisla_swarm.daemon import create_app
 
     return TestClient(create_app(cfg))
 
@@ -318,8 +318,8 @@ def _invoke_with_response(test, response, args):
     runner = CliRunner()
     with (
         patch(
-            "agent_foundry.cli._daemon_identity",
-            return_value={"service": "agent-foundry", "skills_indexed": 41},
+            "youcisla_swarm.cli._daemon_identity",
+            return_value={"service": "youcisla-swarm", "skills_indexed": 41},
         ),
         patch("httpx.post", return_value=response),
         patch("httpx.get", return_value=response),
@@ -371,7 +371,7 @@ class CliExitCodeTests(unittest.TestCase):
         bad = Path(tmp.name) / "config.toml"
         bad.write_text("[core\nskills_dir = 1\n", encoding="utf-8")
         runner = CliRunner()
-        with patch.dict(os.environ, {"AGENT_FOUNDRY_STRICT_CONFIG": "1"}):
+        with patch.dict(os.environ, {"YOUCISLA_SWARM_STRICT_CONFIG": "1"}):
             result = runner.invoke(
                 cli, ["--config", str(bad), "doctor", "--json"], catch_exceptions=True
             )
@@ -387,7 +387,7 @@ class CliExitCodeTests(unittest.TestCase):
         bad = Path(tmp.name) / "config.toml"
         bad.write_text("not toml at all", encoding="utf-8")
         runner = CliRunner()
-        with patch.dict(os.environ, {"AGENT_FOUNDRY_STRICT_CONFIG": "1"}):
+        with patch.dict(os.environ, {"YOUCISLA_SWARM_STRICT_CONFIG": "1"}):
             result = runner.invoke(cli, ["--config", str(bad), "status"], catch_exceptions=True)
         self.assertNotEqual(result.exit_code, 0)
         self.assertNotIn("Traceback", result.output)
@@ -450,7 +450,7 @@ class JsonSurfaceTests(unittest.TestCase):
 
     def test_session_json_passes_json_through(self):
         session = {"id": 3, "skill_id": "api-design", "status": "completed"}
-        with patch("agent_foundry.cli._call_or_daemon", return_value=session) as call:
+        with patch("youcisla_swarm.cli._call_or_daemon", return_value=session) as call:
             result = CliRunner().invoke(cli, ["session", "3", "--json"])
         self.assertEqual(result.exit_code, 0, result.output)
         self.assertEqual(json.loads(result.output), session)
@@ -464,7 +464,7 @@ class ConfigTruthTests(unittest.TestCase):
         bad = Path(tmp.name) / "config.toml"
         bad.write_text("[core\n", encoding="utf-8")
         with (
-            patch.dict(os.environ, {"AGENT_FOUNDRY_STRICT_CONFIG": "1"}),
+            patch.dict(os.environ, {"YOUCISLA_SWARM_STRICT_CONFIG": "1"}),
             self.assertRaises(ValueError),
         ):
             Config.load(bad)
@@ -474,13 +474,13 @@ class ConfigTruthTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         bad = Path(tmp.name) / "config.toml"
         bad.write_text("[core\n", encoding="utf-8")
-        with patch.dict(os.environ, {"AGENT_FOUNDRY_STRICT_CONFIG": ""}):
+        with patch.dict(os.environ, {"YOUCISLA_SWARM_STRICT_CONFIG": ""}):
             cfg = Config.load(bad)
         self.assertEqual(cfg.config_path, bad)
         self.assertEqual(cfg.core.daemon_max_concurrency, Config().core.daemon_max_concurrency)
 
     def test_daemon_max_concurrency_is_positive(self):
-        from agent_foundry.config import DEFAULT_CONFIG
+        from youcisla_swarm.config import DEFAULT_CONFIG
 
         try:
             import tomllib

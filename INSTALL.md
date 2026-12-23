@@ -1,6 +1,6 @@
 # Install
 
-Agent Foundry has two independent installs. Install one or both, in any order:
+Youcisla Swarm has two independent installs. Install one or both, in any order:
 the **runtime** (Python CLI, daemon, MCP server) and the **skill content**
 (the skill folders and the index the runtime routes over). Installing one does
 not install the other.
@@ -8,7 +8,7 @@ not install the other.
 | Install | Provides | Requires | Command |
 | --- | --- | --- | --- |
 | Runtime | CLI, local daemon, MCP stdio server | Python 3.10-3.14 | `pip install agent-foundry-runtime` |
-| Content | 41 skill folders for your harness plus the CLI index | Node 22.14+ | `agent-foundry-install` |
+| Content | 41 skill folders for your harness plus the CLI index | Node 22.14+ | `youcisla-swarm-install` |
 
 A content-only install never runs Python. The Python package is deliberately
 content-free: after a bare `pip install`, `init` writes config and an index
@@ -38,9 +38,9 @@ Or run the installer from npm without a global install (any OS). The explicit
 package is also installed:
 
 ```bash
-npx --yes --package @youcisla/agent-foundry agent-foundry-install
-npx --yes --package @youcisla/agent-foundry agent-foundry-install --list
-npx --yes --package @youcisla/agent-foundry agent-foundry-install --harness=codex --dry-run
+npx --yes --package @youcisla/agent-foundry youcisla-swarm-install
+npx --yes --package @youcisla/agent-foundry youcisla-swarm-install --list
+npx --yes --package @youcisla/agent-foundry youcisla-swarm-install --harness=codex --dry-run
 ```
 
 Run this way, the installer copies the skills instead of linking them, because
@@ -50,13 +50,13 @@ A global install exposes the same bin:
 
 ```bash
 npm install -g @youcisla/agent-foundry
-agent-foundry-install --list
+youcisla-swarm-install --list
 ```
 
 Every harness gets each skill as a direct child of its real discovery root.
 Hermes and OpenClaw are the two documented exceptions: those harnesses define
 category folders themselves, so the installer groups their skills under
-`agent-foundry/` inside their own root (see the table above). See
+`youcisla-swarm/` inside their own root (see the table above). See
 [docs/harness-compatibility.md](docs/harness-compatibility.md) for the path
 matrix and the dos and don'ts.
 
@@ -64,8 +64,8 @@ matrix and the dos and don'ts.
 
 ```bash
 pip install agent-foundry-runtime
-agent-foundry-runtime init      # writes config.toml and the first skill index
-agent-foundry-runtime doctor
+youcisla-swarm init      # writes config.toml and the first skill index
+youcisla-swarm doctor
 uvx agent-foundry-runtime mcp   # MCP stdio server, no install needed
 ```
 
@@ -75,38 +75,48 @@ content is installed. Add the content with the Node lane above, then rebuild
 the runtime index:
 
 ```bash
-agent-foundry-install
-agent-foundry-runtime index      # now indexes the installed skills
-agent-foundry-runtime doctor     # content check passes
+youcisla-swarm-install
+youcisla-swarm index      # now indexes the installed skills
+youcisla-swarm doctor     # content check passes
 ```
 
-`agent-foundry-runtime serve` creates the daemon bearer token at
-`~/.config/agent-foundry/daemon.token`. Then set an API key:
+`youcisla-swarm serve` creates the daemon bearer token at
+`~/.config/youcisla-swarm/daemon.token`. Then set an API key:
 
 ```bash
 export ANTHROPIC_API_KEY=sk-...   # macOS / Linux
 $env:ANTHROPIC_API_KEY="sk-..."   # Windows PowerShell
 ```
 
-## Compatibility alias
+## Coming from Agent Foundry
 
-`agent-foundry` still works as a compatibility alias from either package, so
-existing commands keep running. Because two packages can install the same
-name, do not rely on it in scripts: use `agent-foundry-install` for the Node
-installer and `agent-foundry-runtime` for the Python CLI. The alias is kept
-until at least 2027-06-30.
+Youcisla Swarm was called Agent Foundry until 0.8. After you upgrade both
+packages, run the installer again and move your settings once:
+
+```bash
+youcisla-swarm-install
+youcisla-swarm migrate --dry-run   # shows the steps
+youcisla-swarm migrate
+```
+
+`migrate` moves `~/.config/agent-foundry` to `~/.config/youcisla-swarm` and
+rebuilds the skill index. Until you run it, the old folder keeps being used. The
+old commands `agent-foundry`, `agent-foundry-install` and
+`agent-foundry-runtime`, and environment variables that start with
+`AGENT_FOUNDRY_`, work until at least 2027-06-30. The full list is in
+[docs/identity-migration.md](docs/identity-migration.md).
 
 ## Harness install
 
 `scripts/install.js` writes each skill as a direct child of the harness's
 documented discovery root. It records what it installed in
-`.agent-foundry-installed.json` and never deletes user-authored skills.
+`.youcisla-swarm-installed.json` and never deletes user-authored skills.
 
 ```bash
-npx --yes --package @youcisla/agent-foundry agent-foundry-install --list
-npx --yes --package @youcisla/agent-foundry agent-foundry-install --harness=codex --dry-run
-npx --yes --package @youcisla/agent-foundry agent-foundry-install --harness=codex
-npx --yes --package @youcisla/agent-foundry agent-foundry-install --harness=cursor --copy
+npx --yes --package @youcisla/agent-foundry youcisla-swarm-install --list
+npx --yes --package @youcisla/agent-foundry youcisla-swarm-install --harness=codex --dry-run
+npx --yes --package @youcisla/agent-foundry youcisla-swarm-install --harness=codex
+npx --yes --package @youcisla/agent-foundry youcisla-swarm-install --harness=cursor --copy
 ```
 
 | Target | Skill root |
@@ -115,7 +125,7 @@ npx --yes --package @youcisla/agent-foundry agent-foundry-install --harness=curs
 | `claude-project` | `<project>/.claude/skills/` |
 | `codex` | `~/.agents/skills/` |
 | `cursor` | `~/.cursor/skills/` |
-| `hermes` | `~/.hermes/skills/agent-foundry/` |
+| `hermes` | `~/.hermes/skills/youcisla-swarm/` |
 | `gemini-cli` | `~/.gemini/skills/` + extension |
 | `opencode` | `~/.config/opencode/skills/` |
 | `antigravity` | `~/.gemini/config/skills/`, `~/.gemini/antigravity-cli/skills/`, `~/.agents/skills/` |
@@ -123,11 +133,11 @@ npx --yes --package @youcisla/agent-foundry agent-foundry-install --harness=curs
 | `joycode` | `~/.joycode/skills/` |
 | `qwen` | `~/.qwen/skills/` |
 | `kimi` | `~/.kimi-code/skills/` + `~/.agents/skills/` |
-| `openclaw` | `~/.openclaw/skills/agent-foundry/` + `~/.agents/skills/` |
+| `openclaw` | `~/.openclaw/skills/youcisla-swarm/` + `~/.agents/skills/` |
 | `zed` | `~/.agents/skills/` |
 
-Every run also refreshes `~/.config/agent-foundry/skills/`, the dedicated root
-the CLI indexer ranks. Keeping it separate prevents `agent-foundry-runtime plan`
+Every run also refreshes `~/.config/youcisla-swarm/skills/`, the dedicated root
+the CLI indexer ranks. Keeping it separate prevents `youcisla-swarm plan`
 from matching unrelated skills installed by other packages.
 
 ## Manual install
@@ -136,14 +146,14 @@ Runtime only (no Node):
 
 ```bash
 pip install agent-foundry-runtime
-agent-foundry-runtime init
+youcisla-swarm init
 ```
 
 Skills only (no Python), from a checkout:
 
 ```bash
-git clone https://github.com/youcisla/Youcisla-Swarm.git ~/.agent-foundry
-cd ~/.agent-foundry
+git clone https://github.com/youcisla/Youcisla-Swarm.git ~/.youcisla-swarm
+cd ~/.youcisla-swarm
 node scripts/install.js --harness=claude-code
 ```
 
@@ -177,29 +187,29 @@ In Claude Code:
 Or from the CLI (Python runtime):
 
 ```bash
-agent-foundry-runtime plan "kill generic AI slop"
-agent-foundry-runtime run  "refactor the API design"
-agent-foundry-runtime doctor            # health-check config, index, daemon, API key
-agent-foundry-runtime --help
+youcisla-swarm plan "kill generic AI slop"
+youcisla-swarm run  "refactor the API design"
+youcisla-swarm doctor            # health-check config, index, daemon, API key
+youcisla-swarm --help
 ```
 
 ## Verify the install
 
 ```bash
-agent-foundry-runtime doctor        # config / index / daemon / API key
+youcisla-swarm doctor        # config / index / daemon / API key
 python scripts/check.py --fast      # docs, catalog, content and version gates
 ```
 
 ## Uninstall
 
 The installer does not delete skills for you. Each installed root contains
-`.agent-foundry-installed.json`; that manifest lists exactly the entries the
+`.youcisla-swarm-installed.json`; that manifest lists exactly the entries the
 installer owns, so remove those and nothing else.
 
 ```bash
 # Remove the managed skills for one harness root (bash/Git Bash).
 root="$HOME/.claude/skills"
-python -c "import json,os,shutil,sys; m=json.load(open(os.path.join(sys.argv[1],'.agent-foundry-installed.json'))); [shutil.rmtree(os.path.join(sys.argv[1],s)) for s in m['skills']]; os.remove(os.path.join(sys.argv[1],'.agent-foundry-installed.json'))" "$root"
+python -c "import json,os,shutil,sys; m=json.load(open(os.path.join(sys.argv[1],'.youcisla-swarm-installed.json'))); [shutil.rmtree(os.path.join(sys.argv[1],s)) for s in m['skills']]; os.remove(os.path.join(sys.argv[1],'.youcisla-swarm-installed.json'))" "$root"
 ```
 
 Repeat with the other roots you installed (the table above lists them), then:
@@ -207,12 +217,13 @@ Repeat with the other roots you installed (the table above lists them), then:
 ```bash
 npm uninstall -g @youcisla/agent-foundry  # or uninstall the npx cache entry
 pip uninstall agent-foundry-runtime       # if the runtime was installed
-rm -rf ~/.config/agent-foundry            # config, index, logs, daemon token
-rm -rf ~/.agent-foundry                   # manual clone, if you made one
+rm -rf ~/.config/youcisla-swarm            # config, index, logs, daemon token
+rm -rf ~/.config/agent-foundry             # the same from before 0.8, if it exists
+rm -rf ~/.youcisla-swarm                   # manual clone, if you made one
 ```
 
 On Windows, the same paths live under `%USERPROFILE%` and
-`%APPDATA%<sep>agent-foundry`; delete the managed entries named in each
+`%APPDATA%<sep>youcisla-swarm`; delete the managed entries named in each
 root's manifest file rather than the whole skills directory.
 
 ## Requirements
@@ -220,4 +231,4 @@ root's manifest file rather than the whole skills directory.
 - Node 22.14+ for the skill installer (skills-only installs need no Python)
 - Python 3.10-3.14 for the runtime, daemon, and MCP server (no Node required)
 - macOS, Linux, or Windows
-- An Anthropic or OpenAI API key (the daemon uses LiteLLM, so any supported model works)
+- A model provider for runtime commands only; see [docs/models.md](docs/models.md)

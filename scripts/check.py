@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""One verification entry point for Agent Foundry (Round 2, N01).
+"""One verification entry point for Youcisla Swarm (Round 2, N01).
 
 Runs every local gate with explicit names, per-gate timeouts, captured output,
 a machine-readable summary, and a hermetic temp root. Cross-platform: no bash,
@@ -74,18 +74,13 @@ def build_gates() -> list[Gate]:
             "identity",
             _script("check-identity.py"),
             (FAST,),
-            detail="offline check for the old repository name",
+            detail="offline check for the old repository and product name",
         ),
         _gate("encoding", [*_script("fix-text-encoding.py"), "--check"], (FAST,)),
-        _gate(
-            "content-lint",
-            _script("foundry-lint.py"),
-            (FAST,),
-            detail="falls back to foundry-eval.py until the rename lands",
-        ),
+        _gate("content-lint", _script("swarm-lint.py"), (FAST,)),
         _gate(
             "route-eval",
-            [*_script("foundry-route-eval.py"), "--check"],
+            [*_script("swarm-route-eval.py"), "--check"],
             (FAST,),
             timeout=180,
             detail="offline; skipped with a reason if absent",
@@ -114,13 +109,13 @@ def build_gates() -> list[Gate]:
             (FAST,),
             detail="skipped with a reason until the docs checker lands",
         ),
-        _gate("ruff", _module("ruff", "check", "agent_foundry", "scripts", "tests"), (ALL,)),
+        _gate("ruff", _module("ruff", "check", "youcisla_swarm", "scripts", "tests"), (ALL,)),
         _gate(
             "ruff-format",
-            _module("ruff", "format", "--check", "agent_foundry", "scripts", "tests"),
+            _module("ruff", "format", "--check", "youcisla_swarm", "scripts", "tests"),
             (ALL,),
         ),
-        _gate("mypy", _module("mypy", "agent_foundry"), (ALL,), timeout=420),
+        _gate("mypy", _module("mypy", "youcisla_swarm"), (ALL,), timeout=420),
         _gate(
             "pytest",
             _module("pytest", "tests", "-q", "-p", "no:cacheprovider"),
@@ -135,7 +130,7 @@ def build_gates() -> list[Gate]:
                 "-q",
                 "-p",
                 "no:cacheprovider",
-                "--cov=agent_foundry",
+                "--cov=youcisla_swarm",
                 "--cov-fail-under=65",
                 "--cov-report=term:skip-covered",
             ),
@@ -182,7 +177,7 @@ def hermetic_env() -> dict[str, str]:
     env = dict(os.environ)
     env.update(
         {
-            "AGENT_FOUNDRY_TMP": str(run_root),
+            "YOUCISLA_SWARM_TMP": str(run_root),
             "TMPDIR": str(run_root),
             "TEMP": str(run_root),
             "TMP": str(run_root),
@@ -199,14 +194,6 @@ def missing_script(gate: Gate) -> bool:
         if part.endswith(".py") and part.startswith(str(ROOT)):
             return not Path(part).exists()
     return False
-
-
-def resolve_gate(gate: Gate) -> Gate:
-    """Apply a documented compatibility fallback before checking availability."""
-    fallback = fallback_command(gate)
-    if fallback is None:
-        return gate
-    return Gate(gate.name, fallback, gate.scopes, gate.timeout, gate.detail)
 
 
 def run_gate(gate: Gate, env: dict[str, str]) -> dict[str, object]:
@@ -254,14 +241,8 @@ def tracked_state() -> str | None:
     return hashlib.sha256(proc.stdout).hexdigest() if proc.returncode == 0 else None
 
 
-def fallback_command(gate: Gate) -> list[str] | None:
-    if gate.name == "content-lint" and not (ROOT / "scripts" / "foundry-lint.py").exists():
-        return _script("foundry-eval.py")
-    return None
-
-
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Agent Foundry verification entry point")
+    parser = argparse.ArgumentParser(description="Youcisla Swarm verification entry point")
     scope = parser.add_mutually_exclusive_group()
     scope.add_argument("--fast", action="store_true", help="fast local gates")
     scope.add_argument("--all", action="store_true", help="all pre-merge gates")
@@ -303,7 +284,6 @@ def main(argv: list[str] | None = None) -> int:
     for gate in gates:
         if gate not in selected:
             continue
-        gate = resolve_gate(gate)
         if missing_script(gate):
             results.append(
                 {

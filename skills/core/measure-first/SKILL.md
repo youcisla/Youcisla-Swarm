@@ -6,7 +6,7 @@ description: Before planning any change, query live data (DB, API, analytics, lo
   about to optimize, refactor, or claim a system is slow.
 version: 0.1.0
 license: MIT
-author: Agent Foundry Contributors
+author: Youcisla Swarm Contributors
 source: local
 status: active
 ---

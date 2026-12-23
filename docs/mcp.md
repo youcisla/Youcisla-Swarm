@@ -2,7 +2,7 @@
 
 # MCP tools
 
-The stdio server (agent-foundry-runtime mcp) exposes these tools over
+The stdio server (youcisla-swarm mcp) exposes these tools over
 JSON-RPC. Arguments are validated against the declared schema before a
 call is dispatched.
 

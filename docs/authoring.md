@@ -9,7 +9,7 @@ Hermes, Gemini, and OpenCode without rewriting it for each harness.
    `Write`, `TodoWrite`, or `Task` in a skill body. Write "check", "find",
    "review", or "verify". The harness maps the intent to its own tools.
 2. **Stay within the house target.** The enforced target is 150 body lines and
-   8 KB, checked by `scripts/foundry-lint.py` (through
+   8 KB, checked by `scripts/swarm-lint.py` (through
    `python scripts/check.py --gate content-lint`). The whole file has a
    500-line hard ceiling. These are project conventions, not verified harness
    hard caps. Move depth into `references/`.
@@ -25,7 +25,7 @@ Hermes, Gemini, and OpenCode without rewriting it for each harness.
 name: short-kebab-case          # lowercase, single hyphens, matches the folder
 description: "..."              # 50-500 chars, exactly one parsable trigger clause
 version: 0.1.0
-author: Agent Foundry Contributors
+author: Youcisla Swarm Contributors
 license: MIT                    # per-skill license; keep upstream notices
 status: active                  # active | draft | deprecated
 source: local                   # local | bundled | external
@@ -59,7 +59,7 @@ Orphan reference files fail the content lint.
 name: short-kebab-case
 description: "Use when [trigger]. [Second sentence clarifying scope]."
 version: 0.1.0
-author: Agent Foundry Contributors
+author: Youcisla Swarm Contributors
 license: MIT
 status: active
 source: local
@@ -169,7 +169,7 @@ The canonical agent-facing judge rubric is 0-10 on three axes:
 | slop | lower | Generic filler, hedging, invented facts |
 | scope | higher | Does the output stay inside the requested boundaries? |
 
-Verdict derivation, matching `agent_foundry/judge.py`:
+Verdict derivation, matching `youcisla_swarm/judge.py`:
 
 ```
 quality = min(correctness, scope, 10 - slop)
@@ -235,8 +235,8 @@ routing corpus exercises the planner path, not the hook.
 - [ ] Referenced scripts and paths exist
 - [ ] Agents use `af-*` names, carry the seven metadata fields, and declare an
       inline tool allowlist
-- [ ] `python scripts/check.py --gate content-lint` passes (the
-      `foundry-eval.py` and `validate.sh` files are compatibility shims)
+- [ ] `python scripts/check.py --gate content-lint` passes (`validate.sh`
+      runs the same check)
 
 ## Enforced limits
 

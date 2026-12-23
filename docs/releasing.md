@@ -1,4 +1,4 @@
-# Releasing Agent Foundry
+# Releasing Youcisla Swarm
 
 This is the maintainer runbook for versioning, tagging, and publishing. The
 release workflow is the only supported publish path. The local
@@ -27,7 +27,7 @@ Complete these once, before the first real release.
 
 ### 1. PyPI trusted publisher
 
-The repository was renamed from `Agent-Foundry`, and PyPI matches the literal
+The repository was renamed from `Youcisla-Swarm`, and PyPI matches the literal
 owner and repository name. The publisher registered before the rename used
 workflow `publish-pypi.yml` and environment `pypi`. Add this one, then remove
 the old one:
@@ -137,11 +137,11 @@ contain the installer entry point and wrappers, `skills/`, `agents/`, the
 adapter assets the installer reads (`.claude-plugin`, `.codex`, `.cursor`,
 `.gemini`, `.opencode`, `.antigravity`, `.codebuddy`, `.joycode`),
 `AGENTS.md`, `docs/harness-compatibility.md`, and the legal/user files. It must
-**not** contain `agent_foundry/` Python sources, `skills/index.json`, the
+**not** contain `youcisla_swarm/` Python sources, `skills/index.json`, the
 maintainer `hooks/` directory, or any `__pycache__`/`.pyc` artifact. The
 contract, including the file-count and byte budget, lives in
 `scripts/check-package.py`; a violation is a release blocker, not a warning.
-The wheel and sdist are built from `agent_foundry/` only; their expected
+The wheel and sdist are built from `youcisla_swarm/` only; their expected
 contents are asserted by the packaging gate, not by hand inspection.
 
 ## Emergency local publish
@@ -201,9 +201,9 @@ MCP waits for PyPI. The GitHub Release waits for all package registries.
 The GitHub Release carries:
 
 - the wheel and sdist built from the tag by the pinned backend;
-- `agent-foundry-core-skills.zip` (31 skills, each at `<skill>/SKILL.md`)
-- `agent-foundry-optional-skills.zip` (10 skills)
-- `agent-foundry-agents.zip` (3 agents)
+- `youcisla-swarm-core-skills.zip` (31 skills, each at `<skill>/SKILL.md`)
+- `youcisla-swarm-optional-skills.zip` (10 skills)
+- `youcisla-swarm-agents.zip` (3 agents)
 - `SHA256SUMS`, covering the wheel, the sdist and the three archives
 
 `scripts/package-release.py` writes the ZIPs with fixed entry metadata derived

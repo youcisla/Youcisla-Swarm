@@ -6,7 +6,7 @@ starting from the direct dependencies in `pyproject.toml` and walking their
 declared requirements. No network access is used.
 
 Usage:
-    python scripts/gen-sbom.py                     # write dist/sbom/agent-foundry.cdx.json
+    python scripts/gen-sbom.py                     # write dist/sbom/youcisla-swarm.cdx.json
     python scripts/gen-sbom.py --print             # stdout only
     python scripts/gen-sbom.py --out path.json
     python scripts/gen-sbom.py --check             # release gate: environment + policy docs
@@ -27,7 +27,7 @@ from importlib import metadata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_OUT = ROOT / "dist" / "sbom" / "agent-foundry.cdx.json"
+DEFAULT_OUT = ROOT / "dist" / "sbom" / "youcisla-swarm.cdx.json"
 POLICY_DOC = ROOT / "docs" / "dependencies.md"
 
 
@@ -144,7 +144,7 @@ def build_sbom() -> dict:
         "serialNumber": f"urn:uuid:{digest}",
         "version": 1,
         "metadata": {
-            "tools": [{"name": "agent-foundry-gen-sbom", "version": "1"}],
+            "tools": [{"name": "youcisla-swarm-gen-sbom", "version": "1"}],
             "component": {
                 "type": "application",
                 "bom-ref": "pkg:pypi/agent-foundry-runtime",

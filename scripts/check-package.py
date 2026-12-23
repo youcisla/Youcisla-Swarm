@@ -39,7 +39,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 # Budget for the installer payload after the deliberate-contract change.
 MAX_FILES = 110
-MAX_BYTES = 300 * 1024
+MAX_BYTES = 320 * 1024
 
 REQUIRED_EXACT = (
     "package.json",
@@ -68,7 +68,7 @@ REQUIRED_CONTENT_MIN = {
 }
 
 FORBIDDEN_PREFIXES = (
-    "agent_foundry/",
+    "youcisla_swarm/",
     "plans/",
     "docs/research/",
     "catalog/",

@@ -1,4 +1,4 @@
-# Agent Foundry — Claude Code Project Adapter
+# Youcisla Swarm — Claude Code Project Adapter
 
 **Status:** Beta — installs every skill as a direct child of the project's
 `.claude/skills/` directory.
@@ -15,7 +15,7 @@ under a shared parent folder is not supported.
     plan-before-code/SKILL.md
     verify-first/SKILL.md
     ... (41 total)
-    .agent-foundry-installed.json
+    .youcisla-swarm-installed.json
 ```
 
 ## Install
@@ -23,8 +23,8 @@ under a shared parent folder is not supported.
 Run from the target project root:
 
 ```bash
-node /path/to/Agent-Foundry/scripts/install.js --harness=claude-project
+node /path/to/Youcisla-Swarm/scripts/install.js --harness=claude-project
 ```
 
-Re-runs replace only skills recorded in `.agent-foundry-installed.json`;
+Re-runs replace only skills recorded in `.youcisla-swarm-installed.json`;
 project-specific skills with other names are preserved.
