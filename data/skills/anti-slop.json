@@ -37,8 +37,8 @@
         "prompt-discipline"
       ],
       "note": "top-1 evidence present",
-      "top1": 3,
-      "top1_rate": 0.75,
+      "top1": 4,
+      "top1_rate": 1.0,
       "top3": 4,
       "top3_rate": 1.0
     },

@@ -35,8 +35,8 @@
         "budget-guard"
       ],
       "note": "top-1 evidence present",
-      "top1": 2,
-      "top1_rate": 0.5,
+      "top1": 3,
+      "top1_rate": 0.75,
       "top3": 4,
       "top3_rate": 1.0
     },

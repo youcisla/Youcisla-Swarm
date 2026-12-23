@@ -13,7 +13,7 @@
 <meta property="og:image" content="https://youcisla-agents.vercel.app/social-preview.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0a0a0b">
-<meta name="af-revision" content="9a7c2ec9">
+<meta name="af-revision" content="a74d0aad">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -57,6 +57,6 @@
 <h3>Record Contract</h3>
 <ul><li>Record <code>trace_digest</code> over canonical messages, model chain, seed, temperature, schema, skill hash, runtime version, and output.</li><li>Record <code>request_meta_json</code> with model revision, git SHA, message hash, roles, and char counts. A model-visible request must be reconstructable from the log.</li><li>Record <code>phases</code> for plan, completion, schema, judge, and persist. A missing phase is a blind spot, not a zero.</li><li>Record <code>judge_status</code> (<code>ok</code>, <code>unparseable</code>, <code>call_failed</code>, <code>timeout</code>) separately from the score. Never collapse judge failure into a low score.</li><li>Record <code>failure_kind</code> (<code>provider</code>, <code>schema</code>, <code>policy</code>, <code>attest</code>, <code>budget</code>, <code>internal</code>) so callers do not parse error strings.</li><li>Store success and failure latency separately, and keep the full output behind <code>output_ref</code>, not in the row.</li></ul></article></section><p class="source-link"><a href="https://github.com/youcisla/Agent-Foundry/blob/main/skills/core/execution-observability/SKILL.md" rel="noopener">View the source on GitHub</a></p><p class="back-link"><a href="/catalog">&larr; Back to all skills and agents</a></p></div>
 </main>
-<footer class="site-footer"><div class="wrap"><p>Agent Foundry is MIT-licensed, independent open-source work. Build revision <code>9a7c2ec9</code>.</p><p class="footer-links"><a href="/catalog">Skills</a> <a href="/docs">Docs</a> <a href="/architecture">Architecture</a> <a href="https://github.com/youcisla/Agent-Foundry" rel="noopener">GitHub</a> <a href="https://www.npmjs.com/package/@youcisla/agent-foundry" rel="noopener">npm</a> <a href="https://pypi.org/project/agent-foundry-runtime/" rel="noopener">PyPI</a></p></div></footer>
+<footer class="site-footer"><div class="wrap"><p>Agent Foundry is MIT-licensed, independent open-source work. Build revision <code>a74d0aad</code>.</p><p class="footer-links"><a href="/catalog">Skills</a> <a href="/docs">Docs</a> <a href="/architecture">Architecture</a> <a href="https://github.com/youcisla/Agent-Foundry" rel="noopener">GitHub</a> <a href="https://www.npmjs.com/package/@youcisla/agent-foundry" rel="noopener">npm</a> <a href="https://pypi.org/project/agent-foundry-runtime/" rel="noopener">PyPI</a></p></div></footer>
 </body>
 </html>

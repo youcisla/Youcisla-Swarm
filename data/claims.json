@@ -203,7 +203,7 @@
       "artifact": "evals/routing/baseline.json",
       "measured_at": "generated",
       "revision": "generated",
-      "caveat": "Routing evidence proves skill selection only, never task outcome; corpus: evals/routing/prompts.jsonl."
+      "caveat": "Corpus prompts mostly echo skill vocabulary; everyday wording scores far lower (docs/testing.md). Routing evidence proves skill selection only, never task outcome; corpus: evals/routing/prompts.jsonl."
     },
     {
       "id": "routing-top3",
