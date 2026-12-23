@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import subprocess
 import sys
@@ -234,9 +235,30 @@ class BenchHarnessTests(unittest.TestCase):
                 "--baseline",
                 str(baseline),
             )
-        self.assertEqual(second.returncode, 0, second.stderr)
+        # One iteration on a busy machine can be slower than the threshold, so
+        # assert that the reports were compared, not how fast this host was.
         report = json.loads(second.stdout)
-        self.assertEqual(report["baseline"]["status"], "pass")
+        self.assertEqual(report["baseline"]["notes"], [])
+        status = report["baseline"]["status"]
+        self.assertEqual(second.returncode, {"pass": 0, "regressions": 1}[status], second.stderr)
+
+
+class BaselineComparisonTests(unittest.TestCase):
+    def test_threshold_needs_both_a_ratio_and_an_absolute_increase(self):
+        spec = importlib.util.spec_from_file_location("af_bench", PERF_SCRIPT)
+        bench = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(bench)
+
+        def regressions(before, after):
+            old, new = (
+                {"environment": "e", "metrics": {"plan": {"p50_ms": ms}}} for ms in (before, after)
+            )
+            return bench.compare_with_baseline(new, old)[0]
+
+        self.assertEqual(regressions(100, 100), [])
+        self.assertEqual(regressions(1, 10), [])
+        self.assertEqual(regressions(100, 190), [])
+        self.assertEqual(regressions(100, 250)[0]["metric"], "plan.p50_ms")
 
 
 if __name__ == "__main__":
