@@ -4,6 +4,13 @@ All notable changes to Youcisla Swarm, called Agent Foundry until 0.8. Everythin
 
 ## Unreleased
 
+- Fixed: Gemini CLI ignored the extension with our instructions, because it only
+  loads extensions that it installed itself. The installer now prepares the
+  extension, prints the `gemini extensions install` command, and removes the copy
+  that was ignored. The skills always loaded.
+- Fixed: the installer no longer fills `~/.gemini/antigravity-cli/`, which kept
+  Antigravity CLI from moving that folder to its new place. Skills and rules that
+  earlier versions put there are removed; your own files stay.
 - Added: a live work map for Claude Code. `/work-map` opens a pane beside the
   chat that shows what Claude is doing, which skills it used, what failed, and
   how many edits no check has covered yet. It draws nothing while idle or

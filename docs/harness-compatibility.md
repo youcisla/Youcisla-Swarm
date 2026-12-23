@@ -23,9 +23,8 @@ tool itself can show that.
 | Claude Code | `~/.claude/skills/` | `.claude/skills/` | `CLAUDE.md`, `AGENTS.md` | Plugin: `.claude-plugin/plugin.json` with a `skills` path list |
 | Codex CLI | `~/.agents/skills/` | `.agents/skills/` at any repo level | `~/.codex/AGENTS.md`, repo `AGENTS.md` | `~/.codex/config.toml`; symlinked skill folders supported |
 | Cursor | `~/.cursor/skills/`, `~/.agents/skills/` | `.cursor/skills/`, `.agents/skills/` | `AGENTS.md`; `.cursor/rules/*.mdc` | Global file rules `~/.cursor/rules/`; commands `.cursor/commands/` |
-| Gemini CLI | `~/.gemini/skills/`, `~/.agents/skills/` | `.gemini/skills/`, `.agents/skills/` | `GEMINI.md` | Extension: `~/.gemini/extensions/<name>/gemini-extension.json` |
-| Antigravity App / IDE | `~/.gemini/config/skills/` | `.agents/skills/` | `~/.gemini/AGENTS.md`, `.agents/rules/*.md` | Legacy `.agent/skills/` read-only |
-| Antigravity CLI | `~/.gemini/antigravity-cli/skills/` | `.agents/skills/` | `~/.gemini/GEMINI.md` | Plugin skills under `.../plugins/<name>/skills/` |
+| Gemini CLI | `~/.gemini/skills/`, `~/.agents/skills/` | `.gemini/skills/`, `.agents/skills/` | `GEMINI.md` | Extension: added with `gemini extensions install <folder>` |
+| Antigravity App / IDE / CLI | `~/.gemini/config/skills/` | `.agents/skills/` | `~/.gemini/AGENTS.md`, `.agents/rules/*.md` | Legacy `.agent/skills/` read-only |
 | OpenCode | `~/.config/opencode/skills/`, `~/.agents/skills/`, `~/.claude/skills/` | `.opencode/skills/`, `.agents/skills/`, `.claude/skills/` | `AGENTS.md`, configured `instructions` | Config `~/.config/opencode/opencode.json` |
 | Hermes | `~/.hermes/skills/` (category folders) | `.hermes/skills/`, `.agents/skills/` | `AGENTS.md` | Extra roots via `skills.external_dirs` |
 | Kimi CLI | `~/.kimi-code/skills/`, `~/.agents/skills/` | `.kimi-code/skills/`, `.agents/skills/` | `AGENTS.md` | Legacy `~/.kimi/skills/`, `~/.claude/skills/`, `~/.codex/skills/` |
@@ -107,6 +106,25 @@ Two claims are kept separate because two different tests back them.
 All 14 adapters are `tested` in the first sense. The indexer smoke runs for the
 three representative roots on Linux and Windows CI (and locally when a Python
 interpreter with the package dependencies is available); the remaining targets
-are layout-tested only. Live-session loading in a vendor harness is not claimed
-here — those are manual checks, and `scripts/smoke-test.py` can be pointed at
-any installed root to reproduce the indexer part.
+are layout-tested only. `scripts/smoke-test.py` can be pointed at any installed root to
+reproduce the indexer part.
+
+### Loading in the real tools
+
+Checked by hand on Linux on 2026-12-23. Each tool ran after a fresh install and
+listed all 41 skills itself, or put them in the request it builds for the model.
+No model was called. This does not show that a model picks the right skill, and
+Windows and macOS were not checked.
+
+| Tool | Version | Skills listed |
+| --- | --- | --- |
+| Claude Code (user and project) | 2.1.357 | 41 |
+| Codex CLI | 0.180.0 | 41 |
+| Gemini CLI | 0.74.1 | 41 |
+| OpenCode | 1.19.6 | 41 |
+| Hermes | 0.19.0 | 41 |
+| OpenClaw | 2026.9.2 | 41 |
+| Qwen Code | 0.31.0 | 41 |
+| Kimi Code | 2.9.1 | 41 |
+| CodeBuddy Code | 2.191.6 | 41 |
+| Cursor, Antigravity, JoyCode, Zed | | Not checked: they need an account or a desktop |

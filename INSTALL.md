@@ -134,9 +134,9 @@ npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install --harness=cu
 | `codex` | `~/.agents/skills/` |
 | `cursor` | `~/.cursor/skills/` |
 | `hermes` | `~/.hermes/skills/youcisla-swarm/` |
-| `gemini-cli` | `~/.gemini/skills/` + extension |
+| `gemini-cli` | `~/.gemini/skills/`; instructions with `gemini extensions install` |
 | `opencode` | `~/.config/opencode/skills/` |
-| `antigravity` | `~/.gemini/config/skills/`, `~/.gemini/antigravity-cli/skills/`, `~/.agents/skills/` |
+| `antigravity` | `~/.gemini/config/skills/`, `~/.agents/skills/` |
 | `codebuddy` | `~/.codebuddy/skills/` |
 | `joycode` | `~/.joycode/skills/` |
 | `qwen` | `~/.qwen/skills/` |

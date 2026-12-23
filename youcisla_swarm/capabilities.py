@@ -45,7 +45,7 @@ HOSTS: dict[str, dict[str, Any]] = {
     "gemini-cli": {
         "label": "Gemini CLI / Antigravity CLI",
         "skills": "native",
-        "rules": "extension context file",
+        "rules": "extension context file, added with `gemini extensions install`",
     },
     "opencode": {"label": "OpenCode", "skills": "native", "rules": "2 instruction files"},
     "antigravity": {"label": "Antigravity", "skills": "native", "rules": "1 rule file"},
