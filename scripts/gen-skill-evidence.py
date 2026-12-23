@@ -106,6 +106,9 @@ def load_behavioural(evals_dir: Path) -> dict[str, dict]:
         results = data.get("results") if isinstance(data, dict) else data
         if not isinstance(results, list):
             continue
+        if isinstance(data, dict) and isinstance(data.get("arms"), dict):
+            evidence.update(_paired_run_evidence(data, path))
+            continue
         for entry in results:
             if not isinstance(entry, dict):
                 continue
@@ -137,6 +140,40 @@ def load_behavioural(evals_dir: Path) -> dict[str, dict]:
                 if isinstance(data, dict)
                 else False,
             }
+    return evidence
+
+
+def _paired_run_evidence(data: dict, path: Path) -> dict[str, dict]:
+    """Evidence from an artifact written by `agent-foundry-runtime eval`.
+
+    Only a valid run counts, and only for the exact skill text it tested.
+    """
+    if data.get("status") != "valid":
+        return {}
+    tested = (data["arms"].get("with_skill") or {}).get("skill_hashes") or {}
+    current = {p.parent.name: body_sha256(p) for p in discover_skills()}
+    evidence: dict[str, dict] = {}
+    for skill, stats in (data.get("per_skill") or {}).items():
+        rows = [
+            row
+            for row in data["results"]
+            if row["skill"] == skill and row["scored"] and row["verifier_kind"] == "deterministic"
+        ]
+        tasks = {row["id"] for row in rows}
+        if len(tasks) < 3 or tested.get(skill) != current.get(skill):
+            continue
+        failed = {row["id"] for row in rows if row["with_skill"]["state"] != "pass"}
+        evidence[skill] = {
+            "status": "recorded",
+            "tasks": len(tasks),
+            "passed": len(tasks - failed),
+            "verdict": stats["verdict"],
+            "mean_difference": stats["mean_difference"],
+            "artifact": path.relative_to(ROOT).as_posix(),
+            "run_id": str(data.get("run_id", path.stem)),
+            "revision": str(data.get("revision", "unknown")),
+            "provider_stub": False,
+        }
     return evidence
 
 

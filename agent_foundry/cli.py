@@ -1411,10 +1411,22 @@ def _render_eval_result(result: dict) -> None:
         click.echo(f"skill lift: {result.get('skill_lift')} (with minus without over paired tasks)")
     else:
         click.echo("skill lift: not reported - evidence is insufficient; no number is invented")
+    for label, stats in [
+        ("overall", result.get("statistics")),
+        *sorted((result.get("per_skill") or {}).items()),
+    ]:
+        if stats:
+            click.echo(
+                f"{label}: {stats['verdict']}  difference={stats['mean_difference']} "
+                f"95%={stats['interval_95']} p={stats['p_value']} "
+                f"(better {stats['tasks_better']}, worse {stats['tasks_worse']}, "
+                f"tied {stats['tasks_tied']} of {stats['tasks']} tasks)"
+            )
     counters = result.get("counters") or {}
     for arm in ("with_skill", "no_skill"):
         arm_counters = counters.get(arm) or {}
-        total = sum(int(value or 0) for value in arm_counters.values())
+        states = ("pass", "fail", "unscored", "provider_failure")
+        total = sum(int(arm_counters.get(state) or 0) for state in states)
         click.echo(
             f"{arm}: total={total} pass={arm_counters.get('pass', 0)} "
             f"fail={arm_counters.get('fail', 0)} "
@@ -1501,6 +1513,25 @@ def _render_eval_result(result: dict) -> None:
 )
 @click.option("--no-artifact", is_flag=True, help="Do not write the generated evidence artifact")
 @click.option(
+    "--repeats",
+    type=click.IntRange(1, 100),
+    default=1,
+    show_default=True,
+    help="Run the task list this many times; tasks stay the statistical unit",
+)
+@click.option(
+    "--max-cost-usd",
+    type=click.FloatRange(min=0, min_open=True),
+    default=None,
+    help="Stop before a pair that could exceed this spend; stops if cost is not reported",
+)
+@click.option("--save-outputs", is_flag=True, help="Store model outputs in the artifact for audit")
+@click.option(
+    "--estimate",
+    is_flag=True,
+    help="Print call count, tokens and estimated cost without calling a model",
+)
+@click.option(
     "--require-valid",
     is_flag=True,
     help="Exit nonzero when the evidence is insufficient",
@@ -1518,15 +1549,31 @@ def cmd_eval(
     temperature,
     policy_mode,
     no_artifact,
+    repeats,
+    max_cost_usd,
+    save_outputs,
+    estimate,
     require_valid,
 ):
     """Run a paired skill eval (with vs without skill) and report honest evidence."""
     from .config import LOG_DB_PATH
-    from .eval import DEFAULT_MIN_PAIRED_SAMPLE, run_eval
+    from .eval import DEFAULT_MIN_PAIRED_SAMPLE, estimate_run, run_eval
 
     cfg = ctx.obj["cfg"]
     if policy_mode:
         cfg = dataclasses.replace(cfg, core=dataclasses.replace(cfg.core, policy_mode=policy_mode))
+    if estimate:
+        sized = estimate_run(Path(tasks_path), cfg=cfg, model=model, repeats=repeats)
+        if as_json:
+            click.echo(json.dumps(sized, indent=2))
+            return
+        price = sized["cost_usd"]
+        click.echo(f"model: {sized['model']}")
+        click.echo(f"calls: {sized['calls']} ({sized['tasks']} tasks x 2 arms x {repeats})")
+        click.echo(f"prompt tokens (estimated): {sized['prompt_tokens']}")
+        click.echo(f"output tokens: {sized['output_tokens']} ({sized['output_basis']})")
+        click.echo("estimated cost: " + (f"${price:.2f}" if price else "unknown"))
+        return
     result = run_eval(
         Path(tasks_path),
         cfg=cfg,
@@ -1540,6 +1587,9 @@ def cmd_eval(
         temperature=temperature,
         artifact_dir=Path(artifact_dir) if artifact_dir else None,
         write_artifact=not no_artifact,
+        repeats=repeats,
+        max_cost_usd=max_cost_usd,
+        save_outputs=save_outputs,
     )
     if as_json:
         click.echo(json.dumps(result, indent=2, sort_keys=True))

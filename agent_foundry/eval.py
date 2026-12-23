@@ -14,14 +14,28 @@ scoring):
        "value": "^OK: [0-9]+$"}}
     ]
 
-Verifier kinds (offline, deterministic, no shell): contains, equals,
-startswith, endswith, regex. A missing verifier makes the task unscored for
+Verifier kinds (offline, deterministic, no shell):
+
+* text: contains, equals, startswith, endswith, regex (`value` is a string);
+* max_words (`value` is an integer);
+* json_schema: the whole output must be one JSON value matching `value`;
+* all, any: `value` is a list of verifiers; not: `value` is one verifier.
+
+A missing verifier makes the task unscored for
 both arms; it can never become a pass. Legacy task files may carry a shell
 `verify` command instead; that is honoured only when `allow_shell` is set
 and is recorded as verifier kind "shell" (treat task files as executable code).
 
-Arms are alternated by task index (even: with-skill first, odd: without-skill
-first) so no arm always runs first. Rates are computed over the same paired,
+Arms are alternated by task index plus repeat (even: with-skill first, odd:
+without-skill first) so no arm always runs first. Repeats run the whole task
+list again, so a run stopped by its spending cap stays roughly balanced.
+
+Repeats of one task are not independent, so statistics use the task as the
+unit: each task contributes its mean with-minus-without difference. The verdict
+is an exact two-sided sign test on those differences; the interval is a
+bootstrap over tasks and is descriptive. Per-skill figures are exploratory.
+
+Rates are computed over the same paired,
 scored task ids in both arms; unscored tasks and provider failures never enter
 a denominator and never count as failures.
 """
@@ -30,7 +44,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
+import random
 import re
 import shlex
 import subprocess
@@ -39,7 +55,7 @@ from pathlib import Path
 from typing import Any
 
 from .config import Config
-from .executor import execute
+from .executor import estimate_prompt_tokens, execute, prepare_messages
 from .indexer import GENERIC_REASONING_ID, GENERIC_REASONING_SYSTEM_PROMPT, get_index_cached
 from .invocation import build_invocation
 from .models import ExecuteRequest
@@ -48,6 +64,9 @@ SCHEMA_VERSION = 1
 DEFAULT_MIN_PAIRED_SAMPLE = 8
 DEFAULT_ARTIFACT_DIR = Path("data") / "evals"
 VERIFIER_KINDS = ("contains", "equals", "startswith", "endswith", "regex")
+SIGNIFICANCE = 0.05
+BOOTSTRAP_SAMPLES = 2000
+ASSUMED_REPLY_TOKENS = 1000
 ARM_WITH = "with_skill"
 ARM_WITHOUT = "no_skill"
 
@@ -113,6 +132,17 @@ def verify_output(spec: Any, output: str) -> tuple[bool | None, str | None]:
     """Deterministic verifier. Returns (pass, error); None means unscored."""
     if spec is None:
         return None, "no verifier declared"
+    if isinstance(spec, dict):
+        kind = str(spec.get("kind") or "").strip().lower()
+        if kind in ("all", "any", "not"):
+            return _verify_combined(kind, spec.get("value"), output)
+        if kind == "max_words":
+            limit = spec.get("value")
+            if not isinstance(limit, int) or isinstance(limit, bool) or limit < 1:
+                return None, "invalid verifier spec"
+            return len(output.split()) <= limit, None
+        if kind == "json_schema":
+            return _verify_json(spec.get("value"), output)
     normalised = _coerce_expect(spec)
     if normalised is None:
         return None, "invalid verifier spec"
@@ -134,6 +164,164 @@ def verify_output(spec: Any, output: str) -> tuple[bool | None, str | None]:
         except re.error as exc:
             return None, f"invalid regex: {exc}"
     return bool(passed), None
+
+
+def _verify_combined(kind: str, value: Any, output: str) -> tuple[bool | None, str | None]:
+    """Evaluate every child first, so a broken child is never hidden."""
+    children = [value] if kind == "not" else value
+    if not isinstance(children, list) or not children or children == [None]:
+        return None, "invalid verifier spec"
+    verdicts = []
+    for child in children:
+        passed, error = verify_output(child, output)
+        if passed is None:
+            return None, error
+        verdicts.append(passed)
+    if kind == "not":
+        return not verdicts[0], None
+    return (all(verdicts) if kind == "all" else any(verdicts)), None
+
+
+def _verify_json(schema: Any, output: str) -> tuple[bool | None, str | None]:
+    """The whole output must parse; fences and prose fail, as they would in use."""
+    from jsonschema import Draft202012Validator
+    from jsonschema.exceptions import SchemaError
+
+    if not isinstance(schema, dict):
+        return None, "invalid verifier spec"
+    try:
+        Draft202012Validator.check_schema(schema)
+    except SchemaError as exc:
+        return None, f"invalid schema: {exc.message}"
+    try:
+        value = json.loads(output)
+    except ValueError:
+        return False, None
+    return Draft202012Validator(schema).is_valid(value), None
+
+
+def sign_test_p(wins: int, losses: int) -> float:
+    """Exact two-sided sign test; ties carry no information and are dropped."""
+    trials = wins + losses
+    if trials == 0:
+        return 1.0
+    tail = sum(math.comb(trials, k) for k in range(max(wins, losses), trials + 1))
+    return min(1.0, 2 * tail / 2**trials)
+
+
+def paired_statistics(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """Task-level paired statistics over scored rows."""
+    by_task: dict[str, list[int]] = {}
+    for row in rows:
+        if row["scored"]:
+            difference = int(row["with_skill"]["state"] == "pass") - int(
+                row["no_skill"]["state"] == "pass"
+            )
+            by_task.setdefault(row["id"], []).append(difference)
+    means = [sum(values) / len(values) for values in by_task.values()]
+    wins = sum(1 for mean in means if mean > 0)
+    losses = sum(1 for mean in means if mean < 0)
+    p_value = sign_test_p(wins, losses)
+    verdict = "inconclusive"
+    if p_value < SIGNIFICANCE:
+        verdict = "skill_better" if wins > losses else "skill_worse"
+    interval = None
+    # Identical differences give a zero-width interval, which would read as
+    # certainty rather than as too little variation to estimate one.
+    if len(set(means)) > 1:
+        rng = random.Random(0)
+        draws = sorted(
+            sum(rng.choices(means, k=len(means))) / len(means) for _ in range(BOOTSTRAP_SAMPLES)
+        )
+        low = draws[int(0.025 * BOOTSTRAP_SAMPLES)]
+        high = draws[int(0.975 * BOOTSTRAP_SAMPLES) - 1]
+        interval = [round(low, 3), round(high, 3)]
+    return {
+        "tasks": len(means),
+        "tasks_better": wins,
+        "tasks_worse": losses,
+        "tasks_tied": len(means) - wins - losses,
+        "mean_difference": round(sum(means) / len(means), 3) if means else None,
+        "interval_95": interval,
+        "p_value": round(p_value, 4),
+        "verdict": verdict,
+    }
+
+
+def _per_skill(rows: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    skills = sorted({row["skill"] for row in rows if row["skill"] != GENERIC_REASONING_ID})
+    return {
+        skill: paired_statistics([row for row in rows if row["skill"] == skill]) for skill in skills
+    }
+
+
+def estimate_run(
+    tasks_path: Path,
+    *,
+    cfg: Config,
+    model: str | None = None,
+    repeats: int = 1,
+) -> dict[str, Any]:
+    """Size a run without calling a model.
+
+    Output is priced at `executor_max_tokens`, or at an assumed reply length
+    when no limit is configured. The result says which.
+    """
+    idx = get_index_cached(
+        Path(cfg.core.index_path).expanduser(),
+        ttl_seconds=cfg.core.index_cache_ttl_seconds,
+    )
+    if idx is None:
+        raise RuntimeError("No skill index. Run `agent-foundry index` first.")
+    tasks = _validate_tasks(json.loads(Path(tasks_path).read_text(encoding="utf-8")))
+    _require_known_skills(tasks, idx)
+    prompt_tokens = 0
+    used_model = model or cfg.core.default_llm
+    for task in tasks:
+        for skill_id in (str(task.get("skill") or GENERIC_REASONING_ID), GENERIC_REASONING_ID):
+            request = ExecuteRequest(skill_id=skill_id, prompt=str(task["prompt"]), force=True)
+            policy = build_invocation(cfg, request, model=model)
+            used_model = policy.primary_model
+            messages, _ = prepare_messages(skill_id, request.prompt, idx.skill_paths, policy)
+            prompt_tokens += sum(estimate_prompt_tokens(str(m["content"])) for m in messages)
+    calls = len(tasks) * 2 * repeats
+    prompt_tokens *= repeats
+    limit = int(cfg.core.executor_max_tokens)
+    output_tokens = calls * (limit if limit > 0 else ASSUMED_REPLY_TOKENS)
+    cost: float | None = None
+    try:
+        import litellm
+
+        cost = round(
+            sum(
+                litellm.cost_per_token(
+                    model=used_model,
+                    prompt_tokens=prompt_tokens,
+                    completion_tokens=output_tokens,
+                )
+            ),
+            4,
+        )
+    except Exception:
+        cost = None  # unknown model: no number is invented
+    return {
+        "model": used_model,
+        "tasks": len(tasks),
+        "repeats": repeats,
+        "calls": calls,
+        "prompt_tokens": prompt_tokens,
+        "output_tokens": output_tokens,
+        "output_basis": "limit" if limit > 0 else f"assumed {ASSUMED_REPLY_TOKENS} per reply",
+        "cost_usd": cost,
+    }
+
+
+def _require_known_skills(tasks: list[dict], idx: Any) -> None:
+    """An unknown skill would fail only after paid calls had started."""
+    known = {skill.id for skill in idx.skills}
+    unknown = sorted({str(t["skill"]) for t in tasks if t.get("skill")} - known)
+    if unknown:
+        raise ValueError(f"unknown skill in task file: {', '.join(unknown)}")
 
 
 def _verifier_for_task(task: dict, *, allow_shell: bool) -> tuple[Any, str]:
@@ -287,6 +475,8 @@ def _settings(
     temperature: float | None,
     min_paired_sample: int,
     allow_shell: bool,
+    repeats: int = 1,
+    max_cost_usd: float | None = None,
 ) -> dict[str, Any]:
     return {
         "model": model or cfg.core.default_llm,
@@ -301,7 +491,9 @@ def _settings(
         "verifier": "deterministic (+legacy shell only when allow_shell)",
         "allow_shell": bool(allow_shell),
         "min_paired_sample": int(min_paired_sample),
-        "order": "alternating by task index (even: with_skill first)",
+        "order": "alternating by task index plus repeat (even: with_skill first)",
+        "repeats": int(repeats),
+        "max_cost_usd": max_cost_usd,
     }
 
 
@@ -320,8 +512,16 @@ def run_eval(
     run_id: str | None = None,
     revision: str | None = None,
     created_at: str | None = None,
+    repeats: int = 1,
+    max_cost_usd: float | None = None,
+    save_outputs: bool = False,
 ) -> dict[str, Any]:
-    """Run both arms under identical settings and report honest evidence."""
+    """Run both arms under identical settings and report honest evidence.
+
+    `max_cost_usd` stops the run before a pair that could exceed it, judged by
+    the most expensive pair so far. The first pair always runs. A provider that
+    does not report cost stops a capped run, because the cap cannot be kept.
+    """
     idx = get_index_cached(
         Path(cfg.core.index_path).expanduser(),
         ttl_seconds=cfg.core.index_cache_ttl_seconds,
@@ -331,6 +531,11 @@ def run_eval(
     tasks = _validate_tasks(json.loads(Path(tasks_path).read_text(encoding="utf-8")))
     if min_paired_sample < 1:
         raise ValueError("min_paired_sample must be >= 1")
+    if repeats < 1:
+        raise ValueError("repeats must be >= 1")
+    if max_cost_usd is not None and not max_cost_usd > 0:
+        raise ValueError("max_cost_usd must be > 0")
+    _require_known_skills(tasks, idx)
 
     hashes = {s.id: s.sha256 for s in idx.skills}
     revision = revision or _git_revision()
@@ -343,11 +548,18 @@ def run_eval(
     results: list[dict[str, Any]] = []
     with_records: list[dict[str, Any]] = []
     without_records: list[dict[str, Any]] = []
-    for index, task in enumerate(tasks):
+    spent = 0.0
+    dearest_pair = 0.0
+    stop_reason: str | None = None
+    schedule = [(repeat, i, task) for repeat in range(repeats) for i, task in enumerate(tasks)]
+    for repeat, index, task in schedule:
+        if max_cost_usd is not None and results and spent + dearest_pair > max_cost_usd:
+            stop_reason = "cost_cap_reached"
+            break
         prompt = str(task["prompt"])
         task_skill = str(task.get("skill") or GENERIC_REASONING_ID)
         spec, verifier_kind = _verifier_for_task(task, allow_shell=allow_shell)
-        order = [ARM_WITH, ARM_WITHOUT] if index % 2 == 0 else [ARM_WITHOUT, ARM_WITH]
+        order = [ARM_WITH, ARM_WITHOUT] if (index + repeat) % 2 == 0 else [ARM_WITHOUT, ARM_WITH]
         responses: dict[str, Any] = {}
         for arm in order:
             skill_id = task_skill if arm == ARM_WITH else GENERIC_REASONING_ID
@@ -374,11 +586,15 @@ def run_eval(
             verifier_kind=verifier_kind,
             allow_shell=allow_shell,
         )
+        if save_outputs:
+            with_record["output"] = responses[ARM_WITH].output
+            without_record["output"] = responses[ARM_WITHOUT].output
         with_records.append(with_record)
         without_records.append(without_record)
         results.append(
             {
                 "id": _task_id(task, index),
+                "repeat": repeat,
                 "skill": task_skill,
                 "order": order,
                 "verifier_kind": verifier_kind,
@@ -404,6 +620,17 @@ def run_eval(
                 "no_skill_cost_usd": without_record["cost_usd"],
             }
         )
+        pair_cost = with_record["cost_usd"] + without_record["cost_usd"]
+        spent += pair_cost
+        dearest_pair = max(dearest_pair, pair_cost)
+        # Usage without a price also reports 0, so a zero cost counts as unknown.
+        unpriced = any(
+            arm["cost_status"] == "unknown" or arm["cost_usd"] <= 0
+            for arm in (with_record, without_record)
+        )
+        if max_cost_usd is not None and unpriced:
+            stop_reason = "cost_unknown_under_cap"
+            break
 
     paired = [r for r in results if r["scored"]]
     with_counters = _count_states(with_records)
@@ -414,7 +641,10 @@ def run_eval(
     with_rate = round(with_pass / paired_count, 3) if paired_count else None
     without_rate = round(without_pass / paired_count, 3) if paired_count else None
 
+    statistics = paired_statistics(results)
     reasons: list[str] = []
+    if stop_reason and len(results) < len(schedule):
+        reasons.append(stop_reason)
     if with_counters["provider_failure"] or without_counters["provider_failure"]:
         reasons.append("provider_failure_in_arm")
     if any(r["verifier_kind"] == "deterministic" for r in results) is False:
@@ -426,7 +656,7 @@ def run_eval(
         for r in results
     ):
         reasons.append("invalid_verifier")
-    if paired_count < min_paired_sample:
+    if statistics["tasks"] < min_paired_sample:
         reasons.append("sample_below_minimum")
     insufficient = bool(reasons)
     status = "insufficient_evidence" if insufficient else "valid"
@@ -468,12 +698,14 @@ def run_eval(
             temperature=temperature,
             min_paired_sample=min_paired_sample,
             allow_shell=allow_shell,
+            repeats=repeats,
+            max_cost_usd=max_cost_usd,
         ),
         run_id=run_id,
         revision=revision,
         created_at=created_at,
         tasks_path=str(tasks_path),
-        task_ids=[r["id"] for r in results],
+        task_ids=list(dict.fromkeys(r["id"] for r in results)),
         with_skill_ids=with_skill_ids,
         hashes=hashes,
     )
@@ -490,6 +722,8 @@ def run_eval(
         "with_skill_pass_rate": with_rate,
         "no_skill_pass_rate": without_rate,
         "skill_lift": lift,
+        "statistics": artifact["statistics"],
+        "per_skill": artifact["per_skill"],
         "counters": {"with_skill": with_counters, "no_skill": without_counters},
         "pairs": {
             "both_pass": sum(
@@ -557,6 +791,7 @@ def build_artifact(
                 "kind": "skill",
                 "skills": list(with_skill_ids),
                 "hash": _arm_hash(hashes, with_skill_ids),
+                "skill_hashes": {sid: hashes.get(sid, "") for sid in sorted(set(with_skill_ids))},
             },
             "no_skill": {
                 "kind": "generic-reasoning",
@@ -579,10 +814,13 @@ def build_artifact(
                 else None
             ),
         },
+        "statistics": paired_statistics(results) if status == "valid" else None,
+        "per_skill": _per_skill(results) if status == "valid" else None,
         "cost": dict(cost),
         "results": [
             {
                 "id": r["id"],
+                "repeat": int(r.get("repeat", 0)),
                 "skill": r["skill"],
                 "order": list(r["order"]),
                 "verifier_kind": r["verifier_kind"],
