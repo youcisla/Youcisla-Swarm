@@ -11,13 +11,10 @@ All notable changes to Youcisla Swarm, called Agent Foundry until 0.8. Everythin
 - Changed: `semantic_enabled` compares your prompt with those examples by
   meaning, on your machine: 53 of 82. It stays off by default and needs the
   `semantic` extra.
-- Changed: a new website. The home page shows the skills for a job, one skill in
-  full, and the install command for your tool. The catalog is grouped by the
-  help you need.
-- Added: a 3D map of all skills at `/map`, with a line wherever one skill names
-  another, and the same information as text. `/graph` leads there.
-- Added: the home page flock is now 3D, shows real `repo-map` answers on a sample
-  project, and has a button that pauses all motion.
+- Changed: a new website. Describe a task on the home page and it shows the
+  skills that fit, with what each one does, avoids and checks. The matching runs
+  in the page and sends nothing. The catalog search works the same way and is
+  grouped by the help you need. `/graph` leads to the catalog.
 
 ## 0.8.0 - 2026-12-23
 

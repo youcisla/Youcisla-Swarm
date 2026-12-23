@@ -1,7 +1,7 @@
-"""Home page and skill groups of the static site.
+"""Home page, skill finder and skill groups of the static site.
 
-The page shows real skills on real jobs. Every skill id, step and rule on it is
-read from the skill files at build time, so the page cannot drift from them; an
+The page answers "what are you working on?" with real skills. Every skill id,
+step and rule on it is read from the skill files at build time, so the page cannot drift from them; an
 unknown or ungrouped id stops the build.
 """
 
@@ -12,6 +12,11 @@ import json
 import re
 from collections.abc import Callable
 from pathlib import Path
+from types import SimpleNamespace
+
+from youcisla_swarm.lexical import _STOPWORDS as STOPWORDS
+from youcisla_swarm.lexical import _SUFFIXES as SUFFIXES
+from youcisla_swarm.lexical import LexicalModel
 
 #: Every skill belongs to exactly one group (checked by `grouped`).
 GROUPS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
@@ -96,26 +101,14 @@ GROUPS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
     ),
 )
 
-#: A job a developer brings, and the skills written for it.
-JOBS: tuple[tuple[str, tuple[str, str, str]], ...] = (
-    ("This page is slow. Fix it.", ("measure-first", "bottleneck-gating", "verify-first")),
-    (
-        "Add a column to the users table",
-        ("sql-migration-trio", "read-before-build", "e2e-test-strategy"),
-    ),
-    ("Tidy up this generated code", ("anti-slop", "prompt-discipline", "re-verify-findings")),
-    ("Build the checkout API", ("plan-before-code", "api-design", "constraint-then-solve")),
-    (
-        "Run this agent overnight",
-        ("budget-guard", "fallback-model-routing", "execution-observability"),
-    ),
-    (
-        "The nightly job never ran",
-        ("cron-troubleshoot", "verify-first", "session-closeout"),
-    ),
+#: Requests offered under the finder, and the skill each one must find first.
+EXAMPLES: tuple[tuple[str, str], ...] = (
+    ("Add a column to the users table", "sql-migration-trio"),
+    ("This README reads like AI wrote it", "anti-slop"),
+    ("Run this agent overnight without overspending", "budget-guard"),
+    ("My cron job stopped running", "cron-troubleshoot"),
+    ("Is this bug report really true?", "re-verify-findings"),
 )
-
-SPECIMEN = "measure-first"
 
 #: What `youcisla-swarm gate` answers. tests/test_site_home.py runs the real
 #: policy on each row, so a changed rule fails the tests.
@@ -143,9 +136,6 @@ RUNTIME: tuple[tuple[str, str], ...] = (
     ("mcp", "Offer all of this to any MCP client."),
 )
 
-
-#: The skill that the map shows first. It names the most other skills.
-MAP_START = "quality-protocol"
 
 #: Real answers of `repo-map` on data/demo-shop, recorded by scripts/gen-map-demo.py.
 MAP_DEMO = Path(__file__).resolve().parent.parent / "data" / "map-demo.json"
@@ -193,261 +183,172 @@ def grouped(skills: list[dict]) -> list[tuple[str, str, list[dict]]]:
     return [(title, note, [by_id[i] for i in ids]) for title, note, ids in GROUPS]
 
 
-def _jobs(by_id: dict[str, dict], mark: str) -> str:
-    picks = "".join(
-        f'<label><input type="radio" name="job" value="{number}"'
-        + (" checked" if number == 1 else "")
-        + f"><span>{html.escape(prompt)}</span></label>"
-        for number, (prompt, _) in enumerate(JOBS, 1)
+def find_skills(skills: list[dict]) -> LexicalModel:
+    """The runtime's word matching, on names, descriptions and example requests."""
+    return LexicalModel(
+        SimpleNamespace(id=s["id"], description=s["description"], body_terms={}) for s in skills
     )
-    panels = ""
-    for number, (_, ids) in enumerate(JOBS, 1):
-        rows = "".join(
-            f'<li><span class="perch" data-skill="{i}" aria-hidden="true">{mark}</span>'
-            f'<a href="/skills/{i}">{i}</a>'
-            f"<p>{html.escape(first_sentence(by_id[i]['description']))}</p></li>"
-            for i in ids
-        )
-        panels += f'<ul class="landing" data-job="{number}">{rows}</ul>'
+
+
+def finder_data(skills: list[dict], inline: Callable[[str], str]) -> str:
+    """web/finder-data.js: what each word adds to each skill, and each skill's summary."""
+    model = find_skills(skills)
+    words = {}
+    for term in model.vocabulary():
+        row = [(n, model.impact(s["id"], term)) for n, s in enumerate(skills)]
+        words[term] = [part for n, score in row if score for part in (n, round(score, 3))]
+    data = {
+        "skip": sorted(STOPWORDS),
+        "ends": SUFFIXES,
+        "words": words,
+        "skills": [
+            {
+                "id": s["id"],
+                "text": first_sentence(s["description"]),
+                "html": reader(s, inline),
+            }
+            for s in skills
+        ],
+    }
+    text = json.dumps(data, separators=(",", ":"), ensure_ascii=False)
     return (
-        '<form class="sheet" onsubmit="return false">'
-        "<fieldset><legend>Pick a job</legend>" + picks + "</fieldset>"
-        '<div class="landings"><h2>Skills written for it</h2>' + panels + "</div></form>"
+        "// Generated by scripts/gen-site-data.py - do not edit by hand.\nwindow.YS_FINDER = "
+        + (text + ";\n")
     )
 
 
-def map_stage(skills: list[dict]) -> str:
-    """The 3D skill map. web/scene.js draws it and shows it when WebGL 2 works."""
-    groups = grouped(skills)
-    records = [
-        {
-            "id": skill["id"],
-            "text": first_sentence(skill["description"]),
-            "group": number,
-            "place": place,
-            "core": skill["category"] == "core",
-            "lines": skill["lines"],
-            "links": skill["deps"],
-        }
-        for number, (_, _, members) in enumerate(groups)
-        for place, skill in enumerate(members)
-    ]
-    # "<" cannot end the script element early when it is written as an escape.
-    data = json.dumps(records, separators=(",", ":"), ensure_ascii=False).replace("<", "\\u003c")
-    names = "".join(
-        f'<button type="button" aria-pressed="false">{html.escape(title)}</button>'
-        for title, _, _ in groups
-    )
-    moves = "".join(
-        f'<button type="button" data-move="{move}" aria-label="{label}">{sign}</button>'
-        for move, label, sign in (
-            ("left", "Turn left", "&#8634;"),
-            ("right", "Turn right", "&#8635;"),
-            ("in", "Closer", "+"),
-            ("out", "Further away", "&minus;"),
-        )
-    )
-    return (
-        f'<div class="map-stage" id="map-stage" data-first="{MAP_START}" hidden>'
-        '<div class="map-view"><canvas role="img" aria-label="Map with one peak for each skill, '
-        'in seven groups. The same skills and links are listed as text."></canvas>'
-        f'<div class="map-names">{names}</div>'
-        f'<div class="map-moves">{moves}<button type="button" data-move="all">Whole map</button>'
-        '<button type="button" data-motion hidden>Pause motion</button>'
-        "</div></div>"
-        '<div class="map-panel"><h3 aria-live="polite"><a href="/catalog">Skills</a></h3>'
-        '<p data-text></p><div data-links="to"><h4>Names these skills</h4><p></p></div>'
-        '<div data-links="from"><h4>Named by</h4><p></p></div></div>'
-        '<ul class="map-key"><li class="core">Core skill</li><li class="optional">Optional skill</li>'
-        '<li class="tall">Higher peak, longer skill file</li>'
-        '<li class="line">One skill names the other</li></ul></div>'
-        f'<script type="application/json" id="map-data">{data}</script>'
-    )
-
-
-def map_list(skills: list[dict]) -> str:
-    """The map as text: every skill by group, with the skills it names."""
-
-    def links(ids: list[str]) -> str:
-        return ", ".join(f'<a href="/skills/{i}">{i}</a>' for i in ids)
-
-    return "".join(
-        f'<section class="group"><div><h2>{html.escape(title)}</h2><p>{html.escape(note)}</p></div>'
-        '<ul class="records">'
-        + "".join(
-            f'<li class="record"><a href="/skills/{s["id"]}">{s["id"]}</a>'
-            + (f"<p>Names {links(s['deps'])}</p>" if s["deps"] else "<p>Names no other skill</p>")
-            + "</li>"
-            for s in members
-        )
-        + "</ul></section>"
-        for title, note, members in grouped(skills)
-    )
-
-
-def _map(skills: list[dict]) -> str:
-    return (
-        '<section class="band night map-band" id="map"><div class="wrap">'
-        '<div class="split"><h2>See how the skills connect</h2>'
-        "<p>Skills send your assistant to each other. The map shows every skill as a peak and "
-        "every reference as a line. Drag to turn it, and choose a bird to follow its lines. "
-        '<a href="/map">Open the full map.</a></p></div>'
-        f"{map_stage(skills)}</div></section>"
-    )
-
-
-def _code_map() -> str:
-    demo = json.loads(MAP_DEMO.read_text(encoding="utf-8"))
-    hits = [
-        [line.split(":", 1)[0] for line in answer["output"].splitlines()]
-        for answer in demo["answers"]
-    ]
-    folders: dict[str, list[str]] = {}
-    for file in demo["files"]:
-        folders.setdefault(file.rpartition("/")[0], []).append(file)
-    streets = "".join(
-        f"<li><b>{html.escape(folder or 'shop')}/</b><ul>"
-        + "".join(
-            '<li class="'
-            + " ".join(f"hit{n}" for n, found in enumerate(hits, 1) if file in found)
-            + f'"><span>{html.escape(file.rpartition("/")[2])}</span></li>'
-            for file in files
-        )
-        + "</ul></li>"
-        for folder, files in folders.items()
-    )
-    picks = "".join(
-        f'<label><input type="radio" name="query" value="{n}"{" checked" if n == 1 else ""}>'
-        f"<span>{html.escape(answer['query'])}</span></label>"
-        for n, answer in enumerate(demo["answers"], 1)
-    )
-    answers = "".join(
-        f'<div class="answer" data-query="{n}"><p><code>youcisla-swarm repo-map '
-        f"&quot;{html.escape(answer['query'])}&quot;</code></p><ul>"
-        + "".join(
-            "<li><strong>{}</strong> {}</li>".format(*map(html.escape, line.split(": ", 1)))
-            for line in answer["output"].splitlines()
-        )
-        + "</ul></div>"
-        for n, answer in enumerate(demo["answers"], 1)
-    )
-    return (
-        '<section class="band code-map"><div class="wrap">'
-        '<div class="split"><h2>Find the right files first</h2>'
-        "<p><code>repo-map</code> answers with the files and symbols that match your words, best "
-        "match first, within a token limit. It runs on your computer and calls no model. These are "
-        "its real answers about a small sample shop.</p></div>"
-        '<form class="finder" onsubmit="return false">'
-        f'<fieldset class="chips"><legend>Look for</legend>{picks}</fieldset>'
-        f'<div class="city" aria-hidden="true"><ul class="streets">{streets}</ul></div>'
-        f'<div class="answers">{answers}</div></form></div></section>'
-    )
-
-
-def _specimen(skill: dict, inline: Callable[[str], str]) -> str:
+def reader(skill: dict, inline: Callable[[str], str]) -> str:
+    """One skill in short: its own steps, mistakes and checks."""
     body = skill["body"]
-
-    def items(values: list[str]) -> str:
-        return "".join("<li>" + inline(value) + "</li>" for value in values)
-
+    parts = []
+    if re.search(r"^### \d+\s*[-.\u2014]", section_of(body, "Procedure"), re.M):
+        parts.append(("ol", "What it does", steps(body)))
+    parts.append(("ul class=no", "What it avoids", bullets(section_of(body, "Anti-patterns"))[:4]))
+    checks = bullets(section_of(body, "Verification Checklist"))[:4]
+    parts.append(("ul class=yes", "Done when", checks))
+    blocks = "".join(
+        f"<section><h4>{title}</h4><{tag}>"
+        + "".join(f"<li>{inline(item)}</li>" for item in items)
+        + f"</{tag.split()[0]}></section>"
+        for tag, title, items in parts
+    )
     return (
-        '<section class="band specimen"><div class="wrap">'
-        '<div class="split"><h2>Inside one skill</h2>'
-        "<p>A skill is a short Markdown file that you can read, edit or delete. It tells the "
-        "assistant when to step in, what to do, what to avoid, and how to show the work is "
-        "finished. These are the actual lines from "
-        f'<a href="/skills/{skill["id"]}">{skill["id"]}</a>.</p></div>'
-        '<div class="parts" data-enter>'
-        '<div class="part steps"><h3>What it does</h3><ol>'
-        + items(steps(body))
-        + '</ol></div><div class="part"><h3>When it steps in</h3><ul>'
-        + items(bullets(section_of(body, "When to Use")))
-        + '</ul></div><div class="part"><h3>What it avoids</h3><ul>'
-        + items(bullets(section_of(body, "Anti-patterns")))
-        + '</ul></div><div class="part checks"><h3>How it proves the work</h3><ul>'
-        + items(bullets(section_of(body, "Verification Checklist")))
-        + "</ul></div></div></div></section>"
+        f'<h3><a href="/skills/{skill["id"]}">{skill["id"]}</a></h3>'
+        f"<p>{html.escape(first_sentence(skill['description']))}</p>"
+        f'<div class="reader-parts">{blocks}</div>'
+        f'<p class="more"><a href="/skills/{skill["id"]}">Read the whole skill</a></p>'
     )
 
 
-def _tools(adapters: tuple[tuple[str, str, str], ...], command: str, targets: str) -> str:
-    choices = (
-        '<label><input type="radio" name="tool" value="" data-root="each tool it finds" checked>'
-        "<span>Find my tools</span></label>"
-    ) + "".join(
-        f'<label><input type="radio" name="tool" value="{key}" data-root="{html.escape(root)}">'
-        f"<span>{html.escape(name)}</span></label>"
+def _finder(skills: list[dict], inline: Callable[[str], str]) -> str:
+    query, first = EXAMPLES[0]
+    by_id = {s["id"]: s for s in skills}
+    scores = find_skills(skills).scores(query)
+    ranked = sorted(scores, key=lambda i: -scores[i])[:4]
+    # web/finder.js applies the same limit.
+    ranked = [sid for sid in ranked if scores[sid] >= 0.45 * scores[ranked[0]]]
+    if ranked[0] != first:
+        raise SystemExit(f"publication aborted: {query!r} finds {ranked[0]}, not {first}")
+    rows = "".join(
+        f'<li><a href="/skills/{i}"{" aria-current=true" if i == first else ""}><b>{i}</b>'
+        f"<span>{html.escape(first_sentence(by_id[i]['description']))}</span></a></li>"
+        for i in ranked
+    )
+    chips = "".join(
+        f'<button type="button" data-ask>{html.escape(text)}</button>' for text, _ in EXAMPLES
+    )
+    return (
+        '<form class="finder" id="finder" role="search" action="/catalog">'
+        '<label for="ask">What are you working on?</label>'
+        f'<input id="ask" name="q" type="search" autocomplete="off" value="{html.escape(query)}">'
+        f'<div class="asks" role="group" aria-label="Examples">{chips}</div>'
+        '<div class="finder-body"><div><p id="found" role="status">Skills that fit</p>'
+        f'<ol class="matches" id="matches">{rows}</ol></div>'
+        f'<div class="reader" id="reader">{reader(by_id[first], inline)}</div></div></form>'
+    )
+
+
+def _install(adapters: tuple[tuple[str, str, str], ...], command: str, targets: str) -> str:
+    choices = '<option value="" data-root="each tool it finds">Every tool it finds</option>'
+    choices += "".join(
+        f'<option value="{key}" data-root="{html.escape(root)}">{html.escape(name)}</option>'
         for key, name, root in adapters
     )
     return (
-        '<section class="band tools" id="install"><div class="wrap">'
-        '<div class="split"><h2>Install it in the tool you already use</h2>'
-        f"<p>The installer knows {targets} targets. It needs Node.js 22.14 or newer, but no "
-        "account or API key. Restart your tool afterwards, so it finds the new skills.</p></div>"
-        f'<fieldset class="chips"><legend>Your tool</legend>{choices}</fieldset>'
-        f"{command}"
-        '<p class="fine">Skills go to <code id="tool-root">each tool it finds</code>. '
-        "Add <code>--dry-run</code> to see the changes first.</p>"
-        "</div></section>"
+        '<section class="band" id="install"><div class="wrap install">'
+        f"<div><h2>Install in one command</h2><p>It works with {targets} tools and needs Node.js "
+        "22.14 or newer. No account and no API key.</p></div>"
+        '<div><p class="pick"><label for="tool">Install for</label>'
+        f'<select id="tool">{choices}</select></p>{command}'
+        '<p class="fine">Skills go to <code id="tool-root">each tool it finds</code>. Restart the '
+        "tool, then work as usual: it picks up a skill when your request fits. Add "
+        "<code>--dry-run</code> to see the changes first. To remove a skill, delete its folder.</p>"
+        "</div></div></section>"
+    )
+
+
+def _groups(groups: list[tuple[str, str, list[dict]]], count: str, summary: str) -> str:
+    blocks = "".join(
+        f"<li><h3>{html.escape(title)}</h3><p>{html.escape(note)}</p><p class=ids>"
+        + " ".join(f'<a href="/skills/{s["id"]}">{s["id"]}</a>' for s in members)
+        + "</p></li>"
+        for title, note, members in groups
+    )
+    return (
+        '<section class="band tint"><div class="wrap"><div class="top">'
+        f"<h2>All {count} skills, by the help you need</h2><p>{summary}</p></div>"
+        f'<ul class="groups">{blocks}<li class="all"><h3><a href="/catalog">Search all skills</a></h3>'
+        "<p>Describe a task or type a name. The three agents are there too.</p></li></ul></div></section>"
     )
 
 
 def _runtime(command: str) -> str:
-    rows = "".join(
-        f'<li class="{verdict}"><strong>{verdict}</strong><code>{html.escape(value)}</code>'
+    demo = json.loads(MAP_DEMO.read_text(encoding="utf-8"))
+    verdicts = "".join(
+        f'<li><b class="{verdict}">{verdict}</b><code>{html.escape(value)}</code>'
         f"<span>{html.escape(reason)}</span></li>"
         for verdict, _, value, reason in VERDICTS
+    )
+    answer = demo["answers"][0]
+    files = "".join(
+        "<li><code>{}</code><span>{}</span></li>".format(*map(html.escape, line.split(": ", 1)))
+        for line in answer["output"].splitlines()
     )
     commands = "".join(
         f"<div><dt><code>{name}</code></dt><dd>{html.escape(text)}</dd></div>"
         for name, text in RUNTIME
     )
     return (
-        '<section class="band night"><div class="wrap">'
-        '<div class="split"><h2>Add the runtime when you want limits and a record</h2>'
-        "<p>The optional Python package runs skills with your own model key, keeps every run in a "
-        "database on your computer, and checks risky actions. Below is what its "
-        "<code>gate</code> command answers. Your script or hook acts on the answer.</p></div>"
-        f'<ul class="verdicts" data-enter>{rows}</ul><dl class="commands">{commands}</dl>'
-        f"{command}</div></section>"
-    )
-
-
-def _index(groups: list[tuple[str, str, list[dict]]], count: str, summary: str) -> str:
-    blocks = "".join(
-        f"<div><h3>{html.escape(title)}</h3><p>{html.escape(note)}</p><ul>"
-        + "".join(f'<li><a href="/skills/{s["id"]}">{s["id"]}</a></li>' for s in members)
-        + "</ul></div>"
-        for title, note, members in groups
-    )
-    return (
-        '<section class="band index"><div class="wrap">'
-        f'<div class="split"><h2>All {count} skills</h2>'
-        f"<p>{summary}, with no third-party skill content. Each has a page with the full text. "
-        '<a href="/catalog">Search them in the catalog.</a></p></div>'
-        f'<div class="groups">{blocks}</div></div></section>'
+        '<section class="band" id="runtime"><div class="wrap"><div class="top"><div>'
+        "<h2>Add the runtime for limits and a record</h2>"
+        "<p>An optional Python package. It runs skills with your own model key and keeps every run "
+        "in a database on your computer.</p></div></div>"
+        '<div class="demos"><div><h3>Check an action before it runs</h3>'
+        "<p><code>gate</code> answers allow, confirm or deny. Your script or hook acts on it.</p>"
+        f'<ul class="verdicts">{verdicts}</ul></div>'
+        "<div><h3>Find the right files first</h3>"
+        f"<p><code>repo-map &quot;{html.escape(answer['query'])}&quot;</code> on a small sample "
+        "shop, best match first. It calls no model.</p>"
+        f'<ul class="files">{files}</ul></div></div>'
+        f'<dl class="commands">{commands}</dl>{command}</div></section>'
     )
 
 
 _LIMITS = (
-    '<section class="band limits"><div class="wrap"><div class="split">'
-    "<h2>What we cannot promise yet</h2><div>"
+    '<section class="band tint"><div class="wrap limits"><div>'
+    "<h2>What we cannot promise yet</h2>"
     "<p>We have no published test that shows these skills improve answers. You can check on your "
     "own work: <code>youcisla-swarm eval</code> runs a task with and without a skill and compares "
     "the two.</p>"
     "<p>We test that the installer writes the right files for each tool. We have not tested "
-    "that every tool loads them.</p></div></div>"
-    '<div class="faqs">'
-    '<details class="faq"><summary>Can I use the skills without Python?</summary>'
+    "that every tool loads them.</p></div><div>"
+    "<details><summary>Can I use the skills without Python?</summary>"
     "<p>Yes. The skills need only Node.js to install. Python is for the optional runtime.</p>"
-    "</details>"
-    '<details class="faq"><summary>Does anything leave my computer?</summary>'
+    "</details><details><summary>Does anything leave my computer?</summary>"
     "<p>Installing downloads the package from npm and sends none of your code. When you run the "
     "runtime with a model, your prompt goes to the model provider that you chose.</p></details>"
-    '<details class="faq"><summary>Which license do the skills use?</summary>'
+    "<details><summary>Which license do the skills use?</summary>"
     "<p>MIT, except two optional skills under Apache-2.0. The repository lists both.</p></details>"
-    '<details class="faq"><summary>How do I remove a skill?</summary>'
-    "<p>Delete its folder from your tool&rsquo;s skills folder. A skill is only files.</p></details>"
     "</div></div></section>"
 )
 
@@ -461,26 +362,21 @@ def render_home(
     targets: str,
     commands: dict[str, str],
     inline: Callable[[str], str],
-    mark: str,
+    bird: str,
 ) -> str:
-    """`mark` is the logo as SVG. `commands` holds rendered copy blocks: hero, tools, runtime."""
-    groups = grouped(skills)
-    by_id = {skill["id"]: skill for skill in skills}
-    ids = " ".join(skill["id"] for _, _, members in groups for skill in members)
+    """`bird` is the logo as SVG. `commands` holds rendered copy blocks: tools, runtime."""
     return (
-        '<section class="hero"><div class="wrap hero-grid"><div class="hero-copy">'
-        "<h1>A swarm of skills for your coding assistant</h1>"
-        f'<p class="lead">{count} working methods that tell Claude Code, Codex, Cursor and ten '
-        "more tools how to plan, test, measure and finish a job.</p>"
-        f"{commands['hero']}</div>"
-        f'<p class="sky" id="sky"><span>One bird for each skill '
-        f'<button type="button" data-motion hidden>Pause motion</button></span></p>{_jobs(by_id, mark)}</div>'
-        f'<canvas id="flock" data-skills="{ids}" aria-hidden="true"></canvas></section>'
-        + _map(skills)
-        + _specimen(by_id[SPECIMEN], inline)
-        + _code_map()
+        '<section class="hero"><div class="birds" aria-hidden="true">'
+        + bird * 6
+        + '</div><div class="wrap"><h1>Working methods for your coding assistant</h1>'
+        f'<p class="lead">Youcisla Swarm adds {count} short instruction files, called skills, to '
+        "Claude Code, Codex, Cursor and more. Each one tells the assistant what to do, what to "
+        "avoid and how to show the work is finished.</p>"
+        '<p class="actions"><a class="button" href="#install">Install</a> '
+        '<a class="button quiet" href="/catalog">Browse the skills</a></p>'
+        f"{_finder(skills, inline)}</div></section>"
+        + _install(adapters, commands["tools"], targets)
+        + _groups(grouped(skills), count, summary)
         + _runtime(commands["runtime"])
-        + _tools(adapters, commands["tools"], targets)
-        + _index(groups, count, summary)
         + _LIMITS
     )

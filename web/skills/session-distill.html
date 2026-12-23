@@ -12,24 +12,23 @@
 <meta property="og:url" content="https://youcisla-agents.vercel.app/skills/session-distill">
 <meta property="og:image" content="https://youcisla-agents.vercel.app/social-preview.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#ffc21a">
-<meta name="af-revision" content="d92921b8">
+<meta name="theme-color" content="#a9d3ff">
+<meta name="af-revision" content="a36e26be">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="/fonts/familjen-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css">
 <script src="/metrics.js" defer></script><script src="/site.js" defer></script>
 </head>
 <body class="detail">
 <a class="skip-link" href="#main">Skip to main content</a>
-<header class="site-header"><div class="wrap"><a class="brand" href="/"><svg viewBox="-20 -20 40 40" width="34" height="34" aria-hidden="true"><path fill="currentColor" transform="rotate(-35)" d="M14 0C11-2 7-2.4 5-2.6C3-9-4-15-13-18C-8-13-4-8-3.500-2.200C-7-2-11-1.500-17-4L-13 0L-17 4C-11 1.500-7 2-3.500 2.200C-4 8-8 13-13 18C-4 15 3 9 5 2.600C7 2.400 11 2 14 0Z"/></svg>Youcisla Swarm</a><button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="visually-hidden">Menu</span></button><nav id="site-nav" class="site-nav" aria-label="Main"><a href="/catalog">Skills</a><a href="/map">Map</a><a href="/docs">Docs</a><a href="/architecture">Architecture</a><a href="/why">Why</a><a href="https://github.com/youcisla/Youcisla-Swarm" rel="noopener">GitHub</a></nav></div></header>
+<header class="site-header"><div class="wrap"><a class="brand" href="/"><svg viewBox="-20 -20 40 40" width="34" height="34" aria-hidden="true"><path fill="currentColor" transform="rotate(-35)" d="M14 0C11-2 7-2.4 5-2.6C3-9-4-15-13-18C-8-13-4-8-3.500-2.200C-7-2-11-1.500-17-4L-13 0L-17 4C-11 1.500-7 2-3.500 2.200C-4 8-8 13-13 18C-4 15 3 9 5 2.600C7 2.400 11 2 14 0Z"/></svg>Youcisla Swarm</a><button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="visually-hidden">Menu</span></button><nav id="site-nav" class="site-nav" aria-label="Main"><a href="/catalog">Skills</a><a href="/docs">Docs</a><a href="https://github.com/youcisla/Youcisla-Swarm" rel="noopener">GitHub</a><a class="button" href="/#install">Install</a></nav></div></header>
 <main id="main" tabindex="-1">
-<header class="page-head"><div class="wrap"><nav class="breadcrumb" aria-label="Breadcrumb"><a href="/catalog">All skills and agents</a> <span aria-hidden="true">/</span> <span>Skill</span></nav><h1>session-distill</h1><p class="lead">Turn a working session into a structured artifact covering changes, decisions, open questions, and reusable patterns. Use when wrapping up a session or handing work to another agent.</p></div></header><div class="wrap detail-grid"><div class="aside"><dl class="meta-grid"><div><dt>Category</dt><dd>core</dd></div><div><dt>Version</dt><dd>0.2.0</dd></div><div><dt>License</dt><dd>MIT</dd></div><div><dt>Status</dt><dd>active</dd></div><div><dt>Length</dt><dd>116 lines</dd></div><div><dt>Source</dt><dd><code>skills/core/session-distill/SKILL.md</code></dd></div></dl><p class="deps">Composes with <a href="/skills/knowledge-extract">knowledge-extract</a> </p><p><a href="/map#session-distill">See it on the map</a></p><p class="source-link"><a href="https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/session-distill/SKILL.md" rel="noopener">View the source on GitHub</a></p></div><div><article class="prose"><p>Convert a working session into an artifact that survives the session. The artifact is written by hand or by the manual helper; nothing is captured automatically.</p>
-<h2>When to Use</h2>
+<header class="page-head"><div class="wrap"><nav class="breadcrumb" aria-label="Breadcrumb"><a href="/catalog">All skills and agents</a> <span aria-hidden="true">/</span> <span>Skill</span></nav><h1>session-distill</h1><p class="lead">Turn a working session into a structured artifact covering changes, decisions, open questions, and reusable patterns. Use when wrapping up a session or handing work to another agent.</p></div></header><div class="wrap detail-grid"><nav class="toc" aria-label="On this page"><a href="#s-when-to-use">When to Use</a><a href="#s-procedure">Procedure</a><a href="#s-writing-each-section">Writing each section</a><a href="#s-optional-helper">Optional helper</a><a href="#s-anti-patterns">Anti-patterns</a><a href="#s-references">References</a><a href="#s-verification-checklist">Verification Checklist</a></nav><article class="prose"><p>Convert a working session into an artifact that survives the session. The artifact is written by hand or by the manual helper; nothing is captured automatically.</p>
+<h2 id="s-when-to-use">When to Use</h2>
 <ul><li>End of a work session</li><li>Before a context compaction</li><li>Handing work to another agent or person</li><li>After a long debugging session</li><li>Weekly, to consolidate several sessions</li></ul>
-<h2>Procedure</h2>
+<h2 id="s-procedure">Procedure</h2>
 <h3>Artifact</h3>
 <p>Save to <code>plans/sessions/YYYY-MM-DD-&lt;short-name&gt;.md</code>. The private <code>plans/</code> tree is gitignored and excluded from catalog, install, and package discovery.</p>
 <p>Required sections:</p>
@@ -52,7 +51,7 @@
 
 ## Next session
 - [Concrete next action and owner]</code></pre>
-<h2>Writing each section</h2>
+<h2 id="s-writing-each-section">Writing each section</h2>
 <h3>What we did</h3>
 <p>Bullets, one concrete change each. Drop anything you cannot state concretely.</p>
 <h3>Decisions made</h3>
@@ -68,18 +67,18 @@
 <ul><li>For a repeated mistake, add it to <code>plans/anti-patterns.md</code>.</li></ul>
 <h3>Next session</h3>
 <p>Specific enough to act on. Name the file, function, or open question.</p>
-<h2>Optional helper</h2>
+<h2 id="s-optional-helper">Optional helper</h2>
 <p><code>hooks/session-end.sh</code> is a manual helper, not a registered hook. By default it stores no transcript and calls no model. Two explicit opt-ins change that:</p>
 <ul><li><code>YOUCISLA_SWARM_SESSION_PERSIST=1</code> appends a redacted raw transcript.</li><li><code>YOUCISLA_SWARM_SESSION_DISTILL=1</code> requests model distillation from the local</li></ul>
 <p>daemon and falls back to a labeled manual placeholder when unavailable.</p>
 <p>Review the artifact before sharing. Redaction is pattern-based, not a guarantee.</p>
-<h2>Anti-patterns</h2>
+<h2 id="s-anti-patterns">Anti-patterns</h2>
 <ul><li>A decision list with no reasons.</li><li>Recording only what changed, not what was checked.</li><li>Writing patterns directly into <code>skills/</code> without review.</li><li>Pasting a raw transcript by default.</li><li>Treating a model-distilled summary as a record of fact.</li></ul>
-<h2>References</h2>
+<h2 id="s-references">References</h2>
 <ul><li>details</li></ul>
-<h2>Verification Checklist</h2>
-<ul><li class="check">All six sections are present.</li><li class="check">Every decision includes a reason.</li><li class="check">Changed files have paths and descriptions.</li><li class="check">Patterns point to a draft path under <code>plans/</code>.</li><li class="check">No transcript is stored unless the persist opt-in was set.</li></ul></article><section class="section"><h2>Install it</h2><div class="code-block"><div class="cmd"><pre id="detail-install" tabindex="0"><code>npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install</code></pre><button class="copy-btn" type="button" data-copy="detail-install">Copy</button><span class="copy-status visually-hidden" role="status" aria-live="polite"></span></div></div><p>This installs every skill. Your tool then lists this one as <code>session-distill</code>. See <a href="/architecture#roots">where each tool keeps its skills</a>.</p></section><p class="back-link"><a href="/catalog">All skills and agents</a></p></div></div>
+<h2 id="s-verification-checklist">Verification Checklist</h2>
+<ul><li class="check">All six sections are present.</li><li class="check">Every decision includes a reason.</li><li class="check">Changed files have paths and descriptions.</li><li class="check">Patterns point to a draft path under <code>plans/</code>.</li><li class="check">No transcript is stored unless the persist opt-in was set.</li></ul></article><div class="aside"><h2>Install</h2><div class="code-block"><div class="cmd"><pre id="detail-install" tabindex="0"><code>npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install</code></pre><button class="copy-btn" type="button" data-copy="detail-install">Copy</button><span class="copy-status visually-hidden" role="status" aria-live="polite"></span></div></div><p class="fine">This installs every skill. See <a href="/architecture#roots">where each tool keeps them</a>.</p><h2>Works with</h2><p class="deps"><a href="/skills/knowledge-extract">knowledge-extract</a> </p><dl class="meta-grid"><div><dt>Category</dt><dd>core</dd></div><div><dt>Version</dt><dd>0.2.0</dd></div><div><dt>License</dt><dd>MIT</dd></div><div><dt>Status</dt><dd>active</dd></div><div><dt>Length</dt><dd>116 lines</dd></div></dl><p><a href="https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/session-distill/SKILL.md" rel="noopener">Source on GitHub</a></p></div></div>
 </main>
-<footer class="site-footer"><div class="wrap"><p>Youcisla Swarm is MIT-licensed, independent open-source work. Build revision <code>d92921b8</code>.</p><p class="footer-links"><a href="/catalog">Skills</a> <a href="/map">Map</a> <a href="/docs">Docs</a> <a href="/architecture">Architecture</a> <a href="https://github.com/youcisla/Youcisla-Swarm" rel="noopener">GitHub</a> <a href="https://www.npmjs.com/package/@youcisla/youcisla-swarm" rel="noopener">npm</a> <a href="https://pypi.org/project/youcisla-swarm/" rel="noopener">PyPI</a></p></div></footer>
+<footer class="site-footer"><div class="wrap"><p>Youcisla Swarm is MIT-licensed, independent open-source work. Build revision <code>a36e26be</code>.</p><p class="footer-links"><a href="/catalog">Skills</a> <a href="/docs">Docs</a> <a href="/architecture">Architecture</a> <a href="/why">Why</a> <a href="https://github.com/youcisla/Youcisla-Swarm" rel="noopener">GitHub</a> <a href="https://www.npmjs.com/package/@youcisla/youcisla-swarm" rel="noopener">npm</a> <a href="https://pypi.org/project/youcisla-swarm/" rel="noopener">PyPI</a></p></div></footer>
 </body>
 </html>

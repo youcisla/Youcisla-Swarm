@@ -60,12 +60,51 @@ def test_a_new_or_removed_skill_stops_the_build():
         home.grouped(SKILLS[1:])
 
 
-def test_jobs_name_real_skills_and_match_the_stylesheet():
-    known = {skill["id"] for skill in SKILLS}
-    css = (ROOT / "web/styles.css").read_text(encoding="utf-8")
-    for number, (_, ids) in enumerate(home.JOBS, 1):
-        assert set(ids) <= known
-        assert f'[value="{number}"]:checked) [data-job="{number}"]' in css
+def _matches(request: str) -> list[str]:
+    skills, _ = site.load_records()
+    scores = home.find_skills(skills).scores(request)
+    return sorted(scores, key=lambda sid: (-scores[sid], sid))
+
+
+@pytest.mark.parametrize("request_text,skill", home.EXAMPLES)
+def test_offered_requests_find_their_skill_first(request_text, skill):
+    assert _matches(request_text)[0] == skill
+
+
+def test_the_page_finds_the_same_skills_as_the_runtime():
+    requests = [text for text, _ in home.EXAMPLES] + [
+        "The tests pass but I don't believe it",
+        "Stop my agent before it spends too much money",
+        "Write a plan before touching the code",
+        "What is the capital of France?",
+        "constructor __proto__ toString",
+        "",
+    ]
+    script = """
+      global.window = {};
+      require(process.argv[1]); require(process.argv[2]);
+      const ask = JSON.parse(process.argv[3]);
+      console.log(JSON.stringify(ask.map((text) => window.findSkills(text).map((s) => s.id))));
+    """
+    files = [str(ROOT / "web" / name) for name in ("finder-data.js", "finder.js")]
+    result = subprocess.run(
+        ["node", "-e", script, *files, json.dumps(requests)],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=True,
+    )
+    answers = json.loads(result.stdout)
+    for request, found in zip(requests[:8], answers[:8], strict=True):
+        assert found and found == _matches(request)[: len(found)], request
+    assert answers[8:] == [[], [], []]
+
+
+def test_the_finder_knows_every_skill():
+    skills, _ = site.load_records()
+    text = home.finder_data(skills, site.render_inline)
+    data = json.loads(text[text.index("{") : text.rindex("}") + 1])
+    assert [row["id"] for row in data["skills"]] == [skill["id"] for skill in skills]
 
 
 def test_tool_choices_are_installer_targets():
@@ -83,25 +122,6 @@ def test_tool_choices_are_installer_targets():
 def test_shown_repo_map_answers_are_current():
     stored = json.loads(home.MAP_DEMO.read_text(encoding="utf-8"))
     assert stored == demo.record(), "run python scripts/gen-map-demo.py"
-    css = (ROOT / "web/styles.css").read_text(encoding="utf-8")
-    for number in range(1, len(stored["answers"]) + 1):
-        assert f'[value="{number}"]:checked) [data-query="{number}"]' in css
-        assert f'[value="{number}"]:checked) .hit{number} ' in css
-
-
-def test_the_map_shows_every_skill_and_every_link():
-    skills, _ = site.load_records()
-    stage = home.map_stage(skills)
-    data = json.loads(re.search(r'id="map-data">(.*?)</script>', stage, re.S)[1])
-    assert {row["id"]: row["links"] for row in data} == {s["id"]: s["deps"] for s in skills}
-    assert home.MAP_START in {row["id"] for row in data}
-    text = home.map_list(skills)
-    for skill in skills:
-        assert text.count(f'"/skills/{skill["id"]}"') == 1 + sum(
-            skill["id"] in other["deps"] for other in skills
-        )
-    islands = re.search(r"var ISLANDS = \[(.*)\];", (ROOT / "web/scene.js").read_text("utf-8"))[1]
-    assert len(re.findall(r"\[[^\[\]]+\]", islands)) == len(home.GROUPS)
 
 
 def test_first_sentence():

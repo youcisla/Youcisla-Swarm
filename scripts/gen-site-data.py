@@ -41,7 +41,7 @@ TICK = chr(96)
 
 sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(REPO / "scripts"))
-from site_home import first_sentence, grouped, map_list, map_stage, render_home
+from site_home import finder_data, first_sentence, grouped, render_home
 
 from youcisla_swarm.catalog import build_manifest, parse_document
 
@@ -126,10 +126,9 @@ REQUIRED_ROOTS = ("skills", "agents", "scripts", "web")
 STATIC_FILES = (
     "styles.css",
     "site.js",
-    "scene.js",
+    "finder.js",
     "robots.txt",
     "llms.txt",
-    "fonts/familjen-grotesk.woff2",
     "fonts/instrument-sans.woff2",
     "fonts/OFL.txt",
     "favicon.svg",
@@ -706,14 +705,11 @@ def diagram_architecture() -> str:
 # ---------------------------------------------------------------------------
 NAV = (
     ("/catalog", "Skills"),
-    ("/map", "Map"),
     ("/docs", "Docs"),
-    ("/architecture", "Architecture"),
-    ("/why", "Why"),
 )
 
 
-#: The swift from the home page flock, also used by web/favicon.svg.
+#: The swift of the logo, also used by web/favicon.svg.
 MARK = (
     '<svg viewBox="-20 -20 40 40" width="34" height="34" aria-hidden="true"><path fill="currentColor" '
     'transform="rotate(-35)" d="M14 0C11-2 7-2.4 5-2.6C3-9-4-15-13-18C-8-13-4-8-3.500-2.200'
@@ -722,8 +718,8 @@ MARK = (
 )
 
 
-#: Draws the flock and the skill map. Only the pages that show them load it.
-SCENE = '<script src="/scene.js" defer></script>\n'
+#: The skill finder. Only the pages that search load it.
+FINDER = '<script src="/finder-data.js" defer></script>\n<script src="/finder.js" defer></script>\n'
 
 
 def _nav(current: str) -> str:
@@ -742,6 +738,7 @@ def _nav(current: str) -> str:
         + '<a href="'
         + REPO_URL
         + '" rel="noopener">GitHub</a>'
+        '<a class="button" href="/#install">Install</a>'
         "</nav></div></header>"
     )
 
@@ -751,8 +748,8 @@ def _footer(revision: str) -> str:
         '<footer class="site-footer"><div class="wrap">'
         "<p>Youcisla Swarm is MIT-licensed, independent open-source work. "
         "Build revision <code>" + html.escape(revision) + "</code>.</p>"
-        '<p class="footer-links"><a href="/catalog">Skills</a> <a href="/map">Map</a> '
-        '<a href="/docs">Docs</a> <a href="/architecture">Architecture</a> '
+        '<p class="footer-links"><a href="/catalog">Skills</a> '
+        '<a href="/docs">Docs</a> <a href="/architecture">Architecture</a> <a href="/why">Why</a> '
         '<a href="' + REPO_URL + '" rel="noopener">GitHub</a> '
         '<a href="' + NPM_URL + '" rel="noopener">npm</a> '
         '<a href="' + PYPI_URL + '" rel="noopener">PyPI</a></p>'
@@ -788,12 +785,11 @@ def page(
         '<meta property="og:url" content="' + html.escape(canonical) + '">\n'
         '<meta property="og:image" content="' + BASE_URL + '/social-preview.png">\n'
         '<meta name="twitter:card" content="summary_large_image">\n'
-        '<meta name="theme-color" content="#ffc21a">\n'
+        '<meta name="theme-color" content="#a9d3ff">\n'
         '<meta name="af-revision" content="' + html.escape(revision) + '">\n'
         '<link rel="icon" type="image/svg+xml" href="/favicon.svg">\n'
         '<link rel="icon" type="image/png" href="/favicon.png">\n'
         '<link rel="apple-touch-icon" href="/apple-touch-icon.png">\n'
-        '<link rel="preload" href="/fonts/familjen-grotesk.woff2" as="font" type="font/woff2" crossorigin>\n'
         '<link rel="preload" href="/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>\n'
         '<link rel="stylesheet" href="/styles.css">\n'
         + scripts
@@ -878,22 +874,20 @@ def diagram_figure(diagram: str, caption: str, text_items: list[str]) -> str:
 # Pages
 # ---------------------------------------------------------------------------
 def render_index(skills: list[dict], metrics: dict, metrics_present: bool, revision: str) -> str:
+    core = sum(s["category"] == "core" for s in skills)
     main = render_home(
         skills=skills,
         adapters=ADAPTERS,
         count=metric_span(metrics, "skills", str(len(skills))),
-        summary=(
-            f"{metrics['skills']} original skills ({metrics['core']} core + "
-            f"{metrics['optional']} optional) and {metrics['agents']} agents"
-        ),
+        summary=f"{len(skills)} original skills ({core} core + {len(skills) - core} optional) and "
+        f"{metrics.get('agents', 0)} agents, with no third-party skill content.",
         targets=metric_span(metrics, "adapters", str(len(ADAPTERS))),
         commands={
-            "hero": code_block(INSTALL_COMMANDS["skills"], "hero-install"),
             "tools": code_block(INSTALL_COMMANDS["skills"], "tool-install"),
             "runtime": code_block(INSTALL_COMMANDS["pip"], "runtime-install"),
         },
         inline=render_inline,
-        mark=MARK,
+        bird=MARK,
     )
     return page(
         title="Youcisla Swarm - skills for AI coding assistants",
@@ -904,7 +898,7 @@ def render_index(skills: list[dict], metrics: dict, metrics_present: bool, revis
         metrics_present=metrics_present,
         revision=revision,
         body_class="home",
-        head_extra=SCENE,
+        head_extra=FINDER,
     )
 
 
@@ -916,7 +910,9 @@ def _catalog_item(item: dict, kind: str) -> str:
         "" if category != "optional" else '<span class="tag">' + html.escape(category) + "</span>"
     )
     return (
-        '<li class="record" data-cat="'
+        '<li class="record" data-id="'
+        + html.escape(item["id"])
+        + '" data-cat="'
         + html.escape(category)
         + '" data-search="'
         + html.escape(search, quote=True)
@@ -958,7 +954,7 @@ def render_catalog(
         + '<div class="wrap">'
         '<form class="filter-bar" role="search" onsubmit="return false">'
         '<label class="visually-hidden" for="catalog-search">Search skills</label>'
-        '<input type="search" id="catalog-search" name="q" placeholder="Search by name or topic" '
+        '<input type="search" id="catalog-search" name="q" placeholder="Describe a task, or type a name" '
         'autocomplete="off">'
         '<div class="chips" role="group" aria-label="Show">'
         '<button type="button" class="filter-btn" data-filter="all" aria-pressed="true">All</button>'
@@ -979,34 +975,8 @@ def render_catalog(
         main=main,
         metrics_present=metrics_present,
         revision=revision,
+        head_extra=FINDER,
         body_class="catalog",
-    )
-
-
-def render_map(skills: list[dict], metrics_present: bool, revision: str) -> str:
-    links = sum(len(skill["deps"]) for skill in skills)
-    main = (
-        page_head(
-            "Skill map",
-            f"{len(skills)} skills and the {links} places where one names another. Drag to turn the "
-            "map, choose a group to come closer, and choose a bird to read about its skill.",
-        )
-        + '<div class="wrap"><div class="map-page">'
-        + map_stage(skills)
-        + "</div>"
-        + map_list(skills)
-        + "</div>"
-    )
-    return page(
-        title="Skill map - Youcisla Swarm",
-        description="A 3D map of every Youcisla Swarm skill, grouped by the help you need, with a line "
-        "wherever one skill names another. Also available as text.",
-        path="/map",
-        main=main,
-        metrics_present=metrics_present,
-        revision=revision,
-        head_extra=SCENE,
-        body_class="map",
     )
 
 
@@ -1015,7 +985,23 @@ def render_body(markdown: str) -> str:
     text = render_markdown(re.sub(r"\A\s*# [^\n]*\n", "", markdown))
     # The page title is the h1, so the file's own sections start at h2.
     text = re.sub(r"(</?h)([3-6])\b", lambda m: m[1] + str(int(m[2]) - 1), text)
+    text = re.sub(
+        r"<h2>(.*?)</h2>", lambda m: f'<h2 id="{_anchor(m[1])}">{m[1]}</h2>', text, flags=re.S
+    )
     return text.replace("<li>[ ] ", '<li class="check">')
+
+
+def _anchor(heading: str) -> str:
+    plain = html.unescape(re.sub(r"<[^>]+>", "", heading)).lower()
+    return "s-" + re.sub(r"[^a-z0-9]+", "-", plain).strip("-")
+
+
+def _contents(body_html: str) -> str:
+    links = "".join(
+        f'<a href="#{ident}">{re.sub(r"<[^>]+>", "", title)}</a>'
+        for ident, title in re.findall(r'<h2 id="([^"]+)">(.*?)</h2>', body_html, re.S)
+    )
+    return f'<nav class="toc" aria-label="On this page">{links}</nav>'
 
 
 def _detail_shell(
@@ -1042,23 +1028,16 @@ def _detail_shell(
             '<nav class="breadcrumb" aria-label="Breadcrumb"><a href="/catalog">All skills and agents</a>'
             ' <span aria-hidden="true">/</span> <span>' + html.escape(kind_label) + "</span></nav>",
         )
-        + '<div class="wrap detail-grid"><div class="aside"><dl class="meta-grid">'
-        + meta
-        + "</dl>"
-        + deps_html
-        + '<p class="source-link"><a href="'
-        + REPO_URL
-        + "/blob/main/"
-        + html.escape(source_path)
-        + '" rel="noopener">View the source on GitHub</a></p></div><div>'
-        '<article class="prose">' + body_html + "</article>"
-        '<section class="section"><h2>Install it</h2>'
+        + '<div class="wrap detail-grid">'
+        + _contents(body_html)
+        + '<article class="prose">'
+        + body_html
+        + '</article><div class="aside"><h2>Install</h2>'
         + code_block(INSTALL_COMMANDS["skills"], "detail-install")
-        + "<p>This installs every skill. Your tool then lists this one as <code>"
-        + html.escape(name)
-        + '</code>. See <a href="/architecture#roots">where each tool keeps its skills</a>.</p></section>'
-        '<p class="back-link"><a href="/catalog">All skills and agents</a></p>'
-        "</div></div>"
+        + '<p class="fine">This installs every skill. See <a href="/architecture#roots">where each '
+        "tool keeps them</a>.</p>" + deps_html + '<dl class="meta-grid">' + meta + "</dl>"
+        '<p><a href="' + REPO_URL + "/blob/main/" + html.escape(source_path) + '" rel="noopener">'
+        "Source on GitHub</a></p></div></div>"
     )
     return page(
         title=name + " - Youcisla Swarm",
@@ -1078,10 +1057,9 @@ def render_skill_detail(
     deps = [dep for dep in skill["deps"] if dep in known]
     if deps:
         links = "".join('<a href="/skills/' + dep + '">' + dep + "</a> " for dep in deps)
-        deps_html = '<p class="deps">Composes with ' + links + "</p>"
+        deps_html = '<h2>Works with</h2><p class="deps">' + links + "</p>"
     else:
         deps_html = ""
-    deps_html += '<p><a href="/map#' + skill["id"] + '">See it on the map</a></p>'
     return _detail_shell(
         name=skill["name"],
         description=skill["description"],
@@ -1092,7 +1070,6 @@ def render_skill_detail(
             ("License", html.escape(skill["license"])),
             ("Status", html.escape(skill["status"])),
             ("Length", str(skill["lines"]) + " lines"),
-            ("Source", "<code>" + html.escape(skill["path"]) + "</code>"),
         ],
         body_html=render_body(skill["body"]),
         source_path=skill["path"],
@@ -1113,7 +1090,6 @@ def render_agent_detail(agent: dict, metrics_present: bool, revision: str) -> st
             ("Model", html.escape(agent["model"])),
             ("Version", html.escape(agent["version"])),
             ("Length", str(agent["lines"]) + " lines"),
-            ("Source", "<code>" + html.escape(agent["path"]) + "</code>"),
         ],
         body_html=render_body(agent["body"]),
         source_path=agent["path"],
@@ -1236,7 +1212,7 @@ def render_architecture(metrics: dict, metrics_present: bool, revision: str) -> 
                     ],
                 )
                 + "<p>The site itself is generated from the same records: a Python build script renders static "
-                "HTML, CSS, two small JavaScript files, inline SVG diagrams, a catalog manifest, and a sitemap.</p>"
+                "HTML, CSS, three small JavaScript files, inline SVG diagrams, a catalog manifest, and a sitemap.</p>"
             ),
         )
         + section(
@@ -1263,7 +1239,7 @@ def render_architecture(metrics: dict, metrics_present: bool, revision: str) -> 
                 "log, a deterministic indexer, and an MCP server. The daemon is started lazily by CLI commands.</p></div>"
                 "<div><h3>Site build</h3><p>One generator reads the tracked corpus and a metrics file, renders safe "
                 "Markdown and static pages, and publishes a manifest of hashed output files. Runtime JavaScript on "
-                "the site is limited to navigation, filtering, copying commands, and the 3D scenes.</p>"
+                "the site is limited to navigation, filtering, finding skills, and copying commands.</p>"
                 "<h3>Trust boundary</h3><p>Execution content, provider keys, and local paths stay outside the site. "
                 "The published directory is allowlisted and checked for personal paths and receipt-like files.</p></div>"
                 "</div>"
@@ -1326,7 +1302,8 @@ def render_docs(metrics: dict, metrics_present: bool, revision: str) -> str:
         '<nav class="toc" aria-label="On this page"><a href="#install-skills">Install skills</a>'
         '<a href="#install-runtime">Install runtime</a><a href="#verify">Verify</a>'
         '<a href="#mcp">MCP</a><a href="#daemon">Daemon</a><a href="#config">Configuration</a>'
-        '<a href="#security">Security</a><a href="#troubleshooting">Troubleshooting</a></nav>'
+        '<a href="#security">Security</a><a href="#troubleshooting">Troubleshooting</a>'
+        '<a href="/architecture">Architecture</a><a href="/why">Why Youcisla Swarm</a></nav>'
         + section(
             "Install skills",
             (
@@ -1500,10 +1477,10 @@ def render_site(
     files: dict[str, str] = {
         "index.html": render_index(skills, metrics, metrics_present, revision),
         "catalog.html": render_catalog(skills, agents, metrics, metrics_present, revision),
-        "map.html": render_map(skills, metrics_present, revision),
         "why.html": render_why(metrics, metrics_present, revision),
         "architecture.html": render_architecture(metrics, metrics_present, revision),
         "docs.html": render_docs(metrics, metrics_present, revision),
+        "finder-data.js": finder_data(skills, render_inline),
         "404.html": render_404(metrics_present, revision),
     }
     for skill in skills:
@@ -1559,7 +1536,7 @@ def render_site(
     }
     files["data.json"] = json.dumps(catalog_records, indent=2, ensure_ascii=False) + "\n"
 
-    routes = ["/", "/catalog", "/map", "/why", "/architecture", "/docs"]
+    routes = ["/", "/catalog", "/why", "/architecture", "/docs"]
     routes += ["/skills/" + s["id"] for s in skills]
     routes += ["/agents/" + a["id"] for a in agents]
     lastmod = ("\n    <lastmod>" + generated + "</lastmod>") if generated else ""

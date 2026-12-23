@@ -19,8 +19,10 @@ from collections import Counter
 from collections.abc import Iterable, Mapping
 from functools import lru_cache
 from pathlib import Path
+from typing import TYPE_CHECKING
 
-from .models import SkillManifest
+if TYPE_CHECKING:  # the website build uses this module without third-party packages
+    from .models import SkillManifest
 
 NAME_WEIGHT = 2.0
 DESCRIPTION_WEIGHT = 4.0
@@ -109,17 +111,23 @@ class LexicalModel:
         self._lengths = {sid: sum(doc.values()) for sid, doc in self._documents.items()}
         self._mean_length = (sum(self._lengths.values()) / total) or 1.0
 
+    def impact(self, sid: str, term: str) -> float:
+        """What one stemmed prompt word adds to the score of one skill."""
+        doc = self._documents[sid]
+        if term not in doc:
+            return 0.0
+        relative = self._lengths[sid] / self._mean_length
+        damping = SATURATION * (1 - LENGTH_NORMALISATION + LENGTH_NORMALISATION * relative)
+        return self._rarity[term] * doc[term] * (SATURATION + 1) / (doc[term] + damping)
+
+    def vocabulary(self) -> list[str]:
+        return sorted(self._rarity)
+
     def scores(self, prompt: str) -> dict[str, float]:
         wanted = sorted(set(terms(prompt)) & self._rarity.keys())
         result: dict[str, float] = {}
-        for sid, doc in self._documents.items():
-            relative = self._lengths[sid] / self._mean_length
-            damping = SATURATION * (1 - LENGTH_NORMALISATION + LENGTH_NORMALISATION * relative)
-            score = sum(
-                self._rarity[term] * doc[term] * (SATURATION + 1) / (doc[term] + damping)
-                for term in wanted
-                if term in doc
-            )
+        for sid in self._documents:
+            score = sum(self.impact(sid, term) for term in wanted)
             if score > 0:
                 result[sid] = score
         return result
