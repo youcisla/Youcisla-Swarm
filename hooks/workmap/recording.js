@@ -11,7 +11,7 @@ export const MAX_EVENTS = 2000
 export const MAX_RECORDINGS = 10
 
 // Where a kind of event keeps its name.
-const NAME_AT = { begin: 4, name: 3, skill: 2, mark: 3, route: 2 }
+const NAME_AT = { begin: 4, name: 3, skill: 2, mark: 3, stuck: 3, route: 2 }
 
 // Shapes of secrets that could hide in a file, host or tool name.
 const SECRETS = [
@@ -73,6 +73,7 @@ export function replay(recording, count = recording.events.length) {
     else if (kind === 'end') map.end(ids.get(v[0]), v[1], at)
     else if (kind === 'skill') map.skillLoaded(v[0], at)
     else if (kind === 'mark') map.mark(v[0], v[1], v[2], at)
+    else if (kind === 'stuck') map.repeated(v[0], v[1], v[2], v[3], at)
     else if (kind === 'route') map.routed(v[0], v[1], at)
     else if (kind === 'steps') map.progressed(v[0], v[1], at)
     else if (kind === 'use') map.measured(v[0], v[1], at, v[2])

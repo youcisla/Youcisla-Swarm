@@ -10,6 +10,7 @@ export const AREAS = [
 export const UNHEARD = 'this app has not reported any skill text'
 
 const RECENT = 8
+const MAX_FAILURES = 4
 const MAX_STEPS = 300
 const TRAIL = 3
 const MAX_SKILLS = 50
@@ -20,6 +21,8 @@ const TOOL_AREA = {
   Edit: 'edit', MultiEdit: 'edit', Write: 'edit', NotebookEdit: 'edit',
   WebFetch: 'web', WebSearch: 'web',
   Skill: 'skills',
+  // Looks up what the connected apps offer.
+  ToolSearch: 'apps', ListMcpResourcesTool: 'apps', ReadMcpResourceTool: 'apps',
 }
 
 // Programs that check work: tests, linters, type checkers, this repository's gates.
@@ -140,6 +143,7 @@ export function createMap(journal = () => {}) {
       cells: Object.fromEntries(AREAS.map((area) => [area, { count: 0, running: 0, failed: 0 }])),
       running: new Map(),
       recent: [],
+      failures: [], // what failed since the last message, newest first
       turn: { since: null, until: null }, // the current message, or the last one
       steps: [], // what happened since then, for the path and the timeline
       trail: [],
@@ -148,6 +152,8 @@ export function createMap(journal = () => {}) {
       shared: new Map(), // skill name -> where the skills of that name come from
       edits: 0,
       thinkingSince: null,
+      worked: 0, // how long all messages took together
+      stuck: null, // the same call again and again: { area, label, count, isFailed }
       route: null, // the router's last choice: { name, count }, no name when it chose none
       progress: null, // Claude's own task list: { done, total }
       use: null, // context and cost, and what the last turn added to them
@@ -169,6 +175,7 @@ export function createMap(journal = () => {}) {
 
   const remember = (item) => {
     map.recent = [item, ...map.recent].slice(0, RECENT)
+    if (item.isOk === false) map.failures = [item, ...map.failures].slice(0, MAX_FAILURES)
   }
 
   const rememberSkill = (name) => {
@@ -187,12 +194,16 @@ export function createMap(journal = () => {}) {
       map.cells.think.count += 1
       map.thinkingSince = now
       map.route = null
+      map.stuck = null
+      map.failures = []
       map.turn = { since: now, until: null }
       map.steps = map.steps.filter((step) => step.to === null)
       journal(now, 'turn')
     },
     turnEnded(now) {
+      if (map.thinkingSince !== null) map.worked += now - map.thinkingSince
       map.thinkingSince = null
+      map.stuck = null
       map.turn.until = now
       journal(now, 'done')
     },
@@ -241,7 +252,7 @@ export function createMap(journal = () => {}) {
             : hasHeardSkill ? 'Claude Code did not report it'
               : UNHEARD)
       }
-      remember({ area: item.area, label: item.label, isOk, ...(isTimed && { ms: Math.max(0, now - item.since) }) })
+      remember({ id, area: item.area, label: item.label, isOk, ...(isTimed && { ms: Math.max(0, now - item.since) }) })
       journal(now, 'end', id, isOk)
     },
 
@@ -270,6 +281,12 @@ export function createMap(journal = () => {}) {
       // The same note again would push everything else out of the short list.
       if (last?.ms !== undefined || last?.area !== area || last?.label !== label) remember({ area, label, isOk })
       journal(now, 'mark', area, label, isOk)
+    },
+
+    /** Claude makes the same call again and again. A count of 0 says that it moved on. */
+    repeated(area, label, count, isFailed, now) {
+      map.stuck = count > 0 ? { area, label, count, isFailed } : null
+      journal(now, 'stuck', area, label, count, isFailed)
     },
 
     routed(name, count, now) {
