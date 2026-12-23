@@ -209,8 +209,9 @@ export function createMap(journal = () => {}) {
     /**
      * Ends a call once. An id from before a reset is ignored. `isOk` is null
      * when nobody said how it went: that proves neither success nor failure.
+     * `isTimed` is false when nobody knows how long it took.
      */
-    end(id, isOk, now) {
+    end(id, isOk, now, isTimed = true) {
       const item = map.running.get(id)
       if (!item) return
       map.running.delete(id)
@@ -226,7 +227,7 @@ export function createMap(journal = () => {}) {
             : hasHeardSkill ? 'Claude Code did not report it'
               : UNHEARD)
       }
-      remember({ area: item.area, label: item.label, isOk, ms: Math.max(0, now - item.since) })
+      remember({ area: item.area, label: item.label, isOk, ...(isTimed && { ms: Math.max(0, now - item.since) }) })
       journal(now, 'end', id, isOk)
     },
 

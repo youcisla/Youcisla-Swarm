@@ -4,6 +4,9 @@ All notable changes to Youcisla Swarm, called Agent Foundry until 0.8. Everythin
 
 ## Unreleased
 
+- Changed: the work map can no longer approve, refuse or change a tool call. It
+  reads calls from the conversation, up to half a second later. Before, Claude Code
+  warned at install that a hook might approve or rewrite every call.
 - Added: `code find`, `code uses` and `code outline` show where a name is
   defined and used, and what a file holds. See `docs/code-search.md`.
 - Added: optional MCP tools `code_search`, `task_advice` and `project_notes`. Turn
@@ -93,7 +96,7 @@ All notable changes to Youcisla Swarm, called Agent Foundry until 0.8. Everythin
   results only, hides secrets, and is limited in size. `/work-map delete all`
   removes everything.
 - Added: the work map shows the router's choice or that no skill fits, permission
-  decisions, memory, hooks, Claude's task list, and what the last turn added to
+  prompts, memory, hooks, Claude's task list, and what the last turn added to
   context and cost. It says "not reported" where Claude Code tells it nothing.
   `/work-map export` saves a recording as a web page.
 - Added: the work map for Codex, Cursor and Gemini CLI, in a second terminal:
