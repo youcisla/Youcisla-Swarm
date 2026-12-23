@@ -22,6 +22,7 @@ import json
 import os
 import platform
 import shutil
+import signal
 import statistics
 import subprocess
 import sys
@@ -369,6 +370,13 @@ print("USAGE" + json.dumps([peak, used.ru_utime + used.ru_stime]))
 """
 
 
+def _stop_daemon(home: Path) -> None:
+    """End the daemon that `plan` started for this folder, so none is left on the port."""
+    pid_file = home / ".config" / "youcisla-swarm" / "daemon.pid"
+    with contextlib.suppress(OSError, ValueError):
+        os.kill(int(pid_file.read_text(encoding="utf-8")), signal.SIGTERM)
+
+
 def bench_process_use(index_path: Path) -> dict:
     """Peak memory and processor time of single commands. Not available on Windows."""
     if sys.platform == "win32":
@@ -400,6 +408,7 @@ def bench_process_use(index_path: Path) -> dict:
             "peak_memory_mb": round(peak / 1e6, 1),
             "cpu_ms": round(seconds * 1000, 1),
         }
+    _stop_daemon(index_path.parent)
     return report
 
 
