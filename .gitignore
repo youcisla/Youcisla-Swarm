@@ -36,6 +36,21 @@ graphify-out/
 # Archify delivery receipts (absolute local paths)
 web/*.delivery.json
 
+# The website is built by scripts/gen-site-data.py on Vercel, in CI and by
+# scripts/check.py. Only web/work-map.svg stays committed: the README shows it.
+.site-stage*/
+web/*.html
+web/agents/
+web/guides/
+web/skills/
+web/workmap/
+web/data.json
+web/finder-data.js
+web/llms.txt
+web/metrics.js
+web/site-manifest.json
+web/sitemap.xml
+
 # Python build/type/lint caches (bytecode and pytest caches above)
 *.egg-info/
 .mypy_cache/

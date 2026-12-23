@@ -118,10 +118,11 @@ by Actions. If a workflow asks for `NPM_TOKEN`, the workflow is wrong.
   call it out explicitly in `CHANGELOG.md`.
 - Do not hand-edit version strings outside `package.json`. Run
   `python scripts/sync-version.py` after every bump, then
-  `python scripts/gen-metrics.py` and `python scripts/gen-site-data.py`.
+  `python scripts/gen-metrics.py`.
 - With `bump` set to `patch`, `minor` or `major`, the workflow does all of this
-  and renames the changelog's `Unreleased` section to the new version. With
-  `bump=none`, rename it yourself first. A dry run does the same bump in its own
+  and moves the waiting changes (`changes/*.md` and the changelog's `Unreleased`
+  section) below the new version. With `bump=none`, run
+  `python scripts/release_plan.py collect --version X.Y.Z` yourself first. A dry run does the same bump in its own
   checkout and commits nothing.
 
 ## Dry run
@@ -223,9 +224,10 @@ same run again, it continues that version instead of making another one.
 Variables. Any other value, or deleting it, turns it off. Before you turn it on, run
 one dry run and one real release by hand with the current workflow.
 
-`scripts/release_plan.py` decides from the `Unreleased` section of the changelog:
+`scripts/release_plan.py` decides from the files in `changes/` and the changelog's
+`Unreleased` section:
 
-| Unreleased has | Release |
+| The waiting changes have | Release |
 |---|---|
 | nothing | none |
 | `Added`, `Changed` or `Deprecated` | minor |

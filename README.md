@@ -305,8 +305,6 @@ Packages has no registry for Python, so the sidebar here lists only the npm one.
 | Checks | 22 named gates | `scripts/check.py` |
 
 **31 core + 10 optional = 41 skills**
-
-Provenance (`generated_at`, `revision`) lives in `web/metrics.js`.
 <!-- metrics:end -->
 
 </details>
