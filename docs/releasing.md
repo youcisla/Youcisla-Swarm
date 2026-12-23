@@ -168,8 +168,7 @@ the GitHub Release are completed by the tag-triggered `release.yml` run.
 ## Real release
 
 The version comes from `package.json`; never restate it here. A release with
-`bump=none` publishes the version already committed there (`0.6.0` at the time
-of writing).
+`bump=none` publishes the version already committed there.
 
 ```bash
 gh workflow run release.yml \
@@ -178,8 +177,9 @@ gh workflow run release.yml \
 ```
 
 For a version already set in `package.json`, use `bump=none`. The workflow
-creates the tag at `HEAD` only if it does not already exist. If the tag exists
-at a different commit, the workflow fails before publishing.
+creates the tag at `HEAD` if it does not exist. If it does, the workflow resumes
+that release: every job builds from the tag, and versions a registry already
+has are skipped. A tag that is not part of `main` stops the run.
 
 The workflow performs these jobs in order:
 
@@ -223,7 +223,7 @@ A local `uv.lock` is ignored and must never be attached to a release.
 | Failure point | What exists | Recovery |
 |---|---|---|
 | `prepare` fails | Nothing published | Fix the cause and rerun |
-| `npm` fails | Tag exists, PyPI maybe pending | Rerun with `bump=none`, `dry_run=false` |
+| `npm` fails | Tag exists, PyPI maybe pending | Check the npm page first: npm can accept a version and list it minutes later. Then rerun with `bump=none`, `dry_run=false` |
 | `npm-github` fails | Public npm and PyPI may exist | Rerun the failed job; the other jobs skip existing versions |
 | `pypi` fails | npm may exist | Rerun with `bump=none`; npm skips the existing version |
 | `mcp` fails | npm and PyPI exist | Rerun the MCP job, or rerun with `bump=none` and let the registries skip |

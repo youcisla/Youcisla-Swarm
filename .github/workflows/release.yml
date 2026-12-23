@@ -111,6 +111,13 @@ jobs:
               sed -i "s/^## Unreleased$/## $VERSION - $(date -u +%F)/" CHANGELOG.md
             fi
             TAG="v$VERSION"
+            # An unreleased part of a tagged version resumes from its tag.
+            if [ "$CREATE" = "true" ] && [ "$BUMP" = "none" ] \
+              && git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
+              git merge-base --is-ancestor "$TAG" HEAD
+              CREATE=false
+              echo "Tag $TAG exists; publishing whatever is still missing from it."
+            fi
           fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
@@ -212,7 +219,7 @@ jobs:
     needs: prepare
     if: needs.prepare.outputs.dry_run != 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     permissions:
       contents: read
       id-token: write
@@ -249,7 +256,17 @@ jobs:
             exit "$CODE"
           fi
           npm publish --access public --ignore-scripts
-          npm view "@youcisla/agent-foundry@$VERSION" version
+          # npm accepts a package first and lists it some minutes later.
+          for attempt in $(seq 40); do
+            if npm view "@youcisla/agent-foundry@$VERSION" version --prefer-online 2>/dev/null \
+              | grep -qxF "$VERSION"; then
+              echo "npm lists $VERSION"
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "npm accepted $VERSION but does not list it yet. Check the package page."
+          exit 1
 
   npm-github:
     name: npm GitHub Packages
@@ -282,9 +299,7 @@ jobs:
           set -euo pipefail
           npm install --global npm@12.2.1
           test "$(npm --version)" = "12.2.1"
-          NPMRC="${NPM_CONFIG_USERCONFIG:-$HOME/.npmrc}"
-          printf '@youcisla:registry=https://npm.pkg.github.com\n' >> "$NPMRC"
-          printf '//npm.pkg.github.com/:_authToken=%s\n' "$NODE_AUTH_TOKEN" >> "$NPMRC"
+          # setup-node already wrote the scope registry and token reference.
           set +e
           OUTPUT=$(npm view "@youcisla/agent-foundry@$VERSION" version --registry=https://npm.pkg.github.com 2>&1)
           CODE=$?
@@ -298,7 +313,13 @@ jobs:
             exit "$CODE"
           fi
           npm publish --access public --ignore-scripts --registry=https://npm.pkg.github.com
-          npm view "@youcisla/agent-foundry@$VERSION" version --registry=https://npm.pkg.github.com
+          for attempt in $(seq 10); do
+            npm view "@youcisla/agent-foundry@$VERSION" version --prefer-online \
+              --registry=https://npm.pkg.github.com && exit 0
+            sleep 15
+          done
+          echo "GitHub Packages accepted $VERSION but does not list it yet."
+          exit 1
 
   pypi:
     name: PyPI
@@ -352,6 +373,9 @@ jobs:
     if: needs.prepare.outputs.dry_run != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      REGISTRY_URL: "https://registry.modelcontextprotocol.io/v0/servers?search=io.github.youcisla/agent-foundry"
+      LISTED: 'any(.servers[].server; .name == "io.github.youcisla/agent-foundry" and .version == $v)'
     permissions:
       contents: read
       id-token: write
@@ -383,7 +407,16 @@ jobs:
         run: ./mcp-publisher login github-oidc
 
       - name: Publish
-        run: ./mcp-publisher publish
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          set -euo pipefail
+          curl -fsS "$REGISTRY_URL" -o mcp-registry.json
+          if jq -e --arg v "$VERSION" "$LISTED" mcp-registry.json >/dev/null; then
+            echo "registry entry $VERSION already exists; skipping publish."
+            exit 0
+          fi
+          ./mcp-publisher publish
 
       - name: Verify registry entry
         env:
@@ -391,8 +424,8 @@ jobs:
         run: |
           set -euo pipefail
           for attempt in 1 2 3 4 5; do
-            if curl -fsS "https://registry.modelcontextprotocol.io/v0/servers?search=io.github.youcisla/agent-foundry" -o mcp-registry.json; then
-              if grep -q "\"version\": \"$VERSION\"" mcp-registry.json; then
+            if curl -fsS "$REGISTRY_URL" -o mcp-registry.json; then
+              if jq -e --arg v "$VERSION" "$LISTED" mcp-registry.json >/dev/null; then
                 echo "registry entry $VERSION present"
                 exit 0
               fi
