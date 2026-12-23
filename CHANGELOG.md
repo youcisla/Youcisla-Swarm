@@ -2,6 +2,12 @@
 
 All notable changes to Agent Foundry. Everything here is original work by the Agent Foundry contributors, released under MIT.
 
+## Unreleased
+
+- Fixed: the release workflow waits for npm to list a new version, no longer
+  corrupts the GitHub Packages settings, recognises its MCP Registry entry, and
+  can resume a release that was only partly published.
+
 ## 0.7.0 - 2026-12-23
 
 - Fixed: the runtime index now includes skills the installer linked. Before,
