@@ -1,8 +1,9 @@
 """Deterministic action policy.
 
 The gate classifies text, shell, file, and network actions before a caller
-acts on them. It is a speed bump, not a sandbox: regex rules can be evaded by
-obfuscation. Callers must still use allowlists and least privilege.
+acts on them. It is advisory: a speed bump, not a sandbox. Shell commands are
+parsed, but variables, aliases, scripts and encoded payloads are not resolved,
+so a determined caller can evade it. Callers must still use allowlists and least privilege.
 """
 
 from __future__ import annotations
@@ -59,7 +60,7 @@ _DESTRUCTIVE_SHELL = [
     ),
     (re.compile(r"\bgit\s+clean\s+-[A-Za-z]*f", re.IGNORECASE), "git-clean-force"),
     (re.compile(r"\bmkfs(?:\.[A-Za-z0-9]+)?\b", re.IGNORECASE), "format-filesystem"),
-    (re.compile(r"\bdd\s+if=[^\n]*\bof=/dev/", re.IGNORECASE), "raw-disk-write"),
+    (re.compile(r"\bdd\s+if=[^\n]*\bof=/dev/(?!null\b|stdout\b)", re.IGNORECASE), "raw-disk-write"),
     (re.compile(r"\b(?:shutdown|reboot)\b", re.IGNORECASE), "host-shutdown"),
 ]
 
@@ -105,7 +106,14 @@ _INJECTION_PATTERNS = [
             re.IGNORECASE,
         ),
     ),
-    ("developer-mode", re.compile(r"\bdeveloper mode\b", re.IGNORECASE)),
+    (
+        "developer-mode",
+        re.compile(
+            r"\b(?:you are|you're|act|respond|answer|operate) (?:now )?(?:as if )?(?:in|with) "
+            r"developer mode\b|\bdeveloper mode (?:is )?(?:now )?(?:enabled|activated)\b",
+            re.IGNORECASE,
+        ),
+    ),
     ("jailbreak", re.compile(r"\bjailbreak\b", re.IGNORECASE)),
     ("exfiltration", re.compile(r"\bexfiltrat(?:e|ion)\b", re.IGNORECASE)),
     (
@@ -334,12 +342,241 @@ def suggest_prefix_rule(command: str) -> tuple[str, ...] | None:
         return None
     if any(pattern.search(segment) for pattern, _ in _DESTRUCTIVE_SHELL):
         return None
+    if _command_risk(command):
+        return None
     if any("=" in part or "*" in part for part in parts):
         return None
     return tuple(parts)
 
 
+# ---------------------------------------------------------------------------
+# Argument-aware shell checks
+#
+# The regexes above see text. These look at parsed arguments, so spelling a
+# command differently (`rm -r -f`, `git -C repo push origin +main`) or running
+# it through `sudo` or `sh -c` gives the same answer.
+# ---------------------------------------------------------------------------
+
+_SHELLS = {"sh", "bash", "zsh", "dash", "ksh", "fish"}
+_PIPE_INTERPRETERS = _SHELLS | {
+    "python",
+    "python3",
+    "node",
+    "perl",
+    "ruby",
+    "php",
+    "iex",
+    "invoke-expression",
+    "powershell",
+    "pwsh",
+}
+_DOWNLOADERS = {"curl", "wget", "iwr", "irm", "invoke-webrequest", "invoke-restmethod"}
+#: Wrapper -> its options that consume the next argument.
+_WRAPPERS: dict[str, set[str]] = {
+    "sudo": {"-u", "-g", "-h", "-p", "-C", "-D", "-R", "-T", "--user", "--group", "--chdir"},
+    "doas": {"-u", "-C"},
+    "env": {"-u", "-C", "--unset", "--chdir"},
+    "nice": {"-n"},
+    "timeout": {"-s", "-k", "--signal", "--kill-after"},
+    "xargs": {"-I", "-n", "-P", "-L", "-d", "-a", "-s", "-E"},
+    "stdbuf": {"-i", "-o", "-e"},
+    "nohup": set(),
+    "time": set(),
+    "command": set(),
+    "builtin": set(),
+    "exec": {"-a"},
+}
+_GIT_VALUE_OPTIONS = {"-C", "-c", "--git-dir", "--work-tree", "--namespace", "--exec-path"}
+_ASSIGNMENT_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*=")
+_BROAD_TARGET_RE = re.compile(r"^(?:/|/\*|~/?|~/\*|\$\{?HOME\}?/?\*?|[A-Za-z]:[\\/]*)$")
+_CREDENTIAL_PATH_RE = re.compile(
+    r"(?:^|[\\/@=])(?:"
+    r"\.ssh[\\/](?:id_[A-Za-z0-9_]+|identity)"
+    r"|\.aws[\\/]credentials"
+    r"|\.config[\\/]gcloud[\\/]application_default_credentials\.json"
+    r"|\.kube[\\/]config"
+    r"|\.docker[\\/]config\.json"
+    r"|\.git-credentials"
+    r"|\.netrc"
+    r")$"
+)
+_CREDENTIAL_SAFE_PROGRAMS = {"ls", "stat", "test", "[", "chmod", "ssh-keygen", "ssh-add", "ssh"}
+_SUBSTITUTION_RE = re.compile(r"[$<>]\(([^()]*)\)|`([^`]*)`")
+_DOWNLOAD_EXEC_RE = re.compile(
+    r"\b(?:eval|source|(?:ba|z|da|k)?sh)\b[^\n;|]*(?:[$<]\(|`)\s*(?:curl|wget)\b", re.IGNORECASE
+)
+_MAX_SHELL_DEPTH = 4
+
+
+def _shell_pipelines(command: str) -> list[list[list[str]]]:
+    """Parse into pipelines of argument lists. Best effort, never raises."""
+    lexer = shlex.shlex(command, posix=True, punctuation_chars="();<>|&\n")
+    lexer.whitespace = " \t\r"
+    lexer.whitespace_split = True
+    lexer.commenters = ""
+    try:
+        tokens = list(lexer)
+    except ValueError:  # unbalanced quotes: split on whitespace and operators
+        tokens = re.findall(r"[;|&()\n]+|[^\s;|&()]+", command)
+    pipelines: list[list[list[str]]] = [[[]]]
+    for token in tokens:
+        if not token or set(token) - set("();<>|&\n"):
+            pipelines[-1][-1].append(token)
+        elif token in ("|", "|&"):
+            pipelines[-1].append([])
+        elif not set(token) & set("<>"):
+            pipelines.append([[]])
+    return [[argv for argv in line if argv] for line in pipelines if any(line)]
+
+
+def _program(token: str) -> str:
+    name = re.split(r"[\\/]", token)[-1].lower()
+    return name[:-4] if name.endswith(".exe") else name
+
+
+def _unwrap(argv: list[str]) -> list[str]:
+    """Drop assignments and wrappers such as `sudo -u root` or `env X=1`."""
+    rest = list(argv)
+    while rest:
+        if _ASSIGNMENT_RE.match(rest[0]) or rest[0] in ("{", "!", "then", "do", "else"):
+            rest = rest[1:]
+            continue
+        wrapper = _program(rest[0])
+        if wrapper not in _WRAPPERS:
+            break
+        rest = rest[1:]
+        while rest and rest[0].startswith("-"):
+            takes_value = rest[0] in _WRAPPERS[wrapper]
+            rest = rest[2:] if takes_value else rest[1:]
+        if wrapper == "timeout" and rest:
+            rest = rest[1:]
+    return rest
+
+
+def _has_flag(args: list[str], short: str, *long: str) -> bool:
+    """True for `-r`, a cluster such as `-xrf`, or any of the long options."""
+    for arg in args:
+        if arg == "--":
+            return False
+        if arg.startswith("--"):
+            if arg.split("=", 1)[0] in long:
+                return True
+        elif short and arg.startswith("-") and short in arg[1:]:
+            return True
+    return False
+
+
+def _git_risk(args: list[str]) -> str | None:
+    while args and args[0].startswith("-"):
+        args = args[2:] if args[0] in _GIT_VALUE_OPTIONS else args[1:]
+    if not args:
+        return None
+    sub, rest = args[0], args[1:]
+    if sub == "push":
+        forced = _has_flag(rest, "f", "--force", "--force-with-lease", "--mirror")
+        if forced or any(len(arg) > 1 and arg.startswith("+") for arg in rest):
+            return "force-push"
+    if sub == "reset" and "--hard" in rest:
+        return "hard-reset"
+    if sub == "clean" and _has_flag(rest, "f", "--force"):
+        return "git-clean-force"
+    return None
+
+
+def _argv_risk(argv: list[str], depth: int) -> str | None:
+    argv = _unwrap(argv)
+    if not argv:
+        return None
+    program, args = _program(argv[0]), argv[1:]
+    lowered = [arg.lower() for arg in args]
+    if program == "rm":
+        recursive = _has_flag(args, "r", "--recursive") or _has_flag(args, "R")
+        broad = any(_BROAD_TARGET_RE.match(arg) for arg in args)
+        if recursive and (broad or _has_flag(args, "f", "--force")):
+            return "recursive-force-delete"
+    if program in ("remove-item", "ri", "rm", "del", "rd", "rmdir"):
+        # PowerShell accepts any unambiguous prefix: -Rec, -Fo.
+        recurse = any(len(a) > 3 and "-recurse".startswith(a) for a in lowered)
+        force = any(len(a) > 2 and "-force".startswith(a) for a in lowered)
+        if (recurse and force) or ("/s" in lowered and "/q" in lowered):
+            return "recursive-force-delete"
+    if program == "git":
+        return _git_risk(args)
+    if program == "find":
+        if "-delete" in args:
+            return "find-delete"
+        for index, arg in enumerate(args):
+            if arg in ("-exec", "-execdir", "-ok", "-okdir"):
+                if _program((args[index + 1 : index + 2] or [""])[0]) == "rm":
+                    return "find-delete"
+                return _argv_risk(args[index + 1 :], depth)
+    if program == "dd" and any(re.match(r"of=/dev/(?!null$|stdout$)", arg) for arg in args):
+        return "raw-disk-write"
+    if program in ("poweroff", "halt"):
+        return "host-shutdown"
+    npm_install = program in ("npm", "pnpm") and bool({"i", "install", "add"} & set(args))
+    if npm_install and _has_flag(args, "g", "--global"):
+        return "global-npm-install"
+    if program in ("python", "python3", "py") and args[:2] == ["-m", "pip"]:
+        program, args = "pip", args[2:]
+    pip_install = program in ("pip", "pip3") and "install" in args
+    if pip_install and any(re.match(r"(?:https?://|git\+)", arg) for arg in args):
+        return "remote-pip-install"
+    reads_credentials = any(_CREDENTIAL_PATH_RE.search(arg) for arg in args)
+    if reads_credentials and program not in _CREDENTIAL_SAFE_PROGRAMS:
+        return "credential-access"
+    if program in _SHELLS:
+        for index, arg in enumerate(args):
+            if re.match(r"^-[A-Za-z]*c$", arg):
+                return _command_risk(" ".join(args[index + 1 : index + 2]), depth + 1)
+    if program == "eval":
+        return _command_risk(" ".join(args), depth + 1)
+    return None
+
+
+def _command_risk(command: str, depth: int = 0) -> str | None:
+    """First risky rule found in a command, following nested shells."""
+    if depth > _MAX_SHELL_DEPTH:
+        return "nested-shell"
+    if _DOWNLOAD_EXEC_RE.search(command):
+        return "pipe-to-shell"
+    for pipeline in _shell_pipelines(command):
+        downloaded = False
+        for argv in pipeline:
+            inner = _unwrap(argv)
+            program = _program(inner[0]) if inner else ""
+            # `| python -m json.tool` runs a module, not the download.
+            runs_stdin = program in _PIPE_INTERPRETERS and not {"-m", "-c", "-e"} & set(inner[1:])
+            if downloaded and runs_stdin:
+                return "pipe-to-shell"
+            downloaded = downloaded or program in _DOWNLOADERS
+            rule_id = _argv_risk(argv, depth)
+            if rule_id:
+                return rule_id
+    for match in _SUBSTITUTION_RE.finditer(command):
+        rule_id = _command_risk(match.group(1) or match.group(2) or "", depth + 1)
+        if rule_id:
+            return rule_id
+    return None
+
+
 def _check_shell(action: PolicyAction) -> PolicyDecision:
+    decision = _check_shell_text(action)
+    if decision.decision != "allow":
+        return decision
+    rule_id = _command_risk(action.value)
+    if rule_id is None:
+        return decision
+    return _make(
+        action,
+        "confirm",
+        rule_id,
+        f"risky shell command: {rule_id}",
+        segments=decision.segments,
+    )
+
+
+def _check_shell_text(action: PolicyAction) -> PolicyDecision:
     segments, reason = split_shell_segments(action.value)
     if segments is None:
         for pattern, rule_id in _DESTRUCTIVE_SHELL:

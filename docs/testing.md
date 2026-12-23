@@ -251,7 +251,11 @@ investigate instead of accepting the pass count.
 - `quality`: `check.py --fast`, ruff/format/mypy, coverage, installer, provenance
   (`nox.sh`), generated-artifact drift.
 - `package`: Ubuntu and Windows, builds the wheel/sdist with the pinned backend
-  and runs `check_artifacts.py`.
+  and runs `check_artifacts.py`, then installs and uses the packed npm tarball
+  and Python package with `check-published-install.py`.
+
+`published-install.yml` runs the same check daily on all three OSes against the
+public npm and PyPI packages, using the documented commands.
 
 Tag pushes do not run CI: `push.branches` lists branches only, so a release does not
 start a second 12-job matrix.

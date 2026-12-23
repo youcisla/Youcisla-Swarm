@@ -463,7 +463,14 @@ def create_app(cfg: Config | None = None) -> FastAPI:
     def do_loop_resume(req: LoopResumeRequest, request: Request):
         request_id = _rid(request)
         try:
-            result = resume_loop(req, cfg=cfg, db_path=db_path, model_override=req.model)
+            with _Inflight():
+                result = resume_loop(req, cfg=cfg, db_path=db_path, model_override=req.model)
+        except Backpressure:
+            return _failure(
+                "overloaded",
+                request_id,
+                f"daemon_max_concurrency={max_concurrency} reached; retry later",
+            )
         except ValueError as exc:
             return _failure("invalid_request", request_id, str(exc), status=422)
         return _finalize(result, request_id)
