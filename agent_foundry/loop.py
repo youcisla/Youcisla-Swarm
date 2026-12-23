@@ -69,12 +69,18 @@ def _estimate_total(
 
 
 def _pick_skill(
-    prompt: str, idx, cfg: Config, weights: dict[str, float] | None = None
+    prompt: str,
+    idx,
+    cfg: Config,
+    weights: dict[str, float] | None = None,
+    calls: list[CallRecord] | None = None,
 ) -> tuple[str | None, list[PlanResult], float | None]:
     """Pick the best skill. Return (skill_id, plan, planner_score).
     If nothing matches, use the generic-reasoning fallback."""
     rerank = cfg.core.default_llm if cfg.planner.rerank_enabled else None
-    ranked = rank_skills(prompt, idx, cfg.planner, weights=weights, rerank_model=rerank)
+    ranked = rank_skills(
+        prompt, idx, cfg.planner, weights=weights, rerank_model=rerank, calls=calls
+    )
     if ranked:
         top = ranked[0]
         return (top.skill_id, ranked, top.score)
@@ -303,9 +309,10 @@ def run_loop(
 
     from .logging_db import get_skill_weights
 
+    call_log: list[CallRecord] = []
     with timer.phase("plan"):
         skill_id, plan_list, planner_score = _pick_skill(
-            req.prompt, idx, cfg, weights=get_skill_weights(db_path)
+            req.prompt, idx, cfg, weights=get_skill_weights(db_path), calls=call_log
         )
     if skill_id is None:
         return LoopResponse(
@@ -426,7 +433,6 @@ def run_loop(
     tokens_used = 0
     cost_usd = 0.0
     cost_status = "unknown"
-    call_log: list[CallRecord] = []
     usage: dict = {}
     attempts = 1
     used_model = messages_chain[0]

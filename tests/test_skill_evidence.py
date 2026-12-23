@@ -4,13 +4,19 @@ Offline: regenerates the records from the live corpus and lint, and verifies the
 committed sidecars agree. No provider call, no network.
 """
 
+import dataclasses
 import importlib.util
 import json
 import sys
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 from typing import ClassVar
+
+from agent_foundry.config import Config
+from agent_foundry.eval import run_eval
+from agent_foundry.indexer import build_index, write_index
 
 ROOT = Path(__file__).resolve().parent.parent
 RECORDS = ROOT / "data" / "skills"
@@ -225,3 +231,49 @@ class TierRuleTests(unittest.TestCase):
         self.assertNotIn("verify-first", evidence)
         self.assertEqual(evidence["anti-slop"]["tasks"], 3)
         self.assertEqual(evidence["anti-slop"]["artifact"], ".tmp/evidence-test/run-1.json")
+
+
+class PairedRunEvidenceTests(unittest.TestCase):
+    """The eval runner's own artifact is what the evidence generator reads."""
+
+    def _artifact(self, directory: Path) -> Path:
+        index = directory / "index.json"
+        write_index(build_index(ROOT / "skills"), index)
+        base = Config()
+        cfg = dataclasses.replace(base, core=dataclasses.replace(base.core, index_path=str(index)))
+        tasks = directory / "tasks.json"
+        expect = {"kind": "contains", "value": "ok"}
+        tasks.write_text(
+            json.dumps(
+                [
+                    {"id": f"t{i}", "prompt": f"q{i}", "skill": "api-design", "expect": expect}
+                    for i in range(8)
+                ]
+            ),
+            encoding="utf-8",
+        )
+        reply = ("ok", 2, 0.001, {"prompt_tokens": 1, "completion_tokens": 1})
+        with unittest.mock.patch("agent_foundry.executor.complete", return_value=reply):
+            result = run_eval(tasks, cfg=cfg, artifact_dir=directory / "evals")
+        return Path(result["artifact_path"])
+
+    def test_runner_artifact_counts_until_the_skill_changes(self):
+        with (
+            tempfile.TemporaryDirectory() as temp,
+            unittest.mock.patch.object(EVIDENCE, "ROOT", Path(temp)),
+        ):
+            path = self._artifact(Path(temp))
+            evidence = EVIDENCE.load_behavioural(path.parent)["api-design"]
+            self.assertEqual((evidence["tasks"], evidence["passed"]), (8, 8))
+            self.assertEqual(evidence["verdict"], "inconclusive")
+
+            data = json.loads(path.read_text(encoding="utf-8"))
+            original = data["arms"]["with_skill"]["skill_hashes"]["api-design"]
+            data["arms"]["with_skill"]["skill_hashes"]["api-design"] = "old"
+            path.write_text(json.dumps(data), encoding="utf-8")
+            self.assertEqual(EVIDENCE.load_behavioural(path.parent), {})
+
+            data["arms"]["with_skill"]["skill_hashes"]["api-design"] = original
+            data["status"] = "insufficient_evidence"
+            path.write_text(json.dumps(data), encoding="utf-8")
+            self.assertEqual(EVIDENCE.load_behavioural(path.parent), {})

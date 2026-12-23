@@ -384,7 +384,10 @@ def accounting_for(calls: list[CallRecord], cost_usd: float, usage: dict) -> tup
     """One execution-level total; legacy value when the caller was not metered."""
     if calls:
         summary = summarize_calls(calls)
-        return summary["cost_usd"], summary["cost_status"]
+        if any(c.role != "rerank" for c in calls):
+            return summary["cost_usd"], summary["cost_status"]
+        # Only the planner's rerank was metered; keep the caller's own total.
+        return cost_usd + summary["cost_usd"], _cost_status(usage, cost_usd)
     return cost_usd, _cost_status(usage, cost_usd)
 
 

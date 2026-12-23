@@ -15,7 +15,14 @@ from pathlib import Path
 from unittest.mock import patch
 
 from agent_foundry.config import Config
-from agent_foundry.eval import build_artifact, run_eval
+from agent_foundry.eval import (
+    build_artifact,
+    estimate_run,
+    paired_statistics,
+    run_eval,
+    sign_test_p,
+    verify_output,
+)
 from agent_foundry.indexer import build_index, write_index
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -222,6 +229,144 @@ class HarnessEvidenceTests(unittest.TestCase):
             self.assertEqual(result["skill_lift"], 1.0)
             self.assertEqual(result["cost"]["cost_status"], "reported")
             self.assertGreater(result["cost"]["total_usd"], 0)
+
+
+def _ok_tasks(count: int, skill: str = "api-design") -> list[dict]:
+    return [
+        {
+            "id": f"t{i}",
+            "prompt": f"question {i}",
+            "skill": skill,
+            "expect": {"kind": "contains", "value": "yes"},
+        }
+        for i in range(count)
+    ]
+
+
+class StudyRunTests(unittest.TestCase):
+    def _run(self, count: int, provider, **kwargs):
+        with tempfile.TemporaryDirectory() as d:
+            tmp = Path(d)
+            tasks = _tasks(tmp, _ok_tasks(count))
+            with patch("agent_foundry.executor.complete", provider):
+                return run_eval(tasks, cfg=_cfg(tmp), write_artifact=False, **kwargs)
+
+    def test_repeats_do_not_inflate_the_sample(self):
+        result = self._run(2, _provider("yes", "no"), repeats=5)
+        self.assertEqual(result["scored"], 10)
+        self.assertEqual(result["status"], "insufficient_evidence")
+        self.assertEqual(result["reasons"], ["sample_below_minimum"])
+
+    def test_repeats_alternate_the_order_of_each_task(self):
+        result = self._run(1, _provider("yes", "no"), repeats=2, min_paired_sample=1)
+        first, second = (row["order"] for row in result["tasks"])
+        self.assertEqual(first, second[::-1])
+
+    def test_consistent_win_is_reported_per_skill(self):
+        result = self._run(8, _provider("yes", "no"))
+        for stats in (result["statistics"], result["per_skill"]["api-design"]):
+            self.assertEqual(stats["verdict"], "skill_better")
+            self.assertEqual(stats["tasks_better"], 8)
+            self.assertIsNone(stats["interval_95"])
+
+    def test_no_difference_is_inconclusive(self):
+        result = self._run(8, _provider("yes", "yes"))
+        self.assertEqual(result["statistics"]["verdict"], "inconclusive")
+
+    def test_cost_cap_stops_before_the_next_pair(self):
+        provider = _provider("yes", "no")  # 0.001 per call, 0.002 per pair
+        result = self._run(8, provider, max_cost_usd=0.005)
+        self.assertEqual(len(provider.calls), 4)
+        self.assertLessEqual(result["total_cost_usd"], 0.005)
+        self.assertIn("cost_cap_reached", result["reasons"])
+        self.assertIsNone(result["skill_lift"])
+
+    def test_capped_run_stops_when_cost_is_not_reported(self):
+        calls = []
+
+        def unpriced(messages, **kwargs):
+            calls.append(1)
+            return ("yes", 12, 0.0, {"prompt_tokens": 5, "completion_tokens": 7})
+
+        result = self._run(8, unpriced, max_cost_usd=1.0)
+        self.assertEqual(len(calls), 2)
+        self.assertIn("cost_unknown_under_cap", result["reasons"])
+
+    def test_unknown_skill_is_rejected_before_any_call(self):
+        with tempfile.TemporaryDirectory() as d:
+            tmp = Path(d)
+            tasks = _tasks(tmp, _ok_tasks(1, skill="no-such-skill"))
+            provider = _provider("yes", "no")
+            with (
+                patch("agent_foundry.executor.complete", provider),
+                self.assertRaisesRegex(ValueError, "no-such-skill"),
+            ):
+                run_eval(tasks, cfg=_cfg(tmp), write_artifact=False)
+            self.assertEqual(provider.calls, [])
+
+    def test_outputs_are_stored_only_on_request(self):
+        plain = self._run(1, _provider("yes", "no"))
+        self.assertNotIn("output", plain["tasks"][0]["with_skill"])
+        saved = self._run(1, _provider("yes", "no"), save_outputs=True)
+        self.assertEqual(saved["tasks"][0]["with_skill"]["output"], "yes")
+
+    def test_estimate_makes_no_model_call(self):
+        with tempfile.TemporaryDirectory() as d:
+            tmp = Path(d)
+            provider = _provider("yes", "no")
+            with patch("agent_foundry.executor.complete", provider):
+                sized = estimate_run(
+                    _tasks(tmp, _ok_tasks(3)), cfg=_cfg(tmp), model="no-such/model", repeats=2
+                )
+            self.assertEqual(provider.calls, [])
+            self.assertEqual(sized["calls"], 12)
+            self.assertGreater(sized["prompt_tokens"], 0)
+            self.assertIsNone(sized["cost_usd"])
+            self.assertEqual(sized["output_tokens"], 12000)
+            self.assertIn("assumed", sized["output_basis"])
+
+
+class StatisticsTests(unittest.TestCase):
+    def test_sign_test_matches_exact_values(self):
+        self.assertEqual(sign_test_p(0, 0), 1.0)
+        self.assertAlmostEqual(sign_test_p(5, 0), 0.0625)
+        self.assertAlmostEqual(sign_test_p(6, 0), 0.03125)
+        self.assertAlmostEqual(sign_test_p(1, 7), 0.0703125)
+        self.assertEqual(sign_test_p(4, 4), 1.0)
+
+    def test_interval_contains_the_mean_and_is_repeatable(self):
+        def row(i, with_state, without_state):
+            return {
+                "id": str(i),
+                "scored": True,
+                "with_skill": {"state": with_state},
+                "no_skill": {"state": without_state},
+            }
+
+        rows = [row(i, "pass", "fail" if i < 4 else "pass") for i in range(10)]
+        stats = paired_statistics(rows)
+        low, high = stats["interval_95"]
+        self.assertTrue(low <= stats["mean_difference"] <= high)
+        self.assertEqual(stats, paired_statistics(rows))
+
+
+class CombinedVerifierTests(unittest.TestCase):
+    def test_broken_child_is_unscored_not_failed(self):
+        broken = {"kind": "regex", "value": "("}
+        good = {"kind": "contains", "value": "a"}
+        for spec in (
+            {"kind": "all", "value": [good, broken]},
+            {"kind": "any", "value": [good, broken]},
+            {"kind": "not", "value": broken},
+            {"kind": "all", "value": []},
+            {"kind": "not"},
+            {"kind": "max_words", "value": "5"},
+            {"kind": "json_schema", "value": {"type": "nonsense"}},
+        ):
+            with self.subTest(spec=spec):
+                passed, error = verify_output(spec, "a")
+                self.assertIsNone(passed)
+                self.assertTrue(error)
 
 
 class ArtifactTests(unittest.TestCase):
