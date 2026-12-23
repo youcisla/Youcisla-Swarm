@@ -106,7 +106,12 @@ by Actions. If a workflow asks for `NPM_TOKEN`, the workflow is wrong.
 - The project is pre-1.0. A minor release may still contain a breaking change;
   call it out explicitly in `CHANGELOG.md`.
 - Do not hand-edit version strings outside `package.json`. Run
-  `python scripts/sync-version.py` after every bump.
+  `python scripts/sync-version.py` after every bump, then
+  `python scripts/gen-metrics.py` and `python scripts/gen-site-data.py`.
+- With `bump` set to `patch`, `minor` or `major`, the workflow does all of this
+  and renames the changelog's `Unreleased` section to the new version. With
+  `bump=none`, rename it yourself first. A dry run never bumps the version, so
+  it does not exercise that path.
 
 ## Dry run
 

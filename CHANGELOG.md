@@ -9,6 +9,8 @@ All notable changes to Agent Foundry. Everything here is original work by the Ag
 - Fixed: package metadata, install links and the release guide name the renamed
   repository, `youcisla/Youcisla-Swarm`. npm rejects a trusted publish when
   they differ. A new `identity` gate keeps the old name out.
+- Fixed: the release workflow. The dry run installs what its artifact check
+  needs, and a version bump refreshes the generated files its gates compare.
 - Fixed: commands that start the daemon on demand passed `--config` in the
   wrong place, so the daemon never started.
 - Fixed: running the installer through npx copies skills instead of linking
