@@ -2,7 +2,8 @@
 """Put the film together for HyperFrames: this folder plus the site's own files.
 
     python film/make.py build/film
-    npx hyperframes@0.10.66 render build/film -o web/film.mp4 -q delivery --crf 24
+    npx hyperframes@0.10.66 render build/film -o web/film.mp4 -q delivery --crf 27
+    npx hyperframes@0.10.66 render build/film -c features.html -o build/features.mp4 -q delivery --crf 27
 
 HyperFrames (Apache-2.0, https://github.com/heygen-com/hyperframes) turns the
 page into a video. It is only needed to make the film again, never by the site.
@@ -17,7 +18,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 WEB = HERE.parent / "web"
-SITE_FILES = ("styles.css", "scene.js", "session.js", "finder.js", "finder-data.js")
+SITE_FILES = ("styles.css", "scene.js", "session.js", "clips.js", "finder.js", "finder-data.js")
 
 
 def main() -> int:
@@ -48,7 +49,16 @@ def main() -> int:
     page = (HERE / "index.html").read_text(encoding="utf-8")
     page = page.replace("<!-- stage -->", stage[1]).replace("<!-- bird -->", bird[1])
     (out / "index.html").write_text(page, encoding="utf-8")
-    for name in ("film.css", "film.js"):
+    rows = re.search(
+        r'<section class="feature-row".*</section>(?=<div class="runtime")', home, re.S
+    )
+    if not rows:
+        print("web/index.html has no feature scenes; run scripts/gen-site-data.py", file=sys.stderr)
+        return 1
+    page = (HERE / "features.html").read_text(encoding="utf-8")
+    page = page.replace("<!-- rows -->", rows[0]).replace("<!-- bird -->", bird[1])
+    (out / "features.html").write_text(page, encoding="utf-8")
+    for name in ("film.css", "film.js", "features.js"):
         shutil.copy(HERE / name, out / name)
     print(f"Ready in {out}")
     return 0

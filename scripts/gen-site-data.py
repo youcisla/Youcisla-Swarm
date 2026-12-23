@@ -140,6 +140,7 @@ STATIC_FILES = (
     "session.js",
     "scene.js",
     "demo.js",
+    "clips.js",
     "film.mp4",
     "film.jpg",
     "robots.txt",
@@ -202,7 +203,7 @@ INSTALL_COMMANDS = {
         "git clone https://github.com/youcisla/Youcisla-Swarm.git && cd "
         "Youcisla-Swarm && node scripts/install.js --harness=claude-code"
     ),
-    "pip": "pip install youcisla-swarm",
+    "pip": 'pip install "git+https://github.com/youcisla/Youcisla-Swarm"',
     "mcp": "uvx youcisla-swarm mcp",
     "claude": "/plugin marketplace add youcisla/Youcisla-Swarm\n/plugin install youcisla-swarm",
 }

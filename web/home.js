@@ -9,12 +9,11 @@ function whenSeen(element, share, act) {
 
 function setupHero(root) {
   const button = root.querySelector(".play");
-  const line = root.querySelector(".hud-line");
+  const line = root.querySelector(".hud-line"), stage = root.querySelector(".stage");
   let scene = null, sample, isWanted = !still.matches, isSeen = false, timers = [], isLoading = false;
 
-  const isOver = () => scene.animations[0].currentTime >= scene.length * 1000;
   function label() {
-    button.textContent = isWanted ? "Pause" : scene && isOver() ? "Play again" : "Play";
+    button.textContent = isWanted ? "Pause" : "Play";
   }
   function run() {
     timers.forEach(window.clearTimeout);
@@ -36,7 +35,12 @@ function setupHero(root) {
     const [{ animateScene }, { SESSIONS, lineAt }] = await Promise.all([import("./scene.js"), import("./session.js")]);
     sample = { session: SESSIONS[1], lineAt };
     scene = animateScene(root, sample.session);
-    scene.animations[0].onfinish = () => { isWanted = false; label(); run(); };
+    // Starts again without an end, with a short fade over the jump back.
+    scene.animations[0].onfinish = () => {
+      stage.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500 });
+      for (const animation of scene.animations) animation.currentTime = 0;
+      run();
+    };
     run();
   }
   button.hidden = false;
@@ -44,7 +48,6 @@ function setupHero(root) {
   button.addEventListener("click", async () => {
     isWanted = !isWanted;
     if (!scene) await load();
-    else if (isWanted && isOver()) scene.animations.forEach((animation) => { animation.currentTime = 0; });
     label();
     run();
   });
@@ -67,8 +70,41 @@ function setupHero(root) {
 const hero = document.querySelector(".scene");
 if (hero) setupHero(hero);
 
+const features = document.getElementById("features");
+if (features && !still.matches) {
+  const button = features.querySelector(".clips-play");
+  const rows = [...features.querySelectorAll(".feature-row")].map((row) => ({ row, isSeen: false, clips: null }));
+  let isWanted = true, load = null;
+  const run = (one) => one.clips?.forEach((clip) => (isWanted && one.isSeen ? clip.play() : clip.pause()));
+  button.hidden = false;
+  button.addEventListener("click", () => {
+    isWanted = !isWanted;
+    button.textContent = isWanted ? "Pause" : "Play";
+    rows.forEach(run);
+  });
+  rows.forEach((one) => whenSeen(one.row, 0, async (seen) => {
+    one.isSeen = seen;
+    if (seen && !one.clips) {
+      load ??= import("./clips.js");
+      const { animateClips } = await load;
+      one.clips ??= animateClips(one.row);
+      // Begins near the end, so that nobody arrives at an empty picture.
+      for (const clip of one.clips) clip.currentTime = 4500;
+    }
+    run(one);
+  }));
+}
+
 const film = document.querySelector(".film video");
 if (film) {
+  let isPausedHere = false;
+  if (!still.matches) {
+    whenSeen(film, 0.5, (seen) => {
+      if (seen && (film.currentTime === 0 || isPausedHere)) film.play().catch(() => {});
+      else if (!seen && !film.paused) { isPausedHere = true; film.pause(); return; }
+      isPausedHere = false;
+    });
+  }
   document.querySelector('a[href="#film"]')?.addEventListener("click", () => { film.play().catch(() => {}); });
 }
 

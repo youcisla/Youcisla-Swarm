@@ -7,7 +7,7 @@ import { place } from "./session.js";
 
 const FLIGHT = 0.6; // seconds
 const TALLEST = 6; // steps
-const height = (count) => 8 + Math.min(count, TALLEST) * 12;
+const height = (count) => 8 + Math.min(count, TALLEST) * 8;
 const em = (value) => value.toFixed(2) + "em";
 
 /** One track of positions over the session, as [seconds, value] pairs. */
@@ -15,7 +15,7 @@ function stepsBy(session, bird) {
   return session.steps.filter((step) => !step.mark && (step.by ?? 0) === bird && !(bird && step.call.tool === "Agent"));
 }
 
-export function animateScene(root, session, { length = session.ends + 1.4, from = -16, to = 16 } = {}) {
+export function animateScene(root, session, { length = session.ends + 1.4, from = -6, to = 6 } = {}) {
   const animations = [];
   const add = (element, frames, easing = "linear") => {
     if (!element) return;

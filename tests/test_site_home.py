@@ -27,9 +27,10 @@ def _load(name: str, path: str):
     return module
 
 
+sys.path.insert(0, str(ROOT / "scripts"))
 home = _load("site_home", "scripts/site_home.py")
+features = home.site_features
 site = _load("gen_site_data", "scripts/gen-site-data.py")
-demo = _load("gen_map_demo", "scripts/gen-map-demo.py")
 SKILLS = [
     {"id": path.parent.name, "body": parse_document(path.read_text(encoding="utf-8"))[1]}
     for path in sorted((ROOT / "skills").glob("*/*/SKILL.md"))
@@ -119,9 +120,47 @@ def test_tool_choices_are_installer_targets():
     assert {key for key, _, _ in site.ADAPTERS} == targets
 
 
-def test_shown_repo_map_answers_are_current():
-    stored = json.loads(home.MAP_DEMO.read_text(encoding="utf-8"))
-    assert stored == demo.record(), "run python scripts/gen-map-demo.py"
+def test_shown_verdicts_in_the_gate_scene_are_the_listed_ones():
+    listed = {(verdict, value) for verdict, _, value, _ in home.VERDICTS}
+    assert set(features.GATE) <= listed
+
+
+def test_shown_code_search_answer_is_real():
+    shop = str(ROOT / "data/demo-shop")
+    result = CliRunner().invoke(cli, ["code", "find", "login", "--path", shop])
+    assert features.FOUND in result.output, result.output
+
+
+def test_shown_strategy_is_what_the_command_answers(tmp_path):
+    config = tmp_path / "config.toml"
+    models = 'fast_model = "claude-haiku-5-5"\ndeep_model = "claude-opus-5-5"\n'
+    config.write_text("[adaptive]\nenabled = true\n" + models, encoding="utf-8")
+    for prompt, effort, words in features.STRATEGY:
+        args = ["--config", str(config), "strategy", "show", prompt]
+        output = CliRunner().invoke(cli, args).output
+        assert f"effort {effort}" in output, output
+        assert ("haiku" in output) == (words == "Fast model")
+        assert ("Asks for a plan" in output) == ("plan first" in words)
+
+
+def test_the_features_name_real_commands_tools_and_pages():
+    listed = [feature for group in features.GROUPS for feature in group.features]
+    for feature in listed:
+        if feature.command and not feature.command.startswith("/"):
+            assert feature.command in cli.commands
+        if feature.page:
+            assert (ROOT / "docs" / feature.page).is_file()
+    assert set(features.TOOLS) <= {name.split(" (")[0] for _, name, _ in site.ADAPTERS}
+    mcp = (ROOT / "docs/mcp.md").read_text(encoding="utf-8")
+    for _, tool in features.ASKS:
+        assert f"| `{tool}` |" in mcp
+
+
+def test_the_features_use_the_groups_and_colors_of_the_work_map():
+    colors = [color for color, _ in home._map_look()[0]]
+    shown = [group.color for group in features.GROUPS]
+    assert [group.name for group in features.GROUPS] == list(home._RIM)
+    assert shown == colors
 
 
 def test_the_shown_work_map_is_what_the_plugin_draws():
@@ -172,6 +211,8 @@ def test_the_film_can_be_put_together(tmp_path):
     subprocess.run([sys.executable, script, str(tmp_path)], check=True, capture_output=True)
     page = (tmp_path / "index.html").read_text(encoding="utf-8")
     assert page.count('class="spot"') == 12 and "<!-- " not in page
+    page = (tmp_path / "features.html").read_text(encoding="utf-8")
+    assert page.count("feature-row") == 4 and "<!-- " not in page
 
 
 def test_first_sentence():

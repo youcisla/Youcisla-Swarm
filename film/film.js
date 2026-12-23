@@ -28,7 +28,7 @@ const filmed = {
   ...research, ends: at(research.ends),
   steps: research.steps.map((step) => ({ ...step, at: at(step.at), takes: step.takes / FAST })),
 };
-const scene = animateScene($("stage"), filmed, { length: LENGTH, from: -30, to: 26 });
+const scene = animateScene($("stage"), filmed, { length: LENGTH, from: -8, to: 8 });
 
 const SAYS = [
   [WORLD + 0.5, "It picks the method"],
@@ -81,12 +81,12 @@ function renderAt(t) {
   for (const animation of scene.animations) animation.currentTime = t * 1000;
 
   // 1. A request, and the skills that fit it.
-  const typed = Math.round(research.prompt.length * part(t, 0.25, 1.75));
+  const typed = Math.round(research.prompt.length * part(t, 0.4, 1.8));
   $("typed").textContent = research.prompt.slice(0, typed);
   $("caret").style.visibility = t < 2.1 && (t < 1.8 || t % 0.5 < 0.25) ? "visible" : "hidden";
   const up = both(part(t, WORLD - 0.6, WORLD + 0.4));
   const leave = part(t, DARK - 0.2, DARK + 0.3);
-  move(document.querySelector(".ask"), mix(0, -150, up), mix(0, -190, up), mix(1, 0.42, up), 1 - leave);
+  move(document.querySelector(".ask"), mix(0, -150, up), mix(0, -190, up), mix(1, 0.42, up), part(t, 0, 0.3) * (1 - leave));
   move($("fits"), 0, mix(0, 60, up), 1, part(t, 1.9, 2.1) * (1 - part(t, WORLD - 0.5, WORLD - 0.15)));
   found.forEach((item, i) => {
     const p = out(part(t, 1.95 + i * 0.12, 2.5 + i * 0.12));
@@ -109,7 +109,7 @@ function renderAt(t) {
   const now = mix(7.2, bug.ends + 0.4, part(t, DARK + 0.5, BACK - 0.9));
   move($("dark"), 0, 0, 1, part(t, DARK - 0.32, DARK - 0.08) * (t < BACK + 0.8 ? 1 : 0));
   if (t >= DARK - 0.1 && t < BACK + 0.8) {
-    $("picture").innerHTML = picture(mapAt(bug, now), now * 1000).source;
+    $("picture").innerHTML = picture(mapAt(bug, now), now * 1000, { width: 560 }).source;
     for (const [from, row] of rows) row.classList.toggle("in", from <= now);
     const [, text, tone] = NOTES.filter(([from]) => from <= now).pop();
     $("step").textContent = text;
@@ -119,6 +119,9 @@ function renderAt(t) {
   move(document.querySelector(".window"), 0, mix(160, 0, open), mix(0.92, 1, open), open);
   move(document.querySelector(".dark h2"), 0, mix(60, 0, open), 1, open);
   move($("step"), 0, 0, 1, part(t, DARK + 0.4, DARK + 0.7));
+
+  // The last frame is the empty sky of the first one, so the film can repeat.
+  $("all").style.opacity = 1 - part(t, LENGTH - 0.5, LENGTH - 0.05);
 
   // 4. The sky opens again, and the bird lands on the name.
   const sky = both(part(t, BACK - 0.35, BACK + 0.55));
