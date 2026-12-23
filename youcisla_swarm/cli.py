@@ -19,7 +19,10 @@ import click
 
 from . import errors
 from .commands import register
+from .measure_commands import register as register_measurement
 from .paths import config_dir, legacy_dir, marker_path
+from .safety_commands import register as register_safety
+from .setup_commands import register as register_setup
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from .config import Config
@@ -169,7 +172,10 @@ def _client_timeout(cfg: Config) -> float:
     than inviting a blind paid retry.
     """
     attempts = max(1, cfg.core.executor_retries + 1)
-    return float(max(30.0, cfg.core.executor_timeout_seconds * attempts + 15))
+    seconds = cfg.core.executor_timeout_seconds * attempts
+    if cfg.adaptive.enabled:  # Up to two answers, each with a check.
+        seconds = 2 * (seconds + cfg.core.judge_timeout_seconds * (cfg.core.judge_retries + 1))
+    return float(max(30.0, seconds + 15))
 
 
 def _daemon_failure(response, cfg: Config) -> CliFailure:
@@ -362,6 +368,11 @@ def cmd_index(ctx, strict, as_json):
     for warning in idx.warnings:
         click.echo(f"WARN: {warning}", err=True)
     out = Path(cfg.core.index_path).expanduser()
+    if cfg.core.skill_versions_kept > 0:
+        from .skill_versions import save_all, store_for
+
+        for problem in save_all(idx, store_for(out), cfg.core.skill_versions_kept):
+            click.echo(f"WARN: {problem}", err=True)
     write_index(idx, out)
     invalidate_cache(out)
     real = [s for s in idx.skills if not s.is_fallback]
@@ -552,13 +563,15 @@ def cmd_cost_report(ctx, cheapest, only_core, only_optional, actual, since, skil
     show_default=True,
     help="Skill text limit for --compose",
 )
+@click.option("--file", "files", multiple=True, help="Name of a file the task is about. Repeatable")
 @click.pass_context
-def cmd_plan(ctx, prompt, max_results, explain, compose, max_tokens):
+def cmd_plan(ctx, prompt, max_results, explain, compose, max_tokens, files):
     """Rank skills for a prompt."""
     cfg = ctx.obj["cfg"]
     payload = {
         "prompt": prompt,
         "max_results": (max_results if max_results is not None else cfg.planner.max_results),
+        **({"files": list(files)} if files else {}),
         **_project_root(cfg),
     }
     data = _call_or_daemon(cfg, "POST", "/plan", payload)
@@ -566,7 +579,7 @@ def cmd_plan(ctx, prompt, max_results, explain, compose, max_tokens):
     if explain or compose:
         from .commands import explain_plan, print_explanation
 
-        report = explain_plan(cfg, prompt, compose, max_tokens, results)
+        report = explain_plan(cfg, prompt, compose, max_tokens, results, files)
         print_explanation(report, explain=explain)
     if not results:
         click.echo(f"No skills matched. (Total available: {data.get('total_available', 0)})")
@@ -579,6 +592,8 @@ def cmd_plan(ctx, prompt, max_results, explain, compose, max_tokens):
         )
         if r.get("matched_patterns"):
             click.echo(f"   matched: {r['matched_patterns']}")
+        if explain and (reasons := report["reasons"].get(r["skill_id"])):
+            click.echo(f"   why: {'; '.join(reasons)}")
 
 
 @cli.command("execute")
@@ -639,8 +654,9 @@ def cmd_execute(ctx, skill_id, prompt, model, seed, temperature, force):
 @click.option(
     "--repo-map", "with_map", is_flag=True, help="Send matching file and symbol names too"
 )
+@click.option("--file", "files", multiple=True, help="Name of a file the task is about. Repeatable")
 @click.pass_context
-def cmd_run(ctx, prompt, model, budget, seed, temperature, force, judge, with_map):
+def cmd_run(ctx, prompt, model, budget, seed, temperature, force, judge, with_map, files):
     """Plan + execute the top-ranked skill."""
     cfg = ctx.obj["cfg"]
     payload = {
@@ -651,6 +667,7 @@ def cmd_run(ctx, prompt, model, budget, seed, temperature, force, judge, with_ma
         "judge": judge,
         "seed": seed,
         "temperature": temperature,
+        **({"files": list(files)} if files else {}),
         **_project_root(cfg),
     }
     if with_map or cfg.memory.enabled:
@@ -662,7 +679,17 @@ def cmd_run(ctx, prompt, model, budget, seed, temperature, force, judge, with_ma
         return _call_or_daemon(cfg, "POST", "/loop", req)
 
     data = call(payload)
+    if data.get("requires_confirmation") and data.get("questions"):
+        click.echo("The task is unclear. Nothing was sent to a model. Please answer first:")
+        for question in data["questions"]:
+            click.echo(f"  - {question}")
+        click.echo(
+            "Run it again with the answers in the prompt, or use --force to run it as it is."
+        )
+        return
     if data.get("requires_confirmation"):
+        if data.get("error"):
+            click.echo(data["error"])
         c = data.get("estimated_cost", {})
         click.echo(
             f"Estimated cost: {c.get('total', 0)} tokens "
@@ -683,9 +710,13 @@ def cmd_run(ctx, prompt, model, budget, seed, temperature, force, judge, with_ma
                 click.echo("Aborted — no tokens spent.")
             return
 
+    from .adaptive_commands import describe_decision
+
     fb = " [FALLBACK]" if data.get("was_fallback") else ""
     plan_skills = [p["skill_id"] for p in data.get("plan", [])]
     click.echo(f"--> Skill: {data.get('skill_id')}{fb}   Plan: {plan_skills}")
+    if decision := data.get("decision"):
+        click.echo(f"    {describe_decision(decision)}", err=True)
     if data.get("session_id"):
         click.echo(
             f"    session {data['session_id']} — continue with: "
@@ -1066,6 +1097,12 @@ def cmd_rejudge(ctx, execution_id, model):
     row = get_execution(LOG_DB_PATH, execution_id)
     if row is None:
         raise click.ClickException(f"execution not found: {execution_id}")
+    if not cfg.scope.model_calls:
+        raise CliFailure(
+            "Model calls are off. Turn them on with `youcisla-swarm setup --mode managed`.",
+            exit_code=errors.exit_code_for("policy"),
+            failure_kind="policy",
+        )
     text = read_output(row.get("output_ref")) or row.get("output") or ""
     if not text:
         raise click.ClickException("execution has no stored output to judge")
@@ -1316,14 +1353,19 @@ def cmd_instincts(ctx, approved, explain_id, proposals, as_json):
 
 @cli.command("instinct-approve")
 @click.argument("instinct_id", type=int)
+@click.option("--revoke", is_flag=True, help="Stop using it")
 @click.pass_context
-def cmd_instinct_approve(ctx, instinct_id):
-    """Approve a suggested instinct."""
+def cmd_instinct_approve(ctx, instinct_id, revoke):
+    """Approve a suggested instinct, or take the approval back."""
     from .config import LOG_DB_PATH
     from .logging_db import approve_instinct
+    from .logging_db.instincts import conflicting_instincts
 
-    ok = approve_instinct(LOG_DB_PATH, instinct_id)
-    click.echo("✓ Approved" if ok else "✗ Not found")
+    ok = approve_instinct(LOG_DB_PATH, instinct_id, approved=not revoke)
+    click.echo(("✓ Revoked" if revoke else "✓ Approved") if ok else "✗ Not found")
+    if ok and not revoke:
+        for other in conflicting_instincts(LOG_DB_PATH, instinct_id):
+            click.echo(f"  #{other['id']} sends similar prompts to {other['skill']}")
 
 
 @cli.command("attest")
@@ -1420,6 +1462,10 @@ def cmd_gate(ctx, kind, value, text, direction, workspace, as_json):
         click.echo(json.dumps(decision.to_dict(), indent=2, ensure_ascii=False))
     else:
         click.echo(f"{decision.decision}: {decision.rule_id or 'no-rule'} ({decision.reason})")
+        if decision.effects:
+            click.echo(f"effects: {', '.join(decision.effects)}")
+        if decision.decision == "confirm":
+            click.echo("A person can answer with `youcisla-swarm approvals grant`.", err=True)
     sys.exit({"allow": 0, "confirm": 2, "deny": 1}[decision.decision])
 
 
@@ -1727,6 +1773,9 @@ def cmd_eval(
 
 
 register(cli)
+register_safety(cli)
+register_measurement(cli)
+register_setup(cli)
 
 
 def main():

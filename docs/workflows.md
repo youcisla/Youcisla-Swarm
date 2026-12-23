@@ -11,8 +11,47 @@ youcisla-swarm plan "migrate the login table" --explain --compose
 youcisla-swarm repo-map "login session"
 ```
 
-The first command says how big and how risky the task looks and which skills to
-load. The second lists the files and symbols that match. Neither calls a model.
+The first command says how big and how risky the task looks, which skills to
+load and why. If the task is unclear, it lists what to answer first. The second
+lists the files and symbols that match. Neither calls a model.
+
+`--file db/migrations/7.sql` tells `plan` and `run` which file the task is about.
+Only its name is used, to order skills that already fit.
+
+`other_languages = true` under `[planner]` makes routing understand common French,
+Spanish and German words. It is a word list, so it misses more than English does:
+on 39 test requests the right skill came first for 23, and for 33 in English.
+
+## Runs that follow the task
+
+`[adaptive]` lets `run` choose its settings by the task. It is off, because no test
+has shown yet that it saves money or improves answers.
+
+```toml
+[adaptive]
+enabled = true
+fast_model = "claude-haiku-5-5"
+deep_model = "claude-opus-5-5"
+max_cost_usd = 0.5
+```
+
+| Task | What `run` does |
+|---|---|
+| Small, no risk | Uses `fast_model` with low effort. Loads a skill only if you name it |
+| Usual | Works as without `[adaptive]` |
+| Hard or risky | Asks for a plan first, with `deep_model` and high effort. Has a risky answer checked |
+| Unclear | Asks you up to three questions before it spends anything. `--force` skips them |
+
+When a check (`--judge`, or the automatic one) finds an answer bad, it is written
+again once by `deep_model`, and the better of the two is kept. That can cost up to
+two answers and two checks. A run that is expected to cost more than `max_cost_usd`
+uses a cheaper model or asks first. This is an estimate, not a hard stop: use
+`[scope]` for that. A model you name with `--model` is never replaced.
+
+`strategy show "your task"` prints the choice without calling a model. `strategy
+results` shows how past runs were rated. After ten ratings, a model that does badly
+at a kind of task is replaced by the next stronger one. It never goes the other way.
+`resume` keeps the usual settings.
 
 ## Workflows
 
@@ -45,13 +84,21 @@ youcisla-swarm workflow status
 
 | Key of a step | Meaning |
 |---|---|
-| `role` | `engineer` (default), `advisor` or `reviewer` |
+| `role` | `engineer` (default), `advisor`, `reviewer`, `researcher`, `security`, `tester`, `performance` or `coordinator` |
 | `skill` | Skill to use. Without it, none |
 | `needs` | Steps that must finish first. Their answers are sent along |
 | `accept` | A check without a model, as in `eval`: `contains`, `regex`, `json` and others |
 | `revises` | For a reviewer: the step to send back when the answer is `VERDICT: fail` |
 | `retries` | More tries when a check or a call fails, 0 to 3 |
 | `files` | Files the answer is about. Two steps without an order may not share one |
+| `model`, `effort` | Model and reasoning effort (`low`, `medium`, `high`) of this step |
+| `escalate` | Model for the last try, after an earlier one failed |
+| `when` | Run only if an answer passes a check: `{"step": "check", "check": {"kind": "regex", "value": "VERDICT: fail"}}` |
+| `max_cost_usd`, `deadline_seconds` | Limits for this step, all its tries together |
+
+A step whose `when` says no is `not_needed`. Steps after it still run if another
+step they need has an answer. With `deadline_seconds`, a call gets the time that is
+left and is not repeated by the provider library.
 
 A step sends text to a model and stores the answer. It cannot change files or run
 commands: that stays with you or your coding tool.
@@ -62,6 +109,28 @@ repeated. When it is not known whether a call finished, the run stops with
 `--retry-unknown`. With `max_cost_usd`, steps run one at a time, and a call
 without a known price stops the run. The last call can go over the limit when it
 costs more than every call before it.
+
+### Start from a task
+
+```bash
+youcisla-swarm workflow draft "add password reset by email" --output reset.json
+```
+
+This picks a form (`workflow templates` lists them), leaves out the security, test
+and speed roles that the task does not need, and writes a file for you to read. With
+`--max-cost-usd` it drops optional steps until the expected cost fits. Your own file
+works too: `--template mine.json`, with `{{task}}` where the task goes. Steps see only
+the text in the file, so put what they should work on into the task.
+
+### Change a file after a run
+
+```bash
+youcisla-swarm workflow changes RUN reset.json
+youcisla-swarm workflow run reset.json --reuse RUN
+```
+
+The first command shows which answers are out of date. The second keeps the others, so
+they are not paid for again. It compares workflow files only, not the skills they use.
 
 `trace RUN` shows what happened, and `trace RUN --html run.html` writes a page.
 
@@ -82,7 +151,8 @@ MCP action check answer. A coding tool that does not ask is not stopped.
 With `audit = true` every decision is signed and stored, and a call is refused
 when it cannot be stored. `youcisla-swarm audit verify` finds changed or missing
 entries. It cannot see that the newest entries were deleted, so keep a copy of the
-last signature elsewhere if that matters.
+last signature elsewhere if that matters. [Safety and recovery](safety.md) covers
+approvals, keys and backups.
 
 ## Memory
 
@@ -96,6 +166,9 @@ youcisla-swarm memory approve 1
 Only notes you approved are used, only in the same project, and only by `run` for
 prompts that share words with them. `run` prints which notes it added. Text that
 looks like a secret or like an instruction to the model is refused.
+
+[Memory and learning](memory.md) describes how to let the runtime propose notes,
+settle contradictions, undo a change, and move notes to another computer.
 
 ## Your own skills
 
@@ -127,4 +200,5 @@ youcisla-swarm compare tasks.json --candidate drafts/ --max-cost-usd 5
 form as for `eval`, and some need `"split": "holdout"`. The answer is ACCEPT,
 REJECT or INCONCLUSIVE. With few tasks it is usually INCONCLUSIVE. Nothing is
 installed. Run it once with `--control` first: comparing a skill with itself must
-not find a difference.
+not find a difference. [Measuring and improving](measurement.md) shows the whole
+way, from collecting tasks to undoing a change.

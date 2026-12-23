@@ -12,6 +12,13 @@ from typing import Any
 
 from .lexical import model_for
 from .models import PlanResult, SkillIndex, SkillManifest
+from .skill_facts import (
+    EFFECTS,
+    left_out,
+    missing_prerequisites,
+    prerequisite_problem,
+    rule_problem,
+)
 
 MAX_SKILLS = 3
 #: Prompt share a further skill has to add, and how close to the best it must score.
@@ -63,7 +70,27 @@ def problems(index: SkillIndex) -> list[str]:
             clash = str(exc)
         if clash:
             found.append(f"{skill.id}: {clash}")
+        found += [
+            f"{skill.id}: requires {other}, which is {skills[other].status}"
+            for other in skill.requires
+            if other in skills and skills[other].status != "active"
+        ]
+        found += [f"{skill.id}: {problem}" for problem in _own_problems(skill, skills)]
     return found
+
+
+def _own_problems(skill: SkillManifest, skills: dict[str, SkillManifest]) -> list[str]:
+    found = [prerequisite_problem(entry) for entry in skill.prerequisites]
+    found += [rule_problem(rule) for rule in (*skill.avoid_when, *skill.only_with)]
+    if skill.replaced_by:
+        replacement = skills.get(skill.replaced_by)
+        if skill.status != "deprecated":
+            found.append("replaced_by is only for a deprecated skill")
+        if replacement is None:
+            found.append(f"replaced by unknown skill {skill.replaced_by!r}")
+        elif replacement.status != "active":
+            found.append(f"replaced by {skill.replaced_by}, which is {replacement.status}")
+    return [problem for problem in found if problem]
 
 
 def _tokens(path: str) -> int:
@@ -85,7 +112,12 @@ def compose(
     skills = {skill.id: skill for skill in index.skills}
     model = model_for([skill for skill in index.skills if not skill.is_fallback])
     chosen: list[str] = []
-    skipped: dict[str, str] = {}
+    # Naming the ruled-out skills explains a choice that otherwise looks like a miss.
+    skipped = {
+        skill_id: reason
+        for skill_id, reason in left_out(prompt, index.skills).items()
+        if skills[skill_id].avoid_when or skills[skill_id].replaced_by
+    }
     used = 0
     for result in ranked:
         skill_id = result.skill_id
@@ -103,8 +135,11 @@ def compose(
             continue
         clash = _conflict([*chosen, *wanted], skills)
         cost = sum(_tokens(index.skill_paths[s]) for s in wanted)
+        missing = [entry for s in wanted for entry in missing_prerequisites(skills[s])]
         if clash:
             skipped[skill_id] = clash
+        elif missing:
+            skipped[skill_id] = "not available here: " + ", ".join(missing)
         elif len(chosen) + len(wanted) > max_skills:
             skipped[skill_id] = f"more than {max_skills} skills"
         elif used + cost > max_tokens:
@@ -112,4 +147,11 @@ def compose(
         else:
             chosen += wanted
             used += cost
-    return {"skills": chosen, "tokens": used, "max_tokens": max_tokens, "skipped": skipped}
+    declared = {effect for skill_id in chosen for effect in skills[skill_id].effects}
+    return {
+        "skills": chosen,
+        "tokens": used,
+        "max_tokens": max_tokens,
+        "effects": [effect for effect in EFFECTS if effect in declared],
+        "skipped": skipped,
+    }

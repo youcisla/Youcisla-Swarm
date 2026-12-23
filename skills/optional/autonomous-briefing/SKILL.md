@@ -9,6 +9,8 @@ source: local
 category: optional
 tags: [youcisla-swarm, briefing, orchestration, cron, daily, scaffold]
 platforms: [linux, macos, windows]
+effects: [read, write, run, network]
+prerequisites: [command:python|python3, env:HERMES_SKILLS_ROOT]
 ---
 
 # Autonomous Briefing

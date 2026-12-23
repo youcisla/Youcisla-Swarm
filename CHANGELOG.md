@@ -10,6 +10,21 @@ All notable changes to Youcisla Swarm, called Agent Foundry until 0.8. Everythin
   them on with `mcp_project_tools = true` under `[core]`.
 - Changed: `repo-map` counts rare words more, reads the text at the top of a
   file, and puts tests after the code they test.
+- Added: `youcisla-swarm-install --uninstall` removes what the installer wrote.
+  Files you made or edited stay, and so does a folder another tool still uses.
+- Added: `--rollback` puts back the skills that the last update replaced, `--all`
+  sets up every tool found on the computer, and `--status` shows what is installed.
+- Added: `youcisla-swarm setup` shows the tools, the switches, skills that clash
+  with other plugins, and the next step. `setup --mode assisted` stops every model
+  call of the runtime.
+- Added: `hosts --versions` shows the version of each tool, next to the version
+  that was seen loading the skills.
+- Added: releases store their files, with a signed list of hashes, before
+  publishing. A release that stopped half way continues with the same files.
+- Added: an optional release after each push to `main`. It is off.
+- Changed: the installer prints one line for each tool, not one for each skill. Use
+  `--verbose` for all of them.
+- Fixed: an update no longer overwrites OpenCode instruction files that you edited.
 - Fixed: Gemini CLI ignored the extension with our instructions, because it only
   loads extensions that it installed itself. The installer now prepares the
   extension, prints the `gemini extensions install` command, and removes the copy
@@ -17,6 +32,58 @@ All notable changes to Youcisla Swarm, called Agent Foundry until 0.8. Everythin
 - Fixed: the installer no longer fills `~/.gemini/antigravity-cli/`, which kept
   Antigravity CLI from moving that folder to its new place. Skills and rules that
   earlier versions put there are removed; your own files stay.
+- Added: `youcisla-swarm skills` shows what each skill can do (change files, run
+  commands, use the network, spend money), what it needs, and how well it is
+  proven. `skills check` finds missing prerequisites, and `skills similar` finds
+  skills that overlap.
+- Added: `skills restore` puts back the text a skill had before an update.
+  `index` keeps the last five texts of each skill (`skill_versions_kept`).
+- Added: a skill can name phrases it is not meant for. "Memory leak" no longer
+  suggests the agent memory skills. `plan --compose` says which skills were left
+  out and what the chosen ones can do.
+- Changed: drafts and deprecated skills with a replacement are no longer chosen
+  unless you name them.
+- Fixed: two processes that write the skill index at once no longer break it.
+- Added: `gate` names what an action does (read, change, network or unknown), and
+  `confirm_effects` and `denied_effects` limit it. See `docs/safety.md`.
+- Added: `approvals` records your yes or no to an action the gate asks about. A
+  yes is signed, expires, and counts once unless you say otherwise.
+- Added: `keys rotate` replaces the key for skills, the audit log or approvals.
+- Added: `trust revoke` stops one version of a skill from being used.
+- Added: `inspect` looks for hostile tool descriptions, tools that interfere with
+  each other, and risky hooks. `gate-compare` compares the gate with refusing
+  everything and with only logging.
+- Added: `backup` copies, checks and restores the local database. A copy is made
+  before each database upgrade. A damaged database is reported as such.
+- Changed: the gate asks about more actions, such as deleting a remote branch, and
+  no longer asks when a command only searches for or prints a risky command.
+- Changed: more kinds of secrets are recognised.
+- Added: `measure runs` shows how long your runs take and what one successful run
+  costs, failures included. Calls made by `eval` and `compare` are left out.
+- Added: `measure sample-size` says how many tasks a study needs, and what it
+  would cost. `measure report` turns a result file into a page with a chart.
+- Added: `optimize propose` writes copies of a skill with one change each,
+  `optimize routes` checks them without a model, and `optimize adopt` uses one
+  that `compare` accepted. `optimize restore` undoes it. See `docs/measurement.md`.
+- Added: `optimize tasks` turns your own prompts into test tasks, with secrets
+  and contact details removed.
+- Added: `eval` records the time of each call and says how far missing pairs
+  could move the result. `calibrate` shows how often you and the judge agree.
+- Changed: `compare` refuses tasks without a check before it calls the model.
+- Added: `run` can follow the task. With `[adaptive] enabled = true` it picks the
+  model and the reasoning effort, plans hard tasks first, checks risky answers, and
+  writes a bad answer again once. It asks you when a task is unclear. Off by
+  default. `strategy show` prints the choice without a model call.
+- Added: `workflow draft` builds a workflow from a task, with research, security,
+  test and performance roles when the task needs them.
+- Added: workflow steps can depend on an answer (`when`), have their own cost and
+  time limit, and use a stronger model for the last try (`escalate`).
+- Added: `workflow run --reuse` keeps the answers of an earlier run that are still
+  valid. `workflow changes` shows which ones are not.
+- Added: `plan --explain` says why each skill was chosen and what to answer first
+  when a task is unclear. `--file` tells `plan` and `run` which file it is about.
+- Added: `other_languages` makes routing understand common French, Spanish and
+  German words. Off by default.
 - Added: a live work map for Claude Code. `/work-map` opens a pane beside the
   chat that shows what Claude is doing, which skills it used, what failed, and
   how many edits no check has covered yet. It draws nothing while idle or
@@ -25,6 +92,12 @@ All notable changes to Youcisla Swarm, called Agent Foundry until 0.8. Everythin
   where two sessions first differ. Recording is off by default, holds names and
   results only, hides secrets, and is limited in size. `/work-map delete all`
   removes everything.
+- Added: the work map shows the router's choice or that no skill fits, permission
+  decisions, memory, hooks, Claude's task list, and what the last turn added to
+  context and cost. It says "not reported" where Claude Code tells it nothing.
+  `/work-map export` saves a recording as a web page.
+- Added: the work map for Codex, Cursor and Gemini CLI, in a second terminal:
+  `youcisla-swarm-map`. `youcisla-swarm-map setup codex` prints the hooks to add.
 - Added: the work map says when a skill's text was not seen loading and when two
   skills share a name.
 - Changed: routing understands everyday wording better. Each skill now has
@@ -38,6 +111,28 @@ All notable changes to Youcisla Swarm, called Agent Foundry until 0.8. Everythin
   skills that fit, with what each one does, avoids and checks. The matching runs
   in the page and sends nothing. The catalog search works the same way and is
   grouped by the help you need. The page also shows the plugin's work map.
+
+- Added: `memory propose` suggests notes from recorded runs, or from a session
+  file of your coding tool: rules and corrections you wrote, requests you
+  repeated, commands that needed another form. It calls no model, and nothing is
+  used before you approve it. See `docs/memory.md`.
+- Added: `memory summary` lists what a session asked for, changed and left
+  failing, without a model.
+- Added: `memory approve` stops when a note seems to contradict one in use. You
+  choose `--replace` or `--keep-both`. `memory check` lists contradictions,
+  near copies and notes that name missing files.
+- Added: `memory edit`, `merge`, `reject` and `undo`. The old text of a changed
+  note is kept until you delete the note.
+- Added: `memory export` and `import`. Imported notes need your approval again.
+- Added: `memory draft-skill` starts a skill from approved notes. It is written
+  to a separate folder and never installed.
+- Added: `memory outcome --basis` counts a model's opinion less than a check that
+  ran or a person.
+- Changed: `learn --scope` uses your feedback and the judge's verdict. A reply
+  that nobody checked counts half, so confidence built only on such replies is
+  lower than before.
+- Added: `instinct-approve --revoke`, and a message when two approved patterns
+  send similar prompts to different skills.
 
 ## 0.8.0 - 2026-12-23
 

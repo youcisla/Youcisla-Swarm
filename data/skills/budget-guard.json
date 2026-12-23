@@ -1,5 +1,5 @@
 {
-  "body_sha256": "c50d3dff813bd2b075e2c00278c9931bd71d42e01e9e36f42622ac75358d6e2c",
+  "body_sha256": "0ddcd8611c19ce01d05babced49f34a7190fed6b322b4618f5647096c64e8219",
   "category": "core",
   "caveats": [
     "Routing evidence proves skill selection only; it is not task efficacy.",
@@ -54,6 +54,7 @@
     "reviewer": "",
     "revision": ""
   },
+  "maturity": "core",
   "max_auto_tier": 3,
   "needs_review": false,
   "path": "skills/core/budget-guard/SKILL.md",

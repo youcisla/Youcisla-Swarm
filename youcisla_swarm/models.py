@@ -76,6 +76,14 @@ class SkillManifest(BaseModel):
     body_terms: dict[str, int] = Field(default_factory=dict)
     requires: list[str] = Field(default_factory=list)
     conflicts: list[str] = Field(default_factory=list)
+    #: What following the skill can make an agent do; see `skill_facts.EFFECTS`.
+    effects: list[str] = Field(default_factory=list)
+    prerequisites: list[str] = Field(default_factory=list)
+    #: Phrases that rule the skill out, and phrases of which one must be present.
+    avoid_when: list[str] = Field(default_factory=list)
+    only_with: list[str] = Field(default_factory=list)
+    replaced_by: str = ""
+    layer: str = "installed"
 
     def total_cost(self) -> int:
         c = self.estimated_token_cost or {}
@@ -83,7 +91,7 @@ class SkillManifest(BaseModel):
 
 
 #: Raise when the index gains data the router needs; older files are upgraded on load.
-INDEX_VERSION = "3"
+INDEX_VERSION = "4"
 
 
 class SkillIndex(BaseModel):
@@ -107,6 +115,7 @@ class PlanRequest(BaseModel):
     max_results: int = 5
     graph_path: str | None = None
     project_root: str | None = None  # where project skills are looked up
+    files: list[str] | None = None  # names of files the task is about; never opened
 
 
 class PlanResult(BaseModel):
@@ -207,6 +216,7 @@ class LoopRequest(BaseModel):
     temperature: float | None = None
     context: str | None = None  # reference material, sent as data and never logged
     project_root: str | None = None
+    files: list[str] | None = None  # names of files the task is about; never opened
 
 
 class LoopResponse(BaseModel):
@@ -236,6 +246,8 @@ class LoopResponse(BaseModel):
     cost_status: CostStatus = "unknown"
     full_output_available: bool = True
     compacted_turns: int = 0
+    questions: list[str] = Field(default_factory=list)  # to answer before the run starts
+    decision: dict | None = None  # settings chosen by [adaptive], when it is on
     failure_kind: (
         Literal[
             "provider",
@@ -243,6 +255,7 @@ class LoopResponse(BaseModel):
             "policy",
             "attest",
             "budget",
+            "unclear",
             "internal",
             "unknown_skill",
             "session_conflict",

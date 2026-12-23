@@ -41,6 +41,7 @@ EFFECTS = {
     "executor_retries": "Additional attempts after a transport failure.",
     "judge_escalation_threshold": "Quality below which the judge escalates to a larger model.",
     "retention_days": "Prune rows older than this many days (0 = keep).",
+    "skill_versions_kept": "Earlier texts kept per skill for `skills restore` (0 = none).",
     "spill_enabled": "Persist full outputs outside the response body.",
     "semantic_enabled": "Compare prompts with example requests by meaning, using a local model. Needs the `semantic` extra.",
     "rerank_enabled": "Ask the model to reorder the top candidates.",
@@ -49,6 +50,7 @@ EFFECTS = {
     "user_skills_dir": "Your own skills. They win over installed ones, except protected ones.",
     "project_skills": "Also read .youcisla-swarm/skills in the current project. Turn on only for projects you trust.",
     "protected_skills": "More skill ids that a project may not replace.",
+    "model_calls": "false refuses every model call. `setup --mode assisted` sets it.",
     "allowed_models": "Model names or patterns such as deepseek/*. Empty allows every model.",
     "allowed_skills": "Skill ids or patterns that may run. Empty allows every skill.",
     "denied_skills": "Skill ids or patterns that never run.",
@@ -56,8 +58,19 @@ EFFECTS = {
     "max_calls_per_hour": "Executions of the last hour at which calls stop (0 = no limit).",
     "write_roots": "Folders the gate allows writes in. Empty uses the workspace.",
     "allowed_hosts": "Hosts the gate allows. Empty leaves the normal rules in place.",
+    "confirm_effects": "Effects the gate asks about: read, change, network or unknown. See docs/safety.md.",
+    "denied_effects": "Effects the gate refuses, such as change and network for a read-only setup.",
     "audit": "Write every decision to a signed local log. A call is refused when the log cannot be written.",
-    "enabled": "Allow project notes to be stored and used.",
+    "enabled": "Turns this section on.",
+    "other_languages": "Also understand common French, Spanish and German request words.",
+    "fast_model": "Model for small tasks without risk. Empty uses default_llm.",
+    "deep_model": "Model for hard or risky tasks, and for a second answer after a failed check. Empty uses default_llm.",
+    "simple_effort": "Reasoning effort for small tasks. Empty sends none. Only sent to models that reason.",
+    "complex_effort": "Reasoning effort for hard tasks and second answers.",
+    "check_risky": "Score the answer to a risky task with one more call.",
+    "max_cost_usd": "Expected cost of one run at which it uses a cheaper model or asks first (0 = no limit).",
+    "min_ratings": "Rated answers needed before they change the model for a kind of task.",
+    "min_good_share": "Below this share of good answers, the next stronger model is used.",
     "max_tokens": "Most tokens of notes added to one prompt.",
     "min_confidence": "Notes below this are not used.",
     "ttl_days": "Days until a new note expires.",
@@ -105,6 +118,8 @@ def configuration_doc() -> str:
         "# more places for skills",
         "[scope]",
         "# what the runtime may do",
+        "[adaptive]",
+        "# settings that follow the task",
         "[memory]",
         "# project notes",
         FENCE,
@@ -128,6 +143,12 @@ def configuration_doc() -> str:
             "What the runtime may do. The defaults set no limit. It cannot stop a coding "
             "tool from acting on its own.",
         ),
+        (
+            "[adaptive]",
+            cfg_module.AdaptiveConfig,
+            "Lets `run` choose model, effort and checks by the task. Off by default, because "
+            "no test has shown yet that it saves money or improves answers.",
+        ),
         ("[memory]", cfg_module.MemoryConfig, "Short project notes. Off by default."),
     )
     for heading, cls, intro in sections:
@@ -141,6 +162,8 @@ def configuration_doc() -> str:
             default_text = "(required)" if default is dataclasses.MISSING else default_repr(default)
             bounds = int_ranges.get(key) or float_ranges.get(key)
             bounds_text = f"{bounds[0]}..{bounds[1]}" if bounds else ""
+            if key.endswith("_effort"):
+                bounds_text = "one of " + ", ".join(code(e) for e in cfg_module.EFFORTS if e)
             if key == "policy_mode" and legal_modes:
                 bounds_text = "one of " + ", ".join(code(mode) for mode in legal_modes)
             lines.append(

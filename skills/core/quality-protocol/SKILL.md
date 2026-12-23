@@ -8,6 +8,7 @@ source: local
 status: active
 example: none
 example_reason: A routing example would duplicate the boundary map in docs/authoring.md; keep one source.
+effects: [read, write, run]
 ---
 
 # Quality Protocol

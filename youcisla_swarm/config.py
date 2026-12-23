@@ -70,6 +70,8 @@ daemon_max_concurrency = 8
 # MCP tools to expose. An empty list means all of them.
 mcp_tools = []
 mcp_project_tools = false
+# Earlier texts kept per skill, for `youcisla-swarm skills restore`. 0 keeps none.
+skill_versions_kept = 5
 
 [planner]
 # Score added per matched trigger pattern (regex).
@@ -86,6 +88,8 @@ semantic_model = "all-MiniLM-L6-v2"
 semantic_weight = 0.35
 rerank_enabled = false
 rerank_top_k = 10
+# Also understand common French, Spanish and German words.
+other_languages = false
 
 [layers]
 # Your own skills, used before the installed ones. "" turns the layer off.
@@ -97,6 +101,8 @@ protected_skills = []
 
 [scope]
 # Limits checked before every model call. Empty lists and 0 mean no limit.
+# false refuses every model call. `youcisla-swarm setup --mode` changes it.
+model_calls = true
 allowed_models = []
 allowed_skills = []
 denied_skills = []
@@ -105,8 +111,29 @@ max_calls_per_hour = 0
 # Limits for the action gate (`gate`, `check_action`).
 write_roots = []
 allowed_hosts = []
+# What an action does: "read", "change", "network" or "unknown".
+confirm_effects = []
+denied_effects = []
 # Keep a signed log of every decision. If it cannot be written, the call is refused.
 audit = false
+
+[adaptive]
+# Off by default. When on, `run` picks model, effort and checks by the task.
+enabled = false
+# Model for small, low-risk tasks. "" uses default_llm.
+fast_model = ""
+# Model for hard or risky tasks, and for a second answer after a failed check.
+deep_model = ""
+# Reasoning effort for small and hard tasks: low, medium, high, or "" for none.
+simple_effort = "low"
+complex_effort = "high"
+# Check the answer to a risky task with one more call.
+check_risky = true
+# Ask before a run that would cost more. 0 means no limit.
+max_cost_usd = 0.0
+# Use the next stronger model for a kind of task when fewer rated answers were good.
+min_ratings = 10
+min_good_share = 0.7
 
 [memory]
 # Off by default: nothing is stored or added to a prompt until you turn it on.
@@ -160,11 +187,13 @@ _INT_RANGES: dict[str, tuple[int, int]] = {
     "per_call_token_budget": (0, 10**9),
     "retention_days": (0, 36500),
     "daemon_max_concurrency": (1, 1000),
+    "skill_versions_kept": (0, 100),
     "max_results": (1, 1000),
     "rerank_top_k": (1, 1000),
     "max_calls_per_hour": (0, 10**6),
     "max_tokens": (1, 10**6),
     "ttl_days": (0, 36500),
+    "min_ratings": (1, 10**6),
 }
 _FLOAT_RANGES: dict[str, tuple[float, float]] = {
     "pattern_match_weight": (0.0, 100.0),
@@ -174,9 +203,12 @@ _FLOAT_RANGES: dict[str, tuple[float, float]] = {
     "judge_escalation_threshold": (0.0, 1.0),
     "max_cost_usd_per_day": (0.0, 10**9),
     "min_confidence": (0.0, 1.0),
+    "max_cost_usd": (0.0, 10**9),
+    "min_good_share": (0.0, 1.0),
 }
 _LEGAL_POLICY_MODES = ("off", "warn", "enforce")
-_SECTIONS = ("core", "planner", "layers", "scope", "memory")
+EFFORTS = ("", "low", "medium", "high")
+_SECTIONS = ("core", "planner", "layers", "scope", "adaptive", "memory")
 _ROOT_KEYS = {"schema_version", "fallback_system_prompt", *_SECTIONS}
 _TRUTHY_ENV = frozenset({"1", "true", "yes", "on"})
 
@@ -225,6 +257,8 @@ def _validated_override(
             return reject(f"out of range [{low}, {high}]")
     if key == "policy_mode" and value not in _LEGAL_POLICY_MODES:
         return reject(f"expected one of {_LEGAL_POLICY_MODES}")
+    if key in ("simple_effort", "complex_effort") and value not in EFFORTS:
+        return reject(f"expected one of {EFFORTS}")
     return True, value
 
 
@@ -241,6 +275,7 @@ class PlannerConfig:
     semantic_weight: float = 0.35
     rerank_enabled: bool = False
     rerank_top_k: int = 10
+    other_languages: bool = False
 
 
 @dataclass(frozen=True)
@@ -290,6 +325,7 @@ class CoreConfig:
     daemon_max_concurrency: int = 8
     mcp_tools: list[str] = field(default_factory=list)
     mcp_project_tools: bool = False
+    skill_versions_kept: int = 5
 
 
 @dataclass(frozen=True)
@@ -305,6 +341,7 @@ class LayersConfig:
 class ScopeConfig:
     """What the runtime may do. The defaults set no limit."""
 
+    model_calls: bool = True
     allowed_models: list[str] = field(default_factory=list)
     allowed_skills: list[str] = field(default_factory=list)
     denied_skills: list[str] = field(default_factory=list)
@@ -312,7 +349,24 @@ class ScopeConfig:
     max_calls_per_hour: int = 0
     write_roots: list[str] = field(default_factory=list)
     allowed_hosts: list[str] = field(default_factory=list)
+    confirm_effects: list[str] = field(default_factory=list)
+    denied_effects: list[str] = field(default_factory=list)
     audit: bool = False
+
+
+@dataclass(frozen=True)
+class AdaptiveConfig:
+    """Opt-in settings that follow the task."""
+
+    enabled: bool = False
+    fast_model: str = ""
+    deep_model: str = ""
+    simple_effort: str = "low"
+    complex_effort: str = "high"
+    check_risky: bool = True
+    max_cost_usd: float = 0.0
+    min_ratings: int = 10
+    min_good_share: float = 0.7
 
 
 @dataclass(frozen=True)
@@ -339,6 +393,7 @@ class Config:
     planner: PlannerConfig = field(default_factory=PlannerConfig)
     layers: LayersConfig = field(default_factory=LayersConfig)
     scope: ScopeConfig = field(default_factory=ScopeConfig)
+    adaptive: AdaptiveConfig = field(default_factory=AdaptiveConfig)
     memory: MemoryConfig = field(default_factory=MemoryConfig)
     fallback_system_prompt: str | None = None
     config_path: Path = CONFIG_PATH
@@ -426,6 +481,10 @@ class Config:
         sections["core"] = dataclasses.replace(
             sections["core"], default_llm=session_model(sections["core"].default_llm)
         )
+
+        if not sections["scope"].model_calls:
+            # Reranking is a model call that does not stop a plan, so skip it.
+            sections["planner"] = dataclasses.replace(sections["planner"], rerank_enabled=False)
 
         fallback_prompt = data.get("fallback_system_prompt")
         if fallback_prompt is not None and not isinstance(fallback_prompt, str):

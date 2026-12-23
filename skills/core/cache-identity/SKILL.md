@@ -7,6 +7,7 @@ author: Youcisla Swarm Contributors
 source: local
 status: active
 evidence: mapped
+effects: [none]
 ---
 
 # cache-identity

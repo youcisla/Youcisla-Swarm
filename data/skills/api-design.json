@@ -1,5 +1,5 @@
 {
-  "body_sha256": "257ce93a85151e00b1b39b17bccd32fac1a6697942257c8054cd01000d13e202",
+  "body_sha256": "6690b7f132b79a0ea1c764793a9f6c4722429c89a0f899de929b33392326aa1e",
   "category": "core",
   "caveats": [
     "Routing evidence proves skill selection only; it is not task efficacy.",
@@ -52,6 +52,7 @@
     "reviewer": "",
     "revision": ""
   },
+  "maturity": "core",
   "max_auto_tier": 3,
   "needs_review": false,
   "path": "skills/core/api-design/SKILL.md",

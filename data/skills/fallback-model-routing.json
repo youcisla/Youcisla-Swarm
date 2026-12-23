@@ -1,5 +1,5 @@
 {
-  "body_sha256": "ee38f0d57f5f1355d27ab44154317c06ad5a5d124a4a45ae0b8ed78ccf8f1933",
+  "body_sha256": "8f7b24c93d7db2ef81f6082069e7a14604ccfc87830c788915742704ca238131",
   "category": "core",
   "caveats": [
     "Routing evidence proves skill selection only; it is not task efficacy.",
@@ -52,6 +52,7 @@
     "reviewer": "",
     "revision": ""
   },
+  "maturity": "core",
   "max_auto_tier": 3,
   "needs_review": false,
   "path": "skills/core/fallback-model-routing/SKILL.md",

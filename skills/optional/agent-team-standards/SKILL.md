@@ -1,6 +1,6 @@
 ---
 name: agent-team-standards
-description: "Lock a project's agent skill names and versions in a manifest, then report drift against that manifest. Use when a team needs reproducible skill versions across CI, cron, and developer machines."
+description: "Lock a project's agent skill names and versions in a manifest and report drift against that manifest. Use when a team needs reproducible skill versions across CI, cron, and developer machines."
 version: 1.0.0
 license: MIT
 author: Youcisla Swarm Contributors
@@ -9,6 +9,8 @@ source: local
 category: optional
 tags: [youcisla-swarm, agent, team, standards, lockfile, governance, reproducible]
 platforms: [linux, macos, windows]
+effects: [read, write, run]
+prerequisites: [command:python|python3]
 ---
 
 # Agent Team Standards

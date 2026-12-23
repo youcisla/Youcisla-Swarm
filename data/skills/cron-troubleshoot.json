@@ -1,5 +1,5 @@
 {
-  "body_sha256": "a694d5a5a38101791e9adc24e55dfca521e3cf5a48e24b5c881124ced9c0c1f7",
+  "body_sha256": "53c8dc9ffe8e916b2996773d7f4a6456109d0ad011270e4695977f170edf3e8c",
   "category": "core",
   "caveats": [
     "Routing evidence proves skill selection only; it is not task efficacy.",
@@ -52,6 +52,7 @@
     "reviewer": "",
     "revision": ""
   },
+  "maturity": "core",
   "max_auto_tier": 3,
   "needs_review": false,
   "path": "skills/core/cron-troubleshoot/SKILL.md",

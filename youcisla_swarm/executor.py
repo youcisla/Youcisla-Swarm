@@ -148,11 +148,14 @@ def complete(
     retries: int = 2,
     seed: int | None = None,
     temperature: float | None = None,
+    effort: str = "",
 ) -> tuple[str, int, float, dict]:
     """Run one completion. Returns (full_text, tokens, cost_usd, usage).
 
     `usage` also carries `served_model` and `priced`, because a gateway can
     answer with another model and a zero cost can mean "no price known".
+    `effort` is sent only to models that reason, and not next to a temperature,
+    because providers refuse the two together.
     """
     litellm = load_litellm()
 
@@ -168,6 +171,8 @@ def complete(
         kwargs["seed"] = seed
     if temperature is not None:
         kwargs["temperature"] = temperature
+    elif effort and litellm.supports_reasoning(model=kwargs["model"]):
+        kwargs["reasoning_effort"] = effort
 
     resp = litellm.completion(**kwargs)
 
@@ -628,9 +633,15 @@ def dispatch(
         calls=calls,
         role=role,
         repair_index=repair_index,
+        **_effort_option(policy),
     )
     unpacked = _unpack_chain_result(result, policy.primary_model)
     return DispatchResult(*unpacked)
+
+
+def _effort_option(policy: InvocationPolicy) -> dict[str, str]:
+    """Passed only when set, so chain functions without the argument keep working."""
+    return {"effort": policy.effort} if policy.effort else {}
 
 
 def policy_block(policy: InvocationPolicy, text: str, direction: str, db_path: Path | None) -> Any:
@@ -656,6 +667,7 @@ def complete_chain(
     calls: list[CallRecord] | None = None,
     role: str = "primary",
     repair_index: int = 0,
+    effort: str = "",
 ) -> tuple[str, int, float, str, int, dict]:
     """Try chain entries in order. Returns (text, tokens, cost, model, attempts, usage).
 
@@ -679,6 +691,7 @@ def complete_chain(
                 retries=retries,
                 seed=seed,
                 temperature=temperature,
+                **({"effort": effort} if effort else {}),
             )
         except Exception as exc:
             if calls is not None:
@@ -1002,6 +1015,7 @@ def execute(
                 failure_kind=kind,
                 cost_status=cost_status,
                 calls=call_log,
+                request_meta={"origin": policy.origin} if policy.origin else None,
             )
             finish_request(execution_id, err[:error_limit])
         record_observation(
@@ -1166,6 +1180,7 @@ def execute(
                                 calls=call_log,
                                 role="repair",
                                 repair_index=1,
+                                **_effort_option(policy),
                             )
                             tokens_used += t2
                             if call_log:
@@ -1241,6 +1256,8 @@ def execute(
         constraint_kind=constraint_kind,
         enforced_by=enforced_by,
     )
+    if policy.origin:
+        meta["origin"] = policy.origin
     config = run_config(
         skill_id=request.skill_id,
         models=chain,

@@ -17,6 +17,7 @@ Contract:
 from __future__ import annotations
 
 import json
+import math
 import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
@@ -39,6 +40,19 @@ _FULL_COLUMNS = (
     "success",
     "tokens_used",
 )
+
+_PERFORMANCE_COLUMNS = (
+    *_FULL_COLUMNS,
+    "duration_seconds",
+    "prompt_tokens",
+    "cached_tokens",
+    "judge_verdict",
+    "feedback",
+    "request_meta_json",
+)
+
+#: Below this many runs the slow end is one or two unlucky calls.
+MIN_SLOW_END_SAMPLES = 20
 
 _LEGACY_COLUMNS = (
     "id",
@@ -279,3 +293,212 @@ def normalize_since(value: str | None) -> str | None:
     if parsed.tzinfo is None:
         parsed = parsed.replace(tzinfo=timezone.utc)
     return parsed.astimezone(timezone.utc).isoformat()
+
+
+# ----- times, cost per result and cache use of real runs -----
+
+
+def percentile(values: list[float], percent: float) -> float | None:
+    """Nearest-rank percentile, so the answer is always a value that happened."""
+    if not values:
+        return None
+    ordered = sorted(values)
+    return ordered[max(0, math.ceil(percent / 100 * len(ordered)) - 1)]
+
+
+def _times(seconds: list[float]) -> dict[str, Any]:
+    middle, slow = percentile(seconds, 50), percentile(seconds, 95)
+    enough = len(seconds) >= MIN_SLOW_END_SAMPLES
+    return {
+        "samples": len(seconds),
+        "p50_seconds": None if middle is None else round(middle, 3),
+        "p95_seconds": round(slow, 3) if enough and slow is not None else None,
+    }
+
+
+def _good(row: dict[str, Any]) -> bool | None:
+    """A person's rating wins over the judge. None when nobody rated the run."""
+    if row.get("feedback") is not None:
+        return int(row["feedback"]) > 0
+    if row.get("judge_verdict"):
+        return row["judge_verdict"] == "pass"
+    return None
+
+
+def _cost_per(rows: list[dict[str, Any]], wins: int) -> dict[str, Any]:
+    """Spend on every run, failed ones too, divided by the runs that worked."""
+    cost = sum(float(row.get("cost_usd") or 0.0) for row in rows)
+    return {
+        "runs": len(rows),
+        "good": wins,
+        "cost_usd": round(cost, 8),
+        "cost_per_result_usd": round(cost / wins, 8) if wins else None,
+    }
+
+
+def _results(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    priced = [row for row in rows if _effective_cost_status(row) != "unknown"]
+    rated = [row for row in priced if _good(row) is not None]
+    return {
+        "runs": len(rows),
+        "successes": sum(bool(row.get("success")) for row in rows),
+        "times": _times([float(r.get("duration_seconds") or 0) for r in rows if r.get("success")]),
+        "runs_without_price": len(rows) - len(priced),
+        "cost_per_success": _cost_per(priced, sum(bool(row.get("success")) for row in priced)),
+        "cost_per_good_result": _cost_per(rated, sum(bool(_good(row)) for row in rated)),
+    }
+
+
+def _grouped(rows: list[dict[str, Any]], key: str) -> list[dict[str, Any]]:
+    groups: dict[str, list[dict[str, Any]]] = {}
+    for row in rows:
+        groups.setdefault(str(row.get(key) or "(unrecorded)"), []).append(row)
+    ordered = sorted(groups.items(), key=lambda item: (-len(item[1]), item[0]))
+    return [{key: name, **_results(group)} for name, group in ordered]
+
+
+def _calls_by_role(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """What fallbacks, repairs, the judge and reranking add to the first call."""
+    roles: dict[str, dict[str, Any]] = {}
+    seconds: dict[str, list[float]] = {}
+    for call in (call for row in rows for call in _parse_calls(row.get("calls_json"))):
+        name = str(call.get("role") or "primary")
+        entry = roles.setdefault(
+            name, {"calls": 0, "tokens": 0, "known_cost_usd": 0.0, "calls_without_price": 0}
+        )
+        entry["calls"] += 1
+        entry["tokens"] += int(call.get("prompt_tokens") or 0)
+        entry["tokens"] += int(call.get("completion_tokens") or 0)
+        if call.get("cost_status") in ("reported", "estimated"):
+            entry["known_cost_usd"] += float(call.get("cost_usd") or 0.0)
+        else:
+            entry["calls_without_price"] += 1
+        if call.get("status") != "error":
+            seconds.setdefault(name, []).append(float(call.get("duration_seconds") or 0.0))
+    for name, entry in roles.items():
+        entry["known_cost_usd"] = round(entry["known_cost_usd"], 8)
+        entry["times"] = _times(seconds.get(name, []))
+    return dict(sorted(roles.items()))
+
+
+def _cache_use(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """Provider-side prompt caching. The two groups are not a fair experiment."""
+    counted = [row for row in rows if row.get("success") and int(row.get("prompt_tokens") or 0)]
+    prompt = sum(int(row["prompt_tokens"]) for row in counted)
+    cached = sum(int(row.get("cached_tokens") or 0) for row in counted)
+    groups: dict[bool, list[float]] = {True: [], False: []}
+    for row in counted:
+        hit = int(row.get("cached_tokens") or 0) > 0
+        groups[hit].append(float(row.get("duration_seconds") or 0.0))
+    return {
+        "prompt_tokens": prompt,
+        "cached_tokens": cached,
+        "cached_share": round(cached / prompt, 4) if prompt else None,
+        "times_with_cached_tokens": _times(groups[True]),
+        "times_without": _times(groups[False]),
+    }
+
+
+def _workflow_use(db_path: Path, since: str | None) -> dict[str, Any] | None:
+    """Finished jobs of several steps. None when the log predates workflows."""
+    conn = _connect_readonly(db_path)
+    if conn is None:
+        return None
+    try:
+        runs = conn.execute(
+            """SELECT r.name, r.state, COUNT(s.step_id), COALESCE(SUM(s.attempts), 0),
+                      COALESCE(SUM(s.cost_usd), 0),
+                      SUM(CASE WHEN s.attempts > 0 AND (s.cost_status IS NULL
+                          OR s.cost_status NOT IN ('reported', 'estimated')) THEN 1 ELSE 0 END)
+               FROM workflow_runs r JOIN workflow_steps s ON s.run_id = r.id
+               WHERE r.created >= ? GROUP BY r.id""",
+            (since or "",),
+        ).fetchall()
+    except sqlite3.Error:
+        return None
+    finally:
+        conn.close()
+
+    def summary(chosen: list[tuple]) -> dict[str, Any]:
+        priced = [run for run in chosen if not run[5]]
+        done = sum(run[1] == "done" for run in priced)
+        cost = sum(float(run[4]) for run in priced)
+        return {
+            "runs": len(chosen),
+            "done": sum(run[1] == "done" for run in chosen),
+            "steps": sum(run[2] for run in chosen),
+            "calls": sum(run[3] for run in chosen),
+            "runs_without_price": len(chosen) - len(priced),
+            "cost_per_finished_run_usd": round(cost / done, 8) if done else None,
+        }
+
+    names = sorted({run[0] for run in runs})
+    return {
+        **summary(runs),
+        "by_name": [
+            {"name": name, **summary([run for run in runs if run[0] == name])} for name in names
+        ],
+    }
+
+
+def _is_study(row: dict[str, Any]) -> bool:
+    try:
+        return json.loads(row.get("request_meta_json") or "{}").get("origin") == "eval"
+    except (AttributeError, TypeError, ValueError):
+        return False
+
+
+def performance_report(
+    db_path: Path,
+    *,
+    since: str | None = None,
+    skill_id: str | None = None,
+    include_studies: bool = False,
+) -> dict[str, Any]:
+    """Times, cost per result and cache use of the runs in the local log.
+
+    Calls made by `eval` and `compare` are left out unless asked for, because a
+    study says nothing about how long daily work takes.
+    """
+    normalized = normalize_since(since)
+    conn = _connect_readonly(db_path)
+    rows: list[dict[str, Any]] | None = None
+    if conn is not None:
+        try:
+            rows = _select_rows(
+                conn, columns=_PERFORMANCE_COLUMNS, since=normalized, skill_id=skill_id
+            )
+        finally:
+            conn.close()
+    readable = rows is not None
+    rows = rows or []
+    kept = [row for row in rows if include_studies or not _is_study(row)]
+    failed = [row for row in kept if not row.get("success")]
+    return {
+        "report_version": REPORT_VERSION,
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "db_exists": db_path.exists(),
+        "db_readable": readable,
+        "db_bytes": db_path.stat().st_size if db_path.exists() else 0,
+        "since": normalized,
+        "skill": skill_id or None,
+        "study_calls_left_out": len(rows) - len(kept),
+        "overall": _results(kept),
+        "by_model": _grouped(kept, "model"),
+        "by_skill": _grouped(kept, "skill_id"),
+        "failed_runs": {
+            "runs": len(failed),
+            "tokens": sum(int(row.get("tokens_used") or 0) for row in failed),
+            "known_cost_usd": round(
+                sum(
+                    float(row.get("cost_usd") or 0.0)
+                    for row in failed
+                    if _effective_cost_status(row) != "unknown"
+                ),
+                8,
+            ),
+        },
+        "calls_by_role": _calls_by_role(kept),
+        "cache": _cache_use(kept),
+        "workflows": None if skill_id else _workflow_use(db_path, normalized),
+    }

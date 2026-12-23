@@ -7,6 +7,8 @@ protected skill. Every replacement or refusal is reported in `warnings`.
 
 from __future__ import annotations
 
+import json
+import os
 from collections.abc import Collection
 from pathlib import Path
 from typing import Any
@@ -63,15 +65,63 @@ def _refusal(
     return None
 
 
+def revoked_path(cfg: Config) -> Path:
+    return cfg.config_path.parent / "revoked-skills.json"
+
+
+def revoked_skills(cfg: Config) -> dict[str, dict[str, str]]:
+    """Skill files the person no longer trusts, by the hash of SKILL.md.
+
+    A damaged list raises, because reading it as empty would trust them again.
+    """
+    try:
+        found = json.loads(revoked_path(cfg).read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return {}
+    except (OSError, ValueError) as exc:
+        raise ValueError(f"cannot read {revoked_path(cfg)}: {exc}") from exc
+    if not isinstance(found, dict) or not all(isinstance(row, dict) for row in found.values()):
+        raise ValueError(f"cannot read {revoked_path(cfg)}: expected an object of skills")
+    return found
+
+
+def save_revoked(cfg: Config, revoked: dict[str, dict[str, str]]) -> None:
+    path = revoked_path(cfg)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    partial = path.with_name(f"{path.name}.{os.getpid()}.tmp")
+    partial.write_text(json.dumps(revoked, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    os.replace(partial, path)
+
+
+def without_revoked(index: SkillIndex, revoked: Collection[str]) -> SkillIndex:
+    """Leave out every skill whose file the person revoked."""
+    gone = {skill.id for skill in index.skills if skill.sha256 in revoked}
+    if not gone:
+        return index
+    return index.model_copy(
+        update={
+            "skills": [skill for skill in index.skills if skill.id not in gone],
+            "skill_paths": {k: v for k, v in index.skill_paths.items() if k not in gone},
+            "warnings": [
+                *index.warnings,
+                *(f"{name} ignored: you revoked this version" for name in sorted(gone)),
+            ],
+        }
+    )
+
+
 def overlay(
-    base: SkillIndex, layers: list[tuple[str, Path]], protected: Collection[str]
+    base: SkillIndex,
+    layers: list[tuple[str, Path]],
+    protected: Collection[str],
+    revoked: Collection[str] = (),
 ) -> SkillIndex:
     skills = {skill.id: skill for skill in base.skills}
     paths = dict(base.skill_paths)
     origin = dict.fromkeys(skills, "installed")
     warnings = list(base.warnings)
     for layer, root in layers:
-        extra = build_index(root)
+        extra = without_revoked(build_index(root), revoked)
         warnings += [f"{layer}: {warning}" for warning in extra.warnings]
         for skill in extra.skills:
             if skill.is_fallback:
@@ -83,7 +133,7 @@ def overlay(
                 continue
             if skill.id in skills:
                 warnings.append(f"{layer}:{skill.id} is used instead of {origin[skill.id]}")
-            skills[skill.id] = skill
+            skills[skill.id] = skill.model_copy(update={"layer": layer})
             paths[skill.id] = str(path)
             origin[skill.id] = layer
     # The fallback stays last, as in a plain index.
@@ -100,13 +150,17 @@ def load_index(
     base = get_index_cached(index_path, ttl_seconds=cfg.core.index_cache_ttl_seconds)
     if base is None and stale_ok:
         base = read_index(index_path)
-    if base is None or cfg.core.attest_strict:
+    if base is None:
+        return None
+    revoked = revoked_skills(cfg)
+    base = without_revoked(base, revoked)
+    if cfg.core.attest_strict:
         # Only the installed skills are covered by the signed manifest.
         return base
     layers = layer_dirs(cfg, Path(project_root) if project_root else None)
     if not layers:
         return base
-    return overlay(base, layers, PROTECTED | set(cfg.layers.protected_skills))
+    return overlay(base, layers, PROTECTED | set(cfg.layers.protected_skills), revoked)
 
 
 def describe(cfg: Config, project_root: Path) -> dict[str, Any]:

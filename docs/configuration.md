@@ -20,6 +20,8 @@ The file has these TOML tables plus two root keys:
 # more places for skills
 [scope]
 # what the runtime may do
+[adaptive]
+# settings that follow the task
 [memory]
 # project notes
 ```
@@ -71,6 +73,7 @@ Runtime paths, provider defaults, daemon and executor limits.
 | `daemon_max_concurrency` | int | `8` | 1..1000 |  |
 | `mcp_tools` | list[str] | `[]` |  | Exact list of MCP tools to offer. Empty offers the usual ten. |
 | `mcp_project_tools` | bool | `False` |  | Also offer code_search, task_advice and project_notes over MCP. |
+| `skill_versions_kept` | int | `5` | 0..100 | Earlier texts kept per skill for `skills restore` (0 = none). |
 
 ## `[planner]`
 
@@ -87,6 +90,7 @@ Skill ranking weights. Frozen; change the TOML, not the object.
 | `semantic_weight` | float | `0.35` | 0.0..1.0 |  |
 | `rerank_enabled` | bool | `False` |  | Ask the model to reorder the top candidates. |
 | `rerank_top_k` | int | `10` | 1..1000 |  |
+| `other_languages` | bool | `False` |  | Also understand common French, Spanish and German request words. |
 
 ## `[layers]`
 
@@ -104,6 +108,7 @@ What the runtime may do. The defaults set no limit. It cannot stop a coding tool
 
 | Key | Type | Default | Range | Effect |
 |---|---|---|---|---|
+| `model_calls` | bool | `True` |  | false refuses every model call. `setup --mode assisted` sets it. |
 | `allowed_models` | list[str] | `[]` |  | Model names or patterns such as deepseek/*. Empty allows every model. |
 | `allowed_skills` | list[str] | `[]` |  | Skill ids or patterns that may run. Empty allows every skill. |
 | `denied_skills` | list[str] | `[]` |  | Skill ids or patterns that never run. |
@@ -111,7 +116,25 @@ What the runtime may do. The defaults set no limit. It cannot stop a coding tool
 | `max_calls_per_hour` | int | `0` | 0..1000000 | Executions of the last hour at which calls stop (0 = no limit). |
 | `write_roots` | list[str] | `[]` |  | Folders the gate allows writes in. Empty uses the workspace. |
 | `allowed_hosts` | list[str] | `[]` |  | Hosts the gate allows. Empty leaves the normal rules in place. |
+| `confirm_effects` | list[str] | `[]` |  | Effects the gate asks about: read, change, network or unknown. See docs/safety.md. |
+| `denied_effects` | list[str] | `[]` |  | Effects the gate refuses, such as change and network for a read-only setup. |
 | `audit` | bool | `False` |  | Write every decision to a signed local log. A call is refused when the log cannot be written. |
+
+## `[adaptive]`
+
+Lets `run` choose model, effort and checks by the task. Off by default, because no test has shown yet that it saves money or improves answers.
+
+| Key | Type | Default | Range | Effect |
+|---|---|---|---|---|
+| `enabled` | bool | `False` |  | Turns this section on. |
+| `fast_model` | str | "" (empty) |  | Model for small tasks without risk. Empty uses default_llm. |
+| `deep_model` | str | "" (empty) |  | Model for hard or risky tasks, and for a second answer after a failed check. Empty uses default_llm. |
+| `simple_effort` | str | `low` | one of `low`, `medium`, `high` | Reasoning effort for small tasks. Empty sends none. Only sent to models that reason. |
+| `complex_effort` | str | `high` | one of `low`, `medium`, `high` | Reasoning effort for hard tasks and second answers. |
+| `check_risky` | bool | `True` |  | Score the answer to a risky task with one more call. |
+| `max_cost_usd` | float | `0.0` | 0.0..1000000000 | Expected cost of one run at which it uses a cheaper model or asks first (0 = no limit). |
+| `min_ratings` | int | `10` | 1..1000000 | Rated answers needed before they change the model for a kind of task. |
+| `min_good_share` | float | `0.7` | 0.0..1.0 | Below this share of good answers, the next stronger model is used. |
 
 ## `[memory]`
 
@@ -119,7 +142,7 @@ Short project notes. Off by default.
 
 | Key | Type | Default | Range | Effect |
 |---|---|---|---|---|
-| `enabled` | bool | `False` |  | Allow project notes to be stored and used. |
+| `enabled` | bool | `False` |  | Turns this section on. |
 | `max_tokens` | int | `400` | 1..1000000 | Most tokens of notes added to one prompt. |
 | `min_confidence` | float | `0.4` | 0.0..1.0 | Notes below this are not used. |
 | `ttl_days` | int | `90` | 0..36500 | Days until a new note expires. |

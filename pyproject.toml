@@ -89,7 +89,7 @@ markers = [
 packages = ["youcisla_swarm", "youcisla_swarm.logging_db"]
 
 [tool.setuptools.package-data]
-youcisla_swarm = ["judge_rubric.md", "py.typed", "routing_examples.jsonl"]
+youcisla_swarm = ["judge_rubric.md", "py.typed", "routing_examples.jsonl", "skill_evidence.json"]
 
 [tool.ruff]
 target-version = "py310"

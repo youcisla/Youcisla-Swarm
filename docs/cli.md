@@ -11,6 +11,52 @@ Every command also accepts --help.
 |---|---|---|---|
 | `--config` | path |  | Path to config.toml |
 
+## `youcisla-swarm approvals`
+
+Answers to the actions that the gate asks about.
+
+## `youcisla-swarm approvals grant`
+
+Allow the exact action VALUE for a short time. Needs a terminal.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `VALUE` | text |  |  |
+| `--kind` | choice | `'shell'` |  |
+| `--workspace` | directory | `'.'` | Folder the action runs in |
+| `--reason` | text | `''` | Why this is fine |
+| `--minutes` | integer range | `15` | Valid for |
+| `--uses` | integer range | `1` |  |
+
+## `youcisla-swarm approvals list`
+
+Show the recorded answers and whether they still count.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
+
+## `youcisla-swarm approvals refuse`
+
+Answer no to VALUE, so that the gate stops asking.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `VALUE` | text |  |  |
+| `--kind` | choice | `'shell'` |  |
+| `--workspace` | directory | `'.'` | Folder the action runs in |
+| `--reason` | text | `''` | Why not |
+| `--minutes` | integer range | `15` | Valid for |
+
+## `youcisla-swarm approvals revoke`
+
+Withdraw an answer before it expires.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `ANSWER_ID` | integer |  |  |
+| `--all` | flag | `Sentinel.UNSET` | Withdraw every answer |
+
 ## `youcisla-swarm attest`
 
 Sign the installed skill manifest with a local key.
@@ -34,6 +80,43 @@ Check that no entry was changed, moved or removed from the middle.
 | Option | Kind | Default | Help |
 |---|---|---|---|
 | `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
+
+## `youcisla-swarm backup`
+
+Copies of the local database.
+
+## `youcisla-swarm backup check`
+
+Read all of FILE, or of the live database, and look for damage.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `FILE` | file |  |  |
+
+## `youcisla-swarm backup create`
+
+Copy the database now. Safe while it is in use.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `--keep` | integer range | `0` | Delete older manual copies |
+
+## `youcisla-swarm backup list`
+
+List the copies, newest first.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
+
+## `youcisla-swarm backup restore`
+
+Put FILE back, or the newest usable copy. The present database is kept.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `FILE` | text |  |  |
+| `--yes` | flag | `Sentinel.UNSET` | Skip the question |
 
 ## `youcisla-swarm browse`
 
@@ -196,6 +279,15 @@ Classify one action against the local policy rules.
 | `--workspace` | text | `'.'` | Workspace root for file_write checks |
 | `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
 
+## `youcisla-swarm gate-compare`
+
+Compare your gate settings with deny-all and log-only on labelled CASES.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `CASES` | file |  |  |
+| `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
+
 ## `youcisla-swarm hosts`
 
 Show what the installer provides for each coding tool.
@@ -203,6 +295,7 @@ Show what the installer provides for each coding tool.
 | Option | Kind | Default | Help |
 |---|---|---|---|
 | `NAME` | text |  |  |
+| `--versions` | flag | `Sentinel.UNSET` | Ask each installed tool for its version |
 | `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
 
 ## `youcisla-swarm index`
@@ -223,13 +316,29 @@ Create config.toml and build the initial skill index.
 | `--force` | flag | `Sentinel.UNSET` | Overwrite existing config |
 | `--skills-dir` | text |  | Override skills directory |
 
+## `youcisla-swarm inspect`
+
+Look for hostile tool descriptions and risky hooks in FILES.
+
+A file is a saved MCP `tools/list` answer or a hook file. Give the files of
+all your servers together to find tools that interfere with each other.
+Nothing is started or run. Exits 1 when something was found.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `FILES` | file |  |  |
+| `--pin` | file | `Sentinel.UNSET` | Save a hash of every tool here |
+| `--against` | file | `Sentinel.UNSET` | Report changes since --pin |
+| `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
+
 ## `youcisla-swarm instinct-approve`
 
-Approve a suggested instinct.
+Approve a suggested instinct, or take the approval back.
 
 | Option | Kind | Default | Help |
 |---|---|---|---|
 | `INSTINCT_ID` | integer |  |  |
+| `--revoke` | flag | `Sentinel.UNSET` | Stop using it |
 
 ## `youcisla-swarm instincts`
 
@@ -241,6 +350,27 @@ List learned trigger-pattern instincts.
 | `--explain` | integer |  | Show supporting observations for one instinct |
 | `--proposals` | flag | `Sentinel.UNSET` | Cluster instincts into reviewable proposals |
 | `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
+
+## `youcisla-swarm keys`
+
+The local keys that sign skills, the audit log and approvals.
+
+## `youcisla-swarm keys list`
+
+Show each key file and its age. Never prints a key.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
+
+## `youcisla-swarm keys rotate`
+
+Replace one key. Needs a terminal.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `NAME` | choice |  |  |
+| `--root` | directory | `Sentinel.UNSET` | For attest: a folder of signed skills. Repeat it for each one |
 
 ## `youcisla-swarm layers`
 
@@ -262,6 +392,43 @@ Analyze execution log and generate trigger-pattern instincts.
 ## `youcisla-swarm mcp`
 
 Run the MCP stdio server (ten tools; see `youcisla_swarm.mcp_server`).
+
+## `youcisla-swarm measure`
+
+Times, cost per result and study reports from your own runs.
+
+## `youcisla-swarm measure report`
+
+Turn a result file of eval or compare into a readable page.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `RESULT` | file |  |  |
+| `--out` | file | `Sentinel.UNSET` | Write the page here, not to the screen |
+| `--svg` | file | `Sentinel.UNSET` | Also write a chart here |
+
+## `youcisla-swarm measure runs`
+
+Show how long your runs took and what one successful run costs.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `--since` | text |  | Only runs from this date on (YYYY-MM-DD) |
+| `--skill` | text |  | Only runs of one skill |
+| `--include-studies` | flag | `Sentinel.UNSET` | Count calls made by eval and compare too |
+| `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
+
+## `youcisla-swarm measure sample-size`
+
+Say how many tasks a study needs before you pay for it.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `--better` | float range | `Sentinel.UNSET` | Share of tasks you expect to improve |
+| `--worse` | float range | `0.0` | Share you expect to get worse |
+| `--pilot` | file | `Sentinel.UNSET` | Take both from a result file |
+| `--power` | float range | `0.8` |  |
+| `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
 
 ## `youcisla-swarm memory`
 
@@ -286,6 +453,47 @@ Allow a note to be added to prompts.
 |---|---|---|---|
 | `NOTE_ID` | integer |  |  |
 | `--all-projects` | flag | `Sentinel.UNSET` | Use the note in every project |
+| `--replace` | integer | `Sentinel.UNSET` | Retire this note, which said otherwise |
+| `--keep-both` | flag | `Sentinel.UNSET` | Approve although another note seems to disagree |
+
+## `youcisla-swarm memory check`
+
+Find notes that repeat or contradict each other, or name missing files.
+
+Run it in the main folder of the project. It changes nothing.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
+
+## `youcisla-swarm memory draft-skill`
+
+Start a skill from approved notes. You finish and install it yourself.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `NAME` | text |  |  |
+| `--when` | text | `Sentinel.UNSET` | Completes the sentence: Use when ... |
+| `--note` | integer | `Sentinel.UNSET` | Only this note. Repeatable |
+| `--out` | directory | `PosixPath('.youcisla-swarm-drafts')` |  |
+
+## `youcisla-swarm memory edit`
+
+Change the TEXT of a note. It needs your approval again.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `NOTE_ID` | integer |  |  |
+| `TEXT` | text |  |  |
+
+## `youcisla-swarm memory export`
+
+Print the notes as JSON.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `--all-projects` | flag | `Sentinel.UNSET` |  |
+| `--out` | file | `Sentinel.UNSET` | Write a file |
 
 ## `youcisla-swarm memory forget`
 
@@ -298,6 +506,14 @@ Delete notes for good.
 | `--expired` | flag | `Sentinel.UNSET` | Delete every expired note |
 | `--yes` | flag | `Sentinel.UNSET` | Skip the question |
 
+## `youcisla-swarm memory import`
+
+Add the notes of FILE to this project. Each one needs your approval.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `FILE` | file |  |  |
+
 ## `youcisla-swarm memory list`
 
 List the notes of this project and the shared ones.
@@ -306,6 +522,16 @@ List the notes of this project and the shared ones.
 |---|---|---|---|
 | `--all-projects` | flag | `Sentinel.UNSET` |  |
 | `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
+
+## `youcisla-swarm memory merge`
+
+Join note OTHER into note KEEP.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `KEEP` | integer |  |  |
+| `OTHER` | integer |  |  |
+| `--text` | text |  | New wording. It needs your approval again |
 
 ## `youcisla-swarm memory outcome`
 
@@ -316,11 +542,50 @@ Raise or lower confidence. A correction retires the note.
 | `NOTE_ID` | integer |  |  |
 | `RESULT` | choice |  |  |
 | `--event` | text | `Sentinel.UNSET` | What showed it, such as a run id. Counted once |
+| `--basis` | choice | `'person'` | Who saw it: a check that ran, you, a judge model, or the model itself |
 | `--reason` | text | `''` |  |
+
+## `youcisla-swarm memory propose`
+
+Suggest notes from recorded runs, or from session files.
+
+Finds rules and corrections you wrote, requests you repeated, commands that
+needed another form, and results that repeat. Calls no model.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `--from` | path | `Sentinel.UNSET` | A session file of your coding tool, or a folder with them. Repeatable |
+| `--save` | flag | `Sentinel.UNSET` | Store them, still waiting for your approval |
+| `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
+
+## `youcisla-swarm memory reject`
+
+Refuse a note, and do not propose it again.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `NOTE_ID` | integer |  |  |
 
 ## `youcisla-swarm memory show`
 
-Print one note with its history.
+Print one note with its outcomes and what it said before.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `NOTE_ID` | integer |  |  |
+
+## `youcisla-swarm memory summary`
+
+Summarise recorded runs, or session files, without a model.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `--from` | path | `Sentinel.UNSET` | A session file of your coding tool, or a folder with them. Repeatable |
+| `--days` | integer range | `1` |  |
+
+## `youcisla-swarm memory undo`
+
+Take back the last change of a note. Repeat it to go further back.
 
 | Option | Kind | Default | Help |
 |---|---|---|---|
@@ -333,6 +598,77 @@ Move settings and history from the old Agent Foundry folder.
 | Option | Kind | Default | Help |
 |---|---|---|---|
 | `--dry-run` | flag | `Sentinel.UNSET` | Show the steps without changing anything |
+
+## `youcisla-swarm optimize`
+
+Make changed copies of a skill, test them, and use or undo one.
+
+## `youcisla-swarm optimize adopt`
+
+Use the tested text of SKILL. VERDICT must be an ACCEPT for both exact texts.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `SKILL` | text |  |  |
+| `VERDICT` | file |  |  |
+| `--yes` | flag | `Sentinel.UNSET` | Skip the question |
+| `--skills-dir` | directory | `Sentinel.UNSET` | The current skills, if not the installed ones |
+
+## `youcisla-swarm optimize history`
+
+List every verdict, the rejected ones too, and every change made.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `--artifact-dir` | directory | `'data/evals'` |  |
+| `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
+
+## `youcisla-swarm optimize propose`
+
+Write copies of SKILL with one change each. Calls no model.
+
+Text about safety, secrets or approval is never left out.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `SKILL` | text |  |  |
+| `--workflow` | file | `Sentinel.UNSET` | Change this workflow instead |
+| `--out` | directory | `Sentinel.UNSET` | A new folder |
+| `--part` | choice | `Sentinel.UNSET` | What to change. Repeat for several; the default is all |
+| `--limit` | integer range | `5` | Per part |
+| `--skills-dir` | directory | `Sentinel.UNSET` | The current skills, if not the installed ones |
+| `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
+
+## `youcisla-swarm optimize restore`
+
+Put back the text that SKILL had before the last change.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `SKILL` | text |  |  |
+| `--version` | text |  | Start of a hash from `optimize history` |
+| `--skills-dir` | directory | `Sentinel.UNSET` | The current skills, if not the installed ones |
+
+## `youcisla-swarm optimize routes`
+
+Check which prompts find the right skill before and after. Calls no model.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `CANDIDATE` | directory |  |  |
+| `--prompts` | file | `Sentinel.UNSET` | JSON lines with id, prompt and acceptable (a list, empty for no skill) |
+| `--skills-dir` | directory | `Sentinel.UNSET` | The current skills, if not the installed ones |
+| `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
+
+## `youcisla-swarm optimize tasks`
+
+Copy your own prompts into a task file, with secrets and contacts removed.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `--out` | file | `Sentinel.UNSET` | A new file |
+| `--skill` | text |  | Only runs of one skill |
+| `--limit` | integer range | `50` |  |
 
 ## `youcisla-swarm overhead`
 
@@ -353,6 +689,7 @@ Rank skills for a prompt.
 | `--explain` | flag | `Sentinel.UNSET` | Also show the kind, size and risk of the task |
 | `--compose` | flag | `Sentinel.UNSET` | Also pick the smallest set of skills to load |
 | `--max-tokens` | integer range | `6000` | Skill text limit for --compose |
+| `--file` | text | `Sentinel.UNSET` | Name of a file the task is about. Repeatable |
 
 ## `youcisla-swarm prune`
 
@@ -417,6 +754,7 @@ Plan + execute the top-ranked skill.
 | `--force` | flag | `Sentinel.UNSET` | Skip budget confirmation prompt |
 | `--judge` | flag | `Sentinel.UNSET` | Score output via af-critic after execution |
 | `--repo-map` | flag | `Sentinel.UNSET` | Send matching file and symbol names too |
+| `--file` | text | `Sentinel.UNSET` | Name of a file the task is about. Repeatable |
 
 ## `youcisla-swarm serve`
 
@@ -437,6 +775,74 @@ Show a stored loop session.
 | `SESSION_ID` | integer |  |  |
 | `--json` | flag | `Sentinel.UNSET` | Machine-readable output (default) |
 
+## `youcisla-swarm setup`
+
+Show what is installed and switched on, what clashes, and what to do next.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `--mode` | choice | `Sentinel.UNSET` | Turn the runtime's own model calls off or on |
+| `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
+
+## `youcisla-swarm skills`
+
+What each skill can do, what it needs, and how to undo an update.
+
+## `youcisla-swarm skills check`
+
+Report wrong declarations and missing prerequisites.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
+
+## `youcisla-swarm skills list`
+
+List the skills in use with their effects and maturity.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `--effect` | choice | `Sentinel.UNSET` | Only skills that do this |
+| `--maturity` | choice | `Sentinel.UNSET` | Only this level |
+| `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
+
+## `youcisla-swarm skills restore`
+
+Put back an earlier text of an installed skill.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `SKILL` | text |  |  |
+| `--version` | text | `Sentinel.UNSET` | Start of a version from `skills versions`. Default: the last one |
+
+## `youcisla-swarm skills show`
+
+Show one skill: effects, needs, limits, origin and size.
+
+SKILL is an id, or layer:id to insist on where it comes from.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `SKILL` | text |  |  |
+| `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
+
+## `youcisla-swarm skills similar`
+
+Report skills that overlap or do too much, with advice.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
+
+## `youcisla-swarm skills versions`
+
+List the stored texts of an installed skill, newest first.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `SKILL` | text |  |  |
+| `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
+
 ## `youcisla-swarm status`
 
 Show routing, fallback, failure-kind, and cost-status distributions.
@@ -444,6 +850,28 @@ Show routing, fallback, failure-kind, and cost-status distributions.
 | Option | Kind | Default | Help |
 |---|---|---|---|
 | `--markdown` | flag | `Sentinel.UNSET` | Output in portable markdown |
+| `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
+
+## `youcisla-swarm strategy`
+
+How `run` adapts to a task when [adaptive] is on. Calls no model.
+
+## `youcisla-swarm strategy results`
+
+Show how adaptive runs were rated, per kind of task and model.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
+
+## `youcisla-swarm strategy show`
+
+Show the model, effort and checks that PROMPT would get.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `PROMPT` | text |  |  |
+| `--model` | text |  | The model you would pass to `run` |
 | `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
 
 ## `youcisla-swarm trace`
@@ -456,6 +884,35 @@ Show what happened in RUN (an execution id or a workflow id).
 | `--compare` | text |  | Show where another run first differs |
 | `--html` | file | `Sentinel.UNSET` | Write a page here |
 | `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
+
+## `youcisla-swarm trust`
+
+Stop using a skill file you no longer trust.
+
+## `youcisla-swarm trust list`
+
+List the revoked skill files.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
+
+## `youcisla-swarm trust restore`
+
+Use a revoked skill file again. Give the start of its hash. Needs a terminal.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `SHA256` | text |  |  |
+
+## `youcisla-swarm trust revoke`
+
+Never use this version of SKILL again, wherever it is installed.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `SKILL` | text |  |  |
+| `--reason` | text | `Sentinel.UNSET` |  |
 
 ## `youcisla-swarm verify`
 
@@ -478,6 +935,29 @@ Stop a run. A call that is under way still finishes.
 | Option | Kind | Default | Help |
 |---|---|---|---|
 | `RUN_ID` | text |  |  |
+
+## `youcisla-swarm workflow changes`
+
+Compare FILE with the version that RUN_ID used, and find old answers.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `RUN_ID` | text |  |  |
+| `FILE` | file |  |  |
+| `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
+
+## `youcisla-swarm workflow draft`
+
+Build a workflow file for TASK. Calls no model and runs nothing.
+
+Your own file is a workflow with {{task}} where the task goes.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `TASK` | text |  |  |
+| `--template` | text |  | A form from `workflow templates`, or your own file |
+| `--max-cost-usd` | float range | `0.0` | Limit for the run |
+| `--output` | file | `Sentinel.UNSET` | Write here instead of printing |
 
 ## `youcisla-swarm workflow output`
 
@@ -505,6 +985,7 @@ Run FILE from the start. This calls the model for every step.
 | Option | Kind | Default | Help |
 |---|---|---|---|
 | `FILE` | file |  |  |
+| `--reuse` | text |  | Keep the answers of this run that are still valid |
 
 ## `youcisla-swarm workflow status`
 
@@ -514,6 +995,10 @@ Show one run, or list the latest ones.
 |---|---|---|---|
 | `RUN_ID` | text |  |  |
 | `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
+
+## `youcisla-swarm workflow templates`
+
+List the forms that `workflow draft` can use.
 
 ## `youcisla-swarm workflow validate`
 

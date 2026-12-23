@@ -1,8 +1,10 @@
 # Work map
 
 A pane beside the Claude Code chat that shows what Claude is doing right now.
-It is part of the Claude Code plugin. Other tools do not have it, and the npm
-installer copies only the skills. To install the plugin, type in Claude Code:
+It is part of the Claude Code plugin, and the npm installer copies only the
+skills. For Codex, Cursor and Gemini CLI the same map runs
+[in a second terminal](#codex-cursor-and-gemini-cli). To install the plugin, type
+in Claude Code:
 
 ```text
 /plugin marketplace add youcisla/Youcisla-Swarm
@@ -21,8 +23,9 @@ least 110 columns, or 144 if you never opened it there.
 
 ## What it shows
 
-Ten cells, one for each kind of work: Plan, Think, Skills, Read, Edit, Shell,
-Checks, Agents, Web and Apps (MCP servers).
+Thirteen cells, one for each kind of work, with Claude's thinking in the middle:
+Plan, Skills, Memory, Safety, Read, Edit, Think, Shell, Checks, Agents, Web,
+Apps (MCP servers) and Hooks.
 
 | You see | It means |
 |---|---|
@@ -30,6 +33,7 @@ Checks, Agents, Web and Apps (MCP servers).
 | A number | How often it happened in this conversation |
 | A lighter purple | It happened more often than the rest |
 | A yellow outline | One of the last three places Claude worked. The thickest is the latest |
+| "not reported", or `?` in a terminal | Claude Code tells the map nothing about this here. It does not mean that nothing happened |
 | A red outline | Something failed or was refused since your last message |
 
 The lines below name what is running and for how long, the skills used, and the
@@ -41,11 +45,25 @@ a check inside your own script counts as Shell. The number says that a check
 passed after the edits, not that the check covered them.
 
 **Skill text not seen loading** appears when Claude asked for a skill and its
-text never arrived. The reason is either that the call failed or was refused, or
-that Claude Code did not report the text. **More than one skill is named …**
+text was not seen. The reason is one of three: the call failed or was refused,
+Claude Code did not report the text, or this app has not reported any skill text
+at all. **More than one skill is named …**
 appears when a skill that was just loaded shares its name with another command
 or skill you can run. Claude Code lists only what it can run, so a skill that is
 already hidden by another may not be found.
+
+| Line or cell | Where it comes from |
+|---|---|
+| Router | The skill the Youcisla Swarm router put first, or that no skill fits. Shown when Claude asks the router through `youcisla-swarm plan` or the MCP server. A skill Claude picks by itself leaves no trace of the others |
+| Safety | Calls that needed approval or were refused, and by a rule or a hook where known. Also the Youcisla Swarm safety check, skill file check and skill evaluation |
+| Memory | Instruction files and notes added for Claude, memory files it read, and memory tools |
+| Hooks | Text a hook added for Claude. A hook that adds nothing is not reported |
+| Task list | How many items of Claude's own list are done |
+| Last turn | Tokens added to the context and the estimated cost. How full the context is, Claude Code shows itself |
+
+`/work-map sources` lists what this app has reported so far. An organization can
+keep hooks, memory notes and skill text from plugins, and the map then says "not
+reported" after the first turn instead of showing zero.
 
 ## Record, replay and compare
 
@@ -58,6 +76,7 @@ you turn it off. The pane shows "● Recording" meanwhile.
 | `/work-map list` | List recordings, newest first |
 | `/work-map replay 1` | Open recording 1 in the pane and step through it |
 | `/work-map compare 2 1` | Find the first step where two recordings differ, and compare counts |
+| `/work-map export 1` | Save recording 1 as a web page in the current folder. It has no scripts and loads nothing |
 | `/work-map delete 1` | Delete one recording, `delete all` deletes them all |
 
 A recording holds the order, time, area, name and result of each step. It is
@@ -78,7 +97,8 @@ agents that run side by side finish in a different order each time.
 ## Privacy
 
 The map runs on your computer. It makes no network request, reads no file and
-calls no model. It keeps names in memory until the conversation ends: a file's
+calls no model. It writes a file only when you use `/work-map export`. It looks
+at permission decisions and never changes one. It keeps names in memory until the conversation ends: a file's
 name without its folder, a website's host, a program's name, a skill's name, and
 the short description Claude writes for a command or an agent.
 
@@ -100,9 +120,43 @@ small terminal shows one line of counts instead.
 If `/work-map` is missing, mods may be turned off. `disableAllHooks` in your
 settings or a rule from your organization does that.
 
+## Codex, Cursor and Gemini CLI
+
+These tools report their work through hooks. The map reads those hooks and draws
+in a terminal of its own. The command is new after version 0.8.0.
+
+```bash
+npm install -g @youcisla/youcisla-swarm
+youcisla-swarm-map setup codex     # or cursor, or gemini
+youcisla-swarm-map                 # in a second terminal
+```
+
+`setup` prints the lines to add to the tool's settings and changes nothing
+itself. Recording starts when you add them and stops when you remove them.
+`list`, `show`, `compare`, `export` and `delete` work as they do in Claude Code.
+
+| Tool | What it does not report |
+|---|---|
+| Codex | Whether a shell command worked, web searches, hooks, memory, context and cost |
+| Cursor | What is running right now, hooks, memory, context and cost. A step appears when it finishes |
+| Gemini CLI | Agents as a group, other hooks, context and cost |
+
+A `•` marks a step whose result the tool did not report. A check like that does
+not reset the count of unchecked edits. When a turn ends, steps still open are
+closed the same way, because a refused call never reports its end.
+
+- Each hook starts one short Node process and gives no answer to the tool, so it
+  cannot allow, refuse or change anything. In Cursor, only events that come after
+  a step are used.
+- The files are in `~/.local/state/youcisla-swarm-map`, readable by you only. They
+  hold the same names as a recording, with the same masks except Claude Code's
+  own. The ten latest sessions are kept, each up to 2,000 events.
+- The hook formats follow each vendor's documentation of 2026-12-23 and are
+  tested with messages made from it, not inside the tools themselves.
+
 ## Tests
 
 ```bash
-python scripts/check.py --gate workmap   # logic and speed, needs only Node
+python scripts/check.py --gate workmap   # logic, speed and the other tools, needs only Node
 claude plugin test                       # the same code inside Claude Code's test kit
 ```

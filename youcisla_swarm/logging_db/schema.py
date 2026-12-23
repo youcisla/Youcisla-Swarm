@@ -5,7 +5,7 @@ numbered upgrade list applied on top of SCHEMA to existing databases."""
 
 from __future__ import annotations
 
-SCHEMA_VERSION = 11
+SCHEMA_VERSION = 13
 
 
 #: Workflow state, the signed audit log and scoped memory (schema 11).
@@ -37,6 +37,36 @@ _V11 = (
         event_key TEXT NOT NULL, outcome TEXT NOT NULL, before REAL NOT NULL,
         after REAL NOT NULL, reason TEXT NOT NULL DEFAULT '', created DATETIME NOT NULL,
         UNIQUE(memory_id, event_key))""",
+)
+
+#: Note history (schema 12). `snapshot` is the note as it was before the change.
+#: Rows with the same `change_id` belong together and are undone together.
+_V12 = (
+    """CREATE TABLE IF NOT EXISTS memory_revisions (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        memory_id INTEGER NOT NULL REFERENCES memories(id) ON DELETE CASCADE,
+        change_id TEXT NOT NULL, action TEXT NOT NULL, detail TEXT NOT NULL DEFAULT '',
+        snapshot TEXT NOT NULL, created DATETIME NOT NULL)""",
+    "CREATE INDEX IF NOT EXISTS idx_memory_revisions_note ON memory_revisions(memory_id)",
+    "ALTER TABLE memory_events ADD COLUMN change_id TEXT NOT NULL DEFAULT ''",
+    "ALTER TABLE memory_events ADD COLUMN basis TEXT NOT NULL DEFAULT 'person'",
+)
+#: `memory_events` as a new database gets it: the version 11 table plus both columns.
+_MEMORY_EVENTS = _V11[-1].replace(
+    "UNIQUE(",
+    "change_id TEXT NOT NULL DEFAULT '', basis TEXT NOT NULL DEFAULT 'person',\n        UNIQUE(",
+)
+
+#: Recorded answers to the action gate (schema 13).
+_V13 = (
+    """CREATE TABLE IF NOT EXISTS approvals (
+        id INTEGER PRIMARY KEY AUTOINCREMENT, digest TEXT NOT NULL, kind TEXT NOT NULL,
+        rule_id TEXT NOT NULL, summary TEXT NOT NULL, verdict TEXT NOT NULL,
+        source TEXT NOT NULL, reason TEXT NOT NULL, created REAL NOT NULL,
+        expires REAL NOT NULL, uses_left INTEGER NOT NULL, state TEXT NOT NULL,
+        mac TEXT NOT NULL)""",
+    "CREATE INDEX IF NOT EXISTS idx_approvals_digest ON approvals(digest)",
+    "CREATE INDEX IF NOT EXISTS idx_audit_kind ON audit_log(kind)",
 )
 
 SCHEMA = """
@@ -202,7 +232,7 @@ CREATE TABLE IF NOT EXISTS request_keys (
 
 
 # Numbered, append-only. Never edit or reorder an applied entry.
-SCHEMA += "".join(f"{statement};\n" for statement in _V11)
+SCHEMA += "".join(f"{statement};\n" for statement in (*_V11[:-1], _MEMORY_EVENTS, *_V12[:2], *_V13))
 
 MIGRATIONS: list[tuple[int, str]] = [
     (1, "ALTER TABLE executions ADD COLUMN feedback INTEGER"),
@@ -301,4 +331,6 @@ MIGRATIONS: list[tuple[int, str]] = [
         ),
     ),
     *((11, statement) for statement in _V11),
+    *((12, statement) for statement in _V12),
+    *((13, statement) for statement in _V13),
 ]

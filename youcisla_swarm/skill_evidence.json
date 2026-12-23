@@ -1,0 +1,169 @@
+{
+  "schema_version": 1,
+  "skills": {
+    "agent-memory-vault": {
+      "maturity": "experimental",
+      "sha256": "ae24dd1a8538628b290b65a179a1112d0d051d7ec518e0f61bab1ee821e97b64"
+    },
+    "agent-team-standards": {
+      "maturity": "experimental",
+      "sha256": "1227f7bfdee5d33edb59907214421ab4ef243c551796206bc392bc3bd988d3bd"
+    },
+    "anti-slop": {
+      "maturity": "core",
+      "sha256": "2099571c81b2fae05943c91aa0a1f4f750c4aafdfcfe78f90696886f0d252f85"
+    },
+    "api-design": {
+      "maturity": "core",
+      "sha256": "6690b7f132b79a0ea1c764793a9f6c4722429c89a0f899de929b33392326aa1e"
+    },
+    "automation-pick": {
+      "maturity": "core",
+      "sha256": "15f853753ef92ef94e89dfff67a9beee6cbafd3c70b996d08013235129f7852b"
+    },
+    "autonomous-briefing": {
+      "maturity": "experimental",
+      "sha256": "2d30275efc986bf08811327448f0a7532ef350bb8faeabbc973416e9e638f1c8"
+    },
+    "book-to-skill": {
+      "maturity": "experimental",
+      "sha256": "7a6dbf2f009b10de08f8b59fb276572a701fbc38532b96e8f3e6a16921dd2a3b"
+    },
+    "bottleneck-gating": {
+      "maturity": "core",
+      "sha256": "8f83cecd65dd177119f3ec31aa171717fd04a84ccc203c64e4db9e0f43a8ab2a"
+    },
+    "budget-guard": {
+      "maturity": "core",
+      "sha256": "0ddcd8611c19ce01d05babced49f34a7190fed6b322b4618f5647096c64e8219"
+    },
+    "cache-identity": {
+      "maturity": "core",
+      "sha256": "e8ab12cb4c42b2ca178e6761be068786de78eefc4c7d777c232387bbde6a1202"
+    },
+    "chrome-devtools-mcp-bridge": {
+      "maturity": "experimental",
+      "sha256": "88f5238575fd3f2531d82418a6836af49bf9cafdf1bfe40c8c42e9db6e6d8fa5"
+    },
+    "constraint-then-solve": {
+      "maturity": "core",
+      "sha256": "6ccb492a830c1314c3792002e3b9af3279afe5d6004313990d01389030f24d17"
+    },
+    "context-optimization": {
+      "maturity": "core",
+      "sha256": "a2889173772842520263f214965ad9143aad37f4f210746835c883d4d99f8e4f"
+    },
+    "cron-troubleshoot": {
+      "maturity": "core",
+      "sha256": "53c8dc9ffe8e916b2996773d7f4a6456109d0ad011270e4695977f170edf3e8c"
+    },
+    "design-language": {
+      "maturity": "experimental",
+      "sha256": "e60b72dd5545a052ae5e5b5be43821d186642d6fc6f4b925172edafc40b534f0"
+    },
+    "e2e-test-strategy": {
+      "maturity": "core",
+      "sha256": "ce6293d9e583bc0a95024ceea3ce6b93a702fbdb67cd22da6c11e1b03b5a689d"
+    },
+    "engram-routing": {
+      "maturity": "core",
+      "sha256": "08f5b2e6c5992c0c1fb44472f7c6b41009befc7024a5eb9bcc197c01aaf4f4cf"
+    },
+    "execution-observability": {
+      "maturity": "core",
+      "sha256": "13070a384de1b2a84c8c106d2087f6f3dc848efc190fe4e45332ce5811fe696c"
+    },
+    "fallback-model-routing": {
+      "maturity": "core",
+      "sha256": "8f7b24c93d7db2ef81f6082069e7a14604ccfc87830c788915742704ca238131"
+    },
+    "feedback-loop": {
+      "maturity": "core",
+      "sha256": "de51630832258e88a778f4771bdf3d4cab2c9a8bdcaa7e940709efdd43bd7a62"
+    },
+    "funnel-pr-guard": {
+      "maturity": "experimental",
+      "sha256": "e31c18a0093b3c959b99f5cacf86effdd390a0de5442971a0f15dba3f65db4e0"
+    },
+    "judge-integrity": {
+      "maturity": "core",
+      "sha256": "7b6491f7cfa537f861e836d01adaed298ca2a8c1f6db20048046930fa12d9b6c"
+    },
+    "knowledge-extract": {
+      "maturity": "core",
+      "sha256": "ece6c338632e10fbf42875b66cad123a6c9475b9d33e6487348b309578252cff"
+    },
+    "landscape-first": {
+      "maturity": "core",
+      "sha256": "6153347da11fb3867035dcc53e82673209a30fe1458f301faae655923590c84d"
+    },
+    "measure-first": {
+      "maturity": "core",
+      "sha256": "2d5208c018964b261111235e575fd20153c367b5748ef70d99c7e3873cc75405"
+    },
+    "persistent-memory": {
+      "maturity": "experimental",
+      "sha256": "b76f322b35818cedcf5f5c55d203358da2b9e2063b170467170ed9b9dfdef9d7"
+    },
+    "plan-before-code": {
+      "maturity": "core",
+      "sha256": "bdb99e5520c222a78a2cbdf7750be8696712d7c1bb1d58e9656faf58de8f2bbf"
+    },
+    "plan-then-act": {
+      "maturity": "core",
+      "sha256": "a1ba4a1ff1388db1e148a5dab5a377d1cf6e8e72d5f344483d6b48b1a065a9dd"
+    },
+    "prompt-discipline": {
+      "maturity": "core",
+      "sha256": "13d0bdf29d1d5a3d0a46271eb5b0db4420f602314d8bc7bf7b854adb36084d42"
+    },
+    "pushback-when-wrong": {
+      "maturity": "core",
+      "sha256": "f9478142835e6ee28977380961906b69966d00e1aaf98ed9e63302e4cb0190ee"
+    },
+    "quality-protocol": {
+      "maturity": "core",
+      "sha256": "dde1b03922ef1b46ece9dd7a5fee9d076e5f50e2bbb25b13ee9411bbb27a0c3d"
+    },
+    "re-verify-findings": {
+      "maturity": "core",
+      "sha256": "86949bb1bc943efb61609d1d835ec044ac4794fb35b4ad4e67acb2c1eeb25d5d"
+    },
+    "read-before-build": {
+      "maturity": "core",
+      "sha256": "a205fe26d58a58f1b46936920477733bdaa6838afee21beffc16c71d9a45e287"
+    },
+    "session-closeout": {
+      "maturity": "core",
+      "sha256": "c1f87010f721d83a7e2cfb8183ee862114aa7546e58b0f1832f26ab2235fa95c"
+    },
+    "session-distill": {
+      "maturity": "core",
+      "sha256": "9c3a16e5d5e9c0a9a857d53fd8d7e2a05c6b3e3c427e9ad3dfd4c807addd1ae7"
+    },
+    "show-your-work": {
+      "maturity": "core",
+      "sha256": "820a96d1a848e18f1365c82cfbc4cb07216dad3c5aebb61a9d6744ad3bc21ce4"
+    },
+    "sql-migration-trio": {
+      "maturity": "experimental",
+      "sha256": "ceb71a27231e30c6d86c7b499115156bac284d61e6462cf7ee64e10fca46a823"
+    },
+    "structured-output-contract": {
+      "maturity": "core",
+      "sha256": "aab19da89b38a118a2f4b8ffd2eb8836055d3ef90fbcaffbc73de7b5e506bb0a"
+    },
+    "token-compression": {
+      "maturity": "experimental",
+      "sha256": "440816c9d2619c950f84cfb9b0742ccbb7bdf8efec4596cdd1133ad831ea6dce"
+    },
+    "verify-first": {
+      "maturity": "core",
+      "sha256": "1c0f23e34fea5d79f3f6cf6bb5fecf093a8b8e7edd07fdc49115390ae988df26"
+    },
+    "workflow-decompose": {
+      "maturity": "core",
+      "sha256": "3c0cf9f1bf76a72ee6191ab6d81de5c29212ad36a9e5a308ec42c0dd22e674c0"
+    }
+  }
+}

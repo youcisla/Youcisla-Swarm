@@ -17,7 +17,9 @@ Last verified: 2026-12-23 against `scripts/check.py`, `scripts/check_artifacts.p
 - Publishing happens in the same workflow run that creates the tag. A tag
   pushed with the workflow `GITHUB_TOKEN` does not trigger another workflow, so
   splitting creation and publishing would create a tag with no publish.
-- There is no publish on every push to `main`.
+- A push to `main` releases nothing unless [release on push](#release-on-push) is on. It
+  is off.
+- Files are built once, signed and stored before the first registry gets anything.
 - The CI matrix does not run on tag pushes (`push` lists branches only), so a tag starts
   only `release.yml`; run `python scripts/check.py --all` before tagging.
 
@@ -194,18 +196,45 @@ The workflow performs these jobs in order:
 
 1. `prepare`: verify or create the version, run `python scripts/check.py --all`
    plus the hashed audit, commit the version surfaces, create and push the tag.
-2. `npm`: publish to public npm with trusted publishing and provenance.
-3. `npm-github`: publish to GitHub Packages with `GITHUB_TOKEN`.
-4. `pypi`: build, check, and publish to PyPI with attestations.
-5. `pypi-old-name`: publish `agent-foundry-runtime` 0.8.0 once, then skip.
-6. `mcp`: publish `server.json` to the MCP Registry after PyPI succeeds, and mark
+2. `build`: build every file from the tag with `scripts/build-release.sh`, or take
+   the files an earlier run stored for this version.
+3. `store`: sign `release-manifest.json` and put all files in a draft GitHub release.
+4. `npm`: publish the stored package to public npm with trusted publishing and
+   provenance.
+5. `npm-github`: publish the same file to GitHub Packages with `GITHUB_TOKEN`.
+6. `pypi`: publish the stored wheel and sdist to PyPI with attestations.
+7. `pypi-old-name`: publish `agent-foundry-runtime` 0.8.0 once, then skip.
+8. `mcp`: publish `server.json` to the MCP Registry after PyPI succeeds, and mark
    the entry under the old name as deprecated.
-7. `github-release`: build the wheel and sdist with the pinned backend
-   (`python -m build --no-isolation`), build the skill/agent archives from the
-   tag, write `SHA256SUMS` over every artifact, and create the GitHub Release.
+9. `github-release`: make the draft public. So a public release means that every
+   registry has the version.
 
-Public npm and GitHub Packages may run in parallel. PyPI may run in parallel.
-MCP waits for PyPI. The GitHub Release waits for all package registries.
+Public npm, GitHub Packages and PyPI run in parallel. MCP waits for PyPI. The
+GitHub Release waits for all of them.
+
+The version commit names its workflow run (`Release-Run:`). When you start the
+same run again, it continues that version instead of making another one.
+
+## Release on push
+
+`.github/workflows/release-on-push.yml` can start `release.yml` after a push to
+`main` has passed CI. It is off. To turn it on, set the repository variable
+`RELEASE_ON_PUSH` to `true` under Settings > Secrets and variables > Actions >
+Variables. Any other value, or deleting it, turns it off. Before you turn it on, run
+one dry run and one real release by hand with the current workflow.
+
+`scripts/release_plan.py` decides from the `Unreleased` section of the changelog:
+
+| Unreleased has | Release |
+|---|---|
+| nothing | none |
+| `Added`, `Changed` or `Deprecated` | minor |
+| only `Fixed`, `Security` or others | patch |
+| `Removed`, or the word "breaking" | none: choose the version yourself |
+
+It also waits while a release is running or the last version is not public yet.
+The next push then takes all waiting changes in one version. The `pypi`
+environment still asks for its reviewers.
 
 ## Release assets
 
@@ -215,7 +244,21 @@ The GitHub Release carries:
 - `youcisla-swarm-core-skills.zip` (31 skills, each at `<skill>/SKILL.md`)
 - `youcisla-swarm-optional-skills.zip` (10 skills)
 - `youcisla-swarm-agents.zip` (3 agents)
-- `SHA256SUMS`, covering the wheel, the sdist and the three archives
+- the npm package, the SBOM and the release notes;
+- `SHA256SUMS`, covering all of these;
+- `release-manifest.json`, with the commit and the size, hash and use of every file,
+  and `release-manifest.json.sigstore.json`, its signature.
+
+The signature proves that this repository's `release.yml` made the list. Check it,
+then compare the hashes. For a release from a pushed tag, the identity ends in
+`refs/tags/<tag>`:
+
+```bash
+pip install sigstore
+sigstore verify github release-manifest.json \
+  --cert-identity https://github.com/youcisla/Youcisla-Swarm/.github/workflows/release.yml@refs/heads/main
+sha256sum --check SHA256SUMS
+```
 
 `scripts/package-release.py` writes the ZIPs with fixed entry metadata derived
 from the commit time, so two builds of the same revision produce identical
@@ -234,11 +277,15 @@ A local `uv.lock` is ignored and must never be attached to a release.
 | Failure point | What exists | Recovery |
 |---|---|---|
 | `prepare` fails | Nothing published | Fix the cause and rerun |
+| `build` or `store` fails | Tag exists, nothing published | Rerun the failed jobs |
 | `npm` fails | Tag exists, PyPI maybe pending | Check the npm page first: npm can accept a version and list it minutes later. Then rerun with `bump=none`, `dry_run=false` |
 | `npm-github` fails | Public npm and PyPI may exist | Rerun the failed job; the other jobs skip existing versions |
 | `pypi` fails | npm may exist | Rerun with `bump=none`; npm skips the existing version |
 | `mcp` fails | npm and PyPI exist | Rerun the MCP job, or rerun with `bump=none` and let the registries skip |
-| `github-release` fails | All registries exist | Rerun the release job; `gh release view` prevents duplicates |
+| `github-release` fails | All registries exist | Rerun the release job; it only makes the draft public |
+
+Every recovery publishes the files stored in the draft release, not new ones. Do not
+delete the draft before the release is finished.
 
 Do not delete and recreate a published version. Registries treat that as a
 supply-chain event. Publish a new patch instead.

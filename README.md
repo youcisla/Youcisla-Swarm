@@ -75,6 +75,7 @@ is also installed:
 ```bash
 npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install
 npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install --list
+npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install --uninstall   # keeps your own files
 ```
 
 A global install exposes the same bin:
@@ -129,7 +130,9 @@ youcisla-swarm doctor
 ```
 
 Jobs with several steps, spending limits, project memory and your own skills are
-described in [docs/workflows.md](docs/workflows.md).
+described in [docs/workflows.md](docs/workflows.md). The runtime can also propose
+notes from your sessions, see [docs/memory.md](docs/memory.md). Approvals, backups
+and checks for hostile tools are in [docs/safety.md](docs/safety.md).
 
 **See the work as it happens** (Claude Code plugin):
 
@@ -138,7 +141,8 @@ described in [docs/workflows.md](docs/workflows.md).
 ```
 
 A pane beside the chat shows what Claude is doing, which skills it used, and how
-many edits no check has covered yet. See [docs/work-map.md](docs/work-map.md).
+many edits no check has covered yet. Codex, Cursor and Gemini CLI get the same map
+in a second terminal. See [docs/work-map.md](docs/work-map.md).
 
 ### 3. Or browse first
 
@@ -314,16 +318,22 @@ their own frontmatter. Each skill:
 | `youcisla-swarm feedback <id> <score>` | Attach a human score to an execution |
 | `youcisla-swarm rejudge <id> [--model]` | Re-score stored output without re-running the completion |
 | `youcisla-swarm calibrate [--bins N]` | Compare judge scores with human feedback |
+| `youcisla-swarm setup [--mode assisted\|managed]` | Show what is installed, what is switched on, what clashes, and the next step |
 | `youcisla-swarm prune --older-than-days N [--dry-run]` | Delete old executions, observations, policy decisions, and perf stats |
 | `youcisla-swarm learn [--scope project\|global]` | Learn trigger weights from judged executions |
 | `youcisla-swarm instincts [--explain <id>] [--proposals]` | List instincts, explain evidence, or write review-only proposals |
-| `youcisla-swarm instinct-approve <id>` | Approve an instinct and persist it |
+| `youcisla-swarm instinct-approve <id> [--revoke]` | Approve an instinct and persist it, or take the approval back |
+| `youcisla-swarm memory propose [--from <file>] [--save]` | Suggest project notes from recorded runs or session files |
+| `youcisla-swarm memory summary [--from <file>]` | Summarise recorded runs or a session, without a model |
 | `youcisla-swarm attest` | Sign a manifest of skill file hashes and frontmatter digests |
 | `youcisla-swarm verify [--strict]` | Verify the installed manifest and signature |
 | `youcisla-swarm gate --kind <kind> --value <value>` | Classify an action as allow, confirm, or deny |
 | `youcisla-swarm browse` | Browse/search the catalog, or `--read <id>` |
 | `youcisla-swarm mcp` | Start the MCP stdio server (plan/execute/list_skills/search_skills/get_skill/verify_skills/check_action/runtime_status/execution_history/list_models) |
 | `youcisla-swarm eval --tasks <file>` | Paired skill eval: with vs without, reports lift |
+| `youcisla-swarm measure runs` | Times and cost per successful run, from your own log |
+| `youcisla-swarm measure report <result>` | A readable page and chart from an `eval` result |
+| `youcisla-swarm optimize propose <skill>` | Write changed copies of a skill to test with `compare` |
 | `youcisla-swarm serve` | Start the daemon (lazy-started on first command) |
 
 Every command also has an HTTP endpoint on the daemon for programmatic use:
@@ -406,7 +416,7 @@ them by hand.
 | Skills | 41 (31 core + 10 optional) | `skills/ (filesystem)` |
 | Agents | 3 | `agents/ (filesystem)` |
 | Adapters | 14 | `scripts/install.js` |
-| Commands | 36 | `youcisla_swarm/cli.py (Click tree)` |
+| Commands | 47 | `youcisla_swarm/cli.py (Click tree)` |
 | Http Endpoints | 15 | `youcisla_swarm/daemon.py (routes)` |
 | Routing Top1 | 100.0% (prompts echo skill wording; see docs/testing.md) | `evals/routing/baseline.json` |
 | Routing Top3 | 100.0% | `evals/routing/baseline.json` |

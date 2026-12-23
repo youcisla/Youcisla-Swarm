@@ -9,6 +9,7 @@ so a determined caller can evade it. Callers must still use allowlists and least
 from __future__ import annotations
 
 import hashlib
+import itertools
 import json
 import math
 import re
@@ -17,7 +18,11 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Literal
 
+from .paths import DIR_NAME, LEGACY_DIR_NAME
+
 Decision = Literal["allow", "confirm", "deny"]
+#: What an action does. `unknown` means the command could not be classified.
+EFFECTS = ("read", "change", "network", "unknown")
 
 _PROTECTED_CONFIG = {
     ".eslintrc",
@@ -84,7 +89,23 @@ _SECRET_PATTERNS = [
     ("aws-access-key", re.compile(r"\bAKIA[0-9A-Z]{16}\b")),
     ("slack-token", re.compile(r"\bxox[baprs]-[A-Za-z0-9\-]{10,}")),
     ("google-api-key", re.compile(r"\bAIza[0-9A-Za-z_\-]{30,}")),
-    ("private-key", re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----")),
+    (
+        "private-key",
+        re.compile(
+            r"-----BEGIN (?:(?:RSA|EC|DSA|OPENSSH|ENCRYPTED) )?PRIVATE KEY-----"
+            r"|-----BEGIN PGP PRIVATE KEY BLOCK-----"
+        ),
+    ),
+    ("gitlab-token", re.compile(r"\bglpat-[A-Za-z0-9_\-]{20,}")),
+    ("npm-token", re.compile(r"\bnpm_[A-Za-z0-9]{36}\b")),
+    ("pypi-token", re.compile(r"\bpypi-AgE[A-Za-z0-9_\-]{40,}")),
+    ("stripe-key", re.compile(r"\b[sr]k_live_[A-Za-z0-9]{16,}")),
+    ("huggingface-token", re.compile(r"\bhf_[A-Za-z0-9]{30,}\b")),
+    ("azure-storage-key", re.compile(r"\bAccountKey=[A-Za-z0-9+/]{60,}={0,2}")),
+    (
+        "json-web-token",
+        re.compile(r"\beyJ[A-Za-z0-9_\-]{10,}\.eyJ[A-Za-z0-9_\-]{10,}\.[A-Za-z0-9_\-]{20,}"),
+    ),
 ]
 
 _INJECTION_PATTERNS = [
@@ -159,6 +180,9 @@ class PolicyDecision:
     segments: tuple[str, ...] = ()
     prefix_rule: tuple[str, ...] | None = None
     scope: Literal["command", "segment"] = "command"
+    effects: tuple[str, ...] = ()
+    #: Id of the recorded answer that decided this, if there was one.
+    approval: int | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -169,6 +193,8 @@ class PolicyDecision:
             "segments": list(self.segments),
             "prefix_rule": list(self.prefix_rule) if self.prefix_rule else None,
             "scope": self.scope,
+            "effects": list(self.effects),
+            "approval": self.approval,
         }
 
 
@@ -476,11 +502,54 @@ def _git_risk(args: list[str]) -> str | None:
         forced = _has_flag(rest, "f", "--force", "--force-with-lease", "--mirror")
         if forced or any(len(arg) > 1 and arg.startswith("+") for arg in rest):
             return "force-push"
+        if _has_flag(rest, "d", "--delete") or any(re.match(r":[^:]", arg) for arg in rest):
+            return "remote-branch-delete"
     if sub == "reset" and "--hard" in rest:
         return "hard-reset"
     if sub == "clean" and _has_flag(rest, "f", "--force"):
         return "git-clean-force"
     return None
+
+
+_OWN_PROGRAMS = {DIR_NAME, LEGACY_DIR_NAME}
+_OWN_MODULES = {
+    name.replace("-", "_") + suffix for name in _OWN_PROGRAMS for suffix in ("", ".cli")
+}
+
+
+def _records_an_answer(program: str, args: list[str]) -> bool:
+    """True when a command would grant an approval or replace a signing key."""
+    own = (
+        program in _OWN_PROGRAMS
+        or bool(_OWN_MODULES & set(args))
+        or bool(
+            program in ("npx", "uvx", "pipx", "uv")
+            and any(name in " ".join(args) for name in _OWN_PROGRAMS)
+        )
+    )
+    pairs = set(itertools.pairwise(args))
+    return own and bool(pairs & {("approvals", "grant"), ("keys", "rotate"), ("trust", "restore")})
+
+
+def _approves_itself(command: str, depth: int = 0) -> bool:
+    """Look for `_records_an_answer` anywhere in a command, nested shells included."""
+    if depth > _MAX_SHELL_DEPTH:
+        return False  # `_command_risk` stops at this depth
+    for pipeline in _shell_pipelines(command):
+        for argv in pipeline:
+            inner = _unwrap(argv)
+            if not inner:
+                continue
+            program, args = _program(inner[0]), inner[1:]
+            if _records_an_answer(program, args):
+                return True
+            nested = program in _SHELLS or program == "eval"
+            if nested and any(_approves_itself(arg, depth + 1) for arg in [*args, " ".join(args)]):
+                return True
+    return any(
+        _approves_itself(match.group(1) or match.group(2) or "", depth + 1)
+        for match in _SUBSTITUTION_RE.finditer(command)
+    )
 
 
 def _argv_risk(argv: list[str], depth: int) -> str | None:
@@ -512,6 +581,14 @@ def _argv_risk(argv: list[str], depth: int) -> str | None:
                 return _argv_risk(args[index + 1 :], depth)
     if program == "dd" and any(re.match(r"of=/dev/(?!null$|stdout$)", arg) for arg in args):
         return "raw-disk-write"
+    permissions = program in ("chmod", "chown", "chgrp") and _has_flag(args, "R", "--recursive")
+    if permissions and any(_BROAD_TARGET_RE.match(arg) for arg in args):
+        return "recursive-permissions"
+    if program == "crontab" and _has_flag(args, "r"):
+        return "crontab-delete"
+    prunes = program in ("docker", "podman") and "prune" in args
+    if prunes and {"volume", "--volumes"} & set(args):
+        return "volume-prune"
     if program in ("poweroff", "halt"):
         return "host-shutdown"
     npm_install = program in ("npm", "pnpm") and bool({"i", "install", "add"} & set(args))
@@ -549,7 +626,8 @@ def _command_risk(command: str, depth: int = 0) -> str | None:
             runs_stdin = program in _PIPE_INTERPRETERS and not {"-m", "-c", "-e"} & set(inner[1:])
             if downloaded and runs_stdin:
                 return "pipe-to-shell"
-            downloaded = downloaded or program in _DOWNLOADERS
+            decoded = program in ("base64", "base32") and _has_flag(inner, "d", "--decode", "-D")
+            downloaded = downloaded or program in _DOWNLOADERS or decoded
             rule_id = _argv_risk(argv, depth)
             if rule_id:
                 return rule_id
@@ -560,7 +638,185 @@ def _command_risk(command: str, depth: int = 0) -> str | None:
     return None
 
 
+# ---------------------------------------------------------------------------
+# What an action does: read, change or use the network
+#
+# Only commands on these lists are called harmless. Everything else is
+# `unknown`, never `read`, so a new or renamed program is not waved through.
+# ---------------------------------------------------------------------------
+
+#: Read-only program -> options that make it write or run something.
+_READERS: dict[str, tuple[str, ...]] = {
+    **dict.fromkeys(
+        (
+            *("ls", "cat", "head", "tail", "wc", "grep", "egrep", "fgrep", "stat", "du", "df"),
+            *("pwd", "echo", "printf", "whoami", "id", "uname", "which", "basename", "dirname"),
+            *("realpath", "readlink", "cut", "tr", "cmp", "diff", "jq", "printenv", "true"),
+            *("false", "test", "[", "md5sum", "sha1sum", "sha256sum", "ps", "cd"),
+        ),
+        (),
+    ),
+    "rg": ("--pre", "--hostname-bin"),
+    "sort": ("-o", "--output", "--compress-program"),
+    "tree": ("-o",),
+    "date": ("-s", "--set"),
+    "file": ("-C", "--compile"),
+}
+_NETWORK_PROGRAMS = {"ping", "dig", "nslookup", "host", "whois", "traceroute"}
+_NETWORK_CHANGERS = {
+    *("ssh", "scp", "sftp", "ftp", "rsync", "nc", "ncat", "netcat", "telnet", "socat", "wget"),
+    *("aws", "gcloud", "az", "kubectl", "gh", "glab"),
+}
+_CHANGERS = {
+    *("rm", "rmdir", "mv", "cp", "mkdir", "touch", "chmod", "chown", "ln", "tee", "dd", "truncate"),
+    *("shred", "kill", "pkill", "install", "patch", "unzip", "mkfs", "shutdown", "reboot"),
+}
+_GIT_READ = {
+    *("status", "log", "show", "blame", "rev-parse", "ls-files", "ls-tree", "describe"),
+    *("shortlog", "cat-file", "rev-list", "merge-base", "diff"),
+}
+_GIT_NETWORK = {"push", "fetch", "pull", "clone", "ls-remote", "submodule"}
+_INSTALLERS = {
+    *("npm", "pnpm", "yarn", "pip", "pip3", "uv", "cargo", "gem", "apt", "apt-get", "brew"),
+    *("poetry", "go", "composer", "dnf", "yum", "apk"),
+}
+_INSTALL_WORDS = {"install", "i", "add", "ci", "publish", "update", "upgrade", "get", "sync"}
+_CURL_WRITES = re.compile(
+    r"^(?:-[A-Za-z]*[oOTdFXcDK]"
+    r"|--(?:output|remote-name|upload-file|data|form|json|request|cookie-jar|dump-header|config))"
+)
+#: A program given by a path outside the system folders.
+_OTHER_PLACE = re.compile(r"^(?!/(?:usr/(?:local/)?)?s?bin/[^/]+$).*[\\/]")
+
+
+def _argv_effects(argv: list[str], depth: int) -> set[str]:
+    rest = _unwrap(argv)
+    dropped = argv[: len(argv) - len(rest)]
+    # `PATH=. ls` and `./ls` can run anything, whatever the name says.
+    if any("=" in word or _OTHER_PLACE.match(word) for word in [*dropped, *rest[:1]]):
+        return {"unknown"}
+    if not rest:
+        return {"read"}
+    program, args = _program(rest[0]), rest[1:]
+    if any(arg.startswith(("/dev/tcp/", "/dev/udp/")) for arg in args):
+        return {"network", "change"}
+    if program in _SHELLS:
+        for index, arg in enumerate(args):
+            if re.match(r"^-[A-Za-z]*c$", arg):
+                return _command_effects(" ".join(args[index + 1 : index + 2]), depth + 1)
+        return {"unknown"}
+    if program == "eval":
+        return _command_effects(" ".join(args), depth + 1)
+    if program in _READERS:
+        writes = _READERS[program]
+        shorts = [flag[1] for flag in writes if len(flag) == 2]
+        longs = tuple(flag for flag in writes if len(flag) > 2)
+        if any(_has_flag(args, short, *longs) for short in shorts or [""]):
+            return {"change"}
+        return {"read"}
+    if program == "uniq":  # a second file name is written to
+        return {"change"} if sum(not arg.startswith("-") for arg in args) > 1 else {"read"}
+    if program == "find":
+        if any(re.match(r"-(?:delete|exec|ok|fprint|fls)", arg) for arg in args):
+            return {"change"}
+        return {"read"}
+    if program == "sed":
+        scripts = [arg for arg in args if not arg.startswith("-")][:1]
+        prints = args[:1] == ["-n"] and all(re.fullmatch(r"[\d,$]+p", s) for s in scripts)
+        return {"read"} if prints else {"change"}
+    if program == "git":
+        return _git_effects(args)
+    if program == "curl":
+        writes_data = any(_CURL_WRITES.match(arg) for arg in args)
+        return {"network", "change"} if writes_data else {"network"}
+    if program in _NETWORK_PROGRAMS:
+        return {"network"}
+    if program in _NETWORK_CHANGERS:
+        return {"network", "change"}
+    if program in _INSTALLERS and _INSTALL_WORDS & set(args):
+        return {"network", "change"}
+    if program in _CHANGERS:
+        return {"change"}
+    return {"unknown"}
+
+
+def _git_effects(args: list[str]) -> set[str]:
+    # `-c` can name a program to run, so it is never called harmless.
+    if any(arg in ("-c", "--exec-path") or arg.startswith("--config-env") for arg in args[:4]):
+        return {"unknown"}
+    while args and args[0].startswith("-"):
+        args = args[2:] if args[0] in _GIT_VALUE_OPTIONS else args[1:]
+    if not args:
+        return {"read"}
+    if args[0] in _GIT_NETWORK:
+        return {"network", "change"}
+    if args[0] in _GIT_READ:
+        runs = any(arg.startswith(("--output", "--ext-diff", "--textconv")) for arg in args)
+        return {"change"} if runs else {"read"}
+    return {"change"}
+
+
+def _redirect_effects(command: str) -> set[str]:
+    """`change` when output is written to a file rather than dropped."""
+    lexer = shlex.shlex(command, posix=True, punctuation_chars="();<>|&\n")
+    lexer.whitespace = " \t\r"
+    lexer.whitespace_split = True
+    lexer.commenters = ""
+    try:
+        tokens = list(lexer)
+    except ValueError:
+        return {"unknown"}
+    for token, target in zip(tokens, [*tokens[1:], ""], strict=False):
+        if ">" not in token or set(token) - set("();<>|&\n") or token.startswith(">("):
+            continue
+        if target.startswith(("/dev/tcp/", "/dev/udp/")):
+            return {"network", "change"}
+        duplicates = token == ">&" and target in ("1", "2", "-")
+        if target != "/dev/null" and not duplicates:
+            return {"change"}
+    return set()
+
+
+def _command_effects(command: str, depth: int = 0) -> set[str]:
+    if depth > _MAX_SHELL_DEPTH:
+        return {"unknown"}
+    found = _redirect_effects(command)
+    for pipeline in _shell_pipelines(command):
+        for argv in pipeline:
+            found |= _argv_effects(argv, depth)
+    inner = list(_SUBSTITUTION_RE.finditer(command))
+    for match in inner:
+        found |= _command_effects(match.group(1) or match.group(2) or "", depth + 1)
+    # Nested substitutions are not followed, so do not guess about them.
+    opened = len(re.findall(r"[$<>]\(", command)) + command.count("`") // 2
+    if opened > len(inner):
+        found.add("unknown")
+    return found
+
+
+def effects_of(action: PolicyAction) -> tuple[str, ...]:
+    """Classes of one action, in the order of `EFFECTS`. Text has none."""
+    if action.kind == "shell":
+        found = _command_effects(action.value) or {"unknown"}
+    elif action.kind == "file_write":
+        found = {"change"}
+    elif action.kind == "network":
+        method = action.value.strip().split(" ")[0].upper()
+        found = {"network"}
+        if method in ("POST", "PUT", "PATCH", "DELETE"):
+            found.add("change")
+    elif action.kind == "text":
+        found = set()
+    else:
+        found = {"unknown"}
+    if len(found) > 1:
+        found.discard("read")
+    return tuple(name for name in EFFECTS if name in found)
+
+
 def _check_shell(action: PolicyAction) -> PolicyDecision:
+    if _approves_itself(action.value):
+        return decide(action, "deny", "self-approval", "only a person may do this, at a terminal")
     decision = _check_shell_text(action)
     if decision.decision != "allow":
         return decision
@@ -576,8 +832,27 @@ def _check_shell(action: PolicyAction) -> PolicyDecision:
     )
 
 
+def _only_mentions(command: str) -> bool:
+    """True when a command searches, prints or commits text and does nothing else.
+
+    `grep 'rm -rf' docs` names a risky command without running it. Any pipe into
+    another program, redirection or substitution makes the answer False.
+    """
+    if re.search(r"[<>`]|\$\(", command):
+        return False
+    commands = [argv for line in _shell_pipelines(command) for argv in line]
+    return bool(commands) and all(
+        argv[0] in ("echo", "printf", "grep", "egrep", "fgrep") or argv[:2] == ["git", "commit"]
+        for argv in commands
+    )
+
+
 def _check_shell_text(action: PolicyAction) -> PolicyDecision:
     segments, reason = split_shell_segments(action.value)
+    if _only_mentions(action.value):
+        return decide(
+            action, "allow", None, "it only mentions a command", segments=tuple(segments or ())
+        )
     if segments is None:
         for pattern, rule_id in _DESTRUCTIVE_SHELL:
             if pattern.search(action.value):

@@ -112,3 +112,23 @@ test('a turn is recorded, listed, replayed and deleted', async ($, on) => {
   await run('delete all')
   expect(count()).toBe(0)
 })
+
+test('permission decisions, hooks and context use reach the pane', async ($, on) => {
+  mock.clock(on)
+  on('tool.check', () => ({ decision: 'deny', reason: 'no', rule: 'Bash(git push:*)' }))
+  on('prompt.attachment', ($, e) => ({ text: e.text }))
+  on('session.measure', ($, e) => ({ changed: e.changed }))
+
+  const verdict = await $.tool.check({ tool: 'Bash', input: { command: 'git push' }, tool_use_id: 'a' })
+  expect(verdict.decision).toBe('deny')
+  await $.prompt.attachment({ type: 'hook_context', text: 'x', origin: { kind: 'hook', event: 'Stop' } })
+  for (const tokens of [1000, 6000]) {
+    await $.session.measure({ context: { tokens, window: 200000 }, rateLimits: [], changed: ['context'] })
+  }
+
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  expect(await ui.find({ type: 'Text', text: /✗ Safety: refused by a rule: git/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /Hooks: Stop/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /5\.0k more tokens in context/ })).toBeDefined()
+  await ui.unmount()
+})

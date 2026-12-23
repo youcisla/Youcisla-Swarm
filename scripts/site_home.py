@@ -304,7 +304,7 @@ def _work_map(repo_url: str, command: str) -> str:
         "has covered yet.</p>"
         "<p>It draws nothing while it is closed or idle, and it makes no network request.</p>"
         f'<p><a href="{repo_url}/blob/main/docs/work-map.md">How to read the map</a></p></div>'
-        '<div><figure><div class="pane"><img src="/work-map.svg" width="416" height="300" '
+        '<div><figure><div class="pane"><img src="/work-map.svg" width="416" height="248" '
         f'loading="lazy" alt="{html.escape(demo["alt"])}"><ul>{lines}</ul></div>'
         "<figcaption class=fine>Drawn by the plugin from made-up activity.</figcaption></figure>"
         f"{command}</div></div></section>"

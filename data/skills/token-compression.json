@@ -1,5 +1,5 @@
 {
-  "body_sha256": "4efdb072d83cf257640d17c39c8b2c242b9ac14d80a2b1f7dd3e159c09531e50",
+  "body_sha256": "440816c9d2619c950f84cfb9b0742ccbb7bdf8efec4596cdd1133ad831ea6dce",
   "category": "optional",
   "caveats": [
     "Routing evidence proves skill selection only; it is not task efficacy.",
@@ -52,6 +52,7 @@
     "reviewer": "",
     "revision": ""
   },
+  "maturity": "experimental",
   "max_auto_tier": 3,
   "needs_review": false,
   "path": "skills/optional/token-compression/SKILL.md",

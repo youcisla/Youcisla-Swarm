@@ -6,6 +6,7 @@ Modules are imported inside each command, so `--help` stays fast.
 from __future__ import annotations
 
 import json
+from collections.abc import Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -58,11 +59,12 @@ def run_context(cfg: Config, prompt: str, with_map: bool) -> str | None:
             prompt,
             max_tokens=cfg.memory.max_tokens,
             min_confidence=cfg.memory.min_confidence,
+            root=Path.cwd(),
         )
         if notes:
             ids = ", ".join(str(note["id"]) for note in notes)
             click.echo(f"Using memory notes: {ids}", err=True)
-            parts.append("Notes from earlier work:\n" + memory.as_context(notes))
+            parts.append("Notes from earlier work:\n" + memory.as_context(notes, Path.cwd()))
     if with_map:
         from .context import repo_map
 
@@ -71,18 +73,28 @@ def run_context(cfg: Config, prompt: str, with_map: bool) -> str | None:
     return "\n\n".join(parts) or None
 
 
-def explain_plan(cfg: Config, prompt: str, compose: bool, max_tokens: int, ranked: list) -> dict:
+def explain_plan(
+    cfg: Config, prompt: str, compose: bool, max_tokens: int, ranked: list, files: Sequence[str]
+) -> dict:
     """The local part of `plan --explain` and `plan --compose`."""
-    from .assessment import STRATEGIES, assess
+    from .assessment import STRATEGIES, assess, clarifying_questions
     from .composition import compose as pick
+    from .logging_db import get_skill_weights
     from .models import PlanResult
+    from .planner import rank_skills
 
-    found = assess(prompt)
+    found = assess(prompt, other_languages=cfg.planner.other_languages)
+    index = _index(cfg)
+    why: dict[str, list[str]] = {}
+    rank_skills(
+        prompt, index, cfg.planner, weights=get_skill_weights(_database()), files=files, why=why
+    )
     report: dict[str, Any] = {
         "assessment": {**found.to_dict(), "advice": STRATEGIES[found.strategy]},
+        "questions": clarifying_questions(prompt, found) if found.strategy == "clarify" else (),
+        "reasons": why,
     }
     if compose:
-        index = _index(cfg)
         known = {skill.id for skill in index.skills}
         results = [PlanResult(**row) for row in ranked if row["skill_id"] in known]
         report["composition"] = pick(prompt, index, results, max_tokens=max_tokens)
@@ -97,6 +109,8 @@ def print_explanation(report: dict[str, Any], *, explain: bool) -> None:
             f"uncertainty {found['uncertainty']}, risk {found['risk']}"
         )
         click.echo(f"Advice: {found['advice']}")
+        for question in report["questions"]:
+            click.echo(f"  - {question}")
         if found["review"]:
             click.echo("Have the result checked separately.")
         if found["reasons"]:
@@ -104,6 +118,10 @@ def print_explanation(report: dict[str, Any], *, explain: bool) -> None:
     if "composition" in report:
         chosen = report["composition"]
         click.echo(f"Load: {', '.join(chosen['skills']) or 'nothing'} ({chosen['tokens']} tokens)")
+        if chosen["effects"]:
+            from .skill_facts import EFFECTS
+
+            click.echo("These skills: " + ", ".join(EFFECTS[name] for name in chosen["effects"]))
         for skill_id, reason in chosen["skipped"].items():
             click.echo(f"  not {skill_id}: {reason}")
 
@@ -162,14 +180,23 @@ def cmd_layers(ctx, as_json):
 
 @click.command("hosts")
 @click.argument("name", required=False)
+@click.option("--versions", is_flag=True, help="Ask each installed tool for its version")
 @json_option
-def cmd_hosts(name, as_json):
+def cmd_hosts(name, versions, as_json):
     """Show what the installer provides for each coding tool."""
-    from .capabilities import FEATURES, HOSTS, host
+    from .capabilities import FEATURES, HOSTS, LOAD_TESTED, host, installed_version
 
     if name and name not in HOSTS:
         raise fail(f"unknown host {name!r}. Known: {', '.join(HOSTS)}", "not_found")
     rows = [host(known) for known in ([name] if name else HOSTS)]
+    if versions:
+        from concurrent.futures import ThreadPoolExecutor
+
+        with ThreadPoolExecutor(4) as pool:
+            for row, found in zip(
+                rows, pool.map(installed_version, [r["host"] for r in rows]), strict=True
+            ):
+                row["installed_version"] = found
     if as_json:
         show(rows)
         return
@@ -182,9 +209,14 @@ def cmd_hosts(name, as_json):
         click.echo(f"{row['host']:<15} {', '.join(provided)}")
         if name and row["note"]:
             click.echo(f"  {row['note']}")
-    click.echo(
-        "\nTested: that the installer writes these files. Not tested: that each tool loads them."
-    )
+        if row["verified"] == LOAD_TESTED and (name or versions):
+            click.echo(f"  Seen loading the skills: version {row['loaded_with']}, on Linux")
+        elif name or versions:
+            click.echo("  Not tested: that this tool loads the files.")
+        if versions:
+            click.echo(f"  On this computer: {row['installed_version'] or 'no version found'}")
+    if not name:
+        click.echo("\nThe installer is tested to write these files. `hosts NAME` says more.")
 
 
 # ----- context -----
@@ -217,146 +249,6 @@ def cmd_overhead(ctx, as_json):
     for name, value in report.items():
         click.echo(f"{name.replace('_', ' '):<24} {value}")
     click.echo("Token counts are estimates (four characters per token).")
-
-
-# ----- memory -----
-
-
-@click.group("memory")
-def memory_group():
-    """Short project notes that you approve before they are used."""
-
-
-def _note_line(note: dict[str, Any]) -> str:
-    where = "every project" if note["project_id"] == "*" else "this project"
-    state = "expired" if note["expired"] else note["state"]
-    return f"{note['id']:>4}  {state:<9} {note['confidence']:.2f}  {note['text']}  [{where}]"
-
-
-def _project() -> str:
-    from .logging_db import current_project_id
-
-    return current_project_id(None)
-
-
-@memory_group.command("add")
-@click.argument("text")
-@click.option("--source", required=True, help="Where this comes from")
-@click.option("--evidence", default="", help="A file, commit or run that shows it")
-@click.option(
-    "--kind",
-    type=click.Choice(["fact", "preference", "procedure"]),
-    default="fact",
-    show_default=True,
-)
-@click.pass_context
-def memory_add(ctx, text, source, evidence, kind):
-    """Store a note. It is not used until you approve it."""
-    from . import memory
-
-    cfg = ctx.obj["cfg"].memory
-    if not cfg.enabled:
-        raise fail("Memory is off. Set `enabled = true` under [memory] in config.toml.")
-    try:
-        note = memory.add(
-            _database(),
-            _project(),
-            text,
-            kind=kind,
-            source=source,
-            evidence=evidence,
-            ttl_days=cfg.ttl_days,
-        )
-    except memory.MemoryRefused as exc:
-        raise fail(str(exc)) from exc
-    click.echo(_note_line(note))
-    if note["state"] == "candidate":
-        click.echo(f"Approve it with: youcisla-swarm memory approve {note['id']}")
-
-
-@memory_group.command("list")
-@click.option("--all-projects", is_flag=True)
-@json_option
-def memory_list(all_projects, as_json):
-    """List the notes of this project and the shared ones."""
-    from . import memory
-
-    notes = memory.list_notes(_database(), None if all_projects else _project())
-    if as_json:
-        show(notes)
-        return
-    for note in notes:
-        click.echo(_note_line(note))
-    if not notes:
-        click.echo("No notes.")
-
-
-@memory_group.command("show")
-@click.argument("note_id", type=int)
-def memory_show(note_id):
-    """Print one note with its history."""
-    from . import memory
-
-    try:
-        show(memory.get(_database(), note_id))
-    except memory.MemoryRefused as exc:
-        raise fail(str(exc), "not_found") from exc
-
-
-@memory_group.command("approve")
-@click.argument("note_id", type=int)
-@click.option("--all-projects", is_flag=True, help="Use the note in every project")
-@click.pass_context
-def memory_approve(ctx, note_id, all_projects):
-    """Allow a note to be added to prompts."""
-    from . import memory
-
-    try:
-        note = memory.approve(_database(), note_id, for_all_projects=all_projects)
-    except memory.MemoryRefused as exc:
-        raise fail(str(exc)) from exc
-    if ctx.obj["cfg"].scope.audit:
-        from .audit_log import append
-
-        append(
-            _database(), "memory", {"event": "approved", "note": note_id, "shared": all_projects}
-        )
-    click.echo(_note_line(note))
-
-
-@memory_group.command("outcome")
-@click.argument("note_id", type=int)
-@click.argument("result", type=click.Choice(["success", "failure", "correction"]))
-@click.option("--event", required=True, help="What showed it, such as a run id. Counted once")
-@click.option("--reason", default="")
-def memory_outcome(note_id, result, event, reason):
-    """Raise or lower confidence. A correction retires the note."""
-    from . import memory
-
-    try:
-        note = memory.record_outcome(_database(), note_id, result, event_key=event, reason=reason)
-    except memory.MemoryRefused as exc:
-        raise fail(str(exc)) from exc
-    click.echo(_note_line(note))
-
-
-@memory_group.command("forget")
-@click.argument("note_id", type=int, required=False)
-@click.option("--project", is_flag=True, help="Delete every note of this project")
-@click.option("--expired", is_flag=True, help="Delete every expired note")
-@click.option("--yes", is_flag=True, help="Skip the question")
-def memory_forget(note_id, project, expired, yes):
-    """Delete notes for good."""
-    from . import memory
-
-    if sum([note_id is not None, project, expired]) != 1:
-        raise fail("Give one note id, --project or --expired.")
-    if project and not yes:
-        click.confirm("Delete every note of this project?", abort=True)
-    count = memory.forget(
-        _database(), note_id, project_id=_project() if project else None, expired=expired
-    )
-    click.echo(f"Deleted {count} note(s).")
 
 
 # ----- audit -----
@@ -404,11 +296,15 @@ def workflow_group():
 
 
 def _print_run(run: dict[str, Any]) -> None:
+    from .workflow import next_step
+
     click.echo(f"{run['id']}  {run['name']}: {run['state']}")
     for step in run["steps"]:
         note = f"  {step['error']}" if step["error"] else ""
         click.echo(f"  {step['id']:<20} {step['state']:<10} {step['attempts']} call(s){note}")
     click.echo(f"  total {run['calls']} call(s), ${run['cost_usd']:.4f} known cost")
+    if advice := next_step(run):
+        click.echo(f"  next: {advice}")
 
 
 def _run_workflow(
@@ -442,15 +338,17 @@ def workflow_validate(file):
 
 @workflow_group.command("run")
 @click.argument("file", type=click.Path(exists=True, dir_okay=False))
+@click.option("--reuse", default=None, help="Keep the answers of this run that are still valid")
 @click.pass_context
-def workflow_run(ctx, file):
+def workflow_run(ctx, file, reuse):
     """Run FILE from the start. This calls the model for every step."""
-    from .workflow import WorkflowError, create, load
+    from .workflow import WorkflowError, create, get_run, load
 
     cfg = ctx.obj["cfg"]
     _index(cfg)
     try:
-        run_id = create(_database(), load(Path(file)))
+        earlier = get_run(_database(), reuse) if reuse else None
+        run_id = create(_database(), load(Path(file)), reuse=earlier)
     except WorkflowError as exc:
         raise fail(str(exc)) from exc
     click.echo(f"run {run_id}", err=True)
@@ -636,12 +534,21 @@ def cmd_compare(
             )
         if result["run_reasons"]:
             click.echo(f"  evidence: {', '.join(result['run_reasons'])}")
+        if times := result["times"]:
+            click.echo(
+                f"  middle time: {times['candidate_p50_seconds']}s, "
+                f"current {times['current_p50_seconds']}s"
+            )
+        if result.get("verdict_path"):
+            click.echo(f"  saved: {result['verdict_path']}")
     if control and not result["control_passed"]:
         raise fail("the control found a difference between identical skills", "conflict")
 
 
 def register(cli: click.Group) -> None:
     from .code_commands import code_group
+    from .memory_commands import memory_group
+    from .skill_commands import skills_group
 
     for command in (
         cmd_migrate,
@@ -655,5 +562,9 @@ def register(cli: click.Group) -> None:
         workflow_group,
         cmd_trace,
         cmd_compare,
+        skills_group,
     ):
         cli.add_command(command)
+    from . import adaptive_commands
+
+    adaptive_commands.register(cli)

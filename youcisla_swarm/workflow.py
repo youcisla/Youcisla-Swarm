@@ -26,7 +26,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from .config import Config
+from .config import EFFORTS, Config
 from .context import Part, fit
 from .indexer import GENERIC_REASONING_ID
 from .invocation import build_invocation
@@ -51,6 +51,27 @@ ROLES = {
         "anything nobody asked for. Then judge its quality. End with a line `VERDICT: pass` or "
         "`VERDICT: fail`."
     ),
+    "researcher": (
+        "Find out, do not decide. Separate what you know from what you assume, and name what "
+        "would have to be checked."
+    ),
+    "security": (
+        "Look only for security problems: what an attacker could do, how likely it is, and the "
+        "smallest fix. Do not report style. End with a line `VERDICT: pass` or `VERDICT: fail`."
+    ),
+    "tester": (
+        "Say how to prove that this works and how it could break: the cases to test, the expected "
+        "result of each, and which one matters most. End with a line `VERDICT: pass` or "
+        "`VERDICT: fail`."
+    ),
+    "performance": (
+        "Look only at speed, memory and cost. Say what to measure before changing anything. End "
+        "with a line `VERDICT: pass` or `VERDICT: fail`."
+    ),
+    "coordinator": (
+        "Combine the answers of the others into one. Name where they disagree and settle it with "
+        "a reason. Add nothing they did not find."
+    ),
 }
 _TOP_KEYS = {
     "version",
@@ -73,7 +94,14 @@ _STEP_KEYS = {
     "retries",
     "files",
     "model",
+    "effort",
+    "escalate",
+    "when",
+    "max_cost_usd",
+    "deadline_seconds",
 }
+#: States of a step that nothing waits for any more, without a failure.
+SETTLED = frozenset({"done", "not_needed"})
 _RETRYABLE = ("provider", "timeout", "schema")
 _CANCELLED = "the run was cancelled"
 
@@ -94,6 +122,13 @@ class Step:
     retries: int = 0
     files: tuple[str, ...] = ()
     model: str | None = None
+    effort: str = ""
+    #: Model for the last try, once an earlier one failed.
+    escalate: str | None = None
+    #: (step, check): run only when that step's answer passes the check.
+    when: tuple[str, Any] | None = None
+    max_cost_usd: float = 0.0
+    deadline_seconds: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -125,6 +160,25 @@ def _strings(data: dict, key: str, where: str) -> tuple[str, ...]:
     return tuple(dict.fromkeys(value))
 
 
+def _check_spec(spec: Any, where: str) -> None:
+    from .eval import verify_output
+
+    verdict, problem = verify_output(spec, "")
+    if verdict is None:
+        raise WorkflowError(f"{where}: {problem}")
+
+
+def _parse_when(raw: Any, needs: tuple[str, ...], where: str) -> tuple[str, Any] | None:
+    if raw is None:
+        return None
+    if not isinstance(raw, dict) or set(raw) != {"step", "check"}:
+        raise WorkflowError(f"{where}: when must have step and check")
+    if raw.get("step") not in needs:
+        raise WorkflowError(f"{where}: when must name a step in its needs")
+    _check_spec(raw["check"], f"{where}: when")
+    return raw["step"], raw["check"]
+
+
 def _parse_step(raw: Any, position: int) -> Step:
     if not isinstance(raw, dict):
         raise WorkflowError(f"step {position} must be an object")
@@ -134,7 +188,7 @@ def _parse_step(raw: Any, position: int) -> Step:
         raise WorkflowError(f"{where}: id must use a-z, 0-9 and '-', at most 40 characters")
     if unknown := sorted(set(raw) - _STEP_KEYS):
         raise WorkflowError(f"{where}: unknown key {', '.join(unknown)}")
-    for key in ("prompt", "skill", "role", "model", "revises"):
+    for key in ("prompt", "skill", "role", "model", "revises", "escalate"):
         if key in raw and (not isinstance(raw[key], str) or not raw[key].strip()):
             raise WorkflowError(f"{where}: {key} must be text")
     if "prompt" not in raw:
@@ -144,23 +198,32 @@ def _parse_step(raw: Any, position: int) -> Step:
         raise WorkflowError(f"{where}: role must be one of {', '.join(ROLES)}")
     accept = raw.get("accept", VERDICT if role == "reviewer" else None)
     if accept is not None:
-        from .eval import verify_output
-
-        verdict, problem = verify_output(accept, "")
-        if verdict is None:
-            raise WorkflowError(f"{where}: accept: {problem}")
+        _check_spec(accept, f"{where}: accept")
+    if raw.get("effort", "") not in EFFORTS:
+        raise WorkflowError(f"{where}: effort must be low, medium or high")
+    needs = _strings(raw, "needs", where)
+    try:
+        cost = float(_number(raw, "max_cost_usd", 0, 1e6, 0.0, False))
+        deadline = float(_number(raw, "deadline_seconds", 0, 7 * 86400, 0.0, False))
+    except WorkflowError as exc:
+        raise WorkflowError(f"{where}: {exc}") from exc
     retries = int(_number(raw, "retries", 0, MAX_RETRIES, 1 if raw.get("revises") else 0, True))
     return Step(
         id=step_id,
         prompt=raw["prompt"],
         role=role,
         skill=raw.get("skill", GENERIC_REASONING_ID),
-        needs=_strings(raw, "needs", where),
+        needs=needs,
         accept=accept,
         revises=raw.get("revises"),
         retries=retries,
         files=_strings(raw, "files", where),
         model=raw.get("model"),
+        effort=raw.get("effort", ""),
+        escalate=raw.get("escalate"),
+        when=_parse_when(raw.get("when"), needs, where),
+        max_cost_usd=cost,
+        deadline_seconds=deadline,
     )
 
 
@@ -207,7 +270,12 @@ def parse(raw: Any) -> Spec:
             raise WorkflowError(f"two steps are called {step.id!r}")
         steps[step.id] = step
     above = _ancestors(steps)
+    revised = {step.revises for step in steps.values()}
     for step in steps.values():
+        if step.escalate and not step.retries and step.id not in revised:
+            raise WorkflowError(
+                f"step {step.id}: escalate needs retries, or a step that revises it"
+            )
         if step.revises is None:
             continue
         if step.revises not in step.needs:
@@ -258,9 +326,11 @@ def outline(spec: Spec) -> dict[str, Any]:
     worst = sum(
         1 + step.retries + (step.retries if step.revises else 0) for step in spec.steps.values()
     )
+    conditional = [step.id for step in spec.steps.values() if step.when]
     return {
         "name": spec.name,
         "waves": waves,
+        **({"only_when_needed": conditional} if conditional else {}),
         "calls": len(spec.steps),
         "calls_at_most": min(worst, spec.max_calls) if spec.max_calls else worst,
         "max_cost_usd": spec.max_cost_usd or None,
@@ -314,7 +384,42 @@ def list_runs(db_path: Path, limit: int = 20) -> list[dict[str, Any]]:
     return [dict(zip(("id", "name", "state", "created"), row, strict=True)) for row in rows]
 
 
-def create(db_path: Path, spec: Spec, project_id: str | None = None) -> str:
+def changes(spec: Spec, run: dict[str, Any]) -> dict[str, list[str]]:
+    """Compare a workflow file with the one an earlier run used.
+
+    An answer is `stale` when its step changed or when it was built on a changed
+    one. `reusable` answers are still valid.
+    """
+    old = parse(json.loads(run["spec_json"]))
+    before = {step["id"]: step for step in old.raw["steps"]}
+    now = {step["id"]: step for step in spec.raw["steps"]}
+
+    def differs(step_id: str) -> bool:
+        if step_id not in before or before[step_id] != now[step_id]:
+            return True
+        return old.model != spec.model and spec.steps[step_id].model is None
+
+    changed = {step_id for step_id in now if differs(step_id)}
+    stale = {s for s in now if s in changed or spec.ancestors[s] & changed}
+    states = {step["id"]: step["state"] for step in run["steps"]}
+    settled = [step_id for step_id in now if states.get(step_id) in SETTLED]
+    return {
+        "added": [step_id for step_id in now if step_id not in before],
+        "removed": [step_id for step_id in before if step_id not in now],
+        "changed": [s for s in now if s in before and differs(s)],
+        "stale": [step_id for step_id in settled if step_id in stale],
+        "reusable": [step_id for step_id in settled if step_id not in stale],
+    }
+
+
+def create(
+    db_path: Path,
+    spec: Spec,
+    project_id: str | None = None,
+    *,
+    reuse: dict[str, Any] | None = None,
+) -> str:
+    """Store a new run. Valid answers of the earlier run `reuse` are copied, at no cost."""
     init_db(db_path)
     run_id = uuid.uuid4().hex[:12]
     text = json.dumps(spec.raw, sort_keys=True)
@@ -340,8 +445,35 @@ def create(db_path: Path, spec: Spec, project_id: str | None = None) -> str:
             "VALUES (?, ?, 'pending', ?)",
             [(run_id, step_id, _now()) for step_id in spec.steps],
         )
+        if reuse is not None:
+            keep = set(changes(spec, reuse)["reusable"])
+            conn.executemany(
+                "UPDATE workflow_steps SET state = ?, output = ?, execution_id = ? "
+                "WHERE run_id = ? AND step_id = ?",
+                [
+                    (step["state"], step["output"], step["execution_id"], run_id, step["id"])
+                    for step in reuse["steps"]
+                    if step["id"] in keep
+                ],
+            )
         conn.execute("COMMIT")
     return run_id
+
+
+def next_step(run: dict[str, Any]) -> str | None:
+    """What a person can do about a run that did not finish."""
+    errors = " ".join(str(step["error"] or "") for step in run["steps"])
+    if run["state"] == "unknown":
+        return "A call may have been paid for. `resume --retry-unknown` sends it again."
+    if run["state"] in ("cancelled", "interrupted"):
+        return "`resume` continues it. Finished steps are kept."
+    if run["state"] != "failed":
+        return None
+    if "max_calls" in errors or "max_cost_usd" in errors or "deadline" in errors:
+        return "A limit stopped it. Raise the limit in the file, then `run FILE --reuse RUN`."
+    if "did not pass its check" in errors:
+        return "Read the answer with `output`. Then change the step, and `run FILE --reuse RUN`."
+    return "`resume --retry-failed` gives the failed steps one more try."
 
 
 def request_cancel(db_path: Path, run_id: str) -> str:
@@ -441,7 +573,7 @@ class Runner:
         states = {step["state"] for step in self.steps.values()}
         state = next(
             (name for name in ("unknown", "failed", "cancelled") if name in states),
-            "done" if states == {"done"} else "failed",
+            "done" if states <= SETTLED else "failed",
         )
         errors = [f"{s['id']}: {s['error']}" for s in self.steps.values() if s["error"]]
         with closing(connect(self.db_path)) as conn:
@@ -517,7 +649,32 @@ class Runner:
 
     # ----- steps -----
 
-    def _limit(self) -> str | None:
+    def _deadline(self, step: Step) -> float | None:
+        """When this step has to be finished, counted from its first call."""
+        ends = [self.deadline] if self.deadline is not None else []
+        if step.deadline_seconds:
+            first = get_request(
+                self.db_path, request_id=self._key(step.id, 1), project_id=self.project_id
+            )
+            started = datetime.fromisoformat(first["created"]).timestamp() if first else time.time()
+            ends.append(started + step.deadline_seconds)
+        return min(ends, default=None)
+
+    def _limit(self, step: Step) -> str | None:
+        """Why no further call may start, or None."""
+        state = self.steps[step.id]
+        if step.max_cost_usd and state["attempts"]:
+            if state["cost_status"] == "unknown":
+                return f"{step.id}: a call had no known cost, so max_cost_usd cannot be kept"
+            average = state["cost_usd"] / state["attempts"]
+            if state["cost_usd"] + average > step.max_cost_usd:
+                return f"{step.id}: max_cost_usd={step.max_cost_usd} would be exceeded"
+        ends = self._deadline(step)
+        if ends != self.deadline and ends is not None and time.time() >= ends:
+            return f"{step.id}: its deadline has passed"
+        return self._run_limit()
+
+    def _run_limit(self) -> str | None:
         calls = sum(step["attempts"] for step in self.steps.values())
         if self.spec.max_calls and calls >= self.spec.max_calls:
             return f"max_calls={self.spec.max_calls} reached"
@@ -538,35 +695,46 @@ class Runner:
     def _context(self, step: Step) -> str:
         parts = []
         for need in step.needs:
-            if step.role == "reviewer":
+            if step.role == "reviewer" and self.steps[need]["state"] != "not_needed":
                 parts.append(Part(f"Task given to {need}", self.spec.steps[need].prompt, True))
-            parts.append(Part(f"Answer from {need}", self.steps[need]["output"]))
+            if self.steps[need]["state"] != "not_needed":
+                parts.append(Part(f"Answer from {need}", self.steps[need]["output"]))
         return fit(parts, CONTEXT_TOKENS)[0]
 
-    def _send(self, step: Step, feedback: str) -> tuple[ExecuteResponse | None, str]:
+    def _send(
+        self, step: Step, feedback: str, last: bool = False
+    ) -> tuple[ExecuteResponse | None, str]:
         """One recorded call. Returns the response and why it cannot be used."""
         with self.lock:
             if self.stopping:
                 return None, _CANCELLED
-            if limit := self._limit():
+            if limit := self._limit(step):
                 return None, limit
             self._save(step.id, state="running", attempts=self.steps[step.id]["attempts"] + 1)
             key = self._key(step.id)
+            escalated = last and step.escalate and self.steps[step.id]["attempts"] > 1
         prompt = f"{ROLES[step.role]}\n\n{step.prompt}"
         if feedback:
             prompt += f"\n\nYour last answer was not accepted:\n{feedback}\nCorrect it."
         request = ExecuteRequest(
             skill_id=step.skill,
             prompt=prompt,
-            model=step.model or self.spec.model,
+            model=step.escalate if escalated else step.model or self.spec.model,
             request_id=key,
             project_id=self.project_id,
             context=self._context(step) or None,
         )
-        policy = build_invocation(self.cfg, request)
+        options: dict[str, Any] = {"effort": step.effort} if step.effort else {}
+        ends = self._deadline(step)
+        if step.deadline_seconds and ends is not None:
+            # One provider try that ends in time, instead of several full waits.
+            left = max(1, int(ends - time.time()))
+            options["timeout_seconds"] = min(self.cfg.core.executor_timeout_seconds, left)
+            options["retries"] = 0
+        policy = build_invocation(self.cfg, request, options=options)
         if policy.scope is not None:
-            narrowed = policy.scope.narrow(allowed_skills=(step.skill,), deadline=self.deadline)
-            policy = build_invocation(self.cfg, request, options={"scope": narrowed})
+            options["scope"] = policy.scope.narrow(allowed_skills=(step.skill,), deadline=ends)
+            policy = build_invocation(self.cfg, request, options=options)
         response = self.call(
             request,
             model=policy.primary_model,
@@ -600,7 +768,7 @@ class Runner:
         """Call until the answer is accepted or `budget` calls are used."""
         problem = "no attempts left"
         for left in range(budget, 0, -1):
-            response, problem = self._send(step, feedback)
+            response, problem = self._send(step, feedback, last=left == 1)
             if response is None:
                 break
             if not response.success:
@@ -670,17 +838,37 @@ class Runner:
         self._finish()
         return get_run(self.db_path, self.run_id)
 
+    def _needed(self, step: Step) -> bool:
+        """False when a condition says no, or when nothing is left to work with."""
+        if step.when:
+            source, check = step.when
+            if self.steps[source]["state"] == "not_needed":
+                return False
+            from .eval import verify_output
+
+            if not verify_output(check, self.steps[source]["output"])[0]:
+                return False
+        if step.revises and self.steps[step.revises]["state"] == "not_needed":
+            return False
+        return not step.needs or any(self.steps[n]["state"] == "done" for n in step.needs)
+
     def _ready(self, running: dict[Future, str]) -> list[str]:
         """Steps that can start now. Steps after a failure are skipped."""
         busy = set(running.values())
-        ready = []
-        for step in self.spec.steps.values():
-            state = self.steps[step.id]["state"]
-            if state != "pending" or step.id in busy:
-                continue
-            above = {self.steps[other]["state"] for other in self.spec.ancestors[step.id]}
-            if above & {"failed", "skipped"}:
-                self._save(step.id, state="skipped", error=None)
-            elif above <= {"done"}:
-                ready.append(step.id)
-        return ready
+        while True:
+            ready, settled = [], False
+            for step in self.spec.steps.values():
+                state = self.steps[step.id]["state"]
+                if state != "pending" or step.id in busy:
+                    continue
+                above = {self.steps[other]["state"] for other in self.spec.ancestors[step.id]}
+                if above & {"failed", "skipped"}:
+                    self._save(step.id, state="skipped", error=None)
+                elif above <= SETTLED and self._needed(step):
+                    ready.append(step.id)
+                elif above <= SETTLED:
+                    self._save(step.id, state="not_needed", error=None)
+                    settled = True
+            # A step listed earlier in the file may be waiting for one settled just now.
+            if not settled:
+                return ready

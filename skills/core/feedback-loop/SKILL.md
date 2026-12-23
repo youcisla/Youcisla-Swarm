@@ -1,13 +1,12 @@
 ---
 name: feedback-loop
-description: 'After shipping, set up the loop: instrument → measure → review weekly
-  → adjust. Use when shipping a feature, launching a product, or noticing nobody acts
-  on data.'
+description: "A weekly loop after launch that turns measured numbers into adjustments, with instruments set up before shipping. Use when shipping a feature, launching a product, or noticing nobody acts on data."
 version: 0.1.0
 license: MIT
 author: Youcisla Swarm Contributors
 source: local
 status: active
+effects: [none]
 ---
 
 # Feedback Loop
