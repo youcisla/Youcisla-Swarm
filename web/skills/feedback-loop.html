@@ -12,37 +12,36 @@
 <meta property="og:url" content="https://youcisla-agents.vercel.app/skills/feedback-loop">
 <meta property="og:image" content="https://youcisla-agents.vercel.app/social-preview.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#ffc21a">
-<meta name="af-revision" content="2602db1e">
+<meta name="theme-color" content="#a9d3ff">
+<meta name="af-revision" content="a187bb25">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="/fonts/familjen-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css">
 <script src="/metrics.js" defer></script><script src="/site.js" defer></script>
 </head>
 <body class="detail">
 <a class="skip-link" href="#main">Skip to main content</a>
-<header class="site-header"><div class="wrap"><a class="brand" href="/"><svg viewBox="-20 -20 40 40" width="34" height="34" aria-hidden="true"><path fill="currentColor" transform="rotate(-35)" d="M14 0C11-2 7-2.4 5-2.6C3-9-4-15-13-18C-8-13-4-8-3.500-2.200C-7-2-11-1.500-17-4L-13 0L-17 4C-11 1.500-7 2-3.500 2.200C-4 8-8 13-13 18C-4 15 3 9 5 2.600C7 2.400 11 2 14 0Z"/></svg>Youcisla Swarm</a><button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="visually-hidden">Menu</span></button><nav id="site-nav" class="site-nav" aria-label="Main"><a href="/catalog">Skills</a><a href="/map">Map</a><a href="/docs">Docs</a><a href="/architecture">Architecture</a><a href="/why">Why</a><a href="https://github.com/youcisla/Youcisla-Swarm" rel="noopener">GitHub</a></nav></div></header>
+<header class="site-header"><div class="wrap"><a class="brand" href="/"><svg viewBox="-20 -20 40 40" width="34" height="34" aria-hidden="true"><path fill="currentColor" transform="rotate(-35)" d="M14 0C11-2 7-2.4 5-2.6C3-9-4-15-13-18C-8-13-4-8-3.500-2.200C-7-2-11-1.500-17-4L-13 0L-17 4C-11 1.500-7 2-3.500 2.200C-4 8-8 13-13 18C-4 15 3 9 5 2.600C7 2.400 11 2 14 0Z"/></svg>Youcisla Swarm</a><button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="visually-hidden">Menu</span></button><nav id="site-nav" class="site-nav" aria-label="Main"><a href="/catalog">Skills</a><a href="/docs">Docs</a><a href="https://github.com/youcisla/Youcisla-Swarm" rel="noopener">GitHub</a><a class="button" href="/#install">Install</a></nav></div></header>
 <main id="main" tabindex="-1">
-<header class="page-head"><div class="wrap"><nav class="breadcrumb" aria-label="Breadcrumb"><a href="/catalog">All skills and agents</a> <span aria-hidden="true">/</span> <span>Skill</span></nav><h1>feedback-loop</h1><p class="lead">After shipping, set up the loop: instrument → measure → review weekly → adjust. Use when shipping a feature, launching a product, or noticing nobody acts on data.</p></div></header><div class="wrap detail-grid"><div class="aside"><dl class="meta-grid"><div><dt>Category</dt><dd>core</dd></div><div><dt>Version</dt><dd>0.1.0</dd></div><div><dt>License</dt><dd>MIT</dd></div><div><dt>Status</dt><dd>active</dd></div><div><dt>Length</dt><dd>100 lines</dd></div><div><dt>Source</dt><dd><code>skills/core/feedback-loop/SKILL.md</code></dd></div></dl><p><a href="/map#feedback-loop">See it on the map</a></p><p class="source-link"><a href="https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/feedback-loop/SKILL.md" rel="noopener">View the source on GitHub</a></p></div><div><article class="prose"><p>Shipped is not done. The value comes from the loop after launch.</p>
-<h2>Procedure</h2>
+<header class="page-head"><div class="wrap"><nav class="breadcrumb" aria-label="Breadcrumb"><a href="/catalog">All skills and agents</a> <span aria-hidden="true">/</span> <span>Skill</span></nav><h1>feedback-loop</h1><p class="lead">After shipping, set up the loop: instrument → measure → review weekly → adjust. Use when shipping a feature, launching a product, or noticing nobody acts on data.</p></div></header><div class="wrap detail-grid"><nav class="toc" aria-label="On this page"><a href="#s-procedure">Procedure</a><a href="#s-1-instrument">1 — Instrument</a><a href="#s-2-measure">2 — Measure</a><a href="#s-3-review-weekly">3 — Review Weekly</a><a href="#s-anti-patterns">Anti-patterns</a><a href="#s-references">References</a><a href="#s-verification-checklist">Verification Checklist</a><a href="#s-aggregation-rules">Aggregation Rules</a></nav><article class="prose"><p>Shipped is not done. The value comes from the loop after launch.</p>
+<h2 id="s-procedure">Procedure</h2>
 <h3>The Loop</h3>
 <pre><code>Instrument → Measure → Review → Adjust → Repeat (weekly)</code></pre>
 <p>Every step is required. Skipping any one breaks the loop.</p>
-<h2>1 — Instrument</h2>
+<h2 id="s-1-instrument">1 — Instrument</h2>
 <p>Before launch, decide what to measure. Three layers:</p>
 <table><thead><tr><th>Layer</th><th>Tells you</th><th>Examples</th></tr></thead><tbody><tr><td>Business</td><td>Did the change move the needle?</td><td>Activation, retention, revenue</td></tr><tr><td>Product</td><td>Did users do the thing?</td><td>Button clicks, feature adoption</td></tr><tr><td>System</td><td>Did the system work?</td><td>Errors, latency, uptime</td></tr></tbody></table>
 <p>For a new feature:</p>
 <ul><li>1 business metric (the one that justifies the feature)</li><li>2-3 product metrics (the funnel steps)</li><li>3-5 system metrics (so you know it works)</li></ul>
 <p>Add tracking BEFORE launch. Not after.</p>
-<h2>2 — Measure</h2>
+<h2 id="s-2-measure">2 — Measure</h2>
 <p>Don't stare at a dashboard. Measure by <strong>collecting the number once</strong>.</p>
 <p>Two formats:</p>
 <ul><li><strong>Daily metric sheet</strong> (automated): email/Slack at 9am with yesterday's key numbers</li><li><strong>Weekly review doc</strong> (one page): trends and anomalies</li></ul>
 <p>If you can't name the number you expect, you didn't define success.</p>
-<h2>3 — Review Weekly</h2>
+<h2 id="s-3-review-weekly">3 — Review Weekly</h2>
 <p>30 minutes. Same time every week. Same template:</p>
 <pre><code>Week of [date]
 
@@ -57,15 +56,15 @@ Actions:
 1. [One thing we&#x27;ll do this week]
 2. [One thing we&#x27;ll stop doing]</code></pre>
 <p>Don't skip weeks. Skipping = loop is dead.</p>
-<h2>Anti-patterns</h2>
+<h2 id="s-anti-patterns">Anti-patterns</h2>
 <ul><li>Launching without a pre-declared success metric.</li><li>Averaging per-row ratios instead of summing.</li><li>Pooling results across model or runtime versions.</li><li>Reviewing only when someone remembers.</li></ul>
-<h2>References</h2>
+<h2 id="s-references">References</h2>
 <ul><li>details</li></ul>
-<h2>Verification Checklist</h2>
+<h2 id="s-verification-checklist">Verification Checklist</h2>
 <ul><li class="check">Business, product, and system metrics are defined before launch.</li><li class="check">The expected direction is stated.</li><li class="check">Ratio aggregation uses sums.</li><li class="check">Review has an owner, time, and template.</li><li class="check">Results are segmented by config and version.</li></ul>
-<h2>Aggregation Rules</h2>
-<ul><li>A ratio is <code>sum(numerator) / sum(denominator)</code>. Never average per-row means.</li><li>Combine only axes whose denominator is greater than zero. One missing axis must not null the others.</li><li>Weight feedback by feedback rows, not by all rows in the group.</li><li>Calibrate judge scores against human feedback per skill; report the bins and sample counts.</li><li>Never pool scores across model revisions, runtime versions, or config fingerprints.</li></ul></article><section class="section"><h2>Install it</h2><div class="code-block"><div class="cmd"><pre id="detail-install" tabindex="0"><code>npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install</code></pre><button class="copy-btn" type="button" data-copy="detail-install">Copy</button><span class="copy-status visually-hidden" role="status" aria-live="polite"></span></div></div><p>This installs every skill. Your tool then lists this one as <code>feedback-loop</code>. See <a href="/architecture#roots">where each tool keeps its skills</a>.</p></section><p class="back-link"><a href="/catalog">All skills and agents</a></p></div></div>
+<h2 id="s-aggregation-rules">Aggregation Rules</h2>
+<ul><li>A ratio is <code>sum(numerator) / sum(denominator)</code>. Never average per-row means.</li><li>Combine only axes whose denominator is greater than zero. One missing axis must not null the others.</li><li>Weight feedback by feedback rows, not by all rows in the group.</li><li>Calibrate judge scores against human feedback per skill; report the bins and sample counts.</li><li>Never pool scores across model revisions, runtime versions, or config fingerprints.</li></ul></article><div class="aside"><h2>Install</h2><div class="code-block"><div class="cmd"><pre id="detail-install" tabindex="0"><code>npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install</code></pre><button class="copy-btn" type="button" data-copy="detail-install">Copy</button><span class="copy-status visually-hidden" role="status" aria-live="polite"></span></div></div><p class="fine">This installs every skill. See <a href="/architecture#roots">where each tool keeps them</a>.</p><dl class="meta-grid"><div><dt>Category</dt><dd>core</dd></div><div><dt>Version</dt><dd>0.1.0</dd></div><div><dt>License</dt><dd>MIT</dd></div><div><dt>Status</dt><dd>active</dd></div><div><dt>Length</dt><dd>100 lines</dd></div></dl><p><a href="https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/feedback-loop/SKILL.md" rel="noopener">Source on GitHub</a></p></div></div>
 </main>
-<footer class="site-footer"><div class="wrap"><p>Youcisla Swarm is MIT-licensed, independent open-source work. Build revision <code>2602db1e</code>.</p><p class="footer-links"><a href="/catalog">Skills</a> <a href="/map">Map</a> <a href="/docs">Docs</a> <a href="/architecture">Architecture</a> <a href="https://github.com/youcisla/Youcisla-Swarm" rel="noopener">GitHub</a> <a href="https://www.npmjs.com/package/@youcisla/youcisla-swarm" rel="noopener">npm</a> <a href="https://pypi.org/project/youcisla-swarm/" rel="noopener">PyPI</a></p></div></footer>
+<footer class="site-footer"><div class="wrap"><p>Youcisla Swarm is MIT-licensed, independent open-source work. Build revision <code>a187bb25</code>.</p><p class="footer-links"><a href="/catalog">Skills</a> <a href="/docs">Docs</a> <a href="/architecture">Architecture</a> <a href="/why">Why</a> <a href="https://github.com/youcisla/Youcisla-Swarm" rel="noopener">GitHub</a> <a href="https://www.npmjs.com/package/@youcisla/youcisla-swarm" rel="noopener">npm</a> <a href="https://pypi.org/project/youcisla-swarm/" rel="noopener">PyPI</a></p></div></footer>
 </body>
 </html>

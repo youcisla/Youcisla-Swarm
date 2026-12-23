@@ -3,12 +3,11 @@
 **Status:** Beta — paths follow current Antigravity docs; harness load not yet
 verified on a live install.
 
-Antigravity has separate roots per product:
+The app, the IDE and the CLI share the global roots:
 
 | Product | Global skills | Global rules |
 | --- | --- | --- |
-| App / IDE | `~/.gemini/config/skills/` | `~/.gemini/config/rules/` |
-| Antigravity CLI | `~/.gemini/antigravity-cli/skills/` | `~/.gemini/antigravity-cli/rules/` |
+| App / IDE / CLI | `~/.gemini/config/skills/` | `~/.gemini/config/rules/` |
 | Workspace | `.agents/skills/` | `.agents/rules/` |
 
 Legacy `.agent/skills/` is still read but is not a valid new-install target.

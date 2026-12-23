@@ -21,7 +21,7 @@ Repo layers   Skill catalog · Agent catalog · references/
               SQLite log · scripts/ · hooks/
 ```
 
-> The skills and the references between them are on the 3D map at **[youcisla-agents.vercel.app/map](https://youcisla-agents.vercel.app/map)**.
+> Every skill, with the skills it works with, is in the catalog at **[youcisla-agents.vercel.app/catalog](https://youcisla-agents.vercel.app/catalog)**.
 
 ## Skill vs Agent — the load-bearing distinction
 

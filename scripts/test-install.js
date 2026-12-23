@@ -319,6 +319,60 @@ function checkV2Upgrade() {
 }
 
 // An installation made under the old product name is taken over, not duplicated.
+// Versions up to 0.8.0 also filled two folders that are no longer used. An
+// upgrade empties them, but keeps user files and what Gemini CLI installed.
+function checkRetiredFolders() {
+  const h = mkdtempSync(join(tmpdir(), 'af-retired-'));
+  try {
+    const ext = join(h, '.gemini', 'extensions', 'youcisla-swarm');
+    const old = join(h, '.gemini', 'antigravity-cli', 'skills');
+    const install = (harness, args = []) => {
+      const r = runArgs([`--harness=${harness}`, ...args], h, fixtureEnv(h));
+      if (r.status !== 0) failures.push(`retired folders: ${harness} exit ${r.status}\n${r.stderr}`);
+      return `${r.stdout}${r.stderr}`;
+    };
+    install('claude-code', ['--copy']);
+    const fill = (dir) => cpSync(join(h, '.claude', 'skills'), dir, { recursive: true });
+
+    fill(join(ext, 'skills'));
+    writeFileSync(join(ext, 'gemini-extension.json'), '{}\n');
+    fill(old);
+    if (!/gemini extensions install/.test(install('gemini-cli'))) {
+      failures.push('retired folders: no Gemini install command shown');
+    }
+    install('antigravity');
+    if (existsSync(ext)) failures.push('retired folders: the old Gemini extension was kept');
+    if (existsSync(old)) failures.push('retired folders: the old Antigravity CLI skills were kept');
+
+    fill(join(ext, 'skills'));
+    fill(old);
+    for (const dir of [join(ext, 'skills'), old]) {
+      mkdirSync(join(dir, 'my-skill'));
+      writeFileSync(join(dir, 'my-skill', 'SKILL.md'), 'mine\n');
+    }
+    install('gemini-cli');
+    install('antigravity');
+    for (const dir of [join(ext, 'skills'), old]) {
+      if (!existsSync(join(dir, 'my-skill', 'SKILL.md'))) {
+        failures.push(`retired folders: a user skill was removed from ${dir}`);
+      }
+      if (countSkills(dir) !== 1) failures.push(`retired folders: our skills stayed in ${dir}`);
+    }
+
+    rmSync(ext, { recursive: true });
+    fill(join(ext, 'skills'));
+    writeFileSync(join(ext, '.gemini-extension-install.json'), '{}\n');
+    if (!/gemini extensions update/.test(install('gemini-cli'))) {
+      failures.push('retired folders: no Gemini update command shown');
+    }
+    if (countSkills(join(ext, 'skills')) !== expected) {
+      failures.push('retired folders: an extension Gemini installed was changed');
+    }
+  } finally {
+    rmFixture(h);
+  }
+}
+
 function checkOldNameUpgrade() {
   const h = mkdtempSync(join(tmpdir(), 'af-rename-'));
   try {
@@ -634,9 +688,17 @@ try {
     }
   }
 
-  const ext = join(home, '.gemini', 'extensions', 'youcisla-swarm', 'skills');
-  if (countSkills(ext) !== expected) {
-    failures.push(`gemini extension: ${countSkills(ext)}/${expected} skills at ${ext}`);
+  // Gemini CLI skips extensions written straight into its own folder.
+  const source = join(home, '.config', 'youcisla-swarm', 'gemini-extension');
+  const extension = JSON.parse(readFileSync(join(source, 'gemini-extension.json'), 'utf8'));
+  if (extension.name !== 'youcisla-swarm' || !existsSync(join(source, extension.contextFileName))) {
+    failures.push(`gemini extension: incomplete at ${source}`);
+  }
+  if (existsSync(join(home, '.gemini', 'extensions'))) {
+    failures.push('gemini extension: written into the folder Gemini CLI manages');
+  }
+  if (existsSync(join(home, '.gemini', 'antigravity-cli'))) {
+    failures.push('antigravity: the folder Antigravity CLI moves away was created');
   }
 
   const indexRoot = join(home, '.config', 'youcisla-swarm', 'skills');
@@ -660,6 +722,7 @@ try {
   // real indexer smoke that backs the "tested" claim in the docs.
   checkV2Upgrade();
   checkOldNameUpgrade();
+  checkRetiredFolders();
   checkNonAsciiHome();
   checkReadOnlyRoot();
   await checkConcurrentInstall();

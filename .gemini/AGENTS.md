@@ -1,6 +1,7 @@
 # Youcisla Swarm — Gemini CLI / Antigravity CLI Guide
 
-Youcisla Swarm installs as an agent-skills bundle plus a Gemini extension.
+Youcisla Swarm installs as an agent-skills bundle. A small Gemini extension adds
+these instructions.
 
 ## Skill discovery
 
@@ -8,7 +9,6 @@ Youcisla Swarm installs as an agent-skills bundle plus a Gemini extension.
 | --- | --- |
 | Gemini CLI user | `~/.gemini/skills/<skill>/SKILL.md` |
 | Cross-tool user | `~/.agents/skills/<skill>/SKILL.md` |
-| Gemini extension | `~/.gemini/extensions/youcisla-swarm/skills/<skill>/SKILL.md` |
 | Workspace | `.gemini/skills/` or `.agents/skills/` |
 
 Skills must be **direct children** of the skills root. Do not nest a shared
@@ -20,17 +20,23 @@ parent folder: the scanner reads `<root>/<skill>/SKILL.md`.
 node scripts/install.js --harness=gemini-cli
 ```
 
-This writes 41 skill links, a `gemini-extension.json`, and `GEMINI.md`.
-Restart the CLI, then run `/extensions list` or `/skills` to verify.
+This writes 41 skill links and prepares the extension. Gemini CLI only loads
+extensions that it installed itself, so add it with the command that the
+installer prints:
+
+```bash
+gemini extensions install ~/.config/youcisla-swarm/gemini-extension
+```
+
+Restart the CLI, then run `/skills` and `/extensions list` to verify.
 
 ## Antigravity
 
-Antigravity has three global roots:
+The installer fills two global roots:
 
 | Product | Global skills |
 | --- | --- |
-| App / IDE | `~/.gemini/config/skills/` |
-| Antigravity CLI | `~/.gemini/antigravity-cli/skills/` |
+| App / IDE / CLI | `~/.gemini/config/skills/` |
 | Shared by npx skills | `~/.agents/skills/` |
 
 ```bash

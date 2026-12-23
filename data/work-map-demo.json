@@ -1,0 +1,38 @@
+{
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"416\" height=\"248\" viewBox=\"0 0 416 248\" font-family=\"system-ui, sans-serif\" text-anchor=\"middle\"><polygon points=\"85.0,7.0 124.0,29.5 124.0,74.5 85.0,97.0 46.0,74.5 46.0,29.5\" fill=\"#5b3473\" stroke=\"#8b6a9c\" stroke-width=\"1\" stroke-linejoin=\"round\"/><text x=\"85\" y=\"41\" fill=\"#ffffff\" font-size=\"13\" font-weight=\"600\">Plan</text><text x=\"85\" y=\"63\" fill=\"#ffffff\" font-size=\"19\" font-weight=\"700\">1</text><polygon points=\"167.0,7.0 206.0,29.5 206.0,74.5 167.0,97.0 128.0,74.5 128.0,29.5\" fill=\"#6f3f8a\" stroke=\"#ffc21a\" stroke-width=\"2\" stroke-linejoin=\"round\"/><text x=\"167\" y=\"41\" fill=\"#ffffff\" font-size=\"13\" font-weight=\"600\">Skills</text><text x=\"167\" y=\"63\" fill=\"#ffffff\" font-size=\"19\" font-weight=\"700\">2</text><polygon points=\"249.0,7.0 288.0,29.5 288.0,74.5 249.0,97.0 210.0,74.5 210.0,29.5\" fill=\"#4a2a5e\" stroke=\"#8b6a9c\" stroke-width=\"1\" stroke-linejoin=\"round\"/><text x=\"249\" y=\"41\" fill=\"#ffffff\" font-size=\"13\" font-weight=\"600\">Memory</text><polygon points=\"331.0,7.0 370.0,29.5 370.0,74.5 331.0,97.0 292.0,74.5 292.0,29.5\" fill=\"#4a2a5e\" stroke=\"#8b6a9c\" stroke-width=\"1\" stroke-linejoin=\"round\"/><text x=\"331\" y=\"41\" fill=\"#ffffff\" font-size=\"13\" font-weight=\"600\">Safety</text><polygon points=\"44.0,79.0 83.0,101.5 83.0,146.5 44.0,169.0 5.0,146.5 5.0,101.5\" fill=\"#8449a2\" stroke=\"#8b6a9c\" stroke-width=\"1\" stroke-linejoin=\"round\"/><text x=\"44\" y=\"113\" fill=\"#ffffff\" font-size=\"13\" font-weight=\"600\">Read</text><text x=\"44\" y=\"135\" fill=\"#ffffff\" font-size=\"19\" font-weight=\"700\">5</text><polygon points=\"126.0,79.0 165.0,101.5 165.0,146.5 126.0,169.0 87.0,146.5 87.0,101.5\" fill=\"#6f3f8a\" stroke=\"#ffc21a\" stroke-width=\"3\" stroke-linejoin=\"round\"/><text x=\"126\" y=\"113\" fill=\"#ffffff\" font-size=\"13\" font-weight=\"600\">Edit</text><text x=\"126\" y=\"135\" fill=\"#ffffff\" font-size=\"19\" font-weight=\"700\">3</text><polygon points=\"208.0,79.0 247.0,101.5 247.0,146.5 208.0,169.0 169.0,146.5 169.0,101.5\" fill=\"#6f3f8a\" stroke=\"#8b6a9c\" stroke-width=\"1\" stroke-linejoin=\"round\"/><text x=\"208\" y=\"113\" fill=\"#ffffff\" font-size=\"13\" font-weight=\"600\">Think</text><text x=\"208\" y=\"135\" fill=\"#ffffff\" font-size=\"19\" font-weight=\"700\">2</text><polygon points=\"290.0,79.0 329.0,101.5 329.0,146.5 290.0,169.0 251.0,146.5 251.0,101.5\" fill=\"#5b3473\" stroke=\"#8b6a9c\" stroke-width=\"1\" stroke-linejoin=\"round\"/><text x=\"290\" y=\"113\" fill=\"#ffffff\" font-size=\"13\" font-weight=\"600\">Shell</text><text x=\"290\" y=\"135\" fill=\"#ffffff\" font-size=\"19\" font-weight=\"700\">1</text><polygon points=\"372.0,79.0 411.0,101.5 411.0,146.5 372.0,169.0 333.0,146.5 333.0,101.5\" fill=\"#ffc21a\" stroke=\"#ff4f38\" stroke-width=\"4\" stroke-linejoin=\"round\"/><text x=\"372\" y=\"113\" fill=\"#2b1237\" font-size=\"13\" font-weight=\"600\">Checks</text><text x=\"372\" y=\"135\" fill=\"#2b1237\" font-size=\"19\" font-weight=\"700\">2</text><text x=\"372\" y=\"150\" fill=\"#2b1237\" font-size=\"10.5\">1 failed</text><polygon points=\"85.0,151.0 124.0,173.5 124.0,218.5 85.0,241.0 46.0,218.5 46.0,173.5\" fill=\"#4a2a5e\" stroke=\"#8b6a9c\" stroke-width=\"1\" stroke-linejoin=\"round\"/><text x=\"85\" y=\"185\" fill=\"#ffffff\" font-size=\"13\" font-weight=\"600\">Agents</text><polygon points=\"167.0,151.0 206.0,173.5 206.0,218.5 167.0,241.0 128.0,218.5 128.0,173.5\" fill=\"#4a2a5e\" stroke=\"#8b6a9c\" stroke-width=\"1\" stroke-linejoin=\"round\"/><text x=\"167\" y=\"185\" fill=\"#ffffff\" font-size=\"13\" font-weight=\"600\">Web</text><polygon points=\"249.0,151.0 288.0,173.5 288.0,218.5 249.0,241.0 210.0,218.5 210.0,173.5\" fill=\"#4a2a5e\" stroke=\"#8b6a9c\" stroke-width=\"1\" stroke-linejoin=\"round\"/><text x=\"249\" y=\"185\" fill=\"#ffffff\" font-size=\"13\" font-weight=\"600\">Apps</text><polygon points=\"331.0,151.0 370.0,173.5 370.0,218.5 331.0,241.0 292.0,218.5 292.0,173.5\" fill=\"#4a2a5e\" stroke=\"#8b6a9c\" stroke-width=\"1\" stroke-linejoin=\"round\"/><text x=\"331\" y=\"185\" fill=\"#ffffff\" font-size=\"13\" font-weight=\"600\">Hooks</text></svg>",
+  "alt": "Work map: Think 2, Plan 1, Skills 2, Read 5, Edit 3, Shell 1, Checks 2 (1 failed)",
+  "lines": [
+    [
+      "▸ Checks: pytest  4s",
+      "now"
+    ],
+    [
+      "3 edits since the last passing check",
+      "warning"
+    ],
+    [
+      "Skills: read-before-build, verify-first",
+      "dim"
+    ],
+    [
+      "✓ Edit: prices.py  2s",
+      "dim"
+    ],
+    [
+      "✓ Edit: cart.py  2s",
+      "dim"
+    ],
+    [
+      "✗ Checks: pytest  6s",
+      "error"
+    ],
+    [
+      "✓ Edit: test_cart.py  2s",
+      "dim"
+    ],
+    [
+      "✓ Skills: verify-first  1s",
+      "dim"
+    ]
+  ]
+}
