@@ -57,6 +57,10 @@ PERSONAL_PATTERNS = (
     re.compile(r"\.archify[/\\]"),
 )
 POLLING_PATTERNS = ("setInterval", "EventSource", "visibilitychange", "XMLHttpRequest", "WebSocket")
+#: Longer texts are cut on a result page.
+TITLE_MAX = 65
+DESCRIPTION_MAX = 160
+
 FORBIDDEN_CLAIMS = (
     "Updated on every commit",
     "15% boost",
@@ -79,6 +83,8 @@ class PageParser(HTMLParser):
         self.lang = ""
         self.og_title = ""
         self.scripts_inline: list[str] = []
+        self.structured: list[str] = []
+        self._script_type = ""
         self._in_title = False
         self._in_script = False
         self._script_body: list[str] = []
@@ -89,7 +95,7 @@ class PageParser(HTMLParser):
             self.ids.append(data["id"])
         if tag == "html":
             self.lang = data.get("lang", "")
-        if tag == "title":
+        if tag == "title" and not self.title:  # a later one belongs to a drawing
             self._in_title = True
         if tag == "h1":
             self.h1_count += 1
@@ -109,6 +115,7 @@ class PageParser(HTMLParser):
                 self.resources.append(data["src"])
             else:
                 self._in_script = True
+                self._script_type = data.get("type", "")
                 self._script_body = []
         if (tag, "src") in RESOURCE_ATTRS and data.get("src"):
             self.resources.append(data["src"])
@@ -119,6 +126,8 @@ class PageParser(HTMLParser):
         if tag == "script" and self._in_script:
             self._in_script = False
             self.scripts_inline.append("".join(self._script_body))
+            if self._script_type == "application/ld+json":
+                self.structured.append(self.scripts_inline[-1])
 
     def handle_data(self, data: str) -> None:
         if self._in_title:
@@ -315,10 +324,32 @@ def check_metadata(root: Path) -> list[str]:
     problems: list[str] = []
     sitemap_path = root / "sitemap.xml"
     sitemap = sitemap_path.read_text(encoding="utf-8") if sitemap_path.is_file() else ""
+    seen: dict[str, str] = {}
     for rel in html_pages(root):
         parser = parse_page(root / rel)
         route = page_route(rel)
         expected_canonical = BASE_URL + route
+        description = parser.meta.get("description", "")
+        if len(parser.title) > TITLE_MAX:
+            problems.append(f"{rel} title has {len(parser.title)} characters; {TITLE_MAX} fit")
+        if len(description) > DESCRIPTION_MAX:
+            problems.append(
+                f"{rel} description has {len(description)} characters; {DESCRIPTION_MAX} fit"
+            )
+        for text in filter(None, (parser.title, description)):
+            if text in seen:
+                problems.append(f"{rel} repeats the title or description of {seen[text]}")
+            seen[text] = rel
+        for block in parser.structured:
+            try:
+                json.loads(block)
+            except json.JSONDecodeError as exc:
+                problems.append(f"{rel} has invalid structured data: {exc}")
+        noindex = "noindex" in parser.meta.get("robots", "")
+        if noindex != (rel == "404.html"):
+            problems.append(
+                f"{rel} must{'' if rel == '404.html' else ' not'} be hidden from search"
+            )
         if not parser.title.strip():
             problems.append(f"{rel} has no title")
         if not parser.meta.get("description"):

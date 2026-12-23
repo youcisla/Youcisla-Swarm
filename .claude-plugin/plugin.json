@@ -1,6 +1,6 @@
 {
   "name": "youcisla-swarm",
-  "description": "A curated, maintained set of agent skills for the local orchestrator — harness-agnostic, token-efficient, MIT-licensed. Original work by the Youcisla Swarm Contributors.",
+  "description": "Agent skills that tell Claude Code how to plan, test, review and finish a job, with a live work map of what Claude is doing. Original work.",
   "version": "0.8.0",
   "skills": ["./skills/core", "./skills/optional"],
   "agents": [
@@ -16,11 +16,12 @@
   "license": "MIT",
   "keywords": [
     "skills",
-    "agent",
-    "productivity",
-    "token-efficiency",
-    "discipline",
-    "swarm",
-    "curated"
+    "agent-skills",
+    "claude-code",
+    "planning",
+    "testing",
+    "code-review",
+    "work-map",
+    "productivity"
   ]
 }

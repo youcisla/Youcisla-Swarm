@@ -1,7 +1,9 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.youcisla/youcisla-swarm",
-  "description": "Skill orchestrator: plan, execute, verify skills over MCP stdio.",
+  "title": "Youcisla Swarm",
+  "description": "Find, run and check agent skills for AI coding assistants, on your own computer.",
+  "websiteUrl": "https://youcisla-agents.vercel.app/docs",
   "version": "0.8.0",
   "repository": {
     "url": "https://github.com/youcisla/Youcisla-Swarm",

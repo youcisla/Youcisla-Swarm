@@ -41,6 +41,7 @@ TICK = chr(96)
 
 sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(REPO / "scripts"))
+import site_seo as seo
 from site_home import finder_data, first_sentence, grouped, render_home, work_map_svg
 
 from youcisla_swarm.catalog import build_manifest, parse_document
@@ -128,7 +129,6 @@ STATIC_FILES = (
     "site.js",
     "finder.js",
     "robots.txt",
-    "llms.txt",
     "fonts/instrument-sans.woff2",
     "fonts/OFL.txt",
     "favicon.svg",
@@ -335,7 +335,7 @@ def load_records() -> tuple[list[dict], list[dict]]:
             {
                 "id": rid,
                 "name": record["name"],
-                "description": record["description"],
+                "description": record["description"].replace("''", "'"),
                 "category": record["category"],
                 "version": record["version"],
                 "license": record["license"],
@@ -358,7 +358,7 @@ def load_records() -> tuple[list[dict], list[dict]]:
             {
                 "id": record["id"],
                 "name": record["name"],
-                "description": record["description"],
+                "description": record["description"].replace("''", "'"),
                 "model": _str(fm.get("model"), "inherit"),
                 "version": record["version"],
                 "lines": text.count("\n"),
@@ -767,8 +767,11 @@ def page(
     revision: str,
     head_extra: str = "",
     body_class: str = "",
+    structured: list[dict] | None = None,
+    indexed: bool = True,
 ) -> str:
     canonical = BASE_URL + path
+    robots = "index, follow, max-image-preview:large" if indexed else "noindex"
     scripts = '<script src="/site.js" defer></script>'
     if metrics_present:
         scripts = '<script src="/metrics.js" defer></script>' + scripts
@@ -778,12 +781,17 @@ def page(
         '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
         "<title>" + html.escape(title) + "</title>\n"
         '<meta name="description" content="' + html.escape(description) + '">\n'
+        '<meta name="robots" content="' + robots + '">\n'
         '<link rel="canonical" href="' + html.escape(canonical) + '">\n'
         '<meta property="og:type" content="website">\n'
+        '<meta property="og:site_name" content="' + seo.SITE_NAME + '">\n'
         '<meta property="og:title" content="' + html.escape(title) + '">\n'
         '<meta property="og:description" content="' + html.escape(description) + '">\n'
         '<meta property="og:url" content="' + html.escape(canonical) + '">\n'
         '<meta property="og:image" content="' + BASE_URL + '/social-preview.png">\n'
+        '<meta property="og:image:width" content="1280">\n'
+        '<meta property="og:image:height" content="640">\n'
+        '<meta property="og:image:alt" content="Youcisla Swarm: working methods for your coding assistant">\n'
         '<meta name="twitter:card" content="summary_large_image">\n'
         '<meta name="theme-color" content="#a9d3ff">\n'
         '<meta name="af-revision" content="' + html.escape(revision) + '">\n'
@@ -795,6 +803,7 @@ def page(
         + scripts
         + "\n"
         + head_extra
+        + seo.json_ld(structured or [])
         + "</head>\n<body"
         + (' class="' + html.escape(body_class) + '"' if body_class else "")
         + ">\n"
@@ -895,10 +904,20 @@ def render_index(skills: list[dict], metrics: dict, metrics_present: bool, revis
         bird=MARK,
         repo_url=REPO_URL,
     )
+    description = (
+        "Free, open source agent skills for Claude Code, Codex, Cursor and Gemini CLI. They tell "
+        "your coding assistant how to plan, test and finish a job."
+    )
     return page(
-        title="Youcisla Swarm - skills for AI coding assistants",
-        description="Original skills that tell AI coding assistants how to plan, test, measure and finish "
-        "a job. They install into the tool you already use and stay on your computer.",
+        title="Youcisla Swarm: skills for Claude Code, Codex and Cursor",
+        description=description,
+        structured=seo.home_nodes(
+            BASE_URL,
+            description=description,
+            repo_url=REPO_URL,
+            npm_url=NPM_URL,
+            version=metrics.get("version"),
+        ),
         path="/",
         main=main,
         metrics_present=metrics_present,
@@ -974,9 +993,15 @@ def render_catalog(
         '<script type="application/json" id="af-record-ids">' + ids_json + "</script>"
     )
     return page(
-        title="Skills and agents - Youcisla Swarm",
-        description="Browse every Youcisla Swarm skill and agent with category filters and standalone detail "
-        "pages. Plain Markdown source, MIT-licensed.",
+        title="Agent skills list for AI coding assistants - Youcisla Swarm",
+        description="Browse every skill by the help you need: planning, code review, testing, API design, "
+        "SQL migrations, cost control and handover. Each one is a Markdown file.",
+        structured=seo.list_nodes(
+            BASE_URL,
+            "Skills and agents",
+            [(s["name"], "/skills/" + s["id"]) for s in skills]
+            + [(a["name"], "/agents/" + a["id"]) for a in agents],
+        ),
         path="/catalog",
         main=main,
         metrics_present=metrics_present,
@@ -1010,6 +1035,13 @@ def _contents(body_html: str) -> str:
     return f'<nav class="toc" aria-label="On this page">{links}</nav>'
 
 
+def _guide_links() -> str:
+    return ", ".join(
+        '<a href="' + seo.guide_path(g["target"]) + '">' + html.escape(g["name"]) + "</a>"
+        for g in seo.GUIDES
+    )
+
+
 def _detail_shell(
     *,
     name: str,
@@ -1020,9 +1052,12 @@ def _detail_shell(
     source_path: str,
     kind_label: str,
     deps_html: str,
+    title: str,
+    license_id: str,
     metrics_present: bool,
     revision: str,
 ) -> str:
+    summary = seo.meta_description(description)
     meta = "".join(
         "<div><dt>" + html.escape(label) + "</dt><dd>" + value + "</dd></div>"
         for label, value in meta_rows
@@ -1041,13 +1076,27 @@ def _detail_shell(
         + '</article><div class="aside"><h2>Install</h2>'
         + code_block(INSTALL_COMMANDS["skills"], "detail-install")
         + '<p class="fine">This installs every skill. See <a href="/architecture#roots">where each '
-        "tool keeps them</a>.</p>" + deps_html + '<dl class="meta-grid">' + meta + "</dl>"
+        "tool keeps them</a>, or the steps for "
+        + _guide_links()
+        + ".</p>"
+        + deps_html
+        + '<dl class="meta-grid">'
+        + meta
+        + "</dl>"
         '<p><a href="' + REPO_URL + "/blob/main/" + html.escape(source_path) + '" rel="noopener">'
         "Source on GitHub</a></p></div></div>"
     )
     return page(
-        title=name + " - Youcisla Swarm",
-        description=description,
+        title=title,
+        description=summary,
+        structured=seo.article_nodes(
+            BASE_URL,
+            title=name,
+            description=summary,
+            path=path,
+            trail=[("Skills and agents", "/catalog")],
+            license_id=license_id,
+        ),
         path=path,
         main=main,
         metrics_present=metrics_present,
@@ -1080,6 +1129,8 @@ def render_skill_detail(
         body_html=render_body(skill["body"]),
         source_path=skill["path"],
         kind_label="Skill",
+        title=seo.skill_title(skill["name"]),
+        license_id=skill["license"],
         deps_html=deps_html,
         metrics_present=metrics_present,
         revision=revision,
@@ -1100,6 +1151,8 @@ def render_agent_detail(agent: dict, metrics_present: bool, revision: str) -> st
         body_html=render_body(agent["body"]),
         source_path=agent["path"],
         kind_label="Agent",
+        title=agent["name"] + " agent role - Youcisla Swarm",
+        license_id="",
         deps_html="",
         metrics_present=metrics_present,
         revision=revision,
@@ -1181,10 +1234,11 @@ def render_why(metrics: dict, metrics_present: bool, revision: str) -> str:
         + "</div>"
     )
     return page(
-        title="Why Youcisla Swarm - original, reviewable, local skills",
-        description="Why Youcisla Swarm exists: original reviewable skills, local execution, repository gates, "
-        "and explicit limits instead of unverified claims.",
+        title="Why Youcisla Swarm: skills you can read, run locally",
+        description="Why Youcisla Swarm exists: original skills you can read before you use them, checks on "
+        "every change, and a plain list of what we do not claim.",
         path="/why",
+        structured=[seo.breadcrumbs(BASE_URL, [("Home", "/"), ("Why Youcisla Swarm", "/why")])],
         main=main,
         metrics_present=metrics_present,
         revision=revision,
@@ -1271,10 +1325,11 @@ def render_architecture(metrics: dict, metrics_present: bool, revision: str) -> 
         "</div>"
     )
     return page(
-        title="Architecture - Youcisla Swarm",
-        description="Youcisla Swarm architecture: static site, Markdown skill corpus, harness installer, and an "
-        "optional local Python runtime with a loopback daemon and MCP server.",
+        title="Architecture: skills, installer and MCP server - Youcisla Swarm",
+        description="How Youcisla Swarm fits together: Markdown skills, an installer for each coding tool, and "
+        "an optional local Python runtime with a daemon and MCP server.",
         path="/architecture",
+        structured=[seo.breadcrumbs(BASE_URL, [("Home", "/"), ("Architecture", "/architecture")])],
         main=main,
         metrics_present=metrics_present,
         revision=revision,
@@ -1313,6 +1368,7 @@ def render_docs(metrics: dict, metrics_present: bool, revision: str) -> str:
         + section(
             "Install skills",
             (
+                "<p>Step by step for " + _guide_links() + ".</p>"
                 "<p>Node.js 22.14 or newer is required for the installer lane. The installer detects a harness, "
                 "or accepts an explicit target, and writes each skill as a direct child of that root. It reports "
                 "the root it wrote and exits nonzero when a target is incomplete.</p>"
@@ -1441,15 +1497,60 @@ def render_docs(metrics: dict, metrics_present: bool, revision: str) -> str:
         "</div>"
     )
     return page(
-        title="Documentation - Youcisla Swarm",
-        description="Install Youcisla Swarm skills and the optional local runtime, verify discovery, configure "
-        "MCP and the daemon, and troubleshoot a local setup.",
+        title="Docs: install skills, set up the MCP server - Youcisla Swarm",
+        description="Install the skills and the optional local runtime, check that your tool sees them, set up "
+        "the MCP server and the daemon, and fix common problems.",
         path="/docs",
+        structured=[seo.breadcrumbs(BASE_URL, [("Home", "/"), ("Documentation", "/docs")])],
         main=main,
         metrics_present=metrics_present,
         revision=revision,
         body_class="docs",
     )
+
+
+def render_guides(skills: list[dict], metrics_present: bool, revision: str) -> dict[str, str]:
+    """One install guide for each tool that people search for by name."""
+    facts = seo.guide_facts(REPO / "docs" / "harness-compatibility.md")
+    pages = {}
+    for guide in seo.GUIDES:
+        name, path = guide["name"], seo.guide_path(guide["target"])
+        title, description = seo.guide_title(name), seo.guide_description(name)
+        body = seo.guide_main(
+            guide,
+            facts[guide["target"]],
+            skills=skills,
+            plugin=INSTALL_COMMANDS["claude"],
+            code=code_block,
+            inline=render_inline,
+            first_sentence=first_sentence,
+            version=json.loads((REPO / "package.json").read_text(encoding="utf-8"))["version"],
+        )
+        pages[path[1:] + ".html"] = page(
+            title=title,
+            description=description,
+            path=path,
+            main=page_head(
+                f"Install skills in {name}",
+                "One command adds the skills. They are plain text files that stay on your computer.",
+                '<nav class="breadcrumb" aria-label="Breadcrumb"><a href="/docs">Documentation</a> '
+                '<span aria-hidden="true">/</span> <span>' + html.escape(name) + "</span></nav>",
+            )
+            + '<div class="wrap"><article class="prose">'
+            + body
+            + "</article></div>",
+            metrics_present=metrics_present,
+            revision=revision,
+            body_class="guide",
+            structured=seo.article_nodes(
+                BASE_URL,
+                title=f"Install skills in {name}",
+                description=description,
+                path=path,
+                trail=[("Documentation", "/docs")],
+            ),
+        )
+    return pages
 
 
 def render_404(metrics_present: bool, revision: str) -> str:
@@ -1462,6 +1563,7 @@ def render_404(metrics_present: bool, revision: str) -> str:
         title="Page not found - Youcisla Swarm",
         description="The requested page does not exist.",
         path="/404",
+        indexed=False,
         main=main,
         metrics_present=metrics_present,
         revision=revision,
@@ -1490,6 +1592,7 @@ def render_site(
         "work-map.svg": work_map_svg(),
         "404.html": render_404(metrics_present, revision),
     }
+    files.update(render_guides(skills, metrics_present, revision))
     for skill in skills:
         files["skills/" + skill["id"] + ".html"] = render_skill_detail(
             skill, skills, metrics_present, revision
@@ -1543,19 +1646,16 @@ def render_site(
     }
     files["data.json"] = json.dumps(catalog_records, indent=2, ensure_ascii=False) + "\n"
 
-    routes = ["/", "/catalog", "/why", "/architecture", "/docs"]
-    routes += ["/skills/" + s["id"] for s in skills]
-    routes += ["/agents/" + a["id"] for a in agents]
-    lastmod = ("\n    <lastmod>" + generated + "</lastmod>") if generated else ""
-    url_entries = "".join(
-        "  <url>\n    <loc>" + BASE_URL + route + "</loc>" + lastmod + "\n  </url>\n"
-        for route in routes
+    routes = {
+        "/" + ("" if rel == "index.html" else rel[: -len(".html")]): rel
+        for rel in files
+        if rel.endswith(".html") and rel != "404.html"
+    }
+    files["sitemap.xml"] = seo.sitemap(
+        BASE_URL, seo.last_changed(files, routes, WEB, BASE_URL, generated)
     )
-    files["sitemap.xml"] = (
-        '<?xml version="1.0" encoding="UTF-8"?>\n'
-        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-        + url_entries
-        + "</urlset>\n"
+    files["llms.txt"] = seo.llms_txt(
+        (WEB / "llms.txt").read_text(encoding="utf-8"), BASE_URL, skills, first_sentence
     )
     return files
 
@@ -1811,6 +1911,9 @@ def self_test() -> int:
     check("&lt;script&gt;alert(1)&lt;/script&gt;" in shell, "escaped title expected")
     shell_body = shell.split('<main id="main" tabindex="-1">')[1]
     check("<script>" not in shell_body, "main content is trusted template output only")
+
+    data = seo.json_ld([{"name": "</script><script>alert(1)"}])
+    check(data.count("<script") == 1, "structured data must not close its script")
 
     first = render_markdown("## A\n\n- one\n- two")
     second = render_markdown("## A\n\n- one\n- two")

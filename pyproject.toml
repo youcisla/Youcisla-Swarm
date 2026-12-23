@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "youcisla-swarm"
 version = "0.8.0"
-description = "Youcisla Swarm: curated skill runtime for AI coding assistants. Plan, execute, verify."
+description = "MCP server, CLI and local daemon that pick, run and log agent skills for Claude Code, Codex, Cursor and other AI coding assistants."
 readme = "README.md"
 # LiteLLM 1.106.12 declares Python <3.15; keep the package ceiling aligned.
 requires-python = ">=3.10,<3.15"
@@ -18,10 +18,15 @@ keywords = [
     "agents",
     "agent-skills",
     "skill-runtime",
+    "claude",
     "claude-code",
+    "claude-skills",
     "codex",
     "cursor",
+    "gemini-cli",
+    "llm",
     "mcp",
+    "mcp-server",
     "orchestrator",
     "developer-tools",
 ]
@@ -36,6 +41,7 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
     "Topic :: Software Development :: Code Generators",
     "Topic :: Software Development :: Quality Assurance",
 ]
@@ -61,6 +67,7 @@ dependencies = [
 
 [project.urls]
 Homepage = "https://youcisla-agents.vercel.app/"
+Documentation = "https://youcisla-agents.vercel.app/docs"
 Repository = "https://github.com/youcisla/Youcisla-Swarm"
 Issues = "https://github.com/youcisla/Youcisla-Swarm/issues"
 Changelog = "https://github.com/youcisla/Youcisla-Swarm/blob/main/CHANGELOG.md"
