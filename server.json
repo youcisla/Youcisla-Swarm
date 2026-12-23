@@ -1,6 +1,6 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.youcisla/agent-foundry",
+  "name": "io.github.youcisla/youcisla-swarm",
   "description": "Skill orchestrator: plan, execute, verify skills over MCP stdio.",
   "version": "0.7.1",
   "repository": {
@@ -11,7 +11,7 @@
     {
       "registryType": "pypi",
       "registryBaseUrl": "https://pypi.org",
-      "identifier": "agent-foundry-runtime",
+      "identifier": "youcisla-swarm",
       "version": "0.7.1",
       "runtimeHint": "uvx",
       "transport": {

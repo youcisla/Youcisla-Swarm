@@ -45,11 +45,11 @@ echo "  ✓ $VERSION"
 
 echo ""
 echo "=== PyPI availability ==="
-PYPI_JSON=$(curl -fsS "https://pypi.org/pypi/agent-foundry-runtime/json" 2>/dev/null || true)
-[[ -n "$PYPI_JSON" ]] || fail "agent-foundry-runtime not on PyPI yet. Publish it first: python -m build && python -m twine upload dist/*"
+PYPI_JSON=$(curl -fsS "https://pypi.org/pypi/youcisla-swarm/json" 2>/dev/null || true)
+[[ -n "$PYPI_JSON" ]] || fail "youcisla-swarm not on PyPI yet. Publish it first: python -m build && python -m twine upload dist/*"
 echo "$PYPI_JSON" | $PY -c "import json,sys; d=json.load(sys.stdin); sys.exit(0 if '$VERSION' in d.get('releases', {}) else 1)" \
-  || fail "PyPI has agent-foundry-runtime but not version $VERSION. Upload it first."
-echo "  ✓ agent-foundry-runtime $VERSION on PyPI"
+  || fail "PyPI has youcisla-swarm but not version $VERSION. Upload it first."
+echo "  ✓ youcisla-swarm $VERSION on PyPI"
 
 echo ""
 echo "=== Publisher ==="
@@ -65,7 +65,7 @@ if [[ $DRY_RUN -eq 1 ]]; then
 fi
 
 echo ""
-echo "=== Publishing io.github.youcisla/agent-foundry ==="
+echo "=== Publishing io.github.youcisla/youcisla-swarm ==="
 echo "  (run 'mcp-publisher login github' first if this fails on auth)"
 mcp-publisher publish
 

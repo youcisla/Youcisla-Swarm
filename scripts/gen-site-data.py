@@ -35,8 +35,8 @@ WEB = REPO / "web"
 STAGE = REPO / ".site-stage"
 BASE_URL = "https://youcisla-agents.vercel.app"
 REPO_URL = "https://github.com/youcisla/Youcisla-Swarm"
-NPM_URL = "https://www.npmjs.com/package/@youcisla/agent-foundry"
-PYPI_URL = "https://pypi.org/project/agent-foundry-runtime/"
+NPM_URL = "https://www.npmjs.com/package/@youcisla/youcisla-swarm"
+PYPI_URL = "https://pypi.org/project/youcisla-swarm/"
 TICK = chr(96)
 
 sys.path.insert(0, str(REPO))
@@ -102,7 +102,6 @@ EXCLUDED_COMPONENTS = {
     ".graphify-cache",
     "cache",
     "youcisla_swarm.egg-info",
-    "agent_foundry_runtime.egg-info",
     ".remember",
     ".impeccable",
     ".playwright-mcp",
@@ -178,14 +177,14 @@ ADAPTERS = (
 )
 
 INSTALL_COMMANDS = {
-    "skills": "npx --yes --package @youcisla/agent-foundry youcisla-swarm-install",
-    "npm": "npm install -g @youcisla/agent-foundry",
+    "skills": "npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install",
+    "npm": "npm install -g @youcisla/youcisla-swarm",
     "git": (
         "git clone https://github.com/youcisla/Youcisla-Swarm.git && cd "
         "Youcisla-Swarm && node scripts/install.js --harness=claude-code"
     ),
-    "pip": "pip install agent-foundry-runtime",
-    "mcp": "uvx agent-foundry-runtime mcp",
+    "pip": "pip install youcisla-swarm",
+    "mcp": "uvx youcisla-swarm mcp",
     "claude": "/plugin marketplace add youcisla/Youcisla-Swarm",
 }
 
@@ -1344,11 +1343,11 @@ def render_architecture(metrics: dict, metrics_present: bool, revision: str) -> 
             "Channels",
             (
                 '<div class="grid three">'
-                '<div class="card"><h3>npm</h3><p><code>@youcisla/agent-foundry</code> installs the skill corpus '
+                '<div class="card"><h3>npm</h3><p><code>@youcisla/youcisla-swarm</code> installs the skill corpus '
                 "and the harness installer. The runtime has its own Python distribution.</p></div>"
-                '<div class="card"><h3>PyPI</h3><p><code>agent-foundry-runtime</code> provides the CLI, the local '
+                '<div class="card"><h3>PyPI</h3><p><code>youcisla-swarm</code> provides the CLI, the local '
                 "daemon, and the MCP stdio server. It contains no skill content; install the corpus separately.</p></div>"
-                '<div class="card"><h3>MCP registry</h3><p><code>io.github.youcisla/agent-foundry</code> points at '
+                '<div class="card"><h3>MCP registry</h3><p><code>io.github.youcisla/youcisla-swarm</code> points at '
                 "the same runtime server so MCP clients can start it without a manual command.</p></div>"
                 "</div>"
             ),
@@ -1413,7 +1412,7 @@ def render_docs(metrics: dict, metrics_present: bool, revision: str) -> str:
         '  "mcpServers": {\n'
         '    "youcisla-swarm": {\n'
         '      "command": "uvx",\n'
-        '      "args": ["agent-foundry-runtime", "mcp"]\n'
+        '      "args": ["youcisla-swarm", "mcp"]\n'
         "    }\n"
         "  }\n"
         "}"
@@ -1547,7 +1546,7 @@ def render_docs(metrics: dict, metrics_present: bool, revision: str) -> str:
                 "check the printed port and token path.</td></tr>"
                 "<tr><td>Provider error</td><td>Confirm the key and model id in your local configuration; doctor "
                 "reports only presence, not the value.</td></tr>"
-                "<tr><td>MCP client does not start</td><td>Confirm <code>uvx agent-foundry-runtime mcp</code> runs "
+                "<tr><td>MCP client does not start</td><td>Confirm <code>uvx youcisla-swarm mcp</code> runs "
                 "in your shell, then copy the JSON block above.</td></tr>"
                 "</tbody></table>"
             ),

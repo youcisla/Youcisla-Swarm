@@ -3,7 +3,7 @@
 #
 # Skills only: this requires Node.js 22.14+ and never installs Python.
 # The runtime is a separate, explicit step:
-#   pip install agent-foundry-runtime && youcisla-swarm init
+#   pip install youcisla-swarm && youcisla-swarm init
 #
 # Idempotent: re-run to update.
 
@@ -11,7 +11,7 @@ set -euo pipefail
 
 if ! command -v node >/dev/null 2>&1; then
   echo "ERROR: Node.js 22.14+ is required for the skill installer." >&2
-  echo "       Runtime-only installs need no Node: pip install agent-foundry-runtime" >&2
+  echo "       Runtime-only installs need no Node: pip install youcisla-swarm" >&2
   exit 1
 fi
 if ! node -e 'const [a,b]=process.versions.node.split(".").map(Number);process.exit(a>22||(a===22&&b>=14)?0:1)'; then
@@ -26,11 +26,11 @@ case "${AF_PROFILE:-}" in
     ;;
   minimal|core|full)
     echo "NOTE: AF_PROFILE is retired; skills install by default and the runtime is separate:" >&2
-    echo "      pip install agent-foundry-runtime && youcisla-swarm init" >&2
+    echo "      pip install youcisla-swarm && youcisla-swarm init" >&2
     ;;
   *)
     echo "ERROR: unknown AF_PROFILE '$AF_PROFILE' (profiles are retired)." >&2
-    echo "       Skills install by default; install the runtime with pip install agent-foundry-runtime." >&2
+    echo "       Skills install by default; install the runtime with pip install youcisla-swarm." >&2
     exit 1
     ;;
 esac
@@ -58,7 +58,7 @@ run_installer() {
     echo "ERROR: npx not found; install Node.js 22.14+ (includes npm/npx)." >&2
     exit 1
   fi
-  npx --yes --package @youcisla/agent-foundry youcisla-swarm-install "$@"
+  npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install "$@"
 }
 
 run_installer "$@" || exit $?
@@ -66,5 +66,5 @@ run_installer "$@" || exit $?
 echo
 echo "Skills installed."
 echo "Runtime (CLI, daemon, MCP) is a separate, optional step:"
-echo "  pip install agent-foundry-runtime"
+echo "  pip install youcisla-swarm"
 echo "  youcisla-swarm init"

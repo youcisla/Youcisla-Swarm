@@ -1,7 +1,5 @@
 # Required entries in the built wheel (checked by scripts/check_artifacts.py).
 # Regenerate with: python scripts/check_artifacts.py --write-manifest
-agent_foundry/__init__.py
-agent_foundry/__main__.py
 youcisla_swarm/__init__.py
 youcisla_swarm/__main__.py
 youcisla_swarm/assessment.py

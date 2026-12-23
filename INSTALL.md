@@ -7,7 +7,7 @@ not install the other.
 
 | Install | Provides | Requires | Command |
 | --- | --- | --- | --- |
-| Runtime | CLI, local daemon, MCP stdio server | Python 3.10-3.14 | `pip install agent-foundry-runtime` |
+| Runtime | CLI, local daemon, MCP stdio server | Python 3.10-3.14 | `pip install youcisla-swarm` |
 | Content | 41 skill folders for your harness plus the CLI index | Node 22.14+ | `youcisla-swarm-install` |
 
 A content-only install never runs Python. The Python package is deliberately
@@ -38,9 +38,9 @@ Or run the installer from npm without a global install (any OS). The explicit
 package is also installed:
 
 ```bash
-npx --yes --package @youcisla/agent-foundry youcisla-swarm-install
-npx --yes --package @youcisla/agent-foundry youcisla-swarm-install --list
-npx --yes --package @youcisla/agent-foundry youcisla-swarm-install --harness=codex --dry-run
+npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install
+npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install --list
+npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install --harness=codex --dry-run
 ```
 
 Run this way, the installer copies the skills instead of linking them, because
@@ -49,7 +49,7 @@ npx deletes its package cache later. Re-run the command to update.
 A global install exposes the same bin:
 
 ```bash
-npm install -g @youcisla/agent-foundry
+npm install -g @youcisla/youcisla-swarm
 youcisla-swarm-install --list
 ```
 
@@ -63,10 +63,10 @@ matrix and the dos and don'ts.
 ## Runtime install (Python 3.10-3.14, no Node)
 
 ```bash
-pip install agent-foundry-runtime
+pip install youcisla-swarm
 youcisla-swarm init      # writes config.toml and the first skill index
 youcisla-swarm doctor
-uvx agent-foundry-runtime mcp   # MCP stdio server, no install needed
+uvx youcisla-swarm mcp   # MCP stdio server, no install needed
 ```
 
 This install is runtime only; it ships no skill content. The first `init`
@@ -90,21 +90,29 @@ $env:ANTHROPIC_API_KEY="sk-..."   # Windows PowerShell
 
 ## Coming from Agent Foundry
 
-Youcisla Swarm was called Agent Foundry until 0.8. After you upgrade both
-packages, run the installer again and move your settings once:
+Agent Foundry became Youcisla Swarm in 0.8, and the packages got new names.
+Remove the old ones first, then install the new ones:
 
 ```bash
+npm uninstall -g @youcisla/agent-foundry   # only if you installed it globally
+npm install -g @youcisla/youcisla-swarm
 youcisla-swarm-install
+
+pip uninstall agent-foundry-runtime
+pip install youcisla-swarm
+
 youcisla-swarm migrate --dry-run   # shows the steps
 youcisla-swarm migrate
 ```
 
 `migrate` moves `~/.config/agent-foundry` to `~/.config/youcisla-swarm` and
-rebuilds the skill index. Until you run it, the old folder keeps being used. The
-old commands `agent-foundry`, `agent-foundry-install` and
-`agent-foundry-runtime`, and environment variables that start with
-`AGENT_FOUNDRY_`, work until at least 2027-06-30. The full list is in
-[docs/identity-migration.md](docs/identity-migration.md).
+rebuilds the skill index. Until you run it, the old folder keeps being used, and
+so do environment variables that start with `AGENT_FOUNDRY_`.
+
+Do your scripts still use `agent-foundry` or `import agent_foundry`? Then run
+`pip install -U agent-foundry-runtime` instead. Its last version installs
+`youcisla-swarm` and keeps the old names working until at least 2027-06-30. The
+full list is in [docs/identity-migration.md](docs/identity-migration.md).
 
 ## Harness install
 
@@ -113,10 +121,10 @@ documented discovery root. It records what it installed in
 `.youcisla-swarm-installed.json` and never deletes user-authored skills.
 
 ```bash
-npx --yes --package @youcisla/agent-foundry youcisla-swarm-install --list
-npx --yes --package @youcisla/agent-foundry youcisla-swarm-install --harness=codex --dry-run
-npx --yes --package @youcisla/agent-foundry youcisla-swarm-install --harness=codex
-npx --yes --package @youcisla/agent-foundry youcisla-swarm-install --harness=cursor --copy
+npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install --list
+npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install --harness=codex --dry-run
+npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install --harness=codex
+npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install --harness=cursor --copy
 ```
 
 | Target | Skill root |
@@ -145,7 +153,7 @@ from matching unrelated skills installed by other packages.
 Runtime only (no Node):
 
 ```bash
-pip install agent-foundry-runtime
+pip install youcisla-swarm
 youcisla-swarm init
 ```
 
@@ -215,8 +223,8 @@ python -c "import json,os,shutil,sys; m=json.load(open(os.path.join(sys.argv[1],
 Repeat with the other roots you installed (the table above lists them), then:
 
 ```bash
-npm uninstall -g @youcisla/agent-foundry  # or uninstall the npx cache entry
-pip uninstall agent-foundry-runtime       # if the runtime was installed
+npm uninstall -g @youcisla/youcisla-swarm  # or uninstall the npx cache entry
+pip uninstall youcisla-swarm               # if the runtime was installed
 rm -rf ~/.config/youcisla-swarm            # config, index, logs, daemon token
 rm -rf ~/.config/agent-foundry             # the same from before 0.8, if it exists
 rm -rf ~/.youcisla-swarm                   # manual clone, if you made one

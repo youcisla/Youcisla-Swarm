@@ -401,7 +401,7 @@ function markerGuidance(target, message) {
 
 function writeManaged(target, skills, entries = []) {
   writeFileSync(join(target, MANAGED_MARKER), JSON.stringify({
-    package: '@youcisla/agent-foundry',
+    package: '@youcisla/youcisla-swarm',
     repo: REPO,
     mode: opts.copy ? 'copy' : 'link',
     manifest_version: MANIFEST_VERSION,
