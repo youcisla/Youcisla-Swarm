@@ -126,7 +126,7 @@ jobs:
               # Generated outputs show the version, so the gates need them fresh.
               python scripts/gen-metrics.py
               python scripts/gen-site-data.py
-              sed -i "s/^## Unreleased$/## $VERSION - $(date -u +%F)/" CHANGELOG.md
+              python scripts/release_plan.py collect --version "$VERSION"
             fi
             TAG="v$VERSION"
             # An unreleased part of a tagged version resumes from its tag.
@@ -167,7 +167,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          # Stage only the version surfaces and the generated site. `git add -u`
+          # Stage only the version surfaces, the notes and web/. `git add -u`
           # would sweep other tracked changes into the release commit.
           git add -- \
             package.json \
@@ -179,6 +179,7 @@ jobs:
             .cursor-plugin/plugin.json \
             README.md \
             CHANGELOG.md \
+            changes \
             web \
             server.json
           if ! git diff --cached --quiet; then

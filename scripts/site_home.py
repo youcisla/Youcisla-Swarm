@@ -303,7 +303,7 @@ def _map_look() -> tuple[list[tuple[str, list[str]]], dict[str, str]]:
     source = WORK_MAP_PICTURE.read_text(encoding="utf-8")
     groups = [
         (color, re.findall(r"'(\w+)'", areas))
-        for color, areas in re.findall(r"\{ color: '(#\w+)', areas: \[(.*?)\] \}", source)
+        for color, areas in re.findall(r"\{ color: '(#\w+)', areas: \[(.*?)\]", source)
     ]
     icons = dict(re.findall(r"^  (\w+): '(M[^']+)',$", source, re.M))
     if [len(areas) for _, areas in groups] != [3, 3, 3, 3] or {
@@ -402,7 +402,7 @@ def _work_map(repo_url: str, command: str) -> str:
         '<div class="window"><div class="chat"><div class="chat-log">'
         '<p class="said in">The discount is missing from the cart total. Fix it.</p></div></div>'
         '<div class="map-pane"><div class="map-picture" role="img" '
-        f'aria-label="{html.escape(demo["alt"])}"><img src="/work-map.svg" width="480" '
+        f'aria-label="{html.escape(demo["alt"])}"><img src="/work-map.svg" width="536" '
         f'height="{demo["height"]}" loading="lazy" alt=""></div><ul class="map-lines">{lines}</ul></div></div>'
         '<div class="controls"><button type="button" class="play">Play</button>'
         '<input type="range" class="seek" min="0" max="20" step="0.1" value="0" aria-label="Time"></div></div>'

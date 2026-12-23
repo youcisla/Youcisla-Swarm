@@ -234,7 +234,7 @@ def check(registry: dict, payload: dict | None, *, paths: list[str] | None = Non
     failures.extend(validate_registry(registry, values))
     if payload is None:
         failures.append(
-            "web/metrics.js is missing or unreadable; run: python scripts/gen-metrics.py"
+            "web/metrics.js is missing or unreadable; run: python scripts/gen-site-data.py"
         )
     surfaces = expand_surfaces(paths if paths is not None else registry.get("surfaces", []))
     claim_patterns = compile_all(registry.get("claim_patterns", []), "claim_patterns", failures)

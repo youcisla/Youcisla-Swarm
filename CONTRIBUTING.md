@@ -86,6 +86,8 @@ contract. Run `python scripts/check.py --gate content-lint` after editing one.
 - Run `python scripts/check.py --all` before opening a pull request.
 - Keep diffs small and keep the existing tests green. New behaviour needs a
   test; fixed behaviour needs a regression fixture.
+- Describe a change that users notice in a new file in `changes/`, not in
+  `CHANGELOG.md`. See `changes/README.md`.
 - Do not commit generated web data, caches, build artifacts or lockfiles other
   than `requirements-ci.txt`.
 

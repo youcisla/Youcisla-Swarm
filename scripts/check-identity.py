@@ -73,12 +73,12 @@ PRODUCT_ALLOWLIST: dict[str, str] = {
     "scripts/check-identity.py": "This scanner.",
     "scripts/check_artifacts.py": _COMPAT,
     "scripts/install.js": _COMPAT,
+    "scripts/llms-intro.md": "Tells readers the old name.",
     "scripts/test-install.js": "Tests the upgrade from the old name.",
     "tests/conftest.py": "Removes old variables from the test environment.",
     "tests/test_rename.py": "Tests the upgrade from the old name.",
     "youcisla_swarm/cli.py": _COMPAT,
     "youcisla_swarm/commands.py": "Help text of `migrate`.",
-    "web/llms.txt": "Tells readers the old name.",
     "youcisla_swarm/paths.py": _COMPAT,
 }
 

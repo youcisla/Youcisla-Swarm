@@ -1,5 +1,6 @@
 import os
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -83,6 +84,12 @@ class IndexLifecycleTests(unittest.TestCase):
             new = path.read_bytes().replace(b"body", b"BODY")
             replacement = path.with_suffix(".new")
             replacement.write_bytes(new)
+            # Two files made within one tick of the Windows clock share a creation
+            # time. A real edit comes later, so wait for the next tick.
+            while replacement.stat().st_ctime_ns == before.st_ctime_ns:
+                replacement.unlink()
+                time.sleep(0.02)
+                replacement.write_bytes(new)
             os.utime(replacement, ns=(before.st_atime_ns, before.st_mtime_ns))
             os.replace(replacement, path)
             after = path.stat()
