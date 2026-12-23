@@ -82,3 +82,12 @@ def test_no_invented_rating():
 def test_mcp_registry_description_fits():
     server = json.loads((ROOT / "server.json").read_text(encoding="utf-8"))
     assert len(server["description"]) <= 100
+
+
+def test_the_described_film_is_on_the_home_page():
+    nodes = seo.home_nodes("", description="d", repo_url="r", npm_url="n", version="1")
+    film = next(node for node in nodes if node["@type"] == "VideoObject")
+    home = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
+    assert 'id="film"' in home
+    for key in ("contentUrl", "thumbnailUrl"):
+        assert (ROOT / "web" / film[key].lstrip("/")).is_file()

@@ -193,7 +193,19 @@ def home_nodes(
         "inLanguage": "en",
         "publisher": {"@id": base + "/#publisher"},
     }
-    return [site, publisher, software]
+    film = {
+        "@type": "VideoObject",
+        "name": "Youcisla Swarm: from request to proof",
+        "description": "One request, the skills that fit it, three agents at work, and a map that "
+        "shows what failed.",
+        "url": base + "/#film",
+        "contentUrl": base + "/film.mp4",
+        "thumbnailUrl": base + "/film.jpg",
+        "uploadDate": "2026-12-23T00:00:00Z",
+        "duration": "PT28S",
+        "publisher": {"@id": base + "/#publisher"},
+    }
+    return [site, publisher, software, film]
 
 
 def list_nodes(base: str, title: str, items: list[tuple[str, str]]) -> list[dict]:
