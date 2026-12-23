@@ -134,7 +134,7 @@ described in [docs/workflows.md](docs/workflows.md).
 ### 3. Or browse first
 
 → **[youcisla-agents.vercel.app](https://youcisla-agents.vercel.app)** has the
-full catalog, an interactive knowledge graph, and one-click install.
+full catalog, an interactive 3D map of the skills, and the install command for your tool.
 
 ### 4. Or connect over MCP
 
@@ -181,8 +181,7 @@ Published through three channels: npm (`@youcisla/youcisla-swarm`), PyPI
 
 > Interactive versions of every diagram live on the site:
 > **[/architecture](https://youcisla-agents.vercel.app/architecture)**,
-> **[/graph](https://youcisla-agents.vercel.app/graph)** (knowledge graph +
-> orchestration), and **[/audit](https://youcisla-agents.vercel.app/audit)**.
+> **[/map](https://youcisla-agents.vercel.app/map)** (3D skill map), and **[/audit](https://youcisla-agents.vercel.app/audit)**.
 
 ### What's in the box
 
@@ -457,7 +456,7 @@ is in `scripts/site_home.py`; a new skill must be added to a group there.
 
 ---|---|
 | [Catalog](https://youcisla-agents.vercel.app/catalog) | All 41 skills + 3 agents with live search |
-| [Graph](https://youcisla-agents.vercel.app/graph) | Interactive knowledge graph canvas; no fixed counts are claimed here |
+| [Map](https://youcisla-agents.vercel.app/map) | 3D map of every skill, with a line wherever one skill names another |
 | [Audit](https://youcisla-agents.vercel.app/audit) | God nodes, surprising connections, interactive React Flow diagrams |
 
 The site regenerates from live repo state on every commit via
