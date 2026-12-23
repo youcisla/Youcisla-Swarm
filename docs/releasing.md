@@ -243,7 +243,7 @@ Also check:
 Recent compromises in npm, PyPI, and Packagist mean a green publish is not
 enough. Before and after a release:
 
-- Confirm `pyproject.toml` pins `litellm==1.106.2` or a later reviewed version.
+- Confirm `pyproject.toml` pins `litellm==1.106.12` or a later reviewed version.
   LiteLLM 1.107.0 was compromised on 2026-10-21.
 - Run `pip-audit` and review the result. CI installs it from the hashed
   `requirements-ci.txt`; update that lock deliberately, do not use `latest`.

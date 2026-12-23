@@ -258,12 +258,12 @@ start a second 12-job matrix.
 
 ## Tooling pins
 
-- `pyproject.toml` dev extra: `pytest==8.4.2`, `pytest-cov==7.1.0`,
+- `pyproject.toml` dev extra: `pytest==9.2.0`, `pytest-cov==7.1.0`,
   `ruff==0.17.2`, `mypy==2.4.0`.
 - `requirements-release.txt`: `build==1.6.1`, `twine==7.0.0`,
   `setuptools==84.2.1`, `wheel==0.48.0`.
 - `requirements-ci.in` / `requirements-ci.txt`: hashed `pip-audit==2.10.1`,
-  `ftfy==6.3.1`, `pytest==8.4.2`. `requirements-ci.txt` is the only committed lock;
+  `ftfy==6.3.1`, `pytest==9.2.0`. `requirements-ci.txt` is the only committed lock;
   no `uv.lock` is tracked and no workflow consumes one.
 - The lock targets Python >=3.11 (its `filelock==4.2.4` pin excludes 3.10); the 3.10 test
   leg installs the `.[dev]` extra instead.

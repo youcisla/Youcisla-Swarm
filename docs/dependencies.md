@@ -39,7 +39,7 @@ Last verified: 2026-10-25 against `pyproject.toml`, `requirements-ci.txt`,
 | `httpx` | `>=0.27` | Client used by the CLI to talk to the daemon. | Reviewed 2026-10-25; owner: maintainers. | 2027-04-30 |
 | `pyyaml` | `>=6.0` | Frontmatter parsing for skills and agents. | Reviewed 2026-10-25; owner: maintainers. | 2027-04-30 |
 | `python-frontmatter` | `>=1.0` | Frontmatter parsing helper. | Reviewed 2026-10-25; owner: maintainers. | 2027-04-30 |
-| `litellm` | `==1.106.2` | Provider abstraction. Exact pin: **1.107.0 was reported compromised on 2026-10-21** and 1.106.2 is the version named safe in the incident reporting. Do not widen without a new advisory review. | Reviewed 2026-10-25; owner: maintainers. | 2026-12-31 (re-review before widening) |
+| `litellm` | `==1.106.12` | Provider abstraction. Exact pin: **1.107.0 was reported compromised on 2026-10-21**. 1.106.12 is a later patch of the clean 1.106 line, has no known advisories, and is the first there to allow `filelock` 4.x, whose 4.3.0 release fixes a batch of CVEs. Do not widen without a new advisory review. | Reviewed 2026-12-23; owner: maintainers. | 2026-12-31 (re-review before widening) |
 | `tomli` | `>=2.0; python_version < '3.11'` | TOML parsing on Python 3.10. Marker keeps it off newer interpreters. | Reviewed 2026-10-25; owner: maintainers. | 2027-04-30 |
 
 ## Optional extras
