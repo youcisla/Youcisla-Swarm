@@ -53,6 +53,8 @@ dependencies = [
     # of the clean 1.106 line; it is the first there to allow the patched
     # filelock 4.x. Review before widening.
     "litellm==1.106.12",
+    # LiteLLM retries fail without it, and it does not declare it.
+    "tenacity>=8.2,<10",
     "tomli>=2.0; python_version < '3.11'",
 ]
 
