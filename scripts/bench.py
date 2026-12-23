@@ -324,7 +324,9 @@ def bench_memory_notes(iterations: int, notes: int = 200) -> dict:
         database = directory / "memory.db"
         for number in range(notes):
             text = f"Service {number} deploys from branch release-{number}"
-            memory.approve(database, memory.add(database, "bench", text, source="bench")["id"])
+            note = memory.add(database, "bench", text, source="bench")
+            # The notes differ only in their numbers, which looks like a contradiction.
+            memory.approve(database, note["id"], keep_both=True)
         found: list = []
 
         def look_up() -> None:
