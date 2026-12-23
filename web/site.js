@@ -92,14 +92,18 @@
     var count = document.getElementById("result-count");
     var current = "all";
 
+    var asked = new URLSearchParams(window.location.search).get("q");
+    if (search && asked) search.value = asked;
+
     function apply() {
       var query = (search && search.value ? search.value : "").toLowerCase().trim();
+      var fits = window.findSkills && query ? window.findSkills(query).map(function (skill) { return skill.id; }) : [];
       var visible = 0;
       for (var i = 0; i < items.length; i++) {
         var item = items[i];
         var category = item.getAttribute("data-cat");
         var haystack = item.getAttribute("data-search") || "";
-        var match = (current === "all" || category === current) && (!query || haystack.indexOf(query) !== -1);
+        var match = (current === "all" || category === current) && (!query || haystack.indexOf(query) !== -1 || fits.indexOf(item.getAttribute("data-id")) !== -1);
         if (match) { item.removeAttribute("hidden"); visible++; } else { item.setAttribute("hidden", ""); }
       }
       for (var g = 0; g < groups.length; g++) {
@@ -146,31 +150,14 @@
     if (!pre || !root) return;
     var code = pre.querySelector("code");
     var base = code.textContent;
-    var inputs = document.querySelectorAll('input[name="tool"]');
+    var select = document.getElementById("tool");
     function apply() {
-      var picked = document.querySelector('input[name="tool"]:checked');
+      var picked = select.options[select.selectedIndex];
       code.textContent = base + (picked.value ? " --harness=" + picked.value : "");
       root.textContent = picked.getAttribute("data-root");
     }
-    for (var i = 0; i < inputs.length; i++) inputs[i].addEventListener("change", apply);
+    select.addEventListener("change", apply);
     apply();
-  }
-
-  // Parts marked data-enter move into place once, when the reader reaches them.
-  function setupEnter() {
-    if (!window.IntersectionObserver || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    var watch = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.remove("waiting");
-        watch.unobserve(entry.target);
-      });
-    }, { threshold: 0.2 });
-    document.querySelectorAll("[data-enter]").forEach(function (part) {
-      if (part.getBoundingClientRect().top < window.innerHeight) return;
-      part.classList.add("waiting");
-      watch.observe(part);
-    });
   }
 
   function init() {
@@ -179,8 +166,8 @@
     setupCopy();
     setupCatalog();
     setupTools();
-    setupEnter();
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  // Deferred scripts run before this event, so finder.js is ready by then.
+  if (document.readyState !== "complete") document.addEventListener("DOMContentLoaded", init);
   else init();
 })();

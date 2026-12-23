@@ -12,24 +12,23 @@
 <meta property="og:url" content="https://youcisla-agents.vercel.app/skills/automation-pick">
 <meta property="og:image" content="https://youcisla-agents.vercel.app/social-preview.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#ffc21a">
-<meta name="af-revision" content="2602db1e">
+<meta name="theme-color" content="#a9d3ff">
+<meta name="af-revision" content="183b86b5">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="/fonts/familjen-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css">
 <script src="/metrics.js" defer></script><script src="/site.js" defer></script>
 </head>
 <body class="detail">
 <a class="skip-link" href="#main">Skip to main content</a>
-<header class="site-header"><div class="wrap"><a class="brand" href="/"><svg viewBox="-20 -20 40 40" width="34" height="34" aria-hidden="true"><path fill="currentColor" transform="rotate(-35)" d="M14 0C11-2 7-2.4 5-2.6C3-9-4-15-13-18C-8-13-4-8-3.500-2.200C-7-2-11-1.500-17-4L-13 0L-17 4C-11 1.500-7 2-3.500 2.200C-4 8-8 13-13 18C-4 15 3 9 5 2.600C7 2.400 11 2 14 0Z"/></svg>Youcisla Swarm</a><button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="visually-hidden">Menu</span></button><nav id="site-nav" class="site-nav" aria-label="Main"><a href="/catalog">Skills</a><a href="/map">Map</a><a href="/docs">Docs</a><a href="/architecture">Architecture</a><a href="/why">Why</a><a href="https://github.com/youcisla/Youcisla-Swarm" rel="noopener">GitHub</a></nav></div></header>
+<header class="site-header"><div class="wrap"><a class="brand" href="/"><svg viewBox="-20 -20 40 40" width="34" height="34" aria-hidden="true"><path fill="currentColor" transform="rotate(-35)" d="M14 0C11-2 7-2.4 5-2.6C3-9-4-15-13-18C-8-13-4-8-3.500-2.200C-7-2-11-1.500-17-4L-13 0L-17 4C-11 1.500-7 2-3.500 2.200C-4 8-8 13-13 18C-4 15 3 9 5 2.600C7 2.400 11 2 14 0Z"/></svg>Youcisla Swarm</a><button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="visually-hidden">Menu</span></button><nav id="site-nav" class="site-nav" aria-label="Main"><a href="/catalog">Skills</a><a href="/docs">Docs</a><a href="https://github.com/youcisla/Youcisla-Swarm" rel="noopener">GitHub</a><a class="button" href="/#install">Install</a></nav></div></header>
 <main id="main" tabindex="-1">
-<header class="page-head"><div class="wrap"><nav class="breadcrumb" aria-label="Breadcrumb"><a href="/catalog">All skills and agents</a> <span aria-hidden="true">/</span> <span>Skill</span></nav><h1>automation-pick</h1><p class="lead">Before automating a task, decide whether to automate. Decision tree based on volume, frequency, error cost, and reversibility. Use when someone says &#x27;we should automate this&#x27; or &#x27;let&#x27;s build a script for that&#x27;.</p></div></header><div class="wrap detail-grid"><div class="aside"><dl class="meta-grid"><div><dt>Category</dt><dd>core</dd></div><div><dt>Version</dt><dd>0.1.0</dd></div><div><dt>License</dt><dd>MIT</dd></div><div><dt>Status</dt><dd>active</dd></div><div><dt>Length</dt><dd>93 lines</dd></div><div><dt>Source</dt><dd><code>skills/core/automation-pick/SKILL.md</code></dd></div></dl><p><a href="/map#automation-pick">See it on the map</a></p><p class="source-link"><a href="https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/automation-pick/SKILL.md" rel="noopener">View the source on GitHub</a></p></div><div><article class="prose"><p>A framework for deciding which tasks are worth automating. Most tasks aren't.</p>
-<h2>When to Use</h2>
+<header class="page-head"><div class="wrap"><nav class="breadcrumb" aria-label="Breadcrumb"><a href="/catalog">All skills and agents</a> <span aria-hidden="true">/</span> <span>Skill</span></nav><h1>automation-pick</h1><p class="lead">Before automating a task, decide whether to automate. Decision tree based on volume, frequency, error cost, and reversibility. Use when someone says &#x27;we should automate this&#x27; or &#x27;let&#x27;s build a script for that&#x27;.</p></div></header><div class="wrap detail-grid"><nav class="toc" aria-label="On this page"><a href="#s-when-to-use">When to Use</a><a href="#s-procedure">Procedure</a><a href="#s-the-4-quadrant-matrix">The 4-Quadrant Matrix</a><a href="#s-worked-example">Worked example</a><a href="#s-anti-patterns">Anti-patterns</a><a href="#s-references">References</a><a href="#s-verification-checklist">Verification Checklist</a></nav><article class="prose"><p>A framework for deciding which tasks are worth automating. Most tasks aren't.</p>
+<h2 id="s-when-to-use">When to Use</h2>
 <ul><li>Someone says "we should automate this"</li><li>You're tempted to write a script for a one-off task</li><li>Reviewing a backlog of "automate X" requests</li><li>Building automation that turned out to be wrong</li></ul>
-<h2>Procedure</h2>
+<h2 id="s-procedure">Procedure</h2>
 <h3>The Decision Tree</h3>
 <p>Answer in order. Stop at the first "no".</p>
 <h3>1. Has this been done manually at least 3 times?</h3>
@@ -43,21 +42,21 @@
 <h3>5. Is the task reversible?</h3>
 <p>If the automation runs and gets the wrong answer:</p>
 <ul><li>Easy to detect and revert → automate</li><li>Hard to detect, propagates → <strong>don't automate</strong> without safeguards</li></ul>
-<h2>The 4-Quadrant Matrix</h2>
+<h2 id="s-the-4-quadrant-matrix">The 4-Quadrant Matrix</h2>
 <table><thead><tr><th></th><th>Low error cost</th><th>High error cost</th></tr></thead><tbody><tr><td><strong>High volume</strong></td><td>Automate freely</td><td>Automate carefully (with monitoring)</td></tr><tr><td><strong>Low volume</strong></td><td>Don't automate</td><td>Don't automate (do it manually + check)</td></tr></tbody></table>
-<h2>Worked example</h2>
+<h2 id="s-worked-example">Worked example</h2>
 <p>A rejected automation that stops at the first failed question.</p>
 <pre><code class="language-text">Job: rename screenshots every week.
 1. Manual runs: 2 -&gt; stop here.
 Decision: do not automate yet; log the next three manual runs.
 Revisit when manual runs &gt;= 3 and forecast &gt;= 10/year.</code></pre>
-<h2>Anti-patterns</h2>
+<h2 id="s-anti-patterns">Anti-patterns</h2>
 <ul><li>Writing a script for a task done twice.</li><li>Automating a judgment call with no stable rules.</li><li>Automating an irreversible action with no safeguard.</li></ul>
-<h2>References</h2>
+<h2 id="s-references">References</h2>
 <ul><li>details</li></ul>
-<h2>Verification Checklist</h2>
-<ul><li class="check">Manual runs &gt;=3 and forecast &gt;=10/year are recorded. (step 1)</li><li class="check">Error cost and volume place it in the matrix. (step 3)</li><li class="check">The task has deterministic rules. (step 4)</li><li class="check">Reversibility and detection are stated. (step 5)</li><li class="check">A rejected automation has a reason. (step 1)</li></ul></article><section class="section"><h2>Install it</h2><div class="code-block"><div class="cmd"><pre id="detail-install" tabindex="0"><code>npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install</code></pre><button class="copy-btn" type="button" data-copy="detail-install">Copy</button><span class="copy-status visually-hidden" role="status" aria-live="polite"></span></div></div><p>This installs every skill. Your tool then lists this one as <code>automation-pick</code>. See <a href="/architecture#roots">where each tool keeps its skills</a>.</p></section><p class="back-link"><a href="/catalog">All skills and agents</a></p></div></div>
+<h2 id="s-verification-checklist">Verification Checklist</h2>
+<ul><li class="check">Manual runs &gt;=3 and forecast &gt;=10/year are recorded. (step 1)</li><li class="check">Error cost and volume place it in the matrix. (step 3)</li><li class="check">The task has deterministic rules. (step 4)</li><li class="check">Reversibility and detection are stated. (step 5)</li><li class="check">A rejected automation has a reason. (step 1)</li></ul></article><div class="aside"><h2>Install</h2><div class="code-block"><div class="cmd"><pre id="detail-install" tabindex="0"><code>npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install</code></pre><button class="copy-btn" type="button" data-copy="detail-install">Copy</button><span class="copy-status visually-hidden" role="status" aria-live="polite"></span></div></div><p class="fine">This installs every skill. See <a href="/architecture#roots">where each tool keeps them</a>.</p><dl class="meta-grid"><div><dt>Category</dt><dd>core</dd></div><div><dt>Version</dt><dd>0.1.0</dd></div><div><dt>License</dt><dd>MIT</dd></div><div><dt>Status</dt><dd>active</dd></div><div><dt>Length</dt><dd>93 lines</dd></div></dl><p><a href="https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/automation-pick/SKILL.md" rel="noopener">Source on GitHub</a></p></div></div>
 </main>
-<footer class="site-footer"><div class="wrap"><p>Youcisla Swarm is MIT-licensed, independent open-source work. Build revision <code>2602db1e</code>.</p><p class="footer-links"><a href="/catalog">Skills</a> <a href="/map">Map</a> <a href="/docs">Docs</a> <a href="/architecture">Architecture</a> <a href="https://github.com/youcisla/Youcisla-Swarm" rel="noopener">GitHub</a> <a href="https://www.npmjs.com/package/@youcisla/youcisla-swarm" rel="noopener">npm</a> <a href="https://pypi.org/project/youcisla-swarm/" rel="noopener">PyPI</a></p></div></footer>
+<footer class="site-footer"><div class="wrap"><p>Youcisla Swarm is MIT-licensed, independent open-source work. Build revision <code>183b86b5</code>.</p><p class="footer-links"><a href="/catalog">Skills</a> <a href="/docs">Docs</a> <a href="/architecture">Architecture</a> <a href="/why">Why</a> <a href="https://github.com/youcisla/Youcisla-Swarm" rel="noopener">GitHub</a> <a href="https://www.npmjs.com/package/@youcisla/youcisla-swarm" rel="noopener">npm</a> <a href="https://pypi.org/project/youcisla-swarm/" rel="noopener">PyPI</a></p></div></footer>
 </body>
 </html>
