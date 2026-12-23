@@ -23,6 +23,7 @@ from .catalog import (
     derive_triggers,
     estimate_cost_from_desc,
     estimate_time_from_name,
+    file_sha256,
     iter_skill_paths,
     parse_frontmatter,
     split_document,
@@ -81,9 +82,9 @@ def _record_stat(skill_stats: dict[str, list[int]], path: Path) -> None:
     try:
         stat = path.stat()
     except OSError:
-        skill_stats[str(path)] = [-1, -1]
+        skill_stats[str(path)] = [-1, -1, -1]
         return
-    skill_stats[str(path)] = [int(stat.st_size), int(stat.st_mtime_ns)]
+    skill_stats[str(path)] = [int(stat.st_size), int(stat.st_mtime_ns), int(stat.st_ctime_ns)]
 
 
 def build_index(skills_dir: Path, *, strict: bool = False) -> SkillIndex:
@@ -208,6 +209,10 @@ def _stats_match(idx: SkillIndex) -> bool:
     A new or removed SKILL.md anywhere under the root (including grouped
     nested layouts) invalidates the cache, as does an edited file. Older
     indexes without stats are always treated as stale.
+
+    npm gives every packaged file the same modification time, so an update can
+    keep both size and time. A new change time alone only means that the file
+    has to be read: moving or restoring a folder changes it too.
     """
     if not idx.skill_stats or not idx.root:
         return False
@@ -220,13 +225,21 @@ def _stats_match(idx: SkillIndex) -> bool:
     discovered = _current_skill_paths(root)
     if discovered != set(idx.skill_stats):
         return False
+    hashes = {str(Path(skill.location)): skill.sha256 for skill in idx.skills}
     for path, expected in idx.skill_stats.items():
         try:
             stat = Path(path).stat()
         except OSError:
             return False
-        if [int(stat.st_size), int(stat.st_mtime_ns)] != list(expected):
+        if [int(stat.st_size), int(stat.st_mtime_ns)] != list(expected[:2]):
             return False
+        # An index from an older version has no change time.
+        if len(expected) > 2 and int(stat.st_ctime_ns) != expected[2]:
+            try:
+                if file_sha256(Path(path)) != hashes.get(path):
+                    return False
+            except OSError:
+                return False
     return True
 
 

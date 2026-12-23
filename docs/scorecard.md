@@ -73,7 +73,7 @@ Written by `python scripts/scorecard.py --write`. The rules are in
 | The server keeps to the protocol | 3 of 3 | All or nothing: the MCP tests pass | 25 passed: mcp_contract, mcp_operability |
 | A real client connects and gets answers | 3 of 3 | One point each: Claude Code connects, a client from another maker connects, a tool call returns a useful answer | Claude Code 2.1.357 and the MCP Inspector connect. With the skills installed, `plan` puts cron-troubleshoot first for a cron job that stopped. Without them it answers with the install command (2026-12-23) |
 | The public registry lists the current version | 0 of 2 | All or nothing | The registry still lists the old name at 0.4.0. It needs the PyPI release first (2026-12-23) |
-| The server answers its first request within two seconds | 1 of 1 | All or nothing, measured on a normal computer | 185 ms |
+| The server answers its first request within two seconds | 1 of 1 | All or nothing, measured on a normal computer | 435 ms |
 
 ## Other coding tools
 
@@ -96,8 +96,8 @@ Written by `python scripts/scorecard.py --write`. The rules are in
 | --- | --- | --- | --- |
 | All checks pass on Linux, macOS and Windows | 2 of 2 | All or nothing, on the last run of main | Run 51456762001 of ci on main passed: three systems, two Python and two Node versions (2026-12-23) |
 | Tests run at least 80% of the code | 1 of 1 | None at 60%, all at 80% | 87% of 12,286 lines, `pytest --cov=youcisla_swarm`, 776 tests passed (2026-12-23) |
-| Types are checked everywhere | 1 of 1 | Share of the code lines in modules that the type checker does not skip | 25153 of 25153 lines are checked |
-| A command starts within 300 ms | 1 of 1 | All or nothing, middle of ten starts | 64 ms, middle of ten |
+| Types are checked everywhere | 1 of 1 | Share of the code lines in modules that the type checker does not skip | 25170 of 25170 lines are checked |
+| A command starts within 300 ms | 1 of 1 | All or nothing, middle of ten starts | 76 ms, middle of ten |
 
 ## Install and releases
 

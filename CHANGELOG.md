@@ -20,6 +20,11 @@ All notable changes to Youcisla Swarm, called Agent Foundry until 0.8. Everythin
 - Changed: the right skill comes first in 58 of 82 everyday requests, up from 44.
 - Fixed: the gate now stops lost database tables, folders deleted from inside a
   script and uploads of `.env` files, and no longer stops "show the instructions".
+- Security: `litellm` moved from 1.106.12 to 1.114.2, which has the fixes for five
+  proxy flaws published on 2026-12-18. The runtime never starts that proxy.
+- Fixed: an updated skill with the same size and file time as the old one was not
+  noticed, so routing kept using the old text. npm gives all files the same time.
+- Fixed: building the release archives with `SOURCE_DATE_EPOCH=0` failed.
 - Changed: the website has a new home page. A 3D map shows one bird per agent, a
   demo plays four sample sessions through the plugin's own work map, and a short
   film, made with HyperFrames, shows a request from start to finish.

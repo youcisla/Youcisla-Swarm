@@ -76,9 +76,13 @@ def rules_in(session: Session) -> list[tuple[str, str, str]]:
                     found.append((_tidy(rest), "your correction", place))
             elif _RULE.match(sentence) and len(sentence.split()) >= 3:
                 found.append((_tidy(sentence), "your rule", place))
-            elif message.is_reply and number and _IMPERATIVE.match(sentence):
-                if re.fullmatch(_CORRECTION, sentences[number - 1] + " "):
-                    found.append((_tidy(sentence), "your correction", place))
+            elif (
+                message.is_reply
+                and number
+                and _IMPERATIVE.match(sentence)
+                and re.fullmatch(_CORRECTION, sentences[number - 1] + " ")
+            ):
+                found.append((_tidy(sentence), "your correction", place))
     return found
 
 

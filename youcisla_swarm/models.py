@@ -115,7 +115,7 @@ class SkillIndex(BaseModel):
     generated_at: datetime
     skills: list[SkillManifest]
     skill_paths: dict[str, str] = Field(default_factory=dict)
-    skill_stats: dict[str, list[int]] = Field(default_factory=dict)  # path -> [size, mtime_ns]
+    skill_stats: dict[str, list[int]] = Field(default_factory=dict)  # path -> [size, mtime, ctime]
     root: str = ""
     root_mtime_ns: int = 0
     warnings: list[str] = Field(default_factory=list)
