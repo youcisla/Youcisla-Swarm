@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agent-foundry-runtime"
-version = "0.6.0"
+version = "0.7.0"
 description = "Agent Foundry: curated skill runtime for AI coding assistants. Plan, execute, verify."
 readme = "README.md"
 # LiteLLM 1.106.12 declares Python <3.15; keep the package ceiling aligned.

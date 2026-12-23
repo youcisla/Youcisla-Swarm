@@ -12,7 +12,7 @@ Apache-2.0 license; see [LICENSES.md](LICENSES.md).
 <br>
 
 [![MIT License](https://img.shields.io/badge/License-MIT-f5a623.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.6.0-4ade80.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.7.0-4ade80.svg)](CHANGELOG.md)
 [![Python 3.10-3.14](https://img.shields.io/badge/python-3.10%20%7C%203.14-6496ff.svg)](https://www.python.org)
 [![npm](https://img.shields.io/badge/npm-%40youcisla%2Fagent--foundry-6496ff.svg)](https://www.npmjs.com/package/@youcisla/agent-foundry)
 [![Skills](https://img.shields.io/badge/skills-41-f5a623.svg)](#catalog)
@@ -394,7 +394,7 @@ them by hand.
 
 | Metric | Value | Source |
 |---|---|---|
-| Version | 0.6.0 | `package.json` |
+| Version | 0.7.0 | `package.json` |
 | Skills | 41 (31 core + 10 optional) | `skills/ (filesystem)` |
 | Agents | 3 | `agents/ (filesystem)` |
 | Adapters | 14 | `scripts/install.js` |

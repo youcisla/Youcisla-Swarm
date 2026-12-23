@@ -2,7 +2,7 @@
 
 All notable changes to Agent Foundry. Everything here is original work by the Agent Foundry contributors, released under MIT.
 
-## Unreleased
+## 0.7.0 - 2026-12-23
 
 - Fixed: the runtime index now includes skills the installer linked. Before,
   a normal Linux or macOS install indexed no real skills.
