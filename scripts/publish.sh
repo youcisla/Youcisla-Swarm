@@ -157,8 +157,6 @@ VERSION_SURFACES=(
   .codex-plugin/plugin.json
   .cursor-plugin/plugin.json
   README.md
-  web/index.html
-  web/demo/af-demo/index.html
   server.json
 )
 for path in "${VERSION_SURFACES[@]}"; do

@@ -212,7 +212,8 @@ def _stats_match(idx: SkillIndex) -> bool:
 
     npm gives every packaged file the same modification time, so an update can
     keep both size and time. A new change time alone only means that the file
-    has to be read: moving or restoring a folder changes it too.
+    has to be read: moving or restoring a folder changes it too. Windows reports
+    the creation time instead, which an edit keeps, so files are always read there.
     """
     if not idx.skill_stats or not idx.root:
         return False
@@ -234,7 +235,8 @@ def _stats_match(idx: SkillIndex) -> bool:
         if [int(stat.st_size), int(stat.st_mtime_ns)] != list(expected[:2]):
             return False
         # An index from an older version has no change time.
-        if len(expected) > 2 and int(stat.st_ctime_ns) != expected[2]:
+        changed = len(expected) > 2 and int(stat.st_ctime_ns) != expected[2]
+        if changed or (os.name == "nt" and path in hashes):
             try:
                 if file_sha256(Path(path)) != hashes.get(path):
                     return False

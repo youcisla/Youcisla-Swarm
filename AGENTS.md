@@ -47,10 +47,10 @@ and contribution checks all go through `check.py`.
 4. **One version source.** `package.json` is canonical. Run
    `python scripts/sync-version.py` after a bump; do not hand-edit version
    strings elsewhere.
-5. **Generated web data is disposable.** Files produced by
-   `scripts/gen-site-data.py` (site data, file tree/content, graph outputs,
-   rendered pages) are build artifacts. Fix the generator, not the output; the
-   generator owns the output manifest and the drift check.
+5. **The website is built, not committed.** `scripts/gen-site-data.py` writes the
+   pages, `web/data.json` and `web/metrics.js`. Vercel, CI, the tests and
+   `scripts/check.py` run it. Fix the generator, not the output. Only
+   `web/work-map.svg` is committed, because the README shows it.
 6. **Original work only.** Do not add external project names, copied prose, or
    unlicensed assets. `scripts/nox.sh` enforces this.
 7. **Small diffs.** Follow `skills/core/plan-before-code` and

@@ -12,6 +12,8 @@ from __future__ import annotations
 
 import os
 import shutil
+import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -56,6 +58,13 @@ def pytest_configure(config: pytest.Config) -> None:
     if not getattr(config.option, "basetemp", None):
         base = _safe_mkdtemp(prefix=f".pytest-tmp-{os.getpid()}-", dir=str(_REPO_ROOT))
         config.option.basetemp = base
+    # web/ is not committed, and some tests read the pages.
+    subprocess.run(
+        [sys.executable, str(_REPO_ROOT / "scripts" / "gen-site-data.py")],
+        cwd=_REPO_ROOT,
+        check=True,
+        stdout=subprocess.DEVNULL,
+    )
 
 
 _ENV_PREFIXES = ("YOUCISLA_SWARM_", "AGENT_FOUNDRY_", "AF_")

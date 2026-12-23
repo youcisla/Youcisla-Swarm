@@ -43,19 +43,6 @@ def test_long_descriptions_end_at_a_sentence_or_a_word():
     assert len(cut) <= seo.DESCRIPTION_MAX and cut.endswith("word…")
 
 
-def test_a_page_keeps_its_date_until_its_content_changes(tmp_path):
-    page = "<title>A</title><main>{}</main><footer>{}</footer>"
-    (tmp_path / "a.html").write_text(page.format("same", "old"), encoding="utf-8")
-    (tmp_path / "b.html").write_text(page.format("before", "old"), encoding="utf-8")
-    (tmp_path / "sitemap.xml").write_text(
-        seo.sitemap("https://x", {"/a": "2026-01-01", "/b": "2026-01-01"}), encoding="utf-8"
-    )
-    files = {"a.html": page.format("same", "new"), "b.html": page.format("after", "new")}
-    routes = {"/a": "a.html", "/b": "b.html"}
-    dates = seo.last_changed(files, routes, tmp_path, "https://x", "2026-02-02")
-    assert dates == {"/a": "2026-01-01", "/b": "2026-02-02"}
-
-
 def test_guides_claim_a_loading_check_only_where_one_was_made():
     facts = seo.guide_facts(ROOT / "docs" / "harness-compatibility.md")
     assert facts["cursor"]["proof"] == ""
