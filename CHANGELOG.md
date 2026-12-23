@@ -4,6 +4,12 @@ All notable changes to Youcisla Swarm, called Agent Foundry until 0.8. Everythin
 
 ## Unreleased
 
+- Added: `code find`, `code uses` and `code outline` show where a name is
+  defined and used, and what a file holds. See `docs/code-search.md`.
+- Added: optional MCP tools `code_search`, `task_advice` and `project_notes`. Turn
+  them on with `mcp_project_tools = true` under `[core]`.
+- Changed: `repo-map` counts rare words more, reads the text at the top of a
+  file, and puts tests after the code they test.
 - Fixed: Gemini CLI ignored the extension with our instructions, because it only
   loads extensions that it installed itself. The installer now prepares the
   extension, prints the `gemini extensions install` command, and removes the copy

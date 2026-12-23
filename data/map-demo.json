@@ -17,15 +17,15 @@
   "answers": [
     {
       "query": "login session",
-      "output": "app/accounts/session.py: Session(4), Session.renew(9), Session.close(12), start_session(16), end_session(20)\napp/accounts/login.py: login(11), check_password(7)\ntests/test_login.py: test_login_refuses_unknown_people(4)\nweb/LoginForm.tsx: LoginForm(1)"
+      "output": "app/accounts/session.py: Session(4), Session.renew(9), Session.close(12), start_session(16), end_session(20)\napp/accounts/login.py: login(11), check_password(7)\nweb/LoginForm.tsx: LoginForm(1)\ntests/test_login.py: test_login_refuses_unknown_people(4)"
     },
     {
       "query": "cart total",
-      "output": "app/cart/cart.py: Cart.total(11), Cart(4), Cart.add(8)\napp/cart/discounts.py: discounted_total(8), discount_for(4)\nweb/CartPage.tsx: CartTotal(5), CartPage(1)"
+      "output": "app/cart/cart.py: Cart.total(11), Cart(4), Cart.add(8)\nweb/CartPage.tsx: CartTotal(5), CartPage(1)\napp/cart/discounts.py: discounted_total(8), discount_for(4)\napp/orders/checkout.py: create_order(4), checkout(8)"
     },
     {
       "query": "refund an order",
-      "output": "app/orders/refund.py: refund_order(8), can_refund(4)\ntests/test_refund.py: test_only_paid_orders_are_refunded(4)\napp/orders/checkout.py: create_order(4), checkout(8)\napp/orders/receipt.py: receipt_text(4)"
+      "output": "app/orders/refund.py: refund_order(8), can_refund(4)\napp/orders/checkout.py: create_order(4), checkout(8)\ntests/test_refund.py: test_only_paid_orders_are_refunded(4)\napp/orders/receipt.py: receipt_text(4)"
     }
   ]
 }

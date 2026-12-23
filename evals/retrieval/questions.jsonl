@@ -1,0 +1,20 @@
+{"query": "daily spend limit", "file": "youcisla_swarm/scope.py"}
+{"query": "resume an interrupted workflow", "file": "youcisla_swarm/workflow.py"}
+{"query": "approve a memory note", "file": "youcisla_swarm/memory.py"}
+{"query": "verify the audit log chain", "file": "youcisla_swarm/audit_log.py"}
+{"query": "find secrets in text", "file": "youcisla_swarm/policy.py"}
+{"query": "database schema migrations", "file": "youcisla_swarm/logging_db/migrations.py"}
+{"query": "retry after a provider failure", "file": "youcisla_swarm/retry_policy.py"}
+{"query": "judge scores rubric", "file": "youcisla_swarm/judge.py"}
+{"query": "parse skill front matter", "file": "youcisla_swarm/catalog.py"}
+{"query": "project skills override installed ones", "file": "youcisla_swarm/layers.py"}
+{"query": "price of a model answer", "file": "youcisla_swarm/providers.py"}
+{"query": "prune old executions", "file": "youcisla_swarm/logging_db/retention.py"}
+{"query": "load config toml", "file": "youcisla_swarm/config.py"}
+{"query": "mcp tool call handler", "file": "youcisla_swarm/mcp_server.py"}
+{"query": "compare a candidate skill on held-out tasks", "file": "youcisla_swarm/optimize.py"}
+{"query": "stem words for lexical search", "file": "youcisla_swarm/lexical.py"}
+{"query": "conflicts between skills", "file": "youcisla_swarm/composition.py"}
+{"query": "daemon token authentication", "file": "youcisla_swarm/local_auth.py"}
+{"query": "sign the skill manifest", "file": "youcisla_swarm/attest.py"}
+{"query": "timeline of a recorded run", "file": "youcisla_swarm/workmap.py"}

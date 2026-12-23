@@ -641,11 +641,14 @@ def cmd_compare(
 
 
 def register(cli: click.Group) -> None:
+    from .code_commands import code_group
+
     for command in (
         cmd_migrate,
         cmd_layers,
         cmd_hosts,
         cmd_repo_map,
+        code_group,
         cmd_overhead,
         memory_group,
         audit_group,

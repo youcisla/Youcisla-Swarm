@@ -8,7 +8,7 @@ class McpContractTests(unittest.TestCase):
     def test_names_unique(self):
         names = [tool["name"] for tool in TOOLS]
         self.assertEqual(len(names), len(set(names)))
-        self.assertEqual(len(names), 10)
+        self.assertEqual(len(names), 13)
 
     def test_descriptions_are_contracts(self):
         for tool in TOOLS:

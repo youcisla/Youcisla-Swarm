@@ -52,6 +52,41 @@ Compare stored judge scores with human feedback.
 |---|---|---|---|
 | `--bins` | integer | `5` |  |
 
+## `youcisla-swarm code`
+
+Find names in a project's code. Matches by name, not by type.
+
+## `youcisla-swarm code find`
+
+Show where NAME is defined. `Class.method` works too.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `NAME` | text |  |  |
+| `--source` | flag | `Sentinel.UNSET` | Print the code of the best match |
+| `--path` | directory | `'.'` | Project |
+| `--max-tokens` | integer range | `1500` |  |
+
+## `youcisla-swarm code outline`
+
+List what FILE defines, with line numbers.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `FILE` | text |  |  |
+| `--path` | directory | `'.'` | Project |
+| `--max-tokens` | integer range | `1500` |  |
+
+## `youcisla-swarm code uses`
+
+Show where NAME is used. Comments and strings do not count.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `NAME` | text |  |  |
+| `--path` | directory | `'.'` | Project |
+| `--max-tokens` | integer range | `1500` |  |
+
 ## `youcisla-swarm compare`
 
 Test a changed skill against the current one. This calls the model.

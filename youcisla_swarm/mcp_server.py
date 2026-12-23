@@ -1,9 +1,10 @@
-"""MCP stdio server: ten tools, read-only skill resources, and a worker pool.
+"""MCP stdio server: ten tools, three optional ones, read-only skill resources, and a worker pool.
 
 Implements JSON-RPC 2.0 over stdin/stdout with no extra dependencies. Every
 advertised capability is implemented here:
 
-- tools: the ten tools below; plan and execute declare an outputSchema derived
+- tools: the ten tools below, and those of project_tools.py when
+  `core.mcp_project_tools` is on; plan and execute declare an outputSchema derived
   from their pydantic models and return structuredContent.
 - resources: read-only skill bodies for the installed skills.
 - notifications: progress for tools/call requests that carry a progressToken,
@@ -34,6 +35,9 @@ from .layers import load_index
 from .models import ExecuteRequest, ExecuteResponse, PlanResponse
 from .paths import marker_path
 from .planner import _bounded_limit, rank_skills
+from .project_tools import NAMES as PROJECT_NAMES
+from .project_tools import PROJECT_TOOLS
+from .project_tools import call as call_project_tool
 
 PROTOCOL_VERSION = "2025-06-18"
 SERVER_VERSION = __version__
@@ -216,6 +220,7 @@ TOOLS = [
         },
     },
 ]
+TOOLS += PROJECT_TOOLS
 
 # outputSchema for tools whose structuredContent is a pydantic model dump.
 # One contract: the model is the source, there is no hand-written duplicate.
@@ -280,9 +285,12 @@ class McpServer:
         self.client: dict[str, Any] | None = None
 
     def tools(self) -> list[dict[str, Any]]:
-        """The tools this server offers: all of them, or `core.mcp_tools`."""
+        """The tools this server offers. `core.mcp_tools` names them exactly."""
         wanted = self.cfg.core.mcp_tools
-        return [tool for tool in TOOLS if not wanted or tool["name"] in wanted]
+        if wanted:
+            return [tool for tool in TOOLS if tool["name"] in wanted]
+        extra = self.cfg.core.mcp_project_tools
+        return [tool for tool in TOOLS if extra or tool["name"] not in PROJECT_NAMES]
 
     # ----- transport helpers -----
 
@@ -595,6 +603,17 @@ class McpServer:
                 "default": self.cfg.core.default_llm,
                 "fallbacks": self.cfg.core.fallback_llms,
             }
+
+        if name in PROJECT_NAMES:
+            # Hosts start this server in the project they work on.
+            return call_project_tool(
+                name,
+                arguments,
+                cfg=self.cfg,
+                db_path=self.db_path,
+                root=Path.cwd(),
+                load_index=self._index,
+            )
 
         raise RuntimeError(f"unknown tool: {name}")
 
