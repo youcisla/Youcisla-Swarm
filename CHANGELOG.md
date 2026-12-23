@@ -2,6 +2,17 @@
 
 All notable changes to Agent Foundry. Everything here is original work by the Agent Foundry contributors, released under MIT.
 
+## Unreleased
+
+- Fixed: the runtime index now includes skills the installer linked. Before,
+  a normal Linux or macOS install indexed no real skills.
+- Fixed: commands that start the daemon on demand passed `--config` in the
+  wrong place, so the daemon never started.
+- Fixed: running the installer through npx copies skills instead of linking
+  into a cache that npx later deletes. Re-running it repairs dead links.
+- Security: `litellm` pin moved to 1.106.12, which allows the patched
+  `filelock`.
+
 ## 0.6.0 — 2026-10-24
 
 Evidence and cache-integrity release. All changes are additive; both new
