@@ -117,6 +117,11 @@ export function describe(map) {
 /** The lines under the map, as [text, tone] pairs. */
 export function lines(map, now, limit = 4) {
   const out = []
+  if (map.stuck) {
+    const { area, label, count, isFailed } = map.stuck
+    const what = isFailed ? `failed ${count} times` : `gave the same answer ${count} times`
+    out.push([`Claude may be stuck: ${NAMES[area]}: ${label} ${what}`, 'note'])
+  }
   const running = [...map.running.values()]
   for (const item of running.slice(0, limit)) {
     out.push([`▸ ${NAMES[item.area]}: ${item.label}  ${duration(now - item.since)}`, 'now'])
@@ -162,10 +167,13 @@ export function notices(map) {
   ].slice(-3)
 }
 
+/** This message's failures, then the last results, as [text, tone, id]. A note has no id. */
 export function history(map) {
-  return map.recent.map((item) => [
+  const shown = [...map.failures, ...map.recent.filter((item) => !map.failures.includes(item))].slice(0, 8)
+  return shown.map((item) => [
     `${item.isOk ? '✓' : item.isOk === null ? '•' : '✗'} ${NAMES[item.area]}: ${item.label}${item.ms === undefined ? '' : `  ${duration(item.ms)}`}`,
     item.isOk === false ? 'bad' : 'dim',
+    item.id,
   ])
 }
 
@@ -175,13 +183,24 @@ const TONES = {
   note: { color: 'warning', wrap: 'wrap' },
   bad: { color: 'error' },
   dim: { dimColor: true },
+  open: { wrap: 'wrap' },
 }
 
-/** The whole pane, for the app and the room in `e`. `top` goes above the map. */
-export function pane(elements, e, map, now, top = [], silent = []) {
-  const { Box, Text, Svg } = elements
+/**
+ * The whole pane, for the app and the room in `e`. `top` goes above the map.
+ * `details` makes the results it knows clickable: { has(id), press(id), open: { id, rows } }.
+ */
+export function pane(elements, e, map, now, top = [], silent = [], details = null) {
+  const { Box, Text, Button, Svg } = elements
   const { bodyColumns = 64, placement, scroll } = e.props
   const line = ([text, tone]) => Text({ wrap: 'truncate', ...TONES[tone], children: [text] })
+  const result = ([text, tone, id]) => {
+    if (!details?.has(id)) return [line([text, tone])]
+    // A card looks like the text in it. An app that draws no card shows the label.
+    const card = Box({ children: [line([text, tone])] })
+    const button = Button({ key: `step-${id}`, label: text, plain: true, onPress: () => details.press(id), children: [card] })
+    return details.open?.id === id ? [button, ...details.open.rows.map((row) => line([row, 'open']))] : [button]
+  }
   const column = (children) => Box({ flexDirection: 'column', children: [...top, ...children] })
   const now_ = lines(map, now).map(line)
   if (placement === 'widget') return column(now_)
@@ -192,7 +211,7 @@ export function pane(elements, e, map, now, top = [], silent = []) {
   if (map.skills.length > 0) below.push(line([`Skills: ${map.skills.slice(-6).join(', ')}`, 'dim']))
   below.push(...notices(map).map(line))
   // A short pane keeps what is happening and leaves the past out.
-  if (!isTerminal || rows >= 24) below.push(...history(map).slice(0, isTerminal ? 5 : 8).map(line))
+  if (!isTerminal || rows >= 24) below.push(...history(map).slice(0, isTerminal ? 5 : 8).flatMap(result))
 
   if (!isTerminal && Svg) {
     const isShort = placement === 'inline'

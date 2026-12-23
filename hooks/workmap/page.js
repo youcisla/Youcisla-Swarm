@@ -1,10 +1,8 @@
 // A recording as one web page: no scripts, no remote files.
 
 import { NAMES, duration, lines } from './draw.js'
-import { picture } from './picture.js'
+import { escape, picture } from './picture.js'
 import { replay, steps, summary } from './recording.js'
-
-const escape = (text) => String(text).replace(/[&<>"']/g, (c) => `&#${c.codePointAt(0)};`)
 
 export function page(recording) {
   const title = escape(`Work map: ${summary(recording)}`)
