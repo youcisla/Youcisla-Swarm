@@ -3,6 +3,11 @@
   "description": "A curated, maintained set of agent skills for the local orchestrator — harness-agnostic, token-efficient, MIT-licensed. Original work by the Youcisla Swarm Contributors.",
   "version": "0.8.0",
   "skills": ["./skills/core", "./skills/optional"],
+  "agents": [
+    "./agents/af-critic/AGENT.md",
+    "./agents/af-orchestrator/AGENT.md",
+    "./agents/af-planner/AGENT.md"
+  ],
   "author": {
     "name": "Youcisla Swarm Contributors"
   },

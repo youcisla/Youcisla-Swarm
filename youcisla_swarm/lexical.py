@@ -26,7 +26,7 @@ if TYPE_CHECKING:  # the website build uses this module without third-party pack
 
 NAME_WEIGHT = 2.0
 DESCRIPTION_WEIGHT = 4.0
-EXAMPLE_WEIGHT = 1.0
+EXAMPLE_WEIGHT = 1.5
 BODY_WEIGHT = 0.25
 SATURATION = 1.2
 LENGTH_NORMALISATION = 0.75

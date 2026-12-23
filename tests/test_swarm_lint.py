@@ -407,7 +407,7 @@ class AgentFixtures(unittest.TestCase):
                 "description: " + VALID_DESCRIPTION + "\n"
                 "version: 0.1.0\nauthor: Youcisla Swarm Contributors\n"
                 "license: MIT\nstatus: active\nsource: local\n"
-                "model: sonnet\ntools: [read, bad-tool]\n---\n"
+                "model: sonnet\ntools: [Read, bad-tool]\n---\n"
                 + "# Agent\n\n"
                 + "Role text. " * 20
                 + "\n",
@@ -591,7 +591,7 @@ class HookIndexFixtures(unittest.TestCase):
         (hooks / "skill-index.txt").write_text(compact, encoding="utf-8")
         (hooks / "skill-index-full.txt").write_text(full, encoding="utf-8")
         (hooks / "session-start.sh").write_text(
-            "#!/usr/bin/env bash\ncat hooks/skill-index.txt\n", encoding="utf-8"
+            "#!/usr/bin/env bash\necho Use a skill when it fits.\n", encoding="utf-8"
         )
 
     def test_budget_summary_and_parity(self):
@@ -630,6 +630,11 @@ class HookIndexFixtures(unittest.TestCase):
                     "# load any skill with even a 1% chance\n", encoding="utf-8"
                 )
                 self.assertTrue(any("1%" in error for error in LINT.check_hook_indexes(skills)))
+                # Claude Code shows the list already, so the hook must not add it again
+                (hooks / "session-start.sh").write_text(
+                    "cat hooks/skill-index.txt\n", encoding="utf-8"
+                )
+                self.assertTrue(any("repeats" in e for e in LINT.check_hook_indexes(skills)))
             finally:
                 LINT.COMPACT_INDEX, LINT.FULL_INDEX, LINT.SESSION_START = original
 

@@ -8,7 +8,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from ..paths import env
-from .connections import connect
+from .connections import connect, new_id
 from .migrations import init_db
 
 
@@ -63,7 +63,7 @@ def claim_request(
             conn.execute("COMMIT")
             return {
                 "state": "claimed",
-                "record_id": int(cur.lastrowid),
+                "record_id": new_id(cur),
                 "execution_id": None,
                 "error": None,
             }

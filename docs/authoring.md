@@ -201,9 +201,10 @@ Bad:
 
 Agents live in `agents/<name>/AGENT.md`, with harness adapters beside them.
 Agent frontmatter carries the same name, description, version, author, license,
-status and source fields as a skill. `tools` is an inline list of lowercase
-action identifiers (`tools: []` when the agent runs with no tools), never a
-harness-specific prose sentence.
+status and source fields as a skill. `tools` is an inline list of Claude Code tool
+names, spelled as Claude Code spells them (`Read`, not `read`). Give an agent only
+what its job needs. List each new agent in `.claude-plugin/plugin.json` too, so
+that its name is `youcisla-swarm:af-critic` and not doubled.
 
 ### af-critic rubric
 

@@ -87,10 +87,10 @@ The agent catalog ships in `agents/<name>/AGENT.md` with a YAML frontmatter bloc
 
 ```yaml
 name: af-critic
-description: Scores a completed task's output on correctness, slop, and scope. The judge.
-model: opus
-tools: [read]
-version: 0.1.0
+description: Score finished work on correctness, slop and scope. Use after a task is done.
+model: inherit
+tools: [Read, Grep, Glob]
+version: 0.3.0
 author: Youcisla Swarm Contributors
 ```
 

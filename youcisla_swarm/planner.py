@@ -29,7 +29,7 @@ from .skill_facts import left_out
 # a few missed skills for fewer wrong ones; see "Offline routing evaluation" in
 # docs/testing.md.
 _LEXICAL_WEIGHT = 0.1
-_ABSTAIN_BELOW = 0.12
+_ABSTAIN_BELOW = 0.15
 _MIN_COVERAGE = 0.25
 #: Words plus similarity a skill needs when the semantic model is on.
 _SEMANTIC_SUPPORT = 0.45

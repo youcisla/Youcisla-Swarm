@@ -18,7 +18,16 @@ from .invocation import (
     resolve_model_chain,
 )
 from .model_catalog import get_model_spec
-from .models import CallRecord, ExecuteRequest, ExecuteResponse
+from .models import (
+    CallRecord,
+    CostStatus,
+    ExecuteRequest,
+    ExecuteResponse,
+    FailureKind,
+    SchemaStatus,
+    VerifierStatus,
+    VerifierVerdict,
+)
 from .paths import config_dir
 from .providers import load_litellm, provider_model, response_cost
 from .replay import request_metadata, run_config, trace_digest
@@ -372,7 +381,7 @@ def _unpack_chain_result(result, default_model: str):
     raise TypeError(f"unexpected completion result arity: {len(result)}")
 
 
-def _cost_status(usage: dict, cost_usd: float) -> str:
+def _cost_status(usage: dict, cost_usd: float) -> CostStatus:
     """Absent usage, or usage without a price, is unknown and not free."""
     if usage and (cost_usd > 0 or usage.get("priced")):
         return "reported"
@@ -382,6 +391,7 @@ def _cost_status(usage: dict, cost_usd: float) -> str:
 def summarize_calls(calls: list[CallRecord]) -> dict:
     """Aggregate attempt records once. Mixed provenance stays conservative."""
     statuses = {c.cost_status for c in calls}
+    cost_status: CostStatus
     if not calls or "unknown" in statuses:
         cost_status = "unknown"
     elif "estimated" in statuses:
@@ -395,7 +405,9 @@ def summarize_calls(calls: list[CallRecord]) -> dict:
     }
 
 
-def accounting_for(calls: list[CallRecord], cost_usd: float, usage: dict) -> tuple[float, str]:
+def accounting_for(
+    calls: list[CallRecord], cost_usd: float, usage: dict
+) -> tuple[float, CostStatus]:
     """One execution-level total; legacy value when the caller was not metered."""
     if calls:
         summary = summarize_calls(calls)
@@ -639,7 +651,7 @@ def dispatch(
     return DispatchResult(*unpacked)
 
 
-def _effort_option(policy: InvocationPolicy) -> dict[str, str]:
+def _effort_option(policy: InvocationPolicy) -> dict[str, Any]:
     """Passed only when set, so chain functions without the argument keep working."""
     return {"effort": policy.effort} if policy.effort else {}
 
@@ -947,12 +959,12 @@ def execute(
     used_model = ""
     structured_output: Any | None = None
     schema_valid: bool | None = None
-    schema_status: str = "not_requested"
+    schema_status: SchemaStatus = "not_requested"
     schema_error: str | None = None
-    verifier_verdict: str | None = None
-    verifier_status: str = "not_requested"
+    verifier_verdict: VerifierVerdict | None = None
+    verifier_status: VerifierStatus = "not_requested"
     verifier_error: str | None = None
-    failure_kind: str | None = None
+    failure_kind: FailureKind | None = None
     repairs = 0
     attempts = 1
     usage: dict = {}
@@ -980,7 +992,7 @@ def execute(
             error=error,
         )
 
-    def finish_error(err: str, kind: str, *, success: bool = False) -> ExecuteResponse:
+    def finish_error(err: str, kind: FailureKind, *, success: bool = False) -> ExecuteResponse:
         dur = time.time() - t0
         # A policy block must withhold content from every sink: response,
         # database, observations and artifacts. Rule IDs and costs stay.
