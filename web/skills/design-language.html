@@ -12,21 +12,22 @@
 <meta property="og:url" content="https://youcisla-agents.vercel.app/skills/design-language">
 <meta property="og:image" content="https://youcisla-agents.vercel.app/social-preview.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#a9d3ff">
-<meta name="af-revision" content="a187bb25">
+<meta name="theme-color" content="#ffc21a">
+<meta name="af-revision" content="e717471e">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/familjen-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css">
 <script src="/metrics.js" defer></script><script src="/site.js" defer></script>
 </head>
 <body class="detail">
 <a class="skip-link" href="#main">Skip to main content</a>
-<header class="site-header"><div class="wrap"><a class="brand" href="/"><svg viewBox="-20 -20 40 40" width="34" height="34" aria-hidden="true"><path fill="currentColor" transform="rotate(-35)" d="M14 0C11-2 7-2.4 5-2.6C3-9-4-15-13-18C-8-13-4-8-3.500-2.200C-7-2-11-1.500-17-4L-13 0L-17 4C-11 1.500-7 2-3.500 2.200C-4 8-8 13-13 18C-4 15 3 9 5 2.600C7 2.400 11 2 14 0Z"/></svg>Youcisla Swarm</a><button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="visually-hidden">Menu</span></button><nav id="site-nav" class="site-nav" aria-label="Main"><a href="/catalog">Skills</a><a href="/docs">Docs</a><a href="https://github.com/youcisla/Youcisla-Swarm" rel="noopener">GitHub</a><a class="button" href="/#install">Install</a></nav></div></header>
+<header class="site-header"><div class="wrap"><a class="brand" href="/"><svg viewBox="-20 -20 40 40" width="34" height="34" aria-hidden="true"><path fill="currentColor" transform="rotate(-35)" d="M14 0C11-2 7-2.4 5-2.6C3-9-4-15-13-18C-8-13-4-8-3.500-2.200C-7-2-11-1.500-17-4L-13 0L-17 4C-11 1.500-7 2-3.500 2.200C-4 8-8 13-13 18C-4 15 3 9 5 2.600C7 2.400 11 2 14 0Z"/></svg>Youcisla Swarm</a><button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="visually-hidden">Menu</span></button><nav id="site-nav" class="site-nav" aria-label="Main"><a href="/catalog">Skills</a><a href="/map">Map</a><a href="/docs">Docs</a><a href="/architecture">Architecture</a><a href="/why">Why</a><a href="https://github.com/youcisla/Youcisla-Swarm" rel="noopener">GitHub</a></nav></div></header>
 <main id="main" tabindex="-1">
-<header class="page-head"><div class="wrap"><nav class="breadcrumb" aria-label="Breadcrumb"><a href="/catalog">All skills and agents</a> <span aria-hidden="true">/</span> <span>Skill</span></nav><h1>design-language</h1><p class="lead">Apply Apple-grade UI polish principles — restraint, coherence, intention, hierarchy through scale, negative space, motion that means. Use when generating UI, design systems, components, or marketing surfaces.</p></div></header><div class="wrap detail-grid"><nav class="toc" aria-label="On this page"><a href="#s-procedure">Procedure</a><a href="#s-the-test">The test</a><a href="#s-concrete-defaults">Concrete defaults</a><a href="#s-when-to-skip">When to skip</a><a href="#s-worked-example">Worked example</a><a href="#s-anti-patterns">Anti-patterns</a><a href="#s-verification-checklist">Verification Checklist</a></nav><article class="prose"><p>A skill for when you generate UI. Six principles. Apply on every visual output.</p>
-<h2 id="s-procedure">Procedure</h2>
+<header class="page-head"><div class="wrap"><nav class="breadcrumb" aria-label="Breadcrumb"><a href="/catalog">All skills and agents</a> <span aria-hidden="true">/</span> <span>Skill</span></nav><h1>design-language</h1><p class="lead">Apply Apple-grade UI polish principles — restraint, coherence, intention, hierarchy through scale, negative space, motion that means. Use when generating UI, design systems, components, or marketing surfaces.</p></div></header><div class="wrap detail-grid"><div class="aside"><dl class="meta-grid"><div><dt>Category</dt><dd>optional</dd></div><div><dt>Version</dt><dd>0.1.0</dd></div><div><dt>License</dt><dd>MIT</dd></div><div><dt>Status</dt><dd>active</dd></div><div><dt>Length</dt><dd>92 lines</dd></div><div><dt>Source</dt><dd><code>skills/optional/design-language/SKILL.md</code></dd></div></dl><p><a href="/map#design-language">See it on the map</a></p><p class="source-link"><a href="https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/optional/design-language/SKILL.md" rel="noopener">View the source on GitHub</a></p></div><div><article class="prose"><p>A skill for when you generate UI. Six principles. Apply on every visual output.</p>
+<h2>Procedure</h2>
 <h3>The 6 principles</h3>
 <h3>1. Restraint over decoration</h3>
 <p>If a visual element has no function, remove it. A border with no purpose is a wall. A shadow on every card is noise.</p>
@@ -40,22 +41,22 @@
 <p>24px padding isn't empty — it's a visual breath that makes the adjacent content readable. Plan the empty.</p>
 <h3>6. Motion means something</h3>
 <p>Transitions answer "why did this change?" — not "look at me." A modal slides because it appeared in the user's mental model as elevated content. Linear motion is the AI tell. Use cubic-bezier.</p>
-<h2 id="s-the-test">The test</h2>
+<h2>The test</h2>
 <p>Show the design to someone for 3 seconds. Ask "what does this do?"</p>
 <ul><li>Specific answer (e.g., "manage my repos") → good</li><li>"It's a dashboard" / "It's a platform" → generic AI</li><li>"I don't know" → restart with intent</li></ul>
-<h2 id="s-concrete-defaults">Concrete defaults</h2>
+<h2>Concrete defaults</h2>
 <ul><li><strong>Type:</strong> 1 display + 1 body. Scale 1.125 or 1.25, 4-5 steps.</li><li><strong>Spacing:</strong> 4px base, 4-7 steps. Never arbitrary 13px.</li><li><strong>Color:</strong> 1-2 accent hues max. Backgrounds and grays fill the rest.</li><li><strong>Motion:</strong> &lt;300ms. Cubic-bezier curves. Respect <code>prefers-reduced-motion</code>.</li><li><strong>Accessibility:</strong> WCAG AA contrast minimum (4.5:1 text, 3:1 UI). Visible focus rings. Keyboard navigation.</li></ul>
-<h2 id="s-when-to-skip">When to skip</h2>
+<h2>When to skip</h2>
 <ul><li>Internal tools where polish doesn't matter</li><li>Backend / CLI work (not visual)</li><li>The user wants a 1:1 clone of an existing design (replicate, don't redesign)</li></ul>
-<h2 id="s-worked-example">Worked example</h2>
+<h2>Worked example</h2>
 <p>Three near-identical spacing values replaced by one scale.</p>
 <pre><code class="language-text">Before: 13px, 17px, 22px gaps on the same panel.
 After: 8px (1), 24px (3) from a 4-step spacing scale; the odd values deleted.</code></pre>
-<h2 id="s-anti-patterns">Anti-patterns</h2>
+<h2>Anti-patterns</h2>
 <ul><li>A second type scale, spacing scale, or accent hue without a reason.</li><li>Decoration with no interaction or state meaning.</li><li>A default system color or font chosen by accident.</li><li>Motion that delays the task or ignores reduced-motion.</li></ul>
-<h2 id="s-verification-checklist">Verification Checklist</h2>
-<ul><li class="check">One type scale, spacing scale, and motion language. (step 2)</li><li class="check">Primary action is distinguished by size and contrast. (step 4)</li><li class="check">Contrast meets WCAG AA for text and UI. (step 4)</li><li class="check">Focus rings and keyboard paths are visible. (step 1)</li><li class="check">prefers-reduced-motion is honored. (step 6)</li></ul></article><div class="aside"><h2>Install</h2><div class="code-block"><div class="cmd"><pre id="detail-install" tabindex="0"><code>npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install</code></pre><button class="copy-btn" type="button" data-copy="detail-install">Copy</button><span class="copy-status visually-hidden" role="status" aria-live="polite"></span></div></div><p class="fine">This installs every skill. See <a href="/architecture#roots">where each tool keeps them</a>.</p><dl class="meta-grid"><div><dt>Category</dt><dd>optional</dd></div><div><dt>Version</dt><dd>0.1.0</dd></div><div><dt>License</dt><dd>MIT</dd></div><div><dt>Status</dt><dd>active</dd></div><div><dt>Length</dt><dd>92 lines</dd></div></dl><p><a href="https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/optional/design-language/SKILL.md" rel="noopener">Source on GitHub</a></p></div></div>
+<h2>Verification Checklist</h2>
+<ul><li class="check">One type scale, spacing scale, and motion language. (step 2)</li><li class="check">Primary action is distinguished by size and contrast. (step 4)</li><li class="check">Contrast meets WCAG AA for text and UI. (step 4)</li><li class="check">Focus rings and keyboard paths are visible. (step 1)</li><li class="check">prefers-reduced-motion is honored. (step 6)</li></ul></article><section class="section"><h2>Install it</h2><div class="code-block"><div class="cmd"><pre id="detail-install" tabindex="0"><code>npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install</code></pre><button class="copy-btn" type="button" data-copy="detail-install">Copy</button><span class="copy-status visually-hidden" role="status" aria-live="polite"></span></div></div><p>This installs every skill. Your tool then lists this one as <code>design-language</code>. See <a href="/architecture#roots">where each tool keeps its skills</a>.</p></section><p class="back-link"><a href="/catalog">All skills and agents</a></p></div></div>
 </main>
-<footer class="site-footer"><div class="wrap"><p>Youcisla Swarm is MIT-licensed, independent open-source work. Build revision <code>a187bb25</code>.</p><p class="footer-links"><a href="/catalog">Skills</a> <a href="/docs">Docs</a> <a href="/architecture">Architecture</a> <a href="/why">Why</a> <a href="https://github.com/youcisla/Youcisla-Swarm" rel="noopener">GitHub</a> <a href="https://www.npmjs.com/package/@youcisla/youcisla-swarm" rel="noopener">npm</a> <a href="https://pypi.org/project/youcisla-swarm/" rel="noopener">PyPI</a></p></div></footer>
+<footer class="site-footer"><div class="wrap"><p>Youcisla Swarm is MIT-licensed, independent open-source work. Build revision <code>e717471e</code>.</p><p class="footer-links"><a href="/catalog">Skills</a> <a href="/map">Map</a> <a href="/docs">Docs</a> <a href="/architecture">Architecture</a> <a href="https://github.com/youcisla/Youcisla-Swarm" rel="noopener">GitHub</a> <a href="https://www.npmjs.com/package/@youcisla/youcisla-swarm" rel="noopener">npm</a> <a href="https://pypi.org/project/youcisla-swarm/" rel="noopener">PyPI</a></p></div></footer>
 </body>
 </html>

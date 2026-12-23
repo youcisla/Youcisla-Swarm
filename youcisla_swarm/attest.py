@@ -58,17 +58,20 @@ def load_or_create_key(path: Path) -> bytes:
     """Read the attestation key, creating a 0600 file on first use."""
     path = path.expanduser()
     if path.exists():
-        key = path.read_bytes()
-        if len(key) < MIN_KEY_BYTES:
-            raise ValueError(f"attestation key too short: {path}")
-        return key
-    path.parent.mkdir(parents=True, exist_ok=True)
+        return load_key(path)
     key = secrets.token_bytes(KEY_BYTES)
-    flags = os.O_CREAT | os.O_EXCL | os.O_WRONLY | getattr(os, "O_BINARY", 0)
     try:
-        fd = os.open(str(path), flags, 0o600)
+        write_key(path, key)
     except FileExistsError:
         return path.read_bytes()
+    return key
+
+
+def write_key(path: Path, key: bytes) -> None:
+    """Create a key file only its owner can read. Never replaces a file."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    flags = os.O_CREAT | os.O_EXCL | os.O_WRONLY | getattr(os, "O_BINARY", 0)
+    fd = os.open(str(path), flags, 0o600)
     try:
         view = memoryview(key)
         while view:
@@ -76,9 +79,14 @@ def load_or_create_key(path: Path) -> bytes:
             if written <= 0:
                 raise OSError(f"short write creating attestation key: {path}")
             view = view[written:]
+        os.fsync(fd)
     finally:
         os.close(fd)
-    return key
+
+
+def fingerprint(key: bytes) -> str:
+    """A short public name for a key. It does not reveal the key."""
+    return hashlib.sha256(b"youcisla-swarm key id\0" + key).hexdigest()[:16]
 
 
 def load_key(path: Path) -> bytes:
@@ -92,7 +100,7 @@ def load_key(path: Path) -> bytes:
     return key
 
 
-def _key_permission_error(path: Path) -> str | None:
+def key_permission_error(path: Path) -> str | None:
     """POSIX only: a group/world-accessible key weakens the guarantee."""
     if os.name == "nt":
         return None
@@ -178,12 +186,56 @@ def attest_root(root: Path, manifest_path: Path, key_path: Path) -> dict[str, An
     }
     manifest["signature"] = sign_manifest(manifest, key)
 
-    manifest_path.parent.mkdir(parents=True, exist_ok=True)
-    manifest_path.write_text(
-        json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
-    )
-    Path(str(manifest_path) + SIG_SUFFIX).write_text(manifest["signature"] + "\n", encoding="utf-8")
+    _write_manifest(manifest_path, manifest)
     return manifest
+
+
+def _write_manifest(manifest_path: Path, manifest: dict[str, Any]) -> None:
+    manifest_path.parent.mkdir(parents=True, exist_ok=True)
+    body = json.dumps(manifest, indent=2, ensure_ascii=False) + "\n"
+    signature_path = Path(str(manifest_path) + SIG_SUFFIX)
+    for path, text in ((manifest_path, body), (signature_path, manifest["signature"] + "\n")):
+        partial = path.with_name(f"{path.name}.{os.getpid()}.tmp")
+        partial.write_text(text, encoding="utf-8")
+        os.replace(partial, path)
+
+
+def rotate_key(key_path: Path, manifests: list[Path]) -> str:
+    """Sign `manifests` with a new key and replace the old one.
+
+    Every manifest has to be valid first, so a changed skill is never signed by
+    accident. The new key waits in `<key>.new` until all manifests are signed:
+    after a crash the old state is refused, and running this again finishes it.
+    Returns the new key's fingerprint.
+    """
+    key_path = key_path.expanduser()
+    load_key(key_path)
+    pending = key_path.with_name(key_path.name + ".new")
+    resumed = pending.exists()
+    if not resumed:
+        for path in manifests:
+            _require_valid(path, [key_path])
+        write_key(pending, secrets.token_bytes(KEY_BYTES))
+    else:
+        for path in manifests:
+            _require_valid(path, [key_path, pending])
+    key = load_key(pending)
+    for path in manifests:
+        manifest = json.loads(path.expanduser().read_text(encoding="utf-8"))
+        manifest["signature"] = sign_manifest(manifest, key)
+        _write_manifest(path.expanduser(), manifest)
+    os.replace(pending, key_path)
+    return fingerprint(key)
+
+
+def _require_valid(manifest_path: Path, keys: list[Path]) -> None:
+    results = [verify_manifest(manifest_path, key) for key in keys]
+    # An unlisted extra skill is not signed by this, so it does not block.
+    if any(not (r.errors or r.missing or r.mismatched) for r in results):
+        return
+    first = results[0]
+    detail = "; ".join([*first.errors, *first.mismatched, *first.missing][:3])
+    raise ValueError(f"{manifest_path} is not valid, so it was not signed again: {detail}")
 
 
 def verify_manifest(
@@ -222,7 +274,7 @@ def verify_manifest(
     except (OSError, ValueError) as exc:
         result.errors.append(f"cannot load attestation key: {exc}")
         return result
-    permission_error = _key_permission_error(key_path)
+    permission_error = key_permission_error(key_path)
     if permission_error:
         result.errors.append(permission_error)
 

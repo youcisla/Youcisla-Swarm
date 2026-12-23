@@ -82,7 +82,8 @@ MCP action check answer. A coding tool that does not ask is not stopped.
 With `audit = true` every decision is signed and stored, and a call is refused
 when it cannot be stored. `youcisla-swarm audit verify` finds changed or missing
 entries. It cannot see that the newest entries were deleted, so keep a copy of the
-last signature elsewhere if that matters.
+last signature elsewhere if that matters. [Safety and recovery](safety.md) covers
+approvals, keys and backups.
 
 ## Memory
 

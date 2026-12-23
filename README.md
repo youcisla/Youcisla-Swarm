@@ -130,7 +130,8 @@ youcisla-swarm doctor
 
 Jobs with several steps, spending limits, project memory and your own skills are
 described in [docs/workflows.md](docs/workflows.md). The runtime can also propose
-notes from your sessions, see [docs/memory.md](docs/memory.md).
+notes from your sessions, see [docs/memory.md](docs/memory.md). Approvals, backups
+and checks for hostile tools are in [docs/safety.md](docs/safety.md).
 
 **See the work as it happens** (Claude Code plugin):
 

@@ -22,8 +22,49 @@ def _set_version(conn: sqlite3.Connection, version: int) -> None:
     )
 
 
+class DatabaseDamaged(sqlite3.DatabaseError):
+    """The file is not a readable database."""
+
+
 def init_db(db_path: Path) -> None:
-    """Create or migrate the database. Additive only; refuses future versions.
+    """Create or migrate the database, and say what to do when it is damaged."""
+    try:
+        _init_db(db_path)
+    except sqlite3.OperationalError:
+        raise  # locked, read-only or full: the file itself is fine
+    except sqlite3.DatabaseError as exc:
+        raise DatabaseDamaged(
+            f"{db_path} is damaged ({exc}). Put a copy back with `youcisla-swarm backup restore`"
+        ) from exc
+
+
+def _copy_before_upgrade(conn: sqlite3.Connection, db_path: Path) -> bool:
+    """Keep a copy of the old database. False when another process upgraded it.
+
+    The write lock stops another upgrade from starting while the copy is made.
+    """
+    from .backup import before_upgrade
+
+    conn.execute("BEGIN IMMEDIATE")
+    try:
+        has_meta = conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='schema_meta'"
+        ).fetchone()
+        if has_meta and _stored_version(conn) >= SCHEMA_VERSION:
+            return False
+        before_upgrade(db_path, SCHEMA_VERSION)
+        return True
+    finally:
+        conn.execute("ROLLBACK")
+
+
+def upgrade_copy(db_path: Path) -> None:
+    """Migrate a file that is itself a copy, without copying it once more."""
+    _init_db(db_path, copy_first=False)
+
+
+def _init_db(db_path: Path, *, copy_first: bool = True) -> None:
+    """Additive only; refuses future versions.
 
     A current database is accepted after one SELECT: ordinary reads never
     rewrite schema metadata. WAL is enabled when this call creates the file;
@@ -49,6 +90,8 @@ def init_db(db_path: Path) -> None:
             ).fetchone()
             is None
         )
+        if copy_first and not fresh and not _copy_before_upgrade(conn, db_path):
+            return
 
         conn.executescript(SCHEMA)
         try:

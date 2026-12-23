@@ -29,6 +29,20 @@ All notable changes to Youcisla Swarm, called Agent Foundry until 0.8. Everythin
 - Changed: drafts and deprecated skills with a replacement are no longer chosen
   unless you name them.
 - Fixed: two processes that write the skill index at once no longer break it.
+- Added: `gate` names what an action does (read, change, network or unknown), and
+  `confirm_effects` and `denied_effects` limit it. See `docs/safety.md`.
+- Added: `approvals` records your yes or no to an action the gate asks about. A
+  yes is signed, expires, and counts once unless you say otherwise.
+- Added: `keys rotate` replaces the key for skills, the audit log or approvals.
+- Added: `trust revoke` stops one version of a skill from being used.
+- Added: `inspect` looks for hostile tool descriptions, tools that interfere with
+  each other, and risky hooks. `gate-compare` compares the gate with refusing
+  everything and with only logging.
+- Added: `backup` copies, checks and restores the local database. A copy is made
+  before each database upgrade. A damaged database is reported as such.
+- Changed: the gate asks about more actions, such as deleting a remote branch, and
+  no longer asks when a command only searches for or prints a risky command.
+- Changed: more kinds of secrets are recognised.
 - Added: a live work map for Claude Code. `/work-map` opens a pane beside the
   chat that shows what Claude is doing, which skills it used, what failed, and
   how many edits no check has covered yet. It draws nothing while idle or
