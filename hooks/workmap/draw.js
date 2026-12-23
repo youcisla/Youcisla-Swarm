@@ -1,7 +1,7 @@
 // Lays out the pane: the picture or, in a terminal, tiles and bars made of text,
 // and a few lines under it. Pure functions that never start a timer.
 
-import { USUAL_HEIGHT, WIDTH, picture } from './picture.js'
+import { WIDTH, picture, usualHeight } from './picture.js'
 import { UNHEARD } from './state.js'
 
 export const NAMES = {
@@ -215,10 +215,12 @@ export function pane(elements, e, map, now, top = [], silent = [], details = nul
 
   if (!isTerminal && Svg) {
     const isShort = placement === 'inline'
-    const { source } = picture(map, now, { silent, isShort })
     // As wide as the pane, and never so tall that the lines under it are lost.
+    const room = isShort ? WIDTH : Math.min(1240, Math.max(300, bodyColumns * CELL.width))
     const tallest = rows > 0 ? Math.max(300, rows * CELL.height * 0.85) : Infinity
-    const width = isShort ? 300 : Math.round(Math.min(760, Math.max(300, bodyColumns * CELL.width), (tallest / USUAL_HEIGHT) * WIDTH))
+    const drawn = picture(map, now, { silent, isShort, width: room })
+    const width = isShort ? 340 : Math.round(drawn.width * Math.min(1, tallest / usualHeight(room)))
+    const { source } = drawn
     return column([Svg({ source, alt: describe(map), width }), ...below])
   }
   if (bodyColumns >= 45 && rows >= 17) {

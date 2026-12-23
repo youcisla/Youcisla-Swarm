@@ -402,11 +402,11 @@ def _work_map(repo_url: str, command: str) -> str:
         '<div class="window"><div class="chat"><div class="chat-log">'
         '<p class="said in">The discount is missing from the cart total. Fix it.</p></div></div>'
         '<div class="map-pane"><div class="map-picture" role="img" '
-        f'aria-label="{html.escape(demo["alt"])}"><img src="/work-map.svg" width="536" '
+        f'aria-label="{html.escape(demo["alt"])}"><img src="/work-map.svg" width="580" '
         f'height="{demo["height"]}" loading="lazy" alt=""></div><ul class="map-lines">{lines}</ul></div></div>'
         '<div class="controls"><button type="button" class="play">Play</button>'
         '<input type="range" class="seek" min="0" max="20" step="0.1" value="0" aria-label="Time"></div></div>'
-        '<div class="map-facts"><div><h3>Follow the path</h3><p>Arrows show the last five moves. '
+        '<div class="map-facts"><div><h3>Follow the path</h3><p>Arrows show the last four moves. '
         "Bars under the map show how long each step took and what ran at the same time.</p></div>"
         "<div><h3>See trouble early</h3><p>The map says when Claude repeats a step that keeps failing. "
         "Click a result to read what ran and why it failed.</p></div>"

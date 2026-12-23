@@ -202,7 +202,7 @@ select { width: auto; min-width: 230px; min-height: 46px; cursor: pointer; }
 .chat .note.bad { color: #c2301c; }
 .chat .answer { margin-top: 12px; }
 .map-pane { padding: 14px 20px 22px; }
-.map-picture { aspect-ratio: 480 / 560; }
+.map-picture { aspect-ratio: 580 / 780; }
 .map-picture svg, .map-picture img { display: block; width: 100%; height: auto; }
 .map-lines { list-style: none; height: 11em; overflow: hidden; margin: 0; padding: 0 14px; font: 0.8125rem/1.55 var(--mono); color: #c0a9ce; }
 .map-lines li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
