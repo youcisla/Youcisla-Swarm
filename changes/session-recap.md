@@ -1,0 +1,4 @@
+- Added: `/work-map recap` says what a session changed, what was checked, what is not proven yet and what it cost. `recap save` writes it as Markdown for a pull request.
+- Added: `/work-map agents` shows Claude and its agents side by side, with each one's task, steps and answer.
+- Added: `/work-map gif` saves a session as a GIF that plays forever. It holds counts and times, never names.
+- Added: `/work-map demo` plays a made-up session. The terminal map has the same four commands.

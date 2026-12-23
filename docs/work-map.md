@@ -22,7 +22,11 @@ opened the map there yourself.
 | Command | What it does |
 |---|---|
 | `/work-map` | Close the map for this session, or open it |
+| `/work-map recap` | Say [what the session changed, checked and left open](#session-recap) |
+| `/work-map agents` | Show [who is working on what](#agents) |
+| `/work-map gif` | Save the session as a [GIF that plays forever](#share-a-gif) |
 | `/work-map share` | Save a [picture of the session](#share-a-picture) to post |
+| `/work-map demo` | Play a made-up session, to see the map before you have one of your own |
 | `/work-map auto off` | Do not open it by itself any more. It is remembered, and `auto on` brings it back |
 
 ## What it shows
@@ -97,6 +101,44 @@ already hidden by another may not be found.
 keep hooks, memory notes and skill text from plugins, and the map then shows
 `?` after the first turn instead of nothing.
 
+## Session recap
+
+`/work-map recap` answers four questions about this conversation: what changed, what
+was checked, what is not proven yet, and what it cost.
+
+```text
+Session recap: 2 messages, 43s of work, about $0.31
+
+Changed
+  3 files: test_cart.py, cart.py ×2, README.md
+
+Checked
+  ✓ pytest passed on the last of 4 runs
+  ✓ ruff passed
+
+Not proven
+  1 edit with no passing check afterwards: README.md
+```
+
+`/work-map recap save` writes it as a Markdown file in the current folder, to paste
+into a pull request. It names the files that changed, so read it before you post it.
+`/work-map recap 1` does the same for recording 1, and `recap demo` for the made-up session.
+
+- It works without recording and while the map is closed. It covers what happened
+  since this conversation was opened, so a resumed one starts empty.
+- It sees edits made with Claude's edit tools, not files that a shell command changed.
+- The cost is Claude Code's own estimate.
+
+## Agents
+
+`/work-map agents` shows Claude and its agents side by side on one time line. A dotted
+line goes down when Claude hands out work, and an arrow goes up when the answer comes
+back. Under it you see each agent's task, what it did, what it is doing now and how
+its answer starts. **Show the map** goes back.
+
+It covers the last message that used agents, and at most ten of them. Tasks and
+answers stay in memory, are masked like step details, and are never recorded.
+
 ## Record, replay and compare
 
 Recording is off until you turn it on, and then stays on for new sessions until
@@ -125,6 +167,16 @@ picture** to get a PNG that fits X and LinkedIn. `/work-map share 1` does the sa
 for recording 1. The picture holds counts, times and the kinds of work, and never a
 file name, a command, a skill or a prompt. The page loads nothing and sends nothing.
 
+## Share a GIF
+
+`/work-map gif` saves a web page that plays the session. Press **Save GIF** to get a
+file that plays forever in slides, chats and posts. `/work-map gif 1` uses recording 1,
+and `gif demo` the made-up session. Like the picture, it holds counts, times and the
+kinds of work, and never a file name, a command, a skill or a prompt. A long session
+takes the same eight seconds or so as a short one, and waiting is left out.
+
+A small line says that it was made with Youcisla Swarm. Clear the box under the picture to leave it out.
+
 ## Speed
 
 - Closed, it draws nothing and starts no timer. It reads the conversation once,
@@ -139,7 +191,7 @@ file name, a command, a skill or a prompt. The page loads nothing and sends noth
 ## Privacy
 
 The map runs on your computer. It makes no network request, reads no file and
-calls no model. It writes a file only when you use `/work-map export` or `/work-map share`. It keeps names in memory until the conversation ends: a file's
+calls no model. It writes a file only when you use `/work-map export`, `share`, `gif` or `recap save`. It keeps names in memory until the conversation ends: a file's
 name without its folder, a website's host, a program's name, a skill's name, and
 the short description Claude writes for a command or an agent. For the last 300
 steps it also keeps what ran and why it failed, so that you can click them. That is
@@ -180,7 +232,8 @@ youcisla-swarm-map                 # in a second terminal
 
 `setup` prints the lines to add to the tool's settings and changes nothing
 itself. Recording starts when you add them and stops when you remove them.
-`list`, `show`, `compare`, `export` and `delete` work as they do in Claude Code.
+`list`, `show`, `compare`, `export`, `recap`, `agents`, `gif` and `delete` work as they do
+in Claude Code. `youcisla-swarm-map demo` plays a made-up session and needs no setup.
 
 | Tool | What it does not report |
 |---|---|

@@ -874,6 +874,16 @@ Show the model, effort and checks that PROMPT would get.
 | `--model` | text |  | The model you would pass to `run` |
 | `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
 
+## `youcisla-swarm tour`
+
+See each feature with its real output. Changes nothing and calls no model.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `--list` | flag | `Sentinel.UNSET` | Name the stops and run nothing |
+| `--stop` | integer range | `Sentinel.UNSET` | Show one stop only |
+| `--no-pause` | flag | `Sentinel.UNSET` | Do not wait for a key between stops |
+
 ## `youcisla-swarm trace`
 
 Show what happened in RUN (an execution id or a workflow id).

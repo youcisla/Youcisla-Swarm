@@ -7,6 +7,10 @@ import { MAX_EVENTS, append, compare, createRecording, mask, redactNames, replay
 import { picture } from '../hooks/workmap/picture.js'
 import { sharePicture } from '../hooks/workmap/share.js'
 import { page } from '../hooks/workmap/page.js'
+import { agentLines, agentPicture, crew } from '../hooks/workmap/agents.js'
+import { recapMarkdown, recapText } from '../hooks/workmap/recap.js'
+import { ENCODER, frames, gifPage } from '../hooks/workmap/replay-gif.js'
+import { sample } from '../hooks/workmap/sample.js'
 import { createProgress } from '../hooks/workmap/signals.js'
 import { AREAS, classify, clean, createMap } from '../hooks/workmap/state.js'
 
@@ -783,4 +787,181 @@ test('the new events replay, compare and export', async () => {
   assert.equal(app.calls.file.text, page(app.saved[key]))
   assert.doesNotMatch(app.calls.file.text, /<img|<script|https?:\/\/(?!www\.w3\.org)/)
   assert.match(app.calls.file.text, /verify-first/)
+})
+
+test('the recap says what changed, what was checked and what was not', async () => {
+  const app = await start()
+  assert.match(await app.run('recap'), /Nothing to show yet.*recap demo/)
+  await app.fire('turn.start', {})
+  await app.fire('session.measure', { changed: ['cost'], context: { tokens: 10 }, cost: { usd: 0.42 } })
+  app.write({ tool: 'Edit', file_path: '/w/app/cart.py' })
+  app.write({ tool: 'Bash', command: 'pytest -q' })
+  app.write({ tool: 'Edit', file_path: '/w/app/tax.py' })
+  app.write({ tool: 'Bash', command: 'ruff check .' }, { isError: true, text: 'no' })
+  app.write({ tool: 'Bash', command: 'curl https://a.b/?token=hunter2' }, { isError: true, text: 'no' })
+  await app.fire('turn.complete', { reason: 'answer' })
+  const text = await app.run('recap')
+  assert.match(text, /^Session recap: 1 message, .* about \$0\.42/)
+  assert.match(text, /2 files: cart\.py, tax\.py/)
+  assert.match(text, /✓ pytest passed/)
+  assert.match(text, /✗ ruff failed/)
+  assert.match(text, /1 edit with no passing check afterwards: tax\.py/)
+  assert.match(text, /Failed steps\n {2}Shell: curl/)
+  assert.doesNotMatch(text, /hunter2|\/w\//)
+  assert.equal(app.calls.file, undefined, 'nothing is written until asked')
+  await app.run('recap save')
+  assert.match(app.calls.file.path, /^session-recap-[\d-]+\.md$/)
+  assert.match(app.calls.file.text, /^## Session recap/)
+  await app.fire('session.end', { reason: 'clear' })
+  assert.match(await app.run('recap'), /Nothing to show yet/, 'a new conversation starts empty')
+})
+
+test('a file name cannot add links or tags to the saved recap', () => {
+  const recording = createRecording(0)
+  append(recording, 0, 'turn')
+  append(recording, 1, 'begin', 1, 'edit', '[x](http://a.b)<img src=y>@team #1', true, false)
+  append(recording, 2, 'end', 1, true)
+  assert.doesNotMatch(recapMarkdown(recording), /(?<!\\)[[\]<>@]|(?<!\\)#1/)
+})
+
+test('an unreported result is neither a pass nor a failure in the recap', () => {
+  const recording = createRecording(0)
+  append(recording, 0, 'turn')
+  for (const [id, area] of [[1, 'edit'], [2, 'checks']]) {
+    append(recording, id, 'begin', id, area, 'x', true, false)
+    append(recording, id, 'end', id, null)
+  }
+  assert.match(recapText(recording), /• x result not reported/)
+  assert.match(recapText(recording), /1 edit with no passing check/)
+})
+
+test('the agents view shows each agent with its own steps and what it handed back', async () => {
+  const app = await start()
+  app.saved.agents = [{ id: 'a1', description: 'Review the cart', type: 'Explore' }, { id: 'a2', description: 'Time it', type: 'Explore' }]
+  await app.fire('turn.start', {})
+  await app.fire('turn.start', { agentId: 'a1' })
+  await app.fire('turn.start', { agentId: 'a2' })
+  await app.run('agents')
+  app.write({ tool: 'Read', file_path: 'cart.py' }, {}, 'a1')
+  app.write({ tool: 'Bash', command: 'node bench.js' }, false, 'a2')
+  await app.fire('turn.complete', { agentId: 'a1', reason: 'answer', answer: 'All good, the key is hunter2' })
+  const text = await app.view()
+  assert.match(text, /✓ 1\. Review the cart/)
+  assert.match(text, /Read 1/)
+  assert.match(text, /Handed back: All good, the key is \[REDACTED\]/)
+  assert.match(text, /▸ 2\. Time it/)
+  assert.match(text, /Now: Shell: node/)
+  assert.match(text, /Show the map/)
+  // Free text stays out of what is recorded.
+  await app.run('record on')
+  assert.doesNotMatch(JSON.stringify(app.saved), /All good/)
+  await app.run('')
+  await app.run('')
+  assert.doesNotMatch(await app.view(), /Handed back/, 'the map comes back after closing')
+})
+
+test('a drawing of agents holds no text from a call', () => {
+  const { recording, asked, answered } = sample()
+  const now = recording.events.at(-1)[0]
+  const found = crew(recording, now, { asked, answered })
+  assert.equal(found.agents.length, 3)
+  assert.ok(agentLines(found, now).some(([text]) => /negative total/.test(text)))
+  const { source } = agentPicture(found, now)
+  assert.doesNotMatch(source, /security|cart|pytest|NaN|Infinity/i)
+  assert.deepEqual(crew(createRecording(0), 0).agents, [])
+})
+
+test('many agents and an old recording without owners still draw', () => {
+  const recording = createRecording(0)
+  append(recording, 0, 'turn')
+  for (let i = 1; i <= 30; i++) append(recording, i, 'begin', i, 'agents', 'agent', true, false)
+  append(recording, 40, 'begin', 99, 'read', 'x', false, false)
+  const found = crew(recording, 50)
+  assert.deepEqual([found.agents.length, found.hidden, found.agents.at(-1).number], [10, 20, 30])
+  assert.doesNotMatch(agentPicture(found, 50).source, /NaN|Infinity/)
+})
+
+test('the GIF page holds counts, a signature and no name', async () => {
+  const app = await start()
+  await app.run('gif demo')
+  const { path, text } = app.calls.file
+  assert.match(path, /^work-map-replay-[\d-]+\.html$/)
+  assert.match(text, /github\.com\/youcisla\/youcisla-swarm/)
+  assert.match(text, /id="signed" type="checkbox"/)
+  assert.doesNotMatch(text, /cart\.py|verify-first|README|Review the|example\.com|bench/)
+  assert.doesNotMatch(text, /(?:src|href)="|https?:\/\/(?!www\.w3\.org)/, 'it loads nothing')
+  const { recording } = sample()
+  assert.ok(frames(recording).length <= 48)
+  assert.equal(frames(recording).filter((svg) => /NaN|undefined|Infinity/.test(svg)).length, 0)
+  const data = JSON.parse(/id="frames">([^]*?)<\/script>/.exec(gifPage(recording))[1])
+  assert.equal(data.shown.length, data.waits.length)
+})
+
+test('the GIF writer makes a file that plays forever', () => {
+  const encode = new Function(`${ENCODER}; return encodeGif`)()
+  const image = (color) => Uint8ClampedArray.from({ length: 8 * 8 * 4 }, (_, i) => (i % 4 === 3 ? 255 : (i >> 2) % 5 ? color : 0))
+  const gif = encode([image(40), image(200)], 8, 8, [16, 260])
+  const text = Buffer.from(gif).toString('latin1')
+  assert.match(text, /^GIF89a\x08\0\x08\0/)
+  assert.ok(text.includes('NETSCAPE2.0\x03\x01\0\0\0'), 'zero repeats means forever')
+  assert.equal(text.split('\x21\xf9\x04').length - 1, 2)
+  assert.equal(gif.at(-1), 0x3b)
+  // The first image, read back by the rules of the format.
+  const [rgb] = decode(gif)
+  assert.deepEqual([...rgb.slice(0, 2)].map((place) => gif[13 + place * 3]), [0, 40])
+})
+
+/** The color places of each image. Small images only: codes never reach the limit. */
+function decode(gif) {
+  const images = []
+  let p = 13 + 768
+  while (gif[p] !== 0x3b) {
+    if (gif[p] === 0x21) {
+      p += 2
+      while (gif[p]) p += gif[p] + 1
+      p += 1
+      continue
+    }
+    p += 11
+    const bytes = []
+    while (gif[p]) {
+      bytes.push(...gif.slice(p + 1, p + 1 + gif[p]))
+      p += gif[p] + 1
+    }
+    p += 1
+    let bit = 0
+    let table = []
+    let wide = 9
+    let last = null
+    const out = []
+    for (;;) {
+      let code = 0
+      for (let i = 0; i < wide; i++, bit++) code |= ((bytes[bit >> 3] >> (bit & 7)) & 1) << i
+      if (code === 257) break
+      if (code === 256) {
+        table = Array.from({ length: 258 }, (_, i) => [i])
+        wide = 9
+        last = null
+        continue
+      }
+      const found = table[code] ?? [...last, last[0]]
+      out.push(...found)
+      if (last) table.push([...last, found[0]])
+      if (table.length === 1 << wide && wide < 12) wide++
+      last = found
+    }
+    images.push(out)
+  }
+  return images
+}
+
+test('the demo plays to its end and is never mistaken for real work', async () => {
+  const app = await start()
+  await app.run('demo')
+  assert.match(await app.view(), /Replay: a made-up session/)
+  await app.advance(60_000)
+  assert.match(await app.view(), /Event (\d+) of \1/)
+  assert.equal(app.pending(), 0)
+  assert.match(await app.run('recap'), /Nothing to show yet/)
+  assert.match(await app.run('recap demo'), /README\.md/)
 })

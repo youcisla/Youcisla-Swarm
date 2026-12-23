@@ -74,8 +74,11 @@ export function createReader(map) {
       for (const row of rows) for (const use of row.toolUses ?? []) seen.add(use.tool_use_id)
     },
 
-    /** `isTimed` is false when these rows waited to be read, so nobody knows how long a call took. */
-    read(rows, agentId, now, isTimed) {
+    /**
+     * `isTimed` is false when these rows waited to be read, so nobody knows how long a call took.
+     * `owner` is the step on the map of the agent these rows belong to.
+     */
+    read(rows, agentId, now, isTimed, owner) {
       const conversation = of(agentId)
       const { seen, open } = conversation
       const isMain = agentId === undefined
@@ -88,7 +91,7 @@ export function createReader(map) {
             if (use.tool === 'Agent' || use.tool === 'Task') continue
             const input = { ...use.input, tool: use.tool }
             const call = classify(input)
-            open.set(id, { item: map.begin(call, now, isMain), call, input })
+            open.set(id, { item: map.begin(call, now, isMain, owner), call, input })
           }
           const started = open.get(id)
           if (!started || (use.text === undefined && use.result === undefined && !use.isError)) continue

@@ -33,6 +33,7 @@ const GROUPS = [
   { color: '#8ecbff', areas: ['read', 'web', 'agents'], name: 'Finding out', about: 'What Claude looks up', seat: [1, 0] },
 ]
 const COLORS = Object.fromEntries(GROUPS.flatMap(({ color, areas }) => areas.map((area) => [area, color])))
+export const colorOf = (area) => COLORS[area] ?? '#75588a'
 
 // Line drawings on a 24 by 24 grid.
 const ICONS = {

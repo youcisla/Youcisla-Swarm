@@ -297,7 +297,7 @@ Packages has no registry for Python, so the sidebar here lists only the npm one.
 | Skills | 41 (31 core + 10 optional) | `skills/ (filesystem)` |
 | Agents | 3 | `agents/ (filesystem)` |
 | Supported install targets | 14 | `scripts/install.js` |
-| Commands | 47 | `youcisla_swarm/cli.py (Click tree)` |
+| Commands | 48 | `youcisla_swarm/cli.py (Click tree)` |
 | HTTP endpoints | 15 | `youcisla_swarm/daemon.py (routes)` |
 | Routing test, right skill first | 100.0% (prompts echo skill wording; see docs/testing.md) | `evals/routing/baseline.json` |
 | Routing test, right skill in the top three | 100.0% | `evals/routing/baseline.json` |
