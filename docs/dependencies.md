@@ -52,7 +52,8 @@ Last verified: 2026-10-25 against `pyproject.toml`, `requirements-ci.txt`,
 ## Build and release tooling (not shipped)
 
 `requirements-release.txt` pins `build`, `twine`, `setuptools` and `wheel`
-exactly; `requirements-ci.in` pins `pip-audit`, `ftfy` and `pytest` exactly and
+exactly; `requirements-signing.txt` holds `sigstore`, which signs a release, with
+hashes; `requirements-ci.in` pins `pip-audit`, `ftfy` and `pytest` exactly and
 `requirements-ci.txt` records their hashes. These are not installed for users;
 they gate the artifact. The CI `audit` job installs the hashed lock with
 `--require-hashes`, and release `prepare` repeats the audit.

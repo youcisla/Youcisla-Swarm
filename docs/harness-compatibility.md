@@ -12,9 +12,10 @@ Python runtime. Install it separately with `pip install youcisla-swarm`;
 runtime commands use the `youcisla-swarm` command. The old command names from
 before 0.8 work until at least 2027-06-30.
 
-`youcisla-swarm hosts` prints what the installer provides for each tool. It says
-which files are written. It does not claim that a tool loaded them: only the
-tool itself can show that.
+`youcisla-swarm hosts` prints which files the installer writes for each tool.
+`hosts --versions` adds the version on this computer and the version that was
+seen loading the skills, from the [table below](#loading-in-the-real-tools).
+`youcisla-swarm setup` looks for skills with the same name from other sources.
 
 ## Discovery matrix
 
@@ -59,7 +60,8 @@ them natively.
    portable installs.
 4. **Record what you installed.** `.youcisla-swarm-installed.json` lets a
    re-run refresh its own entries and delete only skills that disappeared
-   upstream.
+   upstream. `--uninstall` and `--rollback` read it too. Which tools share a
+   folder is in `~/.config/youcisla-swarm/install-state.json`.
 5. **Preserve user files.** Copy global instructions only when the target does
    not exist; print a merge command otherwise. Never overwrite
    `config.toml`, `opencode.json`, or user rules.

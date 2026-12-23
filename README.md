@@ -75,6 +75,7 @@ is also installed:
 ```bash
 npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install
 npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install --list
+npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install --uninstall   # keeps your own files
 ```
 
 A global install exposes the same bin:
@@ -315,6 +316,7 @@ their own frontmatter. Each skill:
 | `youcisla-swarm feedback <id> <score>` | Attach a human score to an execution |
 | `youcisla-swarm rejudge <id> [--model]` | Re-score stored output without re-running the completion |
 | `youcisla-swarm calibrate [--bins N]` | Compare judge scores with human feedback |
+| `youcisla-swarm setup [--mode assisted\|managed]` | Show what is installed, what is switched on, what clashes, and the next step |
 | `youcisla-swarm prune --older-than-days N [--dry-run]` | Delete old executions, observations, policy decisions, and perf stats |
 | `youcisla-swarm learn [--scope project\|global]` | Learn trigger weights from judged executions |
 | `youcisla-swarm instincts [--explain <id>] [--proposals]` | List instincts, explain evidence, or write review-only proposals |
@@ -407,7 +409,7 @@ them by hand.
 | Skills | 41 (31 core + 10 optional) | `skills/ (filesystem)` |
 | Agents | 3 | `agents/ (filesystem)` |
 | Adapters | 14 | `scripts/install.js` |
-| Commands | 35 | `youcisla_swarm/cli.py (Click tree)` |
+| Commands | 36 | `youcisla_swarm/cli.py (Click tree)` |
 | Http Endpoints | 15 | `youcisla_swarm/daemon.py (routes)` |
 | Routing Top1 | 100.0% (prompts echo skill wording; see docs/testing.md) | `evals/routing/baseline.json` |
 | Routing Top3 | 100.0% | `evals/routing/baseline.json` |

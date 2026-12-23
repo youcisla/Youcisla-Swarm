@@ -13,6 +13,10 @@
  *   node scripts/install.js --manual                 # print instructions
  *   node scripts/install.js --list                   # list all targets
  *   node scripts/install.js --harness=zed --copy     # portable copy
+ *   node scripts/install.js --all                    # every tool found here
+ *   node scripts/install.js --status                 # what is installed
+ *   node scripts/install.js --uninstall              # take it all back out
+ *   node scripts/install.js --rollback               # return to the last version
  *
  * Every target gets each skill as a direct child of its documented skills
  * root. Run --list for the current targets; docs/harness-compatibility.md
@@ -26,7 +30,8 @@
 
 import { existsSync, lstatSync, mkdirSync, rmSync, symlinkSync, linkSync, cpSync,
          readdirSync, statSync, copyFileSync, readFileSync, writeFileSync,
-         realpathSync, unlinkSync, readlinkSync, rmdirSync, openSync, closeSync } from 'node:fs';
+         realpathSync, unlinkSync, readlinkSync, rmdirSync, openSync, closeSync,
+         renameSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { homedir, platform, arch } from 'node:os';
@@ -38,7 +43,11 @@ const __dirname  = dirname(__filename);
 const REPO       = resolve(__dirname, '..');
 
 // ---------- helpers (defined first) ----------
-function log(...args) { console.log(...args); }
+// While set, the harness installers only report which folders and files they
+// use. Status, uninstall and rollback read their paths from there.
+let collecting = null;
+
+function log(...args) { if (!collecting) console.log(...args); }
 function vlog(...args) { if (opts.verbose) console.log('  ·', ...args); }
 function err(...args) { console.error('  ✗', ...args); }
 
@@ -82,7 +91,7 @@ function zedConfigRoot() {
   return join(home(), '.config', 'zed');
 }
 
-function detectHarness() {
+function detectHarnesses() {
   const h = home();
   const candidates = [
     { name: 'claude-code',  path: join(h, '.claude') },
@@ -101,10 +110,7 @@ function detectHarness() {
     { name: 'zed',          path: zedConfigRoot() },
     { name: 'gemini-cli',   path: join(h, '.gemini') },
   ];
-  for (const c of candidates) {
-    if (existsSync(c.path)) return c.name;
-  }
-  return null;
+  return [...new Set(candidates.filter((c) => existsSync(c.path)).map((c) => c.name))];
 }
 
 /**
@@ -129,7 +135,7 @@ function linkOrCopy(src, dst, { force = true, copy = false } = {}) {
   if (copy) {
     try {
       cpSync(resolve(src), dst, { recursive: true, dereference: false });
-      log(`  ✓ copied ${dst}`);
+      vlog(`copied ${dst}`);
       return true;
     } catch (e) {
       err(`copy failed for ${dst}: ${e.message}`);
@@ -143,21 +149,21 @@ function linkOrCopy(src, dst, { force = true, copy = false } = {}) {
     const isDir = statSync(src).isDirectory();
     const type = isDir ? (platform() === 'win32' ? 'junction' : 'dir') : 'file';
     symlinkSync(resolve(src), dst, type);
-    log(`  ✓ linked ${dst}`);
+    vlog(`linked ${dst}`);
     return true;
   } catch (e) { vlog(`symlink failed: ${e.code}`); }
 
   // Try 2: hard link (works for files on NTFS; not directories)
   try {
     linkSync(resolve(src), dst);
-    log(`  ✓ hard-linked ${dst}`);
+    vlog(`hard-linked ${dst}`);
     return true;
   } catch (e) { vlog(`hard link failed: ${e.code}`); }
 
   // Try 3: recursive copy
   try {
     cpSync(resolve(src), dst, { recursive: true, dereference: false });
-    log(`  ✓ copied ${dst}`);
+    vlog(`copied ${dst}`);
     return true;
   } catch (e) {
     err(`copy failed for ${dst}: ${e.message}`);
@@ -237,7 +243,10 @@ const SHIPPED_BEFORE = new Set([
 ]);
 
 function isUneditedOldCopy(path) {
-  try { return SHIPPED_BEFORE.has(sha256File(path)); } catch { return false; }
+  try {
+    const hash = sha256File(path);
+    return SHIPPED_BEFORE.has(hash) || readState().files[path] === hash;
+  } catch { return false; }
 }
 
 // Remove an old file only when it is exactly what an earlier version wrote.
@@ -371,7 +380,7 @@ function isValidSkillId(name) {
 
 function readManaged(target) {
   const marker = markerPath(target);
-  if (!existsLstat(marker)) return { skills: [], entries: [], entryMap: new Map() };
+  if (!existsLstat(marker)) return { skills: [], entries: [], entryMap: new Map(), data: null };
   let data;
   try {
     data = JSON.parse(readFileSync(marker, 'utf8'));
@@ -415,7 +424,7 @@ function readManaged(target) {
     }
     entryMap.set(entry.name, entry);
   }
-  return { skills: data.skills, entries, entryMap };
+  return { skills: data.skills, entries, entryMap, data };
 }
 
 function markerGuidance(target, message) {
@@ -427,6 +436,7 @@ function markerGuidance(target, message) {
 function writeManaged(target, skills, entries = []) {
   writeFileSync(join(target, MANAGED_MARKER), JSON.stringify({
     package: '@youcisla/youcisla-swarm',
+    version: pkgVersion(),
     repo: REPO,
     mode: opts.copy ? 'copy' : 'link',
     manifest_version: MANIFEST_VERSION,
@@ -543,6 +553,10 @@ function removeOwnedEntry(target, name, entry) {
  */
 function installSkills(root, dry, { group = '', label = '' } = {}) {
   const target = group ? join(root, group) : root;
+  if (collecting) {
+    collecting.roots.push(target);
+    return true;
+  }
   const sources = skillSources();
   const names = sources.map((s) => basename(s));
   let previous;
@@ -628,6 +642,8 @@ function sleepMs(ms) {
 }
 
 function installLockedSkills(target, sources, names, label, previous) {
+  savePrevious(target, previous, sources);
+
   // Drop entries this installer owned that no longer exist upstream. Only
   // unchanged, fully recorded trees are removed; anything else is preserved.
   for (const stale of previous.skills) {
@@ -685,26 +701,6 @@ function installLockedSkills(target, sources, names, label, previous) {
   return ok && installed === sources.length;
 }
 
-function copyTree(src, dst, dry, label = '') {
-  if (!existsSync(src)) {
-    vlog(`(no ${label || src} — skipping)`);
-    return true;
-  }
-  if (dry) {
-    log(`Would copy: ${src} -> ${dst}`);
-    return true;
-  }
-  ensureDir(dst);
-  try {
-    cpSync(src, dst, { recursive: true, force: true });
-    log(`  ✓ copied ${label || dst}`);
-    return true;
-  } catch (e) {
-    err(`copy failed for ${dst}: ${e.message}`);
-    return false;
-  }
-}
-
 function sameFileContent(a, b) {
   try { return sha256File(a) === sha256File(b); } catch { return false; }
 }
@@ -713,6 +709,10 @@ function sameFileContent(a, b) {
 // are left alone; differing files are reported for a manual merge.
 function copyFileIfMissing(src, dst, dry) {
   if (!existsSync(src)) return true;
+  if (collecting) {
+    collecting.files.push({ src, dst });
+    return true;
+  }
   if (existsLstat(dst)) {
     if (sameFileContent(src, dst)) {
       vlog(`unchanged: ${dst}`);
@@ -759,6 +759,10 @@ function copyFiles(srcDir, dstDir, dry, { ext = null, label = '' } = {}) {
   const files = readdirSync(srcDir, { withFileTypes: true })
     .filter((e) => e.isFile() && (!ext || e.name.endsWith(ext)))
     .map((e) => e.name);
+  if (collecting) {
+    collecting.files.push(...files.map((f) => ({ src: join(srcDir, f), dst: join(dstDir, f) })));
+    return true;
+  }
   if (dry) {
     log(`Would copy: ${srcDir}/${ext ? '*' + ext : '*'} -> ${dstDir} (only if missing)`);
     return true;
@@ -866,7 +870,11 @@ const HARNESSES = {
       // extensions folder. Prepare one for its own install command instead.
       // It holds only the context file: the skills load from ~/.gemini/skills.
       const source = GEMINI_EXTENSION();
-      if (dry) {
+      if (collecting) {
+        collecting.files.push(
+          { src: null, dst: join(source, 'gemini-extension.json') },
+          { src: join(REPO, '.gemini', 'AGENTS.md'), dst: join(source, 'GEMINI.md') });
+      } else if (dry) {
         log(`Would prepare Gemini extension: ${source}`);
       } else {
         ensureDir(source);
@@ -907,9 +915,9 @@ const HARNESSES = {
     install: (dry) => {
       const cfg = join(home(), '.config', 'opencode');
       let ok = installSkills(join(cfg, 'skills'), dry, { label: 'OpenCode' });
-      ok = copyTree(join(REPO, '.opencode', 'instructions'),
-                    join(cfg, 'youcisla-swarm', 'instructions'), dry,
-                    'OpenCode instructions') && ok;
+      ok = copyFiles(join(REPO, '.opencode', 'instructions'),
+                     join(cfg, 'youcisla-swarm', 'instructions'), dry,
+                     { ext: '.md', label: 'OpenCode instruction(s)' }) && ok;
       if (!dry) {
         const old = join(cfg, LEGACY_NAME);
         retireOldFile(join(old, 'instructions', 'PLAN.md'));
@@ -1021,13 +1029,443 @@ const HARNESSES = {
   },
 };
 
+// ---------- status, uninstall and rollback ----------
+const configDir = () => dirname(INDEX_SKILLS());
+const statePath = () => join(configDir(), 'install-state.json');
+
+// Which tools use a shared folder, and the hash of every file that was copied.
+// The skills themselves are recorded by the marker inside each folder.
+function readState() {
+  let data = null;
+  try { data = JSON.parse(readFileSync(statePath(), 'utf8')); } catch { /* none yet */ }
+  const part = (name) => (data && typeof data[name] === 'object' && data[name]) || {};
+  return { roots: { ...part('roots') }, files: { ...part('files') } };
+}
+
+function updateState(change) {
+  ensureDir(configDir());
+  return withTargetLock(configDir(), () => {
+    const state = readState();
+    change(state);
+    if (Object.keys(state.roots).length || Object.keys(state.files).length) {
+      writeFileSync(statePath(), JSON.stringify(state, null, 2) + '\n');
+    } else {
+      rmIfExists(statePath());
+    }
+    return true;
+  });
+}
+
+/** The folders and files that one harness installer uses. */
+function pathsOf(name) {
+  collecting = { roots: [], files: [] };
+  try {
+    HARNESSES[name].install(true);
+    return collecting;
+  } finally {
+    collecting = null;
+  }
+}
+
+function hasMarker(root) {
+  return existsLstat(markerPath(root));
+}
+
+// `claude-project` depends on the current folder, so its record names it.
+function userKey(name) {
+  if (name !== 'claude-project') return name;
+  // In the home folder, both are the same place.
+  if (pathsOf(name).roots[0] === pathsOf('claude-code').roots[0]) return 'claude-code';
+  return `${name}:${process.cwd()}`;
+}
+
+function recordInstall(name) {
+  const { roots, files } = pathsOf(name);
+  return updateState((state) => {
+    for (const root of [...roots, INDEX_SKILLS()]) {
+      const users = Array.isArray(state.roots[root]) ? state.roots[root] : [];
+      state.roots[root] = [...new Set([...users, userKey(name)])];
+    }
+    for (const { src, dst } of files) {
+      if (src && sameFileContent(src, dst)) state.files[dst] = sha256File(dst);
+    }
+  });
+}
+
+/**
+ * Other tools that still need `root`. Installs from before the record existed
+ * count when the tool also has a folder of its own with our marker in it.
+ */
+function otherUsers(root, leaving) {
+  const recorded = readState().roots[root];
+  const users = new Set();
+  for (const key of Array.isArray(recorded) ? recorded : []) {
+    const [name, ...rest] = String(key).split(':');
+    if (leaving.has(key)) continue;
+    if (rest.length) {
+      if (hasMarker(join(rest.join(':'), '.claude', 'skills'))) users.add(key);
+    } else if (HARNESSES[name] && hasMarker(pathsOf(name).roots[0])) {
+      users.add(name);
+    }
+  }
+  for (const name of Object.keys(HARNESSES)) {
+    if (name === 'claude-project' || leaving.has(name) || users.has(name)) continue;
+    const { roots } = pathsOf(name);
+    if (root !== INDEX_SKILLS() && !roots.includes(root)) continue;
+    if (roots[0] !== root && roots[0] !== SHARED_SKILLS() && hasMarker(roots[0])) users.add(name);
+  }
+  // An older install did not record who uses the shared folder, so assume one.
+  const shared = SHARED_SKILLS();
+  if (root === INDEX_SKILLS() && !users.size && hasMarker(shared)
+      && !Object.keys(HARNESSES).some((name) => leaving.has(name) && pathsOf(name).roots.includes(shared))) {
+    users.add('codex');
+  }
+  return [...users];
+}
+
+/** Every tool this installer has set up, for this user and this folder. */
+function installedHarnesses() {
+  const shared = readState().roots[SHARED_SKILLS()];
+  const names = Object.keys(HARNESSES).filter((name) => {
+    const root = pathsOf(name).roots[0];
+    if (!hasMarker(root)) return false;
+    if (name === 'claude-project') return root !== pathsOf('claude-code').roots[0];
+    return root !== SHARED_SKILLS() || (Array.isArray(shared) && shared.includes(name));
+  });
+  // An older install left no record of who uses the shared folder.
+  if (hasMarker(SHARED_SKILLS()) && !names.some((name) => pathsOf(name).roots.includes(SHARED_SKILLS()))) {
+    names.push('codex');
+  }
+  return names;
+}
+
+// A link is ours only while it still points into the package that made it.
+function isOurLink(path, repo) {
+  try {
+    const plain = (p) => resolve(p.replace(/^\\\\\?\\/, ''));
+    const target = plain(resolve(dirname(path), readlinkSync(path)));
+    return [repo, REPO].some((base) => base && target.startsWith(plain(base) + sep));
+  } catch {
+    return false;
+  }
+}
+
+/** Remove our skill `name` from `target`. Returns 'gone', 'kept' or 'failed'. */
+function takeOut(target, name, managed) {
+  const path = join(target, name);
+  const st = lstatOrNull(path);
+  if (st?.isSymbolicLink() && !isOurLink(path, managed.data?.repo)) {
+    log(`  ! kept ${path}: it links to something else now`);
+    return 'kept';
+  }
+  const result = removeOwnedEntry(target, name, managed.entryMap.get(name));
+  if (result.removed) return 'gone';
+  return result.preserved ? 'kept' : 'failed';
+}
+
+function removeSkills(target, dry) {
+  if (!hasMarker(target)) return true;
+  let count;
+  try {
+    count = readManaged(target).skills.length;
+  } catch (e) {
+    if (!(e instanceof MarkerError)) throw e;
+    markerGuidance(target, e.message);
+    return false;
+  }
+  if (dry) {
+    log(`Would remove ${count} skills from ${target} (edited ones stay)`);
+    return true;
+  }
+  const ok = withTargetLock(target, () => {
+    const managed = readManaged(target);
+    const results = new Map(managed.skills.map((name) => [name, takeOut(target, name, managed)]));
+    const by = (state) => managed.skills.filter((name) => results.get(name) === state);
+    const failed = by('failed');
+    if (failed.length) {
+      // Keep the record of what is left, so that a second run can finish.
+      writeFileSync(join(target, MANAGED_MARKER), JSON.stringify({
+        ...managed.data,
+        skills: failed,
+        entries: managed.entries.filter((entry) => failed.includes(entry.name)),
+      }, null, 2) + '\n');
+    } else {
+      for (const marker of [MANAGED_MARKER, LEGACY_MARKER]) {
+        rmIfExists(join(target, marker));
+        rmIfExists(join(target, `${marker}.sig`));
+      }
+      rmIfExists(previousDir(target));
+    }
+    const kept = by('kept').length;
+    log(`  removed ${by('gone').length} skills from ${target}${kept ? `, kept ${kept} that you changed` : ''}`);
+    return failed.length === 0;
+  });
+  if (ok) removeIfEmpty(target);
+  return ok;
+}
+
+function isOurFile({ src, dst }) {
+  if (!lstatOrNull(dst)?.isFile()) return false;
+  if ((src && sameFileContent(src, dst)) || isUneditedOldCopy(dst)) return true;
+  if (src) return false;
+  // The Gemini extension file is written, not copied, and holds the version.
+  try {
+    const data = JSON.parse(readFileSync(dst, 'utf8'));
+    return data.name === 'youcisla-swarm'
+      && Object.keys(data).sort().join() === 'contextFileName,description,name,version';
+  } catch { return false; }
+}
+
+function uninstall(names, dry) {
+  const leaving = new Set(names.map(userKey));
+  const index = INDEX_SKILLS();
+  const removed = new Set();
+  let ok = true;
+  for (const name of names) {
+    log(`${HARNESSES[name].label}:`);
+    const { roots, files } = pathsOf(name);
+    for (const root of roots) {
+      if (removed.has(root)) continue;
+      const others = otherUsers(root, leaving);
+      if (others.length) {
+        log(`  kept ${root}: also used by ${others.join(', ')}`);
+        continue;
+      }
+      removed.add(root);
+      ok = removeSkills(root, dry) && ok;
+      if (!dry && basename(root) === 'youcisla-swarm') {
+        ok = retireOldSkills(join(dirname(root), LEGACY_NAME)) && ok;
+      }
+    }
+    for (const file of files) {
+      if (!existsLstat(file.dst)) continue;
+      if (!isOurFile(file)) {
+        log(`  ! kept ${file.dst}: it is not the file we wrote`);
+      } else if (dry) {
+        log(`Would remove: ${file.dst}`);
+      } else {
+        rmSync(file.dst);
+        log(`  removed ${file.dst}`);
+        removeIfEmpty(dirname(file.dst));
+        if (basename(dirname(dirname(file.dst))) === 'youcisla-swarm') {
+          removeIfEmpty(dirname(dirname(file.dst)));
+        }
+      }
+    }
+    if (name === 'gemini-cli'
+        && existsLstat(join(home(), '.gemini', 'extensions', 'youcisla-swarm', GEMINI_INSTALL_RECORD))) {
+      nextSteps.push('Gemini CLI added the instructions itself. To remove them, run:',
+                     '  gemini extensions uninstall youcisla-swarm');
+    }
+  }
+  // While dry, the other markers still exist, so say it instead of guessing.
+  const others = otherUsers(index, leaving);
+  if (!others.length) {
+    log('Youcisla Swarm CLI index:');
+    ok = removeSkills(index, dry) && ok;
+  }
+  if (!dry) {
+    updateState((state) => {
+      for (const root of Object.keys(state.roots)) {
+        const users = Array.isArray(state.roots[root]) ? state.roots[root] : [];
+        const left = hasMarker(root) ? users.filter((key) => !leaving.has(key)) : [];
+        if (left.length) state.roots[root] = left;
+        else delete state.roots[root];
+      }
+      for (const dst of Object.keys(state.files)) {
+        if (!existsLstat(dst)) delete state.files[dst];
+      }
+    });
+    removeIfEmpty(join(configDir(), 'previous-install'));
+    removeIfEmpty(configDir());
+    if (!others.length && existsLstat(configDir())) {
+      nextSteps.push(`Your settings and history are still in ${configDir()}`,
+                     'Delete that folder yourself if you do not need them.');
+    }
+  }
+  return ok;
+}
+
+// ---------- going back one version ----------
+function previousDir(target) {
+  const id = createHash('sha256').update(resolve(target)).digest('hex').slice(0, 16);
+  return join(configDir(), 'previous-install', id);
+}
+
+function sameInstall(previous, sources) {
+  const names = sources.map((src) => basename(src));
+  if (previous.skills.length !== names.length
+      || !names.every((name) => previous.skills.includes(name))) return false;
+  if (previous.data.mode !== (opts.copy ? 'copy' : 'link')) return false;
+  if (!opts.copy) return previous.data.repo === REPO;
+  return sources.every((src) => {
+    const files = previous.entryMap.get(basename(src))?.files;
+    return files && inventoryMatches(treeInventory(src), files);
+  });
+}
+
+/**
+ * Keep the skills an update is about to replace, so `--rollback` can put them
+ * back. Only the last different version is kept. Skills the user edited are
+ * never replaced, so they are not part of it.
+ */
+function savePrevious(target, previous, sources) {
+  if (!previous.data || !previous.skills.length || sameInstall(previous, sources)) return;
+  const dir = previousDir(target);
+  const fresh = `${dir}.new`;
+  try {
+    rmIfExists(fresh);
+    ensureDir(join(fresh, 'skills'));
+    const links = {};
+    const copies = [];
+    for (const name of previous.skills) {
+      const path = join(target, name);
+      const st = lstatOrNull(path);
+      if (st?.isSymbolicLink()) {
+        if (isOurLink(path, previous.data.repo)) links[name] = readlinkSync(path);
+        continue;
+      }
+      const files = previous.entryMap.get(name)?.files;
+      if (!st?.isDirectory() || !files || !inventoryMatches(treeInventory(path), files)) continue;
+      cpSync(path, join(fresh, 'skills', name), { recursive: true, verbatimSymlinks: true });
+      copies.push(name);
+    }
+    writeFileSync(join(fresh, 'previous.json'), JSON.stringify({
+      target, marker: previous.data, links, copies,
+    }, null, 2) + '\n');
+    rmIfExists(dir);
+    renameSync(fresh, dir);
+  } catch (e) {
+    rmIfExists(fresh);
+    log(`  ! could not keep the previous version for --rollback: ${e.message}`);
+  }
+}
+
+function readPrevious(target) {
+  const dir = previousDir(target);
+  try {
+    const saved = JSON.parse(readFileSync(join(dir, 'previous.json'), 'utf8'));
+    const names = [...Object.keys(saved.links), ...saved.copies];
+    if (!names.every(isValidSkillId) || resolve(saved.target) !== resolve(target)) return null;
+    return { dir, names, ...saved };
+  } catch {
+    return null;
+  }
+}
+
+function restorePrevious(target, saved, dry) {
+  const version = saved.marker.version || 'the version before it';
+  const missing = Object.entries(saved.links)
+    .filter(([name, link]) => !existsSync(resolve(target, link)) || !isValidSkillId(name));
+  if (missing.length) {
+    err(`cannot go back in ${target}: ${missing[0][1]} no longer exists`);
+    return false;
+  }
+  if (dry) {
+    log(`Would put back ${saved.names.length} skills from ${version} -> ${target}`);
+    return true;
+  }
+  return withTargetLock(target, () => {
+    const now = readManaged(target);
+    for (const name of now.skills) {
+      if (takeOut(target, name, now) === 'failed') return false;
+    }
+    const restored = [];
+    for (const name of saved.names) {
+      const dst = join(target, name);
+      if (existsLstat(dst)) {
+        log(`  ! skipped ${name}: ${dst} is yours`);
+        continue;
+      }
+      if (saved.links[name]) {
+        symlinkSync(saved.links[name], dst, platform() === 'win32' ? 'junction' : 'dir');
+      } else {
+        cpSync(join(saved.dir, 'skills', name), dst, { recursive: true, verbatimSymlinks: true });
+      }
+      restored.push(name);
+    }
+    writeFileSync(join(target, MANAGED_MARKER), JSON.stringify({
+      ...saved.marker,
+      skills: restored,
+      entries: (saved.marker.entries || []).filter((entry) => restored.includes(entry.name)),
+    }, null, 2) + '\n');
+    rmIfExists(join(target, `${MANAGED_MARKER}.sig`));
+    rmIfExists(saved.dir);
+    log(`  put back ${restored.length} skills from ${version} -> ${target}`);
+    return true;
+  });
+}
+
+function rollback(names, dry) {
+  const roots = new Set([...names.flatMap((name) => pathsOf(name).roots), INDEX_SKILLS()]);
+  const found = [...roots].map((root) => [root, readPrevious(root)]).filter(([, saved]) => saved);
+  if (!found.length) {
+    err('there is no earlier version to go back to. Use --uninstall to remove the skills.');
+    return false;
+  }
+  let ok = true;
+  for (const [root, saved] of found) ok = restorePrevious(root, saved, dry) && ok;
+  if (!dry) removeIfEmpty(join(configDir(), 'previous-install'));
+  return ok;
+}
+
+// ---------- status ----------
+function statusRows() {
+  const installed = installedHarnesses();
+  const detected = detectHarnesses();
+  return Object.entries(HARNESSES).map(([name, { label }]) => {
+    const { roots } = pathsOf(name);
+    const row = {
+      harness: name,
+      label,
+      detected: detected.includes(name),
+      installed: installed.includes(name),
+      roots,
+      version: null,
+      skills: 0,
+      can_roll_back: false,
+    };
+    if (!row.installed) return row;
+    try {
+      const managed = readManaged(roots[0]);
+      row.version = managed.data?.version || null;
+      row.skills = managed.skills.length;
+    } catch (e) {
+      row.problem = e.message;
+    }
+    row.can_roll_back = roots.some((root) => readPrevious(root) !== null);
+    return row;
+  });
+}
+
+function printStatus() {
+  const rows = statusRows();
+  if (opts.json) {
+    log(JSON.stringify({ package_version: pkgVersion(), tools: rows }, null, 2));
+    return;
+  }
+  for (const row of rows.filter((r) => r.installed)) {
+    const version = row.version ? `version ${row.version}` : 'version not recorded';
+    log(`${row.label}: ${row.problem || `${row.skills} skills, ${version}`}`);
+    log(`  ${row.roots.join(', ')}${row.can_roll_back ? '\n  --rollback can put the previous version back' : ''}`);
+  }
+  if (!rows.some((r) => r.installed)) log('Nothing is installed.');
+  const waiting = rows.filter((r) => r.detected && !r.installed).map((r) => r.harness);
+  if (waiting.length) log(`Found on this computer, not set up: ${waiting.join(', ')}`);
+  log(`This package is version ${pkgVersion()}.`);
+}
+
+
 // ---------- CLI parsing ----------
 const args = process.argv.slice(2);
 const opts = {
   harness: null,
+  all: false,
+  action: 'install',
   dryRun: false,
   manual: false,
   list: false,
+  json: false,
   verbose: false,
   force: false,
   copy: false,
@@ -1036,6 +1474,12 @@ for (const a of args) {
   if (a === '--dry-run')           opts.dryRun = true;
   else if (a === '--manual')        opts.manual = true;
   else if (a === '--list')          opts.list = true;
+  else if (a === '--all')           opts.all = true;
+  else if (['--status', '--uninstall', '--rollback'].includes(a)) {
+    if (opts.action !== 'install') { console.error(`Use only one of --${opts.action} and ${a}`); process.exit(2); }
+    opts.action = a.slice(2);
+  }
+  else if (a === '--json')          opts.json = true;
   else if (a === '--copy')          opts.copy = true;
   else if (a === '--verbose' || a === '-v') opts.verbose = true;
   else if (a === '--force' || a === '-f') opts.force = true;
@@ -1057,13 +1501,23 @@ function printHelp() {
 Usage:
   node scripts/install.js                          auto-detect harness
   node scripts/install.js --harness=<name>          explicit target
+  node scripts/install.js --all                     every tool found on this computer
   node scripts/install.js --harness=<name> --dry-run
+  node scripts/install.js --status                  show what is installed
+  node scripts/install.js --uninstall               remove it again
+  node scripts/install.js --rollback                put the previous version back
   node scripts/install.js --manual                  show manual instructions
   node scripts/install.js --list                    list supported targets
 
 Options:
   --harness=<name>    Target harness (see list)
+  --all               Install for every tool found, or uninstall or roll back
+                      every tool that is set up
   --dry-run           Show what would happen
+  --status            Show the installed version for each tool (--json for scripts)
+  --uninstall         Remove the skills and files this installer wrote. Files
+                      you made or edited stay
+  --rollback          Undo the last update. Only the last version is kept
   --manual            Print manual install instructions
   --list              List supported targets
   --copy              Copy skills instead of linking (portable, no live updates);
@@ -1094,43 +1548,78 @@ if (opts.manual) {
   process.exit(0);
 }
 
-if (!opts.harness) opts.harness = detectHarness();
-if (!opts.harness) {
-  err('No harness detected. Pass --harness=<name> or use --list');
-  process.exit(1);
-}
+if (opts.action === 'status') { printStatus(); process.exit(0); }
 
-const installer = HARNESSES[opts.harness];
-if (!installer) {
+if (opts.harness && !Object.hasOwn(HARNESSES, opts.harness)) {
   err(`Unknown harness: ${opts.harness}`);
   console.log('Use --list to see supported targets');
   process.exit(1);
 }
 
+/** The tools this run works on. Ends the run when that is not clear. */
+function chooseHarnesses() {
+  if (opts.harness) return [opts.harness];
+  if (opts.action === 'install') {
+    const found = detectHarnesses();
+    if (!found.length) {
+      err('No harness detected. Pass --harness=<name> or use --list');
+      process.exit(1);
+    }
+    if (!opts.all && found.length > 1) {
+      nextSteps.push(`Also found: ${found.slice(1).join(', ')}. Use --all to set up every tool.`);
+    }
+    return opts.all ? found : found.slice(0, 1);
+  }
+  const installed = installedHarnesses();
+  if (!installed.length) {
+    log('Nothing is installed.');
+    process.exit(0);
+  }
+  if (installed.length > 1 && !opts.all) {
+    err(`Installed for: ${installed.join(', ')}. Pass --harness=<name>, or --all for all of them.`);
+    process.exit(1);
+  }
+  return installed;
+}
+
+function install(names, dry) {
+  let done = true;
+  for (const name of names) {
+    if (names.length > 1) log(`${HARNESSES[name].label}:`);
+    done = HARNESSES[name].install(dry) && done;
+    if (!dry) done = recordInstall(name) && done;
+  }
+  if (done && dry) {
+    log(`Would ${opts.copy ? 'copy' : 'link'} ${skillSources().length} skills -> ${INDEX_SKILLS()} (CLI index)`);
+  }
+  if (done && !dry) {
+    done = installSkills(INDEX_SKILLS(), false, { label: 'Youcisla Swarm CLI index' });
+  }
+  return done;
+}
+
+const targets = chooseHarnesses();
 log(`Youcisla Swarm installer — ${osKind()} ${arch()}`);
-log(`Target: ${opts.harness} (${installer.label})`);
+log(`Target: ${targets.map((name) => `${name} (${HARNESSES[name].label})`).join(', ')}`);
 log(`Repo:   ${REPO}`);
-log(`Mode:   ${opts.dryRun ? 'dry-run' : 'install'}`);
+log(`Mode:   ${opts.action}${opts.dryRun ? ' (dry-run)' : ''}`);
 log('');
 
 let ok = false;
 try {
-  ok = installer.install(opts.dryRun);
+  ok = { install, uninstall, rollback }[opts.action](targets, opts.dryRun);
 } catch (e) {
   // A filesystem error must become an actionable failure, not a stack trace.
-  err(`install failed: ${e.message}`);
-}
-
-if (ok && opts.dryRun) {
-  log(`Would ${opts.copy ? 'copy' : 'link'} ${skillSources().length} skills -> ${INDEX_SKILLS()} (CLI index)`);
+  err(`${opts.action} failed: ${e.message}`);
 }
 
 if (ok && !opts.dryRun) {
-  ok = installSkills(INDEX_SKILLS(), false, { label: 'Youcisla Swarm CLI index' }) && ok;
   log('');
-  log('Done. Restart your harness so it picks up the new skills.');
+  log(opts.action === 'install'
+    ? 'Done. Restart your harness so it picks up the new skills.'
+    : 'Done. Restart your harness so it notices the change.');
   for (const line of nextSteps) log(line);
 }
 
-if (!ok) err('install incomplete; review the messages above and re-run.');
+if (!ok) err(`${opts.action} incomplete; review the messages above and re-run.`);
 process.exitCode = ok ? 0 : 1;

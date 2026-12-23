@@ -96,6 +96,8 @@ protected_skills = []
 
 [scope]
 # Limits checked before every model call. Empty lists and 0 mean no limit.
+# false refuses every model call. `youcisla-swarm setup --mode` changes it.
+model_calls = true
 allowed_models = []
 allowed_skills = []
 denied_skills = []
@@ -303,6 +305,7 @@ class LayersConfig:
 class ScopeConfig:
     """What the runtime may do. The defaults set no limit."""
 
+    model_calls: bool = True
     allowed_models: list[str] = field(default_factory=list)
     allowed_skills: list[str] = field(default_factory=list)
     denied_skills: list[str] = field(default_factory=list)
@@ -424,6 +427,10 @@ class Config:
         sections["core"] = dataclasses.replace(
             sections["core"], default_llm=session_model(sections["core"].default_llm)
         )
+
+        if not sections["scope"].model_calls:
+            # Reranking is a model call that does not stop a plan, so skip it.
+            sections["planner"] = dataclasses.replace(sections["planner"], rerank_enabled=False)
 
         fallback_prompt = data.get("fallback_system_prompt")
         if fallback_prompt is not None and not isinstance(fallback_prompt, str):

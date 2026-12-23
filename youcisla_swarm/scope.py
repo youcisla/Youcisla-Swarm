@@ -34,6 +34,7 @@ def _allowed(name: str, patterns: tuple[str, ...]) -> bool:
 
 @dataclass(frozen=True)
 class ExecutionScope:
+    model_calls: bool = True
     allowed_models: tuple[str, ...] = _ANYTHING
     allowed_skills: tuple[str, ...] = _ANYTHING
     denied_skills: tuple[str, ...] = ()
@@ -47,6 +48,7 @@ class ExecutionScope:
     @classmethod
     def from_config(cls, cfg: ScopeConfig) -> ExecutionScope:
         return cls(
+            model_calls=cfg.model_calls,
             allowed_models=tuple(cfg.allowed_models) or _ANYTHING,
             allowed_skills=tuple(cfg.allowed_skills) or _ANYTHING,
             denied_skills=tuple(cfg.denied_skills),
@@ -67,6 +69,8 @@ class ExecutionScope:
             reason = self.parent.denial(skill_id, models, db_path)
             if reason:
                 return reason
+        if not self.model_calls:
+            return "scope: model calls are off. Turn them on with `setup --mode managed`"
         for model in models:
             if not _allowed(model, self.allowed_models):
                 return f"scope: model {model!r} is not in allowed_models"

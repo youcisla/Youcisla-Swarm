@@ -52,6 +52,8 @@ youcisla_swarm/reporting.py
 youcisla_swarm/retry_policy.py
 youcisla_swarm/routing_examples.jsonl
 youcisla_swarm/scope.py
+youcisla_swarm/setup_commands.py
+youcisla_swarm/setup_report.py
 youcisla_swarm/spill.py
 youcisla_swarm/timing.py
 youcisla_swarm/verifiers.py

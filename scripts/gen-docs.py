@@ -48,6 +48,7 @@ EFFECTS = {
     "user_skills_dir": "Your own skills. They win over installed ones, except protected ones.",
     "project_skills": "Also read .youcisla-swarm/skills in the current project. Turn on only for projects you trust.",
     "protected_skills": "More skill ids that a project may not replace.",
+    "model_calls": "false refuses every model call. `setup --mode assisted` sets it.",
     "allowed_models": "Model names or patterns such as deepseek/*. Empty allows every model.",
     "allowed_skills": "Skill ids or patterns that may run. Empty allows every skill.",
     "denied_skills": "Skill ids or patterns that never run.",

@@ -103,6 +103,7 @@ What the runtime may do. The defaults set no limit. It cannot stop a coding tool
 
 | Key | Type | Default | Range | Effect |
 |---|---|---|---|---|
+| `model_calls` | bool | `True` |  | false refuses every model call. `setup --mode assisted` sets it. |
 | `allowed_models` | list[str] | `[]` |  | Model names or patterns such as deepseek/*. Empty allows every model. |
 | `allowed_skills` | list[str] | `[]` |  | Skill ids or patterns that may run. Empty allows every skill. |
 | `denied_skills` | list[str] | `[]` |  | Skill ids or patterns that never run. |

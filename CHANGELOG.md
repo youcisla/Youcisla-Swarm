@@ -4,6 +4,21 @@ All notable changes to Youcisla Swarm, called Agent Foundry until 0.8. Everythin
 
 ## Unreleased
 
+- Added: `youcisla-swarm-install --uninstall` removes what the installer wrote.
+  Files you made or edited stay, and so does a folder another tool still uses.
+- Added: `--rollback` puts back the skills that the last update replaced, `--all`
+  sets up every tool found on the computer, and `--status` shows what is installed.
+- Added: `youcisla-swarm setup` shows the tools, the switches, skills that clash
+  with other plugins, and the next step. `setup --mode assisted` stops every model
+  call of the runtime.
+- Added: `hosts --versions` shows the version of each tool, next to the version
+  that was seen loading the skills.
+- Added: releases store their files, with a signed list of hashes, before
+  publishing. A release that stopped half way continues with the same files.
+- Added: an optional release after each push to `main`. It is off.
+- Changed: the installer prints one line for each tool, not one for each skill. Use
+  `--verbose` for all of them.
+- Fixed: an update no longer overwrites OpenCode instruction files that you edited.
 - Fixed: Gemini CLI ignored the extension with our instructions, because it only
   loads extensions that it installed itself. The installer now prepares the
   extension, prints the `gemini extensions install` command, and removes the copy

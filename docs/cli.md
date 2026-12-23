@@ -168,6 +168,7 @@ Show what the installer provides for each coding tool.
 | Option | Kind | Default | Help |
 |---|---|---|---|
 | `NAME` | text |  |  |
+| `--versions` | flag | `Sentinel.UNSET` | Ask each installed tool for its version |
 | `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
 
 ## `youcisla-swarm index`
@@ -401,6 +402,15 @@ Show a stored loop session.
 |---|---|---|---|
 | `SESSION_ID` | integer |  |  |
 | `--json` | flag | `Sentinel.UNSET` | Machine-readable output (default) |
+
+## `youcisla-swarm setup`
+
+Show what is installed and switched on, what clashes, and what to do next.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `--mode` | choice | `Sentinel.UNSET` | Turn the runtime's own model calls off or on |
+| `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
 
 ## `youcisla-swarm status`
 
