@@ -481,6 +481,35 @@ function checkInstalledPackageLayout() {
   }
 }
 
+// npx deletes its cache, so an install started from there must own its files.
+function checkPackageCacheInstall() {
+  const base = mkdtempSync(join(tmpdir(), 'af-cache-'));
+  const h = mkdtempSync(join(tmpdir(), 'af-cache-home-'));
+  try {
+    const pkg = join(base, '_npx', 'abc123', 'node_modules', '@youcisla', 'agent-foundry');
+    mkdirSync(join(pkg, 'scripts'), { recursive: true });
+    copyFileSync(join(REPO, 'package.json'), join(pkg, 'package.json'));
+    copyFileSync(INSTALLER, join(pkg, 'scripts', 'install.js'));
+    cpSync(join(REPO, 'skills'), join(pkg, 'skills'), { recursive: true });
+    cpSync(join(REPO, 'agents'), join(pkg, 'agents'), { recursive: true });
+    const r = spawnSync(process.execPath, [join(pkg, 'scripts', 'install.js'), '--harness=claude-code'], {
+      cwd: h, env: fixtureEnv(h), encoding: 'utf8',
+    });
+    if (r.status !== 0) failures.push(`package cache: exit ${r.status}\n${r.stderr}`);
+    rmSync(join(base, '_npx'), { recursive: true, force: true });
+    for (const root of [join(h, '.claude', 'skills'), join(h, '.config', 'agent-foundry', 'skills')]) {
+      const alive = existsSync(root)
+        ? readdirSync(root).filter((name) => existsSync(join(root, name, 'SKILL.md'))).length : 0;
+      if (alive !== expected) {
+        failures.push(`package cache: ${alive}/${expected} skills survive cache removal at ${root}`);
+      }
+    }
+  } finally {
+    rmFixture(base);
+    rmFixture(h);
+  }
+}
+
 // N29: the documented "tested" claim is executable: the real indexer must
 // accept three representative installed roots and reject a malformed SKILL.md.
 function checkIndexerSmoke() {
@@ -497,7 +526,9 @@ function checkIndexerSmoke() {
   }
   const corruptHome = mkdtempSync(join(tmpdir(), 'af-smoke-bad-'));
   try {
-    const installed = spawnSync(process.execPath, [INSTALLER, '--harness=claude-code'], {
+    // --copy: the fixture is edited below, and writing through a link would
+    // overwrite the repository's own SKILL.md.
+    const installed = spawnSync(process.execPath, [INSTALLER, '--harness=claude-code', '--copy'], {
       cwd: corruptHome, env: fixtureEnv(corruptHome), encoding: 'utf8',
     });
     if (installed.status !== 0) {
@@ -595,6 +626,7 @@ try {
   await checkConcurrentInstall();
   checkWrapperForwarding();
   checkInstalledPackageLayout();
+  checkPackageCacheInstall();
   checkIndexerSmoke();
 } finally {
   rmSync(home, { recursive: true, force: true });

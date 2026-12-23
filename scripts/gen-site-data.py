@@ -1759,7 +1759,21 @@ def _manifest_for_compare(manifest: dict) -> dict:
     return copy
 
 
-def check_mode(entries: list[dict], manifest: dict) -> int:
+def published_stamp() -> tuple[str, str] | None:
+    """The revision and date recorded in the committed site manifest."""
+    try:
+        stored = json.loads((WEB / "site-manifest.json").read_text(encoding="utf-8"))
+        revision, generated = stored["revision"], stored["generated"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    if isinstance(revision, str) and revision and isinstance(generated, str):
+        return revision, generated
+    return None
+
+
+def drift(entries: list[dict], manifest: dict, *, strict: bool = False) -> list[str]:
+    """Differences between the stage and web/. External files are compared by
+    presence only, unless strict."""
     problems: list[str] = []
     for entry in entries:
         rel = entry["path"]
@@ -1779,7 +1793,8 @@ def check_mode(entries: list[dict], manifest: dict) -> int:
             stored = json.loads((WEB / "site-manifest.json").read_text(encoding="utf-8"))
         except json.JSONDecodeError:
             stored = None
-        if stored is None or _manifest_for_compare(stored) != _manifest_for_compare(manifest):
+        normalize = (lambda value: value) if strict else _manifest_for_compare
+        if stored is None or normalize(stored) != normalize(manifest):
             problems.append("drift: site-manifest.json")
     for path in sorted(WEB.rglob("*")):
         if not path.is_file():
@@ -1787,6 +1802,11 @@ def check_mode(entries: list[dict], manifest: dict) -> int:
         rel = path.relative_to(WEB).as_posix()
         if rel not in expected:
             problems.append("extra file in web/: " + rel)
+    return problems
+
+
+def check_mode(entries: list[dict], manifest: dict) -> int:
+    problems = drift(entries, manifest)
     if problems:
         print("generated output is out of date:")
         for problem in problems:
@@ -1942,11 +1962,27 @@ def main(argv: list[str] | None = None) -> int:
     skills, agents = load_records()
     fallback = load_claims(load_metrics_fallback(skills, agents))
     metrics, metrics_present = load_metrics(fallback)
-    revision, generated = revision_info()
-    files = render_site(skills, agents, metrics, metrics_present, revision, generated)
-    entries = stage_outputs(files)
-    manifest = build_site_manifest(entries, metrics, revision, generated)
-    write_stage(entries, manifest)
+
+    def build(revision: str, generated: str) -> tuple[list[dict], dict]:
+        files = render_site(skills, agents, metrics, metrics_present, revision, generated)
+        entries = stage_outputs(files)
+        manifest = build_site_manifest(entries, metrics, revision, generated)
+        write_stage(entries, manifest)
+        return entries, manifest
+
+    # Every page carries the revision it was built from. That is always an
+    # ancestor of the commit holding the output, so stamping HEAD each time
+    # would make committed output stale at once. Keep the published stamp while
+    # the content is unchanged.
+    stamp = published_stamp()
+    if stamp is not None:
+        entries, manifest = build(*stamp)
+        if args.check:
+            return check_mode(entries, manifest)
+        if not drift(entries, manifest, strict=True):
+            print(f"web/ is current (revision {stamp[0]})")
+            return 0
+    entries, manifest = build(*revision_info())
     if args.check:
         return check_mode(entries, manifest)
     return publish(entries, manifest)

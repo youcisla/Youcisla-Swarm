@@ -282,5 +282,44 @@ class CacheLifecycleFixtures(unittest.TestCase):
             self.assertFalse(_stats_match(rebuild))
 
 
+class LinkedSkillFixtures(unittest.TestCase):
+    """The installer links skills into the root; the index must see them."""
+
+    def _link(self, target: Path, link: Path) -> None:
+        try:
+            link.symlink_to(target, target_is_directory=True)
+        except OSError as exc:
+            self.skipTest(f"directory symlinks unavailable: {exc}")
+
+    def _skill(self, folder: Path) -> None:
+        folder.mkdir(parents=True)
+        (folder / "SKILL.md").write_text(
+            f"---\nname: {folder.name}\ndescription: Use when testing {folder.name}.\n---\nbody\n",
+            encoding="utf-8",
+        )
+
+    def test_linked_skill_directories_are_indexed(self):
+        with tempfile.TemporaryDirectory() as temp:
+            source = Path(temp) / "source" / "one"
+            self._skill(source)
+            root = Path(temp) / "skills"
+            self._skill(root / "two")
+            self._link(source, root / "one")
+            index = build_index(root)
+            self.assertEqual({s.id for s in index.skills if not s.is_fallback}, {"one", "two"})
+            self.assertEqual(index.skill_paths["one"], str(root / "one" / "SKILL.md"))
+            self.assertTrue(_stats_match(index))
+
+    def test_link_cycle_and_dangling_link_terminate(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp) / "skills"
+            self._skill(root / "one")
+            self._link(root, root / "one" / "loop")
+            self._link(Path(temp) / "missing", root / "gone")
+            index = build_index(root)
+            self.assertEqual([s.id for s in index.skills if not s.is_fallback], ["one"])
+            self.assertEqual(index.warnings, [])
+
+
 if __name__ == "__main__":
     unittest.main()

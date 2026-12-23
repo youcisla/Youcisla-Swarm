@@ -18,7 +18,7 @@ Last verified: 2026-10-25 against `scripts/check.py`, `scripts/check_artifacts.p
   pushed with the workflow `GITHUB_TOKEN` does not trigger another workflow, so
   splitting creation and publishing would create a tag with no publish.
 - There is no publish on every push to `main`.
-- The CI matrix does not run on tag pushes (`tags-ignore: v*`), so a tag starts
+- The CI matrix does not run on tag pushes (`push` lists branches only), so a tag starts
   only `release.yml`; run `python scripts/check.py --all` before tagging.
 
 ## Prerequisites
@@ -243,7 +243,7 @@ Also check:
 Recent compromises in npm, PyPI, and Packagist mean a green publish is not
 enough. Before and after a release:
 
-- Confirm `pyproject.toml` pins `litellm==1.106.2` or a later reviewed version.
+- Confirm `pyproject.toml` pins `litellm==1.106.12` or a later reviewed version.
   LiteLLM 1.107.0 was compromised on 2026-10-21.
 - Run `pip-audit` and review the result. CI installs it from the hashed
   `requirements-ci.txt`; update that lock deliberately, do not use `latest`.

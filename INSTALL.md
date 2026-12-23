@@ -43,6 +43,9 @@ npx --yes --package @youcisla/agent-foundry agent-foundry-install --list
 npx --yes --package @youcisla/agent-foundry agent-foundry-install --harness=codex --dry-run
 ```
 
+Run this way, the installer copies the skills instead of linking them, because
+npx deletes its package cache later. Re-run the command to update.
+
 A global install exposes the same bin:
 
 ```bash

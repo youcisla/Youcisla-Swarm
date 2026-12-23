@@ -15,6 +15,7 @@ raises on malformed input; callers validate the resulting mapping.
 from __future__ import annotations
 
 import hashlib
+import os
 import re
 import textwrap
 from collections.abc import Iterator
@@ -414,7 +415,36 @@ def iter_skill_paths(skills_dir: str | Path) -> Iterator[Path]:
     root = Path(skills_dir)
     if not root.exists():
         return
-    yield from sorted(root.rglob("SKILL.md"))
+    yield from sorted(_walk_skill_files(root, frozenset()))
+
+
+def _walk_skill_files(directory: Path, ancestors: frozenset[str]) -> Iterator[Path]:
+    """Find SKILL.md files, following directory links.
+
+    The installer links each skill into the skills root. `Path.rglob` does not
+    descend into directory symlinks, so a linked install would index nothing.
+    A directory whose real path is already an ancestor is skipped, which ends
+    link cycles.
+    """
+    real = os.path.realpath(directory)
+    if real in ancestors:
+        return
+    try:
+        with os.scandir(directory) as scan:
+            entries = list(scan)
+    except OSError:
+        return
+    chain = ancestors | {real}
+    for entry in entries:
+        path = directory / entry.name
+        try:
+            is_dir = entry.is_dir()
+        except OSError:
+            continue
+        if is_dir:
+            yield from _walk_skill_files(path, chain)
+        elif entry.name == "SKILL.md":
+            yield path
 
 
 def load_skill(path: str | Path, *, repo_root: str | Path | None = None) -> CatalogEntry:

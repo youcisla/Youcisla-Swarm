@@ -2,7 +2,9 @@ name: ci
 
 on:
   push:
-    tags-ignore: ["v*"]
+    # Branches must be listed: a push trigger with only a tag filter never runs
+    # for branch pushes. Leaving tags out keeps release tags from running CI.
+    branches: ["**"]
   pull_request:
   schedule:
     - cron: "23 4 * * 1"

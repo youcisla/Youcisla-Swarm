@@ -49,6 +49,8 @@ STALE_PHRASES = (
     r"\bRound-2 task\b",
 )
 PRIVATE_PATHS = (r"\bplans/", r"\bdocs/research/")
+# Gitignored paths the docs name on purpose; a clean checkout never has them.
+UNTRACKED_PATHS = {"docs/research/", "skills/index.json"}
 
 PY_MODULES = {"pytest", "pip", "agent_foundry", "agent_foundry.cli", "agent_foundry.mcp_server"}
 LINK_RE = re.compile(r"\[[^\]]*\]\(([^)\s]+)")
@@ -272,7 +274,7 @@ def check_paths(path: Path, text: str, problems: list[str]) -> None:
                 continue
             if clean.startswith("./"):
                 clean = clean[2:]
-            if not (ROOT / clean).exists():
+            if clean not in UNTRACKED_PATHS and not (ROOT / clean).exists():
                 problems.append(f"{rel(path)}:{number}: referenced path does not exist: {clean}")
 
 
