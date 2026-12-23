@@ -59,13 +59,13 @@ Two independent lanes. Install one or both.
 macOS / Linux / Git Bash:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/youcisla/Agent-Foundry/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/youcisla/Youcisla-Swarm/main/install.sh | bash
 ```
 
 Windows (PowerShell):
 
 ```powershell
-irm https://raw.githubusercontent.com/youcisla/Agent-Foundry/main/scripts/install.ps1 | iex
+irm https://raw.githubusercontent.com/youcisla/Youcisla-Swarm/main/scripts/install.ps1 | iex
 ```
 
 Or run the installer from npm without a global install (any OS). The explicit
@@ -85,7 +85,7 @@ agent-foundry-install --list
 ```
 
 The same package is mirrored on GitHub Packages:
-`https://github.com/youcisla/Agent-Foundry/pkgs/npm/agent-foundry`.
+`https://github.com/youcisla/Youcisla-Swarm/pkgs/npm/agent-foundry`.
 
 **Runtime** (Python 3.10-3.14, no Node):
 
@@ -351,7 +351,7 @@ pip install agent-foundry-runtime && agent-foundry-runtime init
 Run the runtime from source (any OS):
 
 ```bash
-git clone https://github.com/youcisla/Agent-Foundry.git ~/.agent-foundry
+git clone https://github.com/youcisla/Youcisla-Swarm.git ~/.agent-foundry
 cd ~/.agent-foundry && pip install -e .
 ```
 
@@ -402,7 +402,7 @@ them by hand.
 | Http Endpoints | 15 | `agent_foundry/daemon.py (routes)` |
 | Routing Top1 | 98.2% (prompts echo skill wording; see docs/testing.md) | `evals/routing/baseline.json` |
 | Routing Top3 | 100.0% | `evals/routing/baseline.json` |
-| Gates | 20 named gates | `scripts/check.py` |
+| Gates | 21 named gates | `scripts/check.py` |
 
 **31 core + 10 optional = 41 skills**
 
@@ -485,6 +485,6 @@ reporting and supply-chain policy.
 
 Built by [Youcisla](https://github.com/youcisla) ·
 [Contribute](CONTRIBUTING.md) ·
-[Report an issue](https://github.com/youcisla/Agent-Foundry/issues)
+[Report an issue](https://github.com/youcisla/Youcisla-Swarm/issues)
 
 </div>

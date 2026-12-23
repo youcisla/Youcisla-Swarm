@@ -24,13 +24,13 @@ Last verified: 2026-10-25 against the repository gates (`python scripts/check.py
 macOS / Linux / Git Bash:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/youcisla/Agent-Foundry/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/youcisla/Youcisla-Swarm/main/install.sh | bash
 ```
 
 Windows (PowerShell):
 
 ```powershell
-irm https://raw.githubusercontent.com/youcisla/Agent-Foundry/main/scripts/install.ps1 | iex
+irm https://raw.githubusercontent.com/youcisla/Youcisla-Swarm/main/scripts/install.ps1 | iex
 ```
 
 Or run the installer from npm without a global install (any OS). The explicit
@@ -142,7 +142,7 @@ agent-foundry-runtime init
 Skills only (no Python), from a checkout:
 
 ```bash
-git clone https://github.com/youcisla/Agent-Foundry.git ~/.agent-foundry
+git clone https://github.com/youcisla/Youcisla-Swarm.git ~/.agent-foundry
 cd ~/.agent-foundry
 node scripts/install.js --harness=claude-code
 ```
