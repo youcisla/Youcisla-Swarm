@@ -183,8 +183,8 @@ def dependency_problems() -> list[str]:
     from . import __version__
 
     try:
-        installed = importlib.metadata.version("agent-foundry-runtime")
-        declared = importlib.metadata.requires("agent-foundry-runtime") or []
+        installed = importlib.metadata.version("youcisla-swarm")
+        declared = importlib.metadata.requires("youcisla-swarm") or []
     except importlib.metadata.PackageNotFoundError:
         return []
     if installed != __version__:
@@ -207,5 +207,5 @@ def dependency_problems() -> list[str]:
 def install_command() -> str:
     """The install command for the Python that is running now."""
     root = Path(__file__).resolve().parent.parent
-    target = f'-e "{root}"' if (root / "pyproject.toml").is_file() else "-U agent-foundry-runtime"
+    target = f'-e "{root}"' if (root / "pyproject.toml").is_file() else "-U youcisla-swarm"
     return f'"{sys.executable}" -m pip install {target}'

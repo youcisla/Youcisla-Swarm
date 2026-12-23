@@ -1,0 +1,31 @@
+# The last version of the package under its old name. It holds only the old
+# import name and the old commands, and installs `youcisla-swarm` for the rest.
+# It accepts every later version, so it is published once and needs no updates.
+[build-system]
+requires = ["setuptools>=77.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agent-foundry-runtime"
+version = "0.8.0"
+description = "Renamed to youcisla-swarm. This package installs it and keeps the old commands working."
+readme = "README.md"
+requires-python = ">=3.10,<3.15"
+license = "MIT"
+authors = [{ name = "Youcisla Swarm Contributors" }]
+classifiers = ["Development Status :: 7 - Inactive"]
+dependencies = ["youcisla-swarm>=0.8.0"]
+
+[project.optional-dependencies]
+semantic = ["youcisla-swarm[semantic]>=0.8.0"]
+
+[project.urls]
+Homepage = "https://pypi.org/project/youcisla-swarm/"
+Repository = "https://github.com/youcisla/Youcisla-Swarm"
+
+[project.scripts]
+agent-foundry = "youcisla_swarm.cli:main"
+agent-foundry-runtime = "youcisla_swarm.cli:main"
+
+[tool.setuptools]
+packages = ["agent_foundry"]

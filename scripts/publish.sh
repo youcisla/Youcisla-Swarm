@@ -75,7 +75,7 @@ bash scripts/nox.sh
 
 # 3. Version preview (read-only).
 LOCAL_VER=$(node -p "require('./package.json').version")
-PUBLISHED_VER=$(npm view @youcisla/agent-foundry version 2>/dev/null || echo "unpublished")
+PUBLISHED_VER=$(npm view @youcisla/youcisla-swarm version 2>/dev/null || echo "unpublished")
 TARGET_VER="$LOCAL_VER"
 
 echo ""
@@ -190,7 +190,7 @@ fi
 # 8. Publish npm. Recovery path is npm-only: PyPI, GitHub Packages, MCP and
 #    the GitHub release are completed by the tag-triggered release workflow.
 echo ""
-echo "=== Publishing @youcisla/agent-foundry@$NEW_VER ==="
+echo "=== Publishing @youcisla/youcisla-swarm@$NEW_VER ==="
 echo "  NOTE: npm-only recovery; the release workflow completes other channels."
 echo "  (npm will prompt for 2FA OTP if enabled)"
 echo ""
@@ -217,5 +217,5 @@ if command -v youcisla-swarm-install >/dev/null 2>&1; then
   fi
 fi
 
-echo "  ✓ @youcisla/agent-foundry@$NEW_VER is live on npm"
-echo "    https://www.npmjs.com/package/@youcisla/agent-foundry"
+echo "  ✓ @youcisla/youcisla-swarm@$NEW_VER is live on npm"
+echo "    https://www.npmjs.com/package/@youcisla/youcisla-swarm"

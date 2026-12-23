@@ -53,5 +53,5 @@ known attack.
 ## Scope
 
 This policy covers the Youcisla Swarm repository, the npm package
-`@youcisla/agent-foundry`, the PyPI package `agent-foundry-runtime`, and the
-MCP server `io.github.youcisla/agent-foundry`.
+`@youcisla/youcisla-swarm`, the PyPI package `youcisla-swarm`, and the
+MCP server `io.github.youcisla/youcisla-swarm`.

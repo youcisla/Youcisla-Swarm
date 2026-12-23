@@ -91,21 +91,20 @@ class SessionClaimTests(unittest.TestCase):
 
             def worker():
                 req = LoopResumeRequest(session_id=sid, prompt="next", expected_revision=0)
-                with (
-                    patch(
-                        "youcisla_swarm.loop.load_index",
-                        return_value=_fake_index(),
-                    ),
-                    patch("youcisla_swarm.loop.complete_chain", side_effect=fake_complete),
-                ):
-                    barrier.wait(timeout=5)
-                    results.append(resume_loop(req, cfg=cfg, db_path=db))
+                barrier.wait(timeout=5)
+                results.append(resume_loop(req, cfg=cfg, db_path=db))
 
-            threads = [threading.Thread(target=worker) for _ in range(2)]
-            for thread in threads:
-                thread.start()
-            for thread in threads:
-                thread.join(timeout=15)
+            # Patched once for both threads. A patch inside a thread is removed
+            # when that thread ends, while the other one still needs it.
+            with (
+                patch("youcisla_swarm.loop.load_index", return_value=_fake_index()),
+                patch("youcisla_swarm.loop.complete_chain", side_effect=fake_complete),
+            ):
+                threads = [threading.Thread(target=worker) for _ in range(2)]
+                for thread in threads:
+                    thread.start()
+                for thread in threads:
+                    thread.join(timeout=15)
 
             self.assertEqual(len(calls), 1)
             successes = [r for r in results if r.success]

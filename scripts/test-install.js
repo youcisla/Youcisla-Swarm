@@ -298,7 +298,7 @@ function checkV2Upgrade() {
     mkdirSync(legacy, { recursive: true });
     writeFileSync(join(legacy, 'SKILL.md'), 'legacy user skill\n');
     writeFileSync(join(root, '.youcisla-swarm-installed.json'), JSON.stringify({
-      package: '@youcisla/agent-foundry',
+      package: '@youcisla/youcisla-swarm',
       manifest_version: 2,
       skills: ['legacy-skill'],
       entries: [{ name: 'legacy-skill' }],

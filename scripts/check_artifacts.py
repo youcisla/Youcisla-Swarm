@@ -86,8 +86,8 @@ DIST = ROOT / "dist" / "check"
 TMP = ROOT / ".check-tmp"
 MANIFEST = ROOT / "scripts" / "wheel-contents.txt"
 REPO_PKG = ROOT / "youcisla_swarm"
-#: Keeps `import agent_foundry` working for code written before the rename.
-COMPAT = ("agent_foundry/__init__.py", "agent_foundry/__main__.py")
+#: The last version of the package under its old name.
+OLD_PKG = ROOT / "compat" / "agent-foundry-runtime"
 REQUIRED_DATA = ("youcisla_swarm/judge_rubric.md", "youcisla_swarm/py.typed")
 FORBIDDEN_PREFIXES = ("plans/", "docs/research/", "tests/", "web/demo/", ".git/")
 
@@ -137,7 +137,7 @@ def manifest_entries() -> list[str]:
 def _manifest_entries() -> list[str]:
     """Build the manifest from the repo, never from the previous manifest."""
     entries = {module.relative_to(ROOT).as_posix() for module in REPO_PKG.rglob("*.py")}
-    entries.update((*REQUIRED_DATA, *COMPAT))
+    entries.update(REQUIRED_DATA)
     return sorted(entries)
 
 
@@ -226,6 +226,40 @@ def _has_pip() -> bool:
     return proc.returncode == 0
 
 
+def build_old_name() -> Path:
+    """Build the package under the old name from a copy, so no files are left behind."""
+    with tempfile.TemporaryDirectory(prefix="af-old-name-") as tmp:
+        source = Path(tmp) / "source"
+        shutil.copytree(OLD_PKG, source, ignore=shutil.ignore_patterns("__pycache__"))
+        out = DIST / "old-name"
+        run([sys.executable, "-m", "build", "--no-isolation", "--outdir", str(out), str(source)])
+    check_twine(sorted(out.iterdir()))
+    return next(out.glob("*.whl"))
+
+
+def check_old_name(wheel: Path, old: Path) -> None:
+    """Both packages can be installed together, so neither may own the other's files."""
+    with zipfile.ZipFile(wheel) as new_zip, zipfile.ZipFile(old) as old_zip:
+        shared = set(new_zip.namelist()) & set(old_zip.namelist())
+    if shared:
+        fail("both packages contain: " + ", ".join(sorted(shared)))
+    if not _has_pip():
+        return
+    with tempfile.TemporaryDirectory(prefix="af-both-") as tmp:
+        venv_dir = Path(tmp) / "venv"
+        bin_dir = venv_dir / ("Scripts" if sys.platform == "win32" else "bin")
+        python = str(bin_dir / "python")
+        run([sys.executable, "-m", "venv", "--system-site-packages", str(venv_dir)])
+        run([python, "-m", "pip", "install", "--no-deps", "--quiet", str(wheel), str(old)])
+        for command in ("agent-foundry", "agent-foundry-runtime"):
+            run([str(bin_dir / command), "--help"], cwd=Path(tmp))
+        code = "import agent_foundry.config as a, youcisla_swarm.config as b; assert a is b"
+        run([python, "-c", code], cwd=Path(tmp))
+        run([python, "-m", "pip", "uninstall", "--yes", "--quiet", "agent-foundry-runtime"])
+        run([str(bin_dir / "youcisla-swarm"), "--help"], cwd=Path(tmp))
+    print("OK the old package name installs and removes cleanly")
+
+
 def install_wheel(wheel: Path) -> None:
     """Install into a throwaway venv when pip exists; otherwise verify the
     wheel as an extracted package (confined hosts may not be able to run
@@ -295,6 +329,8 @@ def main(argv: list[str] | None = None) -> int:
     check_wheel(wheel)
     check_sdist(sdist)
     install_wheel(wheel)
+    if not args.no_build:
+        check_old_name(wheel, build_old_name())
     print("artifacts OK")
     return 0
 

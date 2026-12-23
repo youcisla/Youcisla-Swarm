@@ -41,5 +41,5 @@ if (-not (Get-Command npx -ErrorAction SilentlyContinue)) {
     Write-Host "npx not found. Install Node.js 22.14+ (includes npm and npx) from https://nodejs.org/" -ForegroundColor Red
     exit 1
 }
-& npx --yes --package @youcisla/agent-foundry youcisla-swarm-install @args
+& npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install @args
 exit $LASTEXITCODE

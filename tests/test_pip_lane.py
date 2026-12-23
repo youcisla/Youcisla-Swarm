@@ -19,7 +19,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-INSTALL_COMMAND = "npx --yes --package @youcisla/agent-foundry youcisla-swarm-install"
+INSTALL_COMMAND = "npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install"
 
 _SHIM = """
 import os

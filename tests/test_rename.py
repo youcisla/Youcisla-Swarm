@@ -104,7 +104,8 @@ class OldNameTests(unittest.TestCase):
         for command in (["-c", code], ["-m", "agent_foundry.cli", "--help"]):
             run = subprocess.run(
                 [sys.executable, *command],
-                cwd=ROOT,
+                cwd=ROOT / "compat" / "agent-foundry-runtime",
+                env={**os.environ, "PYTHONPATH": str(ROOT)},
                 capture_output=True,
                 text=True,
                 timeout=120,

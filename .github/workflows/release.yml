@@ -101,9 +101,13 @@ jobs:
             CREATE=true
             if [ "$DRY_RUN_VALUE" = "true" ]; then
               CREATE=false
-            elif [ "$BUMP" != "none" ]; then
+            fi
+            # A dry run bumps too, so the gates see what a release would.
+            if [ "$BUMP" != "none" ]; then
               npm version "$BUMP" --no-git-tag-version
               python scripts/sync-version.py
+              # The runtime refuses to run when code and metadata disagree.
+              python -m pip install --no-deps -e .
               VERSION=$(node -p "require('./package.json').version")
               # Generated outputs show the version, so the gates need them fresh.
               python scripts/gen-metrics.py
@@ -209,7 +213,10 @@ jobs:
         run: |
           npm install --global npm@12.2.1
           npm pack --dry-run
-          npm publish --dry-run --access public --ignore-scripts
+          # npm refuses to rehearse a version that is already published.
+          npm version prerelease --preid dryrun --no-git-tag-version
+          npm publish --dry-run --access public --ignore-scripts --tag dryrun
+          git checkout -- package.json
 
       - name: Python artifact check
         run: python scripts/check_artifacts.py
@@ -244,7 +251,7 @@ jobs:
           npm install --global npm@12.2.1
           test "$(npm --version)" = "12.2.1"
           set +e
-          OUTPUT=$(npm view "@youcisla/agent-foundry@$VERSION" version 2>&1)
+          OUTPUT=$(npm view "@youcisla/youcisla-swarm@$VERSION" version 2>&1)
           CODE=$?
           set -e
           if [ "$CODE" -eq 0 ]; then
@@ -258,7 +265,7 @@ jobs:
           npm publish --access public --ignore-scripts
           # npm accepts a package first and lists it some minutes later.
           for attempt in $(seq 40); do
-            if npm view "@youcisla/agent-foundry@$VERSION" version --prefer-online 2>/dev/null \
+            if npm view "@youcisla/youcisla-swarm@$VERSION" version --prefer-online 2>/dev/null \
               | grep -qxF "$VERSION"; then
               echo "npm lists $VERSION"
               exit 0
@@ -301,7 +308,7 @@ jobs:
           test "$(npm --version)" = "12.2.1"
           # setup-node already wrote the scope registry and token reference.
           set +e
-          OUTPUT=$(npm view "@youcisla/agent-foundry@$VERSION" version --registry=https://npm.pkg.github.com 2>&1)
+          OUTPUT=$(npm view "@youcisla/youcisla-swarm@$VERSION" version --registry=https://npm.pkg.github.com 2>&1)
           CODE=$?
           set -e
           if [ "$CODE" -eq 0 ]; then
@@ -314,7 +321,7 @@ jobs:
           fi
           npm publish --access public --ignore-scripts --registry=https://npm.pkg.github.com
           for attempt in $(seq 10); do
-            npm view "@youcisla/agent-foundry@$VERSION" version --prefer-online \
+            npm view "@youcisla/youcisla-swarm@$VERSION" version --prefer-online \
               --registry=https://npm.pkg.github.com && exit 0
             sleep 15
           done
@@ -352,7 +359,7 @@ jobs:
           python -m pip install -r requirements-release.txt
           python -m build
           python -m twine check dist/*
-          if curl -fsS "https://pypi.org/pypi/agent-foundry-runtime/$VERSION/json" >/dev/null; then
+          if curl -fsS "https://pypi.org/pypi/youcisla-swarm/$VERSION/json" >/dev/null; then
             echo "exists=true" >> "$GITHUB_OUTPUT"
           else
             echo "exists=false" >> "$GITHUB_OUTPUT"
@@ -367,6 +374,52 @@ jobs:
           print-hash: true
           skip-existing: true
 
+  # The package under its old name. It depends on every later version of the new
+  # one, so this publishes once and skips after that.
+  pypi-old-name:
+    name: PyPI (old name)
+    needs: [prepare, pypi]
+    if: needs.prepare.outputs.dry_run != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: pypi
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.prepare.outputs.tag }}
+          fetch-depth: 1
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+
+      - name: Build and check
+        id: old_name
+        run: |
+          set -euo pipefail
+          python -m pip install -r requirements-release.txt
+          python -m build --outdir dist compat/agent-foundry-runtime
+          python -m twine check dist/*
+          if curl -fsS "https://pypi.org/pypi/agent-foundry-runtime/0.8.0/json" >/dev/null; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish with trusted publishing
+        if: steps.old_name.outputs.exists != 'true'
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: dist/
+          attestations: true
+          print-hash: true
+          skip-existing: true
+
   mcp:
     name: MCP Registry
     needs: [prepare, pypi]
@@ -374,8 +427,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
-      REGISTRY_URL: "https://registry.modelcontextprotocol.io/v0/servers?search=io.github.youcisla/agent-foundry"
-      LISTED: 'any(.servers[].server; .name == "io.github.youcisla/agent-foundry" and .version == $v)'
+      REGISTRY_URL: "https://registry.modelcontextprotocol.io/v0/servers?search=io.github.youcisla/youcisla-swarm"
+      LISTED: 'any(.servers[].server; .name == "io.github.youcisla/youcisla-swarm" and .version == $v)'
     permissions:
       contents: read
       id-token: write
@@ -435,6 +488,14 @@ jobs:
           echo "registry entry not visible after publish"
           cat mcp-registry.json 2>/dev/null || true
           exit 1
+
+      - name: Point the old registry entry to the new one
+        # Only a notice for readers, so a failure must not stop the release.
+        continue-on-error: true
+        run: |
+          ./mcp-publisher status --status deprecated --all-versions --yes \
+            --message "Renamed to io.github.youcisla/youcisla-swarm" \
+            io.github.youcisla/agent-foundry
 
   github-release:
     name: GitHub Release

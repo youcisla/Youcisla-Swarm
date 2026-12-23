@@ -1,14 +1,12 @@
 {
-  "name": "@youcisla/agent-foundry",
-  "version": "0.8.0-rc.0",
-  "mcpName": "io.github.youcisla/agent-foundry",
+  "name": "@youcisla/youcisla-swarm",
+  "version": "0.7.1",
+  "mcpName": "io.github.youcisla/youcisla-swarm",
   "description": "Youcisla Swarm: skill orchestrator for AI coding assistants. MIT-licensed, 41 original skills, no third-party skill content, quality-gated on every commit.",
   "type": "module",
   "main": "scripts/install.js",
   "bin": {
-    "youcisla-swarm-install": "scripts/install.js",
-    "agent-foundry": "scripts/install.js",
-    "agent-foundry-install": "scripts/install.js"
+    "youcisla-swarm-install": "scripts/install.js"
   },
   "engines": {
     "node": ">=22.14"

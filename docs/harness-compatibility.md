@@ -8,7 +8,7 @@ all 14 targets) and `python scripts/smoke-test.py <root>` for claude-code,
 codex and cursor (real indexer run).
 
 The skill installer (`youcisla-swarm-install`, Node 22.14+) never installs the
-Python runtime. Install it separately with `pip install agent-foundry-runtime`;
+Python runtime. Install it separately with `pip install youcisla-swarm`;
 runtime commands use the `youcisla-swarm` command. The old command names from
 before 0.8 work until at least 2027-06-30.
 
