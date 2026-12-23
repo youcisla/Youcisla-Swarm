@@ -2,9 +2,10 @@
 // hooks/workmap/workmap.test.ts runs the same module inside Claude Code's own kit.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { bars, describe, lanesOf, lines, pane } from '../hooks/workmap/draw.js'
+import { bars, describe, history, lanesOf, lines, pane } from '../hooks/workmap/draw.js'
 import { MAX_EVENTS, append, compare, createRecording, mask, redactNames, replay } from '../hooks/workmap/recording.js'
 import { picture } from '../hooks/workmap/picture.js'
+import { sharePicture } from '../hooks/workmap/share.js'
 import { page } from '../hooks/workmap/page.js'
 import { createProgress } from '../hooks/workmap/signals.js'
 import { AREAS, classify, clean, createMap } from '../hooks/workmap/state.js'
@@ -22,6 +23,7 @@ test('every tool call lands in one area', () => {
     [{ tool: 'WebFetch', url: 'not a url' }, 'web', 'page'],
     [{ tool: 'mcp__github__list_issues' }, 'apps', 'github: list_issues'],
     [{ tool: 'mcp__playwright__click' }, 'web', 'playwright: click'],
+    [{ tool: 'ToolSearch', query: 'x' }, 'apps', 'ToolSearch'],
     [{ tool: 'TodoWrite' }, 'plan', 'TodoWrite'],
     [{ tool: 'SomethingNew' }, 'plan', 'SomethingNew'],
   ]
@@ -95,6 +97,63 @@ test('the picture holds no text from a call', () => {
   map.begin({ area: 'shell', label: '<script>alert(1)</script>' }, 0)
   assert.ok(!picture(map.get(), 1).source.includes('script'))
   assert.equal(describe(map.get()), 'Work map: Shell 1 (now)')
+})
+
+// An app shows nothing at all for a picture that is not well-formed.
+function checkMarkup(source) {
+  const open = []
+  const rest = source.replace(/<(\/?)([a-z]+)((?: [a-zA-Z:-]+="[^"<&]*")*)(\/?)>/g, (_, isEnd, name, more, isWhole) => {
+    if (isEnd) assert.equal(open.pop(), name)
+    else if (!isWhole) open.push(name)
+    return ''
+  })
+  assert.deepEqual(open, [])
+  assert.doesNotMatch(rest.replace(/&#\d+;/g, ''), /[<>&]/)
+  assert.doesNotMatch(source, /NaN|undefined|Infinity/)
+}
+
+test('the picture stays whole at every moment, also in the first second of a step', () => {
+  const map = createMap()
+  const check = (now) => {
+    checkMarkup(picture(map.get(), now).source)
+    checkMarkup(sharePicture(map.get(), now))
+  }
+  check(0)
+  map.turnStarted(1000)
+  check(1000)
+  for (const [i, isOk] of [true, false, null, false].entries()) {
+    const id = map.begin({ area: AREAS[i + 5], label: '<&"' }, 2000 * i + 1500)
+    check(2000 * i + 1600)
+    map.end(id, isOk, 2000 * i + 1700)
+    check(2000 * i + 1700)
+  }
+  map.repeated('shell', '<b>', 3, true, 9000)
+  check(9000)
+  map.turnEnded(9100)
+  check(9100)
+})
+
+test('a failure stays in the list while the message lasts', () => {
+  const map = createMap()
+  map.turnStarted(0)
+  map.end(map.begin({ area: 'edit', label: 'lost.py' }, 0), false, 5)
+  for (let i = 0; i < 20; i++) map.end(map.begin({ area: 'read', label: `${i}.py` }, i), true, i + 1)
+  const list = history(map.get())
+  assert.equal(list.length, 8)
+  assert.match(list[0][0], /✗ Edit: lost\.py/)
+  map.turnStarted(100)
+  assert.doesNotMatch(JSON.stringify(history(map.get())), /lost/)
+})
+
+test('a picture to share holds counts and no name', () => {
+  const map = createMap()
+  map.turnStarted(0)
+  map.end(map.begin({ area: 'edit', label: 'secret-plan.py' }, 0), true, 5000)
+  map.skillLoaded('my-skill', 5000)
+  map.turnEnded(60_000)
+  const source = sharePicture(map.get(), 90_000)
+  assert.doesNotMatch(source, /secret-plan|my-skill/)
+  assert.match(source, /1 message, 1m 0s of work/)
 })
 
 // A stand-in for Claude Code: records hooks and calls, and moves time by hand.
@@ -463,6 +522,75 @@ test('the pane steps through a recording and returns to live', async () => {
   assert.match(await app.view(), /● Recording/)
 })
 
+test('a replay plays to its end by itself and can be paused', async () => {
+  const app = await start()
+  await app.run('record on')
+  await turn(app, ...'abcdef'.split('').map((name) => [{ tool: 'Read', file_path: `${name}.py` }]))
+  await app.run('replay 1')
+  const press = async (key) => {
+    const tree = await app.fire('ui.render', { requestId: 'work-map', surface: 'terminal', props: { scroll: { bodyRows: 40 } } })
+    tree.children.flatMap((child) => child.children).find((child) => child?.key === key).onPress()
+  }
+  await press('play')
+  await app.advance(500)
+  assert.match(await app.view(), /Event 2 of 14/)
+  await press('play')
+  await app.advance(5000)
+  assert.match(await app.view(), /Event 2 of 14/)
+  await press('play')
+  await app.advance(60_000)
+  assert.match(await app.view(), /Event 14 of 14/)
+  assert.equal(app.pending(), 0)
+})
+
+test('pressing a result shows what ran and why it failed, with secrets hidden', async () => {
+  const app = await start()
+  await app.run('')
+  await app.call({ tool: 'Bash', command: 'deploy --key hunter2', description: 'Deploy' }, { isError: true, text: 'no\nroute to host' })
+  const find = (node) => (node?.key?.startsWith?.('step-') ? node : (node?.children ?? []).map(find).find(Boolean))
+  const press = async () => {
+    const tree = await app.fire('ui.render', { requestId: 'work-map', surface: 'desktop', props: { bodyColumns: 48 } })
+    await find(tree).onPress()
+  }
+  assert.doesNotMatch(await app.view(), /deploy --key/)
+  await press()
+  assert.match(await app.view(), /Ran: deploy --key \[REDACTED\]/)
+  assert.match(await app.view(), /Answer: no route to host/)
+  assert.doesNotMatch(await app.view(), /hunter2/)
+  await press()
+  assert.doesNotMatch(await app.view(), /Ran:/)
+})
+
+test('the same failure three times in a row is pointed out once, until Claude moves on', async () => {
+  const app = await start()
+  await app.run('')
+  await app.fire('turn.start', {})
+  const failing = [{ tool: 'Bash', command: 'npm test' }, { isError: true, text: 'no' }]
+  for (let i = 0; i < 4; i++) {
+    app.write(...failing)
+    await app.advance(600)
+    assert.equal(/may be stuck/.test(await app.view()), i >= 2, `after ${i + 1}`)
+  }
+  assert.equal(app.calls.toasts, 1)
+  assert.match(await app.view(), /Checks: npm test failed 4 times/)
+  app.write({ tool: 'Edit', file_path: 'a.js' })
+  await app.advance(600)
+  app.write(...failing)
+  await app.advance(600)
+  assert.doesNotMatch(await app.view(), /may be stuck/)
+  await app.fire('turn.complete', { reason: 'answer' })
+})
+
+test('the picture to share is written only when asked', async () => {
+  const app = await start()
+  assert.match(await app.run('share'), /Nothing to share/)
+  await app.call({ tool: 'Read', file_path: 'secret.py' })
+  assert.equal(app.calls.file, undefined)
+  assert.match(await app.run('share'), /Save picture/)
+  assert.match(app.calls.file.path, /^work-map-picture-\d{8}-\d{4}\.html$/)
+  assert.doesNotMatch(app.calls.file.text, /secret/)
+})
+
 test('a skill whose text never arrives is named with the reason', async () => {
   const app = await start()
   const load = () => app.fire('skill.prompt', { skill: 'youcisla-swarm:verify-first' })
@@ -551,7 +679,8 @@ test('hooks and memories are counted, and silence is said out loud', async () =>
   const app = await start()
   await turn(app)
   const picture = async () => JSON.stringify(await app.fire('ui.render', { requestId: 'work-map', surface: 'desktop', props: {} }))
-  assert.equal((await picture()).split('not reported').length - 1, 2)
+  assert.match(await picture(), />Memory \?</)
+  assert.match(await picture(), />Hooks \?</)
   assert.match(await app.run('sources'), /· Hooks and memory notes/)
   await app.fire('prompt.attachment', { type: 'hook_context', text: 'private', origin: { kind: 'hook', event: 'PostToolUse' } })
   await app.fire('prompt.attachment', { type: 'nested_memory', text: 'private', origin: { kind: 'engine' } })

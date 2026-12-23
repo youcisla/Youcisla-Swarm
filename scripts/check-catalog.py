@@ -21,6 +21,10 @@ def check(condition: bool, message: str) -> None:
         ERRORS.append(message)
 
 
+# Full addresses, because PyPI shows the README and does not resolve relative links.
+REPO_FILE_URL = "https://github.com/youcisla/Youcisla-Swarm/blob/main/"
+
+
 def check_patterns(text: str, label: str, patterns: list[tuple[str, tuple[str, ...]]]) -> None:
     for pattern, expected in patterns:
         match = re.search(pattern, text)
@@ -59,10 +63,6 @@ def main() -> int:
             (r"Core skills \((\d+)\)", (str(len(core)),)),
             (r"Optional skills \((\d+)\)", (str(len(optional)),)),
             (r"(\d+) original skills", (str(total),)),
-            (
-                r"(\d+) disciplines \((\d+) core \+ (\d+) optional\)",
-                (str(total), str(len(core)), str(len(optional))),
-            ),
             (r"\*\*(\d+) skills, (\d+) agents\.\*\*", (str(total), str(agent_count))),
             (r"### Agents \((\d+)\)", (str(agent_count),)),
             (
@@ -108,10 +108,10 @@ def main() -> int:
     # Every catalog entry on disk must be linked from the README catalog.
     for skill_dir in core + optional:
         rel = f"skills/{skill_dir.parent.name}/{skill_dir.name}/SKILL.md"
-        check(f"({rel})" in readme, f"README catalog is missing ({rel})")
+        check(f"({REPO_FILE_URL}{rel})" in readme, f"README catalog is missing ({rel})")
     for agent_dir in agents:
         rel = f"agents/{agent_dir.name}/AGENT.md"
-        check(f"({rel})" in readme, f"README catalog is missing ({rel})")
+        check(f"({REPO_FILE_URL}{rel})" in readme, f"README catalog is missing ({rel})")
 
     # Hook indexes must list exactly the skills on disk.
     for index_name in ("skill-index.txt", "skill-index-full.txt"):

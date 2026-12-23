@@ -15,8 +15,15 @@ All notable changes to Youcisla Swarm, called Agent Foundry until 0.8. Everythin
 - Changed: the work map opens by itself when a session starts. `/work-map auto off`
   keeps it closed, and is remembered.
 - Changed: the work map can no longer approve, refuse or change a tool call. It
-  reads calls from the conversation, up to half a second later. Before, Claude Code
-  warned at install that a hook might approve or rewrite every call.
+  reads calls from the conversation, up to half a second later. Claude Code still
+  shows its install warning, because it cannot check a plugin that contains code.
+- Added: click a result on the work map to see what ran and why it failed. The map
+  also says when Claude repeats the same step and may be stuck, a replay has a Play
+  button, and `/work-map share` makes a picture of the session without any names.
+- Changed: failures stay in the work map's list until your next message, stand out in
+  the timeline, and steps that ran side by side get more room.
+- Fixed: in the first second of a step the work map disappeared from the desktop
+  app and came back.
 - Added: `code find`, `code uses` and `code outline` show where a name is
   defined and used, and what a file holds. See `docs/code-search.md`.
 - Added: optional MCP tools `code_search`, `task_advice` and `project_notes`. Turn
