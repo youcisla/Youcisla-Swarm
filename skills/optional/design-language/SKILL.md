@@ -9,6 +9,8 @@ author: Youcisla Swarm Contributors
 source: local
 status: active
 evidence: mapped
+effects: [write]
+avoid_when: [programming language, spoken language, foreign language, language is spoken]
 ---
 
 # Design Language

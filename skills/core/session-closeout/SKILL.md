@@ -7,6 +7,8 @@ license: MIT
 author: Youcisla Swarm Contributors
 source: local
 status: active
+effects: [read, write, run]
+avoid_when: [session cookie, session token, login session, user session]
 ---
 
 # Session Closeout

@@ -74,6 +74,60 @@
       "type": "array",
       "items": { "type": "string" },
       "description": "Other skills this one calls."
+    },
+    "requires": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Skills that load before this one."
+    },
+    "conflicts": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Skills that never load with this one."
+    },
+    "effects": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "none",
+          "read",
+          "write",
+          "run",
+          "network",
+          "spend"
+        ]
+      },
+      "description": "What following the skill can make an agent do. Advice, never a permission."
+    },
+    "prerequisites": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "command:, env:, mcp:, os: or runtime: entries that can be checked, or free text."
+    },
+    "avoid_when": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Phrases that rule the skill out. ' + ' joins parts that must all be present."
+    },
+    "only_with": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Phrases of which at least one must be present, in the same form."
+    },
+    "replaced_by": {
+      "type": "string",
+      "description": "The skill to use instead of a deprecated one."
     }
   },
   "required": ["id", "name", "description", "author", "execution_type", "trigger_patterns", "estimated_token_cost", "estimated_time_seconds"]

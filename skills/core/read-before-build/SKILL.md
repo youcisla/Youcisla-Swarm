@@ -10,6 +10,7 @@ source: local
 status: active
 example: none
 example_reason: The evidence is the inspected source itself; a canned example would stale immediately.
+effects: [read, write, run]
 ---
 
 # Inspect Before Build

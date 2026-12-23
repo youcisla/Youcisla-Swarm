@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import os
 import time
+import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -152,12 +153,30 @@ def build_index(skills_dir: Path, *, strict: bool = False) -> SkillIndex:
 
 
 def write_index(index: SkillIndex, out_path: Path) -> Path:
-    """Write the index atomically as UTF-8 JSON."""
+    """Write the index atomically as UTF-8 JSON. Several processes may do so at once."""
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = out_path.with_name(out_path.name + ".tmp")
-    tmp.write_text(json.dumps(index.model_dump(mode="json"), indent=2), encoding="utf-8")
-    os.replace(tmp, out_path)
+    text = json.dumps(index.model_dump(mode="json"), indent=2)
+    # A name of its own, so that two writers never share a half-written file.
+    tmp = out_path.with_name(f"{out_path.name}.{os.getpid()}-{uuid.uuid4().hex[:8]}.tmp")
+    try:
+        tmp.write_text(text, encoding="utf-8")
+        _replace(tmp, out_path)
+    finally:
+        tmp.unlink(missing_ok=True)
     return out_path
+
+
+def _replace(source: Path, target: Path) -> None:
+    """`os.replace`, retried on Windows while a reader has the target open."""
+    for delay in (0.01, 0.05, 0.1, 0.25, 0.5):
+        try:
+            os.replace(source, target)
+            return
+        except PermissionError:
+            if os.name != "nt":
+                raise
+            time.sleep(delay)
+    os.replace(source, target)
 
 
 def read_index(path: Path) -> SkillIndex | None:
@@ -165,7 +184,7 @@ def read_index(path: Path) -> SkillIndex | None:
     if not path.exists():
         return None
     try:
-        data = json.loads(path.read_text())
+        data = json.loads(path.read_text(encoding="utf-8"))
         return SkillIndex(**data)
     except Exception:
         return None
@@ -211,6 +230,19 @@ def _stats_match(idx: SkillIndex) -> bool:
     return True
 
 
+#: Fields that index versions after the first one added.
+_ADDED_FIELDS = (
+    "body_terms",
+    "requires",
+    "conflicts",
+    "effects",
+    "prerequisites",
+    "avoid_when",
+    "only_with",
+    "replaced_by",
+)
+
+
 def _upgraded(idx: SkillIndex) -> SkillIndex:
     """Add newer fields to an index written by an older version, in memory.
 
@@ -223,11 +255,8 @@ def _upgraded(idx: SkillIndex) -> SkillIndex:
     skills = []
     for skill in idx.skills:
         fresh = current.get((skill.id, skill.sha256))
-        fields = {
-            "body_terms": fresh.body_terms if fresh else {},
-            "requires": fresh.requires if fresh else [],
-            "conflicts": fresh.conflicts if fresh else [],
-        }
+        source = fresh or SkillManifest(id=skill.id, name="", description="", location="")
+        fields = {name: getattr(source, name) for name in _ADDED_FIELDS}
         skills.append(skill.model_copy(update=fields))
     return idx.model_copy(update={"version": INDEX_VERSION, "skills": skills})
 

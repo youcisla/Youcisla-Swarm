@@ -29,13 +29,58 @@ author: Youcisla Swarm Contributors
 license: MIT                    # per-skill license; keep upstream notices
 status: active                  # active | draft | deprecated
 source: local                   # local | bundled | external
+effects: [read, run]            # see "Effects"
 ---
 ```
 
 `status: draft` is for drafts inside `plans/` or a branch. `status: deprecated`
-keeps a stable ID while pointing readers to a replacement. `source: external`
+keeps a stable ID while pointing readers to a replacement: name it in
+`replaced_by`, or say why there is none in `deprecated_reason`. `source: external`
 means the skill documents or bridges an upstream project; record the upstream
 name and license in the body.
+
+### Effects
+
+`effects` lists what following the skill can make an agent do: `read` files,
+`write` files, `run` commands, use the `network`, or `spend` on paid calls. A
+skill that only gives advice declares `none`. The lint refuses a skill with a
+script or a shell example that does not declare `run`. Effects inform the
+reader and grant no permission.
+
+### Optional declarations
+
+```yaml
+requires: [other-skill]         # loads first
+conflicts: [another-skill]      # never loads together
+prerequisites: [command:git, env:API_KEY, os:linux|macos, runtime:0.9]
+avoid_when: [memory leak, user session]
+only_with: [migration + sql, schema change]
+```
+
+- `prerequisites`: `|` separates alternatives. `runtime` is the lowest version of
+  this runtime that works. `mcp:` and free text are shown but cannot be checked.
+  `plan --compose` skips a skill whose prerequisite is missing.
+- `avoid_when`: phrases that mean something else than the skill covers. The words
+  must stand together, and endings are ignored. ` + ` joins parts that must all
+  be present. A prompt that names the skill still gets it.
+- `only_with`: at least one of these phrases must be present. Use it sparingly,
+  because every other wording then misses the skill.
+
+Add a prompt with the other meaning and one with the right meaning to
+`evals/routing/exclusions.jsonl` for every skill with `avoid_when`.
+
+### Maturity
+
+A level is computed from evidence and is never written in the front matter.
+
+| Level | Meaning |
+|---|---|
+| `verified` | A valid paid run found the skill better than no skill |
+| `core` | In the default set, with structure and routing checked |
+| `experimental` | Everything else, and any text edited after its evidence |
+| `deprecated` | Kept for old references. The router uses the replacement |
+
+`scripts/gen-skill-evidence.py` writes the levels. No skill is `verified` yet.
 
 ## Skill structure
 
@@ -149,6 +194,7 @@ Bad:
 "Use this often."                  # no condition
 "Use when needed."                 # tautology
 "Use for X. Use when Y."           # two triggers
+"Plan it, then build it. Use ..."  # steps: an agent may follow these and skip the body
 ```
 
 ## Agent structure
@@ -223,6 +269,7 @@ routing corpus exercises the planner path, not the hook.
 
 - [ ] Description has exactly one parsable trigger clause
 - [ ] All required metadata fields are present and valid
+- [ ] `effects` says everything the skill can make an agent do
 - [ ] Body is within the 150-line / 8 KB target; whole file under 500 lines
 - [ ] `## Procedure`, plural `## Anti-patterns` (>= 2 entries with reasons),
       and a `## Verification Checklist` (>= 2 confirmable items) exist
@@ -246,7 +293,8 @@ routing corpus exercises the planner path, not the hook.
 | body lines | <= 150 (house target; move depth to references/) |
 | body bytes | <= 8192 (8 KB) |
 | whole file lines | <= 500 (hard ceiling) |
-| description | 50-500 chars, exactly one parsable trigger clause |
+| description | 50-500 chars, exactly one parsable trigger clause, no steps |
+| effects | at least one of none, read, write, run, network, spend |
 | verification checklist | >= 2 checkbox items |
 | references | every references/*.md linked from SKILL.md and every relative link resolves |
 | example evidence | a fenced worked example, or frontmatter 'example: none' with 'example_reason' >= 15 chars |

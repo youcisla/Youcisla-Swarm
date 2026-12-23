@@ -83,7 +83,7 @@ def overlay(
                 continue
             if skill.id in skills:
                 warnings.append(f"{layer}:{skill.id} is used instead of {origin[skill.id]}")
-            skills[skill.id] = skill
+            skills[skill.id] = skill.model_copy(update={"layer": layer})
             paths[skill.id] = str(path)
             origin[skill.id] = layer
     # The fallback stays last, as in a plain index.

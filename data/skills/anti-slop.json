@@ -1,5 +1,5 @@
 {
-  "body_sha256": "38309a6437df4c9c7e93230d917c27414317d0c2f928af9e7c1c139df1f42a2b",
+  "body_sha256": "2099571c81b2fae05943c91aa0a1f4f750c4aafdfcfe78f90696886f0d252f85",
   "category": "core",
   "caveats": [
     "Routing evidence proves skill selection only; it is not task efficacy.",
@@ -54,6 +54,7 @@
     "reviewer": "",
     "revision": ""
   },
+  "maturity": "core",
   "max_auto_tier": 3,
   "needs_review": false,
   "path": "skills/core/anti-slop/SKILL.md",

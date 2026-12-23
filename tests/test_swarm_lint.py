@@ -88,6 +88,7 @@ def _frontmatter(
         "license: MIT",
         "status: active",
         "source: local",
+        "effects: [read, run]",
     ]
     if extra:
         lines.extend(extra.rstrip("\n").split("\n"))
@@ -450,9 +451,50 @@ class CatalogAndDocsFixtures(unittest.TestCase):
             self.assertTrue(any("stale" in e for e in errors))
 
 
+class DeclarationTests(unittest.TestCase):
+    def _errors(self, frontmatter: str, body: str = VALID_BODY) -> str:
+        with tempfile.TemporaryDirectory() as tmp:
+            return "\n".join(lint_errors(make_skill(Path(tmp), frontmatter=frontmatter, body=body)))
+
+    def test_description_steps(self):
+        for steps in (
+            "Plan it, then build it.",
+            "Plan \u2192 build.",
+            "Loop: 1. plan 2. build.",
+        ):
+            errors = self._errors(_frontmatter(description=f"'{VALID_DESCRIPTION} {steps}'"))
+            self.assertIn("spells out steps", errors)
+        self.assertEqual(self._errors(_frontmatter()), "")
+
+    def test_effects(self):
+        for declared, message in (
+            ("", "missing effects"),
+            ("effects: [fly, run]", "unknown effect 'fly'"),
+            ("effects: [none, run]", "none cannot be combined"),
+            ("effects: [read]", "must include run"),
+        ):
+            text = _frontmatter().replace("effects: [read, run]", declared)
+            self.assertIn(message, self._errors(text))
+
+    def test_declarations(self):
+        for extra, message in (
+            ("prerequisites: [gadget:x]", "unknown kind"),
+            ("prerequisites: ['command:']", "names nothing"),
+            ("prerequisites: [os:beos]", "use linux"),
+            ("avoid_when: ['cats + !']", "part without words"),
+            ("replaced_by: other", "only for a deprecated skill"),
+        ):
+            self.assertIn(message, self._errors(_frontmatter(extra=extra)))
+        retired = _frontmatter().replace("status: active", "status: deprecated")
+        self.assertIn("needs replaced_by", self._errors(retired))
+
+
 MUTATION_FIXTURES = {
     "metadata": "test_missing_required_metadata",
     "trigger-clause": "test_missing_trigger_clause",
+    "description-steps": "test_description_steps",
+    "effects": "test_effects",
+    "declarations": "test_declarations",
     "body-limits": "test_body_and_file_limits",
     "structure": "test_missing_procedure_and_singular_anti_patterns",
     "references": "test_orphan_reference",
@@ -468,6 +510,9 @@ MUTATION_FIXTURES = {
 MUTATION_MARKERS = {
     "metadata": "missing required metadata",
     "trigger-clause": "trigger clause",
+    "description-steps": "spells out steps",
+    "effects": "missing effects",
+    "declarations": "part without words",
     "body-limits": "body is",
     "structure": "missing '## Procedure'",
     "references": "orphan reference",
@@ -507,7 +552,10 @@ class MutationCoverageTests(unittest.TestCase):
             )
             path = make_skill(
                 Path(tmp),
-                frontmatter="---\nname: sample\nevidence: mapped\n---\n",
+                frontmatter=(
+                    "---\nname: sample\nevidence: mapped\n"
+                    "description: First this, then that.\navoid_when: ['!']\n---\n"
+                ),
                 body=body,
                 references={"details.md": "# Details\n"},
             )

@@ -9,6 +9,9 @@ source: local
 category: optional
 tags: [youcisla-swarm, agent, memory, persistent, autonomous, cron, state]
 platforms: [linux, macos, windows]
+effects: [read, write, run]
+prerequisites: [command:python|python3]
+avoid_when: [memory leak, memory usage, out of memory]
 ---
 
 # Agent Memory Vault

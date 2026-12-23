@@ -1,14 +1,12 @@
 ---
 name: structured-output-contract
-description: 'When output feeds a program, define the schema before calling the model.
-  Parse strictly, validate required fields and types, allow one repair attempt,
-  then fail closed instead of guessing. Use when JSON, tool arguments, or any
-  machine-read value is required.'
+description: "When output feeds a program, the schema is a contract: strict parsing, validated required fields and types, one repair attempt, and failing closed instead of guessing. Use when JSON, tool arguments, or any machine-read value is required."
 version: 0.1.0
 license: MIT
 author: Youcisla Swarm Contributors
 source: local
 status: active
+effects: [network, spend]
 ---
 
 # Structured Output Contract

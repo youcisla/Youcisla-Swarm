@@ -1,5 +1,5 @@
 {
-  "body_sha256": "1ab22aaffa6a64f0ca853a34623b6f5414b2b37a208b365648cfc6580c28dcf0",
+  "body_sha256": "1227f7bfdee5d33edb59907214421ab4ef243c551796206bc392bc3bd988d3bd",
   "category": "optional",
   "caveats": [
     "Routing evidence proves skill selection only; it is not task efficacy.",
@@ -52,6 +52,7 @@
     "reviewer": "",
     "revision": ""
   },
+  "maturity": "experimental",
   "max_auto_tier": 3,
   "needs_review": false,
   "path": "skills/optional/agent-team-standards/SKILL.md",

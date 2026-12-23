@@ -71,6 +71,7 @@ Runtime paths, provider defaults, daemon and executor limits.
 | `daemon_max_concurrency` | int | `8` | 1..1000 |  |
 | `mcp_tools` | list[str] | `[]` |  | Exact list of MCP tools to offer. Empty offers the usual ten. |
 | `mcp_project_tools` | bool | `False` |  | Also offer code_search, task_advice and project_notes over MCP. |
+| `skill_versions_kept` | int | `5` | 0..100 | Earlier texts kept per skill for `skills restore` (0 = none). |
 
 ## `[planner]`
 

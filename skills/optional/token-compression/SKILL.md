@@ -7,6 +7,8 @@ author: Youcisla Swarm Contributors
 status: active
 evidence: mapped
 source: local
+effects: [read]
+avoid_when: [access token, api token, auth token, refresh token, session token]
 ---
 
 # Token Compression

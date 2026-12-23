@@ -1,5 +1,5 @@
 {
-  "body_sha256": "1ba0cec3ce01e1fdc7373bca5fdf9556f527e6c5b68c012cb9fc59c8627481e3",
+  "body_sha256": "820a96d1a848e18f1365c82cfbc4cb07216dad3c5aebb61a9d6744ad3bc21ce4",
   "category": "core",
   "caveats": [
     "Routing evidence proves skill selection only; it is not task efficacy.",
@@ -52,6 +52,7 @@
     "reviewer": "",
     "revision": ""
   },
+  "maturity": "core",
   "max_auto_tier": 3,
   "needs_review": false,
   "path": "skills/core/show-your-work/SKILL.md",

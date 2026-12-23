@@ -9,6 +9,7 @@ license: MIT
 author: Youcisla Swarm Contributors
 source: local
 status: active
+effects: [network, spend]
 ---
 
 # Fallback Model Routing

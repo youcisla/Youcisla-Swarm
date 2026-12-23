@@ -21,6 +21,7 @@ from .models import (
     SkillManifest,
     TokenEstimate,
 )
+from .skill_facts import left_out
 
 # Lexical scores are scaled to sit beside the configured pattern, name and
 # semantic weights. A prompt gets no skill unless one of them explains enough of
@@ -272,9 +273,10 @@ def rank_skills(
     model = model_for([s for s in idx.skills if not s.is_fallback])
     lexical = model.scores(prompt)
     supported = False
+    ruled_out = left_out(prompt, idx.skills)
 
     for skill in idx.skills:
-        if skill.is_fallback:
+        if skill.is_fallback or skill.id in ruled_out:
             continue
 
         matched = _match_patterns(prompt, _useful_patterns(skill))

@@ -1,5 +1,5 @@
 {
-  "body_sha256": "14020839bab7c6b839416201d0f0c418e7512c25a36bfb9daee8e4a52c4d98f6",
+  "body_sha256": "6ccb492a830c1314c3792002e3b9af3279afe5d6004313990d01389030f24d17",
   "category": "core",
   "caveats": [
     "Routing evidence proves skill selection only; it is not task efficacy.",
@@ -54,6 +54,7 @@
     "reviewer": "",
     "revision": ""
   },
+  "maturity": "core",
   "max_auto_tier": 3,
   "needs_review": false,
   "path": "skills/core/constraint-then-solve/SKILL.md",

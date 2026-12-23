@@ -17,6 +17,18 @@ All notable changes to Youcisla Swarm, called Agent Foundry until 0.8. Everythin
 - Fixed: the installer no longer fills `~/.gemini/antigravity-cli/`, which kept
   Antigravity CLI from moving that folder to its new place. Skills and rules that
   earlier versions put there are removed; your own files stay.
+- Added: `youcisla-swarm skills` shows what each skill can do (change files, run
+  commands, use the network, spend money), what it needs, and how well it is
+  proven. `skills check` finds missing prerequisites, and `skills similar` finds
+  skills that overlap.
+- Added: `skills restore` puts back the text a skill had before an update.
+  `index` keeps the last five texts of each skill (`skill_versions_kept`).
+- Added: a skill can name phrases it is not meant for. "Memory leak" no longer
+  suggests the agent memory skills. `plan --compose` says which skills were left
+  out and what the chosen ones can do.
+- Changed: drafts and deprecated skills with a replacement are no longer chosen
+  unless you name them.
+- Fixed: two processes that write the skill index at once no longer break it.
 - Added: a live work map for Claude Code. `/work-map` opens a pane beside the
   chat that shows what Claude is doing, which skills it used, what failed, and
   how many edits no check has covered yet. It draws nothing while idle or

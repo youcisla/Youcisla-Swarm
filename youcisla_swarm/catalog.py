@@ -312,7 +312,7 @@ def text_sha256(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
-def _id_list(value: Any) -> list[str]:
+def _text_list(value: Any) -> list[str]:
     items = [value] if isinstance(value, str) else value if isinstance(value, list) else []
     return [str(item).strip() for item in items if str(item).strip()]
 
@@ -390,8 +390,13 @@ def build_manifest(
         "estimated_token_cost": cost,
         "estimated_time_seconds": time_seconds,
         "dependencies": list(fm.get("dependencies") or []),
-        "requires": _id_list(fm.get("requires")),
-        "conflicts": _id_list(fm.get("conflicts")),
+        "requires": _text_list(fm.get("requires")),
+        "conflicts": _text_list(fm.get("conflicts")),
+        "effects": _text_list(fm.get("effects")),
+        "prerequisites": _text_list(fm.get("prerequisites")),
+        "avoid_when": _text_list(fm.get("avoid_when")),
+        "only_with": _text_list(fm.get("only_with")),
+        "replaced_by": _as_text(fm.get("replaced_by")),
         "tags": [str(tag) for tag in tags],
         "is_fallback": False,
         "sha256": file_sha256(path),

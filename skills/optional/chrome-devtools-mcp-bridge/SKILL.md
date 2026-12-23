@@ -8,6 +8,8 @@ status: active
 source: external
 example: none
 example_reason: Requires a live browser session; the procedure names the checkable trace outputs.
+effects: [run, network]
+prerequisites: [mcp:chrome-devtools]
 ---
 
 # Chrome DevTools MCP Bridge
