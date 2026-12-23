@@ -123,8 +123,8 @@ def _python(label: str, text: str, tree: ast.Module) -> list[Definition]:
                     if isinstance(target, ast.Name):
                         add(node, prefix + target.id, "value")
             else:  # definitions under `if`, `try` and `with`
-                for field in ("body", "orelse", "finalbody"):
-                    visit(getattr(node, field, None) or [], prefix, inside)
+                for part in ("body", "orelse", "finalbody"):
+                    visit(getattr(node, part, None) or [], prefix, inside)
                 for handler in getattr(node, "handlers", []):
                     visit(handler.body, prefix, inside)
 

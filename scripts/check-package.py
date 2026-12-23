@@ -142,9 +142,8 @@ def walk_payload(root: Path) -> list[tuple[str, int]]:
             for rel in tracked:
                 if (rel.startswith(prefix) or rel == entry) and not matches_exclude(rel, exclude):
                     selected[rel] = (root / rel).stat().st_size
-        elif entry_path.is_file() or entry in tracked:
-            if not matches_exclude(entry, exclude):
-                selected[entry] = entry_path.stat().st_size
+        elif (entry_path.is_file() or entry in tracked) and not matches_exclude(entry, exclude):
+            selected[entry] = entry_path.stat().st_size
     for rel in ALWAYS_INCLUDED:
         if rel in tracked:
             selected.setdefault(rel, (root / rel).stat().st_size)

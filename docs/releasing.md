@@ -314,8 +314,9 @@ Also check:
 Recent compromises in npm, PyPI, and Packagist mean a green publish is not
 enough. Before and after a release:
 
-- Confirm `pyproject.toml` pins `litellm==1.106.12` or a later reviewed version.
-  LiteLLM 1.107.0 was compromised on 2026-10-21.
+- Confirm `pyproject.toml` pins `litellm==1.114.2` or a later reviewed version.
+  LiteLLM 1.107.0 was compromised on 2026-10-21, and 1.114.0 still has the proxy
+  flaws published on 2026-12-18.
 - Run `pip-audit` and review the result. CI installs it from the hashed
   `requirements-ci.txt`; update that lock deliberately, do not use `latest`.
 - Confirm no workflow uses a floating action tag.

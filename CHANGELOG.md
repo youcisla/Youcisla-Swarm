@@ -4,6 +4,11 @@ All notable changes to Youcisla Swarm, called Agent Foundry until 0.8. Everythin
 
 ## Unreleased
 
+- Security: `litellm` moved from 1.106.12 to 1.114.2, which has the fixes for five
+  proxy flaws published on 2026-12-18. The runtime never starts that proxy.
+- Fixed: an updated skill with the same size and file time as the old one was not
+  noticed, so routing kept using the old text. npm gives all files the same time.
+- Fixed: building the release archives with `SOURCE_DATE_EPOCH=0` failed.
 - Changed: the work map is a new drawing. Claude sits in the middle with the time
   and context use, the arrows show the path between kinds of work, and a timeline
   shows how long each step took, what ran side by side and what failed.

@@ -185,7 +185,8 @@ def _archive_epoch() -> tuple[int, int, int, int, int, int]:
 
     SOURCE_DATE_EPOCH wins; otherwise the commit time of HEAD is used so two
     builds of the same revision produce identical bytes. Entry mtimes from the
-    worktree are never used.
+    worktree are never used. ZIP cannot store a date before 1980, so an earlier
+    one, such as the common SOURCE_DATE_EPOCH=0, becomes 1980-01-01.
     """
     explicit = os.environ.get("SOURCE_DATE_EPOCH")
     if explicit:
@@ -195,7 +196,7 @@ def _archive_epoch() -> tuple[int, int, int, int, int, int]:
         seconds = int(raw)
     import time
 
-    return time.gmtime(seconds)[:6]
+    return max(time.gmtime(seconds)[:6], (1980, 1, 1, 0, 0, 0))
 
 
 def write_zip(

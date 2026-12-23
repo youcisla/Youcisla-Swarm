@@ -233,9 +233,8 @@ def validate_command(text: str, report) -> None:
             name = flag.split("=", 1)[0]
             if name not in known:
                 report(f"installer has no flag {name}")
-    elif command == "npx":
-        if not any(token == "--package" for token in tokens):
-            report("npx invocation should use the explicit --package form")
+    elif command == "npx" and not any(token == "--package" for token in tokens):
+        report("npx invocation should use the explicit --package form")
     # pip/uv/uvx/git and prose commands are not validated further.
 
 
