@@ -104,6 +104,10 @@ def print_explanation(report: dict[str, Any], *, explain: bool) -> None:
     if "composition" in report:
         chosen = report["composition"]
         click.echo(f"Load: {', '.join(chosen['skills']) or 'nothing'} ({chosen['tokens']} tokens)")
+        if chosen["effects"]:
+            from .skill_facts import EFFECTS
+
+            click.echo("These skills: " + ", ".join(EFFECTS[name] for name in chosen["effects"]))
         for skill_id, reason in chosen["skipped"].items():
             click.echo(f"  not {skill_id}: {reason}")
 
@@ -641,6 +645,8 @@ def cmd_compare(
 
 
 def register(cli: click.Group) -> None:
+    from .skill_commands import skills_group
+
     for command in (
         cmd_migrate,
         cmd_layers,
@@ -652,5 +658,6 @@ def register(cli: click.Group) -> None:
         workflow_group,
         cmd_trace,
         cmd_compare,
+        skills_group,
     ):
         cli.add_command(command)

@@ -1,13 +1,12 @@
 ---
 name: plan-then-act
-description: Plan first, then act. State the plan in one sentence before making the
-  first tool call, then keep each step bounded. Use when a task has multiple steps
-  and the order matters.
+description: "Execution cadence for work with a plan: the plan stated in one sentence ahead of the first tool call, and every step bounded. Use when a task has multiple steps and the order matters."
 version: 0.2.0
 license: MIT
 author: Youcisla Swarm Contributors
 source: local
 status: active
+effects: [read, write, run]
 ---
 
 # Plan Then Act

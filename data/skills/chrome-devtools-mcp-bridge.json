@@ -1,5 +1,5 @@
 {
-  "body_sha256": "b56b875ea3a0a1f0ac1b8093b92ad0c5a4cfbc1a7c04129b048d9a0d70bf21b3",
+  "body_sha256": "88f5238575fd3f2531d82418a6836af49bf9cafdf1bfe40c8c42e9db6e6d8fa5",
   "category": "optional",
   "caveats": [
     "Routing evidence proves skill selection only; it is not task efficacy.",
@@ -52,6 +52,7 @@
     "reviewer": "",
     "revision": ""
   },
+  "maturity": "experimental",
   "max_auto_tier": 3,
   "needs_review": false,
   "path": "skills/optional/chrome-devtools-mcp-bridge/SKILL.md",

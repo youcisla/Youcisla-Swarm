@@ -1,0 +1,16 @@
+{"skill": "persistent-memory", "excluded": true, "prompt": "Our Node service has a memory leak that shows up after two days"}
+{"skill": "persistent-memory", "excluded": false, "prompt": "The agent forgets our decisions between sessions, should it have memory?"}
+{"skill": "agent-memory-vault", "excluded": true, "prompt": "Why is memory usage climbing in this container?"}
+{"skill": "agent-memory-vault", "excluded": false, "prompt": "Store what the agent learned so the next run can use it"}
+{"skill": "book-to-skill", "excluded": true, "prompt": "Book a table for four on Friday"}
+{"skill": "book-to-skill", "excluded": false, "prompt": "Turn this book a colleague sent me into a skill"}
+{"skill": "token-compression", "excluded": true, "prompt": "Rotate the refresh tokens every week"}
+{"skill": "token-compression", "excluded": false, "prompt": "This log eats too many tokens, make it smaller"}
+{"skill": "session-closeout", "excluded": true, "prompt": "The session cookie expires too early"}
+{"skill": "session-closeout", "excluded": false, "prompt": "Let's wrap up this session and list the loose ends"}
+{"skill": "session-distill", "excluded": true, "prompt": "End every user session after thirty minutes"}
+{"skill": "session-distill", "excluded": false, "prompt": "Write up this session for the next agent"}
+{"skill": "design-language", "excluded": true, "prompt": "Which programming language should I learn first?"}
+{"skill": "design-language", "excluded": false, "prompt": "The settings page has no consistent design language"}
+{"skill": "engram-routing", "excluded": true, "prompt": "Set up URL routing for the blog"}
+{"skill": "engram-routing", "excluded": false, "prompt": "Reuse the routing we approved for this repeated prompt"}

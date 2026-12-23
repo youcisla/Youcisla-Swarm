@@ -9,6 +9,11 @@ source: local
 category: optional
 tags: [youcisla-swarm, skill-authoring, book, pdf, extraction, knowledge-base]
 platforms: [linux, macos, windows]
+effects: [read, write, run, network]
+prerequisites:
+  - command:python|python3
+  - pypdf for PDF input
+avoid_when: [book a flight, book a table, book a room, book a hotel, book a meeting]
 ---
 
 # Book to Skill

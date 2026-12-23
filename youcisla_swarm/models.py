@@ -76,6 +76,14 @@ class SkillManifest(BaseModel):
     body_terms: dict[str, int] = Field(default_factory=dict)
     requires: list[str] = Field(default_factory=list)
     conflicts: list[str] = Field(default_factory=list)
+    #: What following the skill can make an agent do; see `skill_facts.EFFECTS`.
+    effects: list[str] = Field(default_factory=list)
+    prerequisites: list[str] = Field(default_factory=list)
+    #: Phrases that rule the skill out, and phrases of which one must be present.
+    avoid_when: list[str] = Field(default_factory=list)
+    only_with: list[str] = Field(default_factory=list)
+    replaced_by: str = ""
+    layer: str = "installed"
 
     def total_cost(self) -> int:
         c = self.estimated_token_cost or {}
@@ -83,7 +91,7 @@ class SkillManifest(BaseModel):
 
 
 #: Raise when the index gains data the router needs; older files are upgraded on load.
-INDEX_VERSION = "3"
+INDEX_VERSION = "4"
 
 
 class SkillIndex(BaseModel):

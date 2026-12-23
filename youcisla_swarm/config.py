@@ -69,6 +69,8 @@ retention_days = 0
 daemon_max_concurrency = 8
 # MCP tools to expose. An empty list means all of them.
 mcp_tools = []
+# Earlier texts kept per skill, for `youcisla-swarm skills restore`. 0 keeps none.
+skill_versions_kept = 5
 
 [planner]
 # Score added per matched trigger pattern (regex).
@@ -159,6 +161,7 @@ _INT_RANGES: dict[str, tuple[int, int]] = {
     "per_call_token_budget": (0, 10**9),
     "retention_days": (0, 36500),
     "daemon_max_concurrency": (1, 1000),
+    "skill_versions_kept": (0, 100),
     "max_results": (1, 1000),
     "rerank_top_k": (1, 1000),
     "max_calls_per_hour": (0, 10**6),
@@ -288,6 +291,7 @@ class CoreConfig:
     retention_days: int = 0
     daemon_max_concurrency: int = 8
     mcp_tools: list[str] = field(default_factory=list)
+    skill_versions_kept: int = 5
 
 
 @dataclass(frozen=True)

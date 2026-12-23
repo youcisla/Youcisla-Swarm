@@ -362,6 +362,11 @@ def cmd_index(ctx, strict, as_json):
     for warning in idx.warnings:
         click.echo(f"WARN: {warning}", err=True)
     out = Path(cfg.core.index_path).expanduser()
+    if cfg.core.skill_versions_kept > 0:
+        from .skill_versions import save_all, store_for
+
+        for problem in save_all(idx, store_for(out), cfg.core.skill_versions_kept):
+            click.echo(f"WARN: {problem}", err=True)
     write_index(idx, out)
     invalidate_cache(out)
     real = [s for s in idx.skills if not s.is_fallback]

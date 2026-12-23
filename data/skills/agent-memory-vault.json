@@ -1,5 +1,5 @@
 {
-  "body_sha256": "b11a51cb06c777a95b3527f24695b2a995912ab6b51b634e23717052f6eedb2f",
+  "body_sha256": "ae24dd1a8538628b290b65a179a1112d0d051d7ec518e0f61bab1ee821e97b64",
   "category": "optional",
   "caveats": [
     "Routing evidence proves skill selection only; it is not task efficacy.",
@@ -52,6 +52,7 @@
     "reviewer": "",
     "revision": ""
   },
+  "maturity": "experimental",
   "max_auto_tier": 3,
   "needs_review": false,
   "path": "skills/optional/agent-memory-vault/SKILL.md",

@@ -1,14 +1,13 @@
 ---
 name: plan-before-code
-description: No implementation without an agreed spec for non-trivial work. Brainstorm,
-  write the spec, confirm it, then code. Use before any feature, component, behavior
-  change, or refactor with more than one reasonable approach.
+description: "No implementation without an agreed spec for non-trivial work: brainstorm, spec and confirmation come ahead of code. Use before any feature, component, behavior change, or refactor with more than one reasonable approach."
 version: 0.2.0
 license: MIT
 author: Youcisla Swarm Contributors
 source: local
 status: active
 evidence: mapped
+effects: [read, write]
 ---
 
 # Plan Before Code

@@ -1,5 +1,5 @@
 {
-  "body_sha256": "c2fccc8c1192e447b6bd2620bfa9f13bb0d92c46e6834eac2fb86e9e1e3ea7cc",
+  "body_sha256": "6153347da11fb3867035dcc53e82673209a30fe1458f301faae655923590c84d",
   "category": "core",
   "caveats": [
     "Routing evidence proves skill selection only; it is not task efficacy.",
@@ -52,6 +52,7 @@
     "reviewer": "",
     "revision": ""
   },
+  "maturity": "core",
   "max_auto_tier": 3,
   "needs_review": false,
   "path": "skills/core/landscape-first/SKILL.md",

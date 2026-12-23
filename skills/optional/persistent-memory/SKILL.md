@@ -1,6 +1,6 @@
 ---
 name: persistent-memory
-description: "Decide when a cross-session memory backend is worth adopting, then set capture, retention, redaction, and injection limits before enabling it. Use when an agent must recall decisions across sessions and the harness has no built-in memory."
+description: "Decide whether a cross-session memory backend is worth adopting, and which capture, retention, redaction, and injection limits it needs. Use when an agent must recall decisions across sessions and the harness has no built-in memory."
 version: 0.2.0
 license: Apache-2.0
 author: Youcisla Swarm Contributors
@@ -8,6 +8,8 @@ status: active
 source: local
 example: none
 example_reason: Backend choice is environment-specific; the decision table and limits are the evidence.
+effects: [read, write]
+avoid_when: [memory leak, memory usage, out of memory, persistent volume]
 ---
 
 # Persistent Memory

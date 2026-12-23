@@ -1,5 +1,5 @@
 {
-  "body_sha256": "95c204248850f417ece7d5165127b26fbb0937df3306c95614fbd692bc201281",
+  "body_sha256": "e31c18a0093b3c959b99f5cacf86effdd390a0de5442971a0f15dba3f65db4e0",
   "category": "optional",
   "caveats": [
     "Routing evidence proves skill selection only; it is not task efficacy.",
@@ -52,6 +52,7 @@
     "reviewer": "",
     "revision": ""
   },
+  "maturity": "experimental",
   "max_auto_tier": 3,
   "needs_review": false,
   "path": "skills/optional/funnel-pr-guard/SKILL.md",

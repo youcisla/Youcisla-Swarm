@@ -1,5 +1,5 @@
 {
-  "body_sha256": "ea4e2c2e895705e4fd49648e32659653b1f3af53c432866c86fd6c5c2ce24b0c",
+  "body_sha256": "3c0cf9f1bf76a72ee6191ab6d81de5c29212ad36a9e5a308ec42c0dd22e674c0",
   "category": "core",
   "caveats": [
     "Routing evidence proves skill selection only; it is not task efficacy.",
@@ -52,6 +52,7 @@
     "reviewer": "",
     "revision": ""
   },
+  "maturity": "core",
   "max_auto_tier": 3,
   "needs_review": false,
   "path": "skills/core/workflow-decompose/SKILL.md",

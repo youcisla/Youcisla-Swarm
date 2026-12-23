@@ -27,7 +27,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT))
 
-from youcisla_swarm import catalog
+from youcisla_swarm import catalog, skill_facts
 
 SKILLS_DIR = REPO_ROOT / "skills"
 AGENTS_DIR = REPO_ROOT / "agents"
@@ -87,6 +87,12 @@ TRIGGER_HEADINGS = {
     "auto-trigger": re.compile(r"^##\s+Auto-trigger\s*$", re.IGNORECASE | re.MULTILINE),
 }
 EXAMPLE_HEADING = re.compile(r"^##\s+(?:Worked [Ee]xample|Example|Before/after)\s*$", re.MULTILINE)
+# Order words and arrows in a description. An agent that reads the steps there may
+# follow the summary and never open the skill.
+STEPS_IN_DESCRIPTION = re.compile(
+    r"\u2192|->|(?:,|\band) then\b|\bthen act\b|\bstep \d|(?:^|\s)\d[.)]\s", re.IGNORECASE
+)
+SHELL_FENCE = re.compile(rf"^{'`' * 3}(?:bash|sh|shell|powershell|console)\b", re.MULTILINE)
 LIMITS_START = "<!-- lint-limits:start -->"
 LIMITS_END = "<!-- lint-limits:end -->"
 DUPLICATE_LINE_LIMIT = 0.15
@@ -167,6 +173,44 @@ def check_trigger_clause(entry: catalog.CatalogEntry) -> list[str]:
         rendered = "; ".join(clause[:60] for clause in clauses)
         return [f"description has {len(clauses)} trigger clauses, expected exactly one: {rendered}"]
     return []
+
+
+def check_description_steps(entry: catalog.CatalogEntry) -> list[str]:
+    """A description says when to use the skill. The steps belong in the body."""
+    description = catalog.clean_description(entry.frontmatter.get("description"))
+    match = STEPS_IN_DESCRIPTION.search(description)
+    if not match:
+        return []
+    return [f"description spells out steps ({match.group(0).strip()!r}); keep them in the body"]
+
+
+def check_effects(entry: catalog.CatalogEntry) -> list[str]:
+    """Every skill says what it can make an agent do, and does not say too little."""
+    effects = entry.manifest["effects"]
+    allowed = (skill_facts.NO_EFFECT, *skill_facts.EFFECTS)
+    if not effects:
+        return [f"missing effects: list what the skill does, from {', '.join(allowed)}"]
+    errors = [f"unknown effect {name!r}" for name in effects if name not in allowed]
+    if skill_facts.NO_EFFECT in effects and len(effects) > 1:
+        errors.append("effects: none cannot be combined with another effect")
+    scripts = entry.path.parent / "scripts"
+    if "run" not in effects and (scripts.is_dir() or SHELL_FENCE.search(entry.body)):
+        errors.append("the skill has a script or shell commands, so effects must include run")
+    return errors
+
+
+def check_declarations(entry: catalog.CatalogEntry) -> list[str]:
+    """Prerequisites, routing phrases and the replacement of a deprecated skill."""
+    manifest = entry.manifest
+    found = [skill_facts.prerequisite_problem(item) for item in manifest["prerequisites"]]
+    found += [skill_facts.rule_problem(r) for r in manifest["avoid_when"] + manifest["only_with"]]
+    errors = [problem for problem in found if problem]
+    reason = str(entry.frontmatter.get("deprecated_reason", "")).strip()
+    if manifest["status"] == "deprecated" and not (manifest["replaced_by"] or reason):
+        errors.append("a deprecated skill needs replaced_by or deprecated_reason")
+    if manifest["replaced_by"] and manifest["status"] != "deprecated":
+        errors.append("replaced_by is only for a deprecated skill")
+    return errors
 
 
 def check_body_limits(entry: catalog.CatalogEntry) -> list[str]:
@@ -357,6 +401,9 @@ def check_secrets(entry: catalog.CatalogEntry) -> list[str]:
 SKILL_CHECKS = {
     "metadata": check_metadata,
     "trigger-clause": check_trigger_clause,
+    "description-steps": check_description_steps,
+    "effects": check_effects,
+    "declarations": check_declarations,
     "body-limits": check_body_limits,
     "structure": check_structure,
     "references": check_references,
@@ -471,6 +518,21 @@ def check_catalog(report: LintReport, skills: list[Path], agents: list[Path]) ->
         if name and name in agent_names:
             report.add(path, f"duplicate agent name {name!r}")
         agent_names.add(name)
+    check_relations(report)
+
+
+def check_relations(report: LintReport) -> None:
+    """Links between skills, and a warning for a pair that says the same thing twice."""
+    from youcisla_swarm.composition import problems
+    from youcisla_swarm.indexer import build_index
+    from youcisla_swarm.similarity import CLOSE_BODY, CLOSE_DESCRIPTION, similar
+
+    index = build_index(SKILLS_DIR)
+    for problem in problems(index):
+        report.add(SKILLS_DIR, problem)
+    for pair in similar(index.skills):
+        if pair["description"] >= CLOSE_DESCRIPTION and pair["body"] >= CLOSE_BODY:
+            report.warn(f"{' and '.join(pair['skills'])} overlap: {pair['advice']}")
 
 
 def docs_limits_block() -> str:
@@ -484,7 +546,11 @@ def docs_limits_block() -> str:
         (
             "description",
             f"{LIMITS['description_min']}-{LIMITS['description_max']} chars, "
-            "exactly one parsable trigger clause",
+            "exactly one parsable trigger clause, no steps",
+        ),
+        (
+            "effects",
+            "at least one of " + ", ".join((skill_facts.NO_EFFECT, *skill_facts.EFFECTS)),
         ),
         ("verification checklist", f">= {LIMITS['checklist_min']} checkbox items"),
         (

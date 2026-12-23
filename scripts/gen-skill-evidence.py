@@ -45,6 +45,8 @@ SKILLS_DIR = ROOT / "skills"
 RECORDS_DIR = ROOT / "data" / "skills"
 BASELINE = ROOT / "evals" / "routing" / "baseline.json"
 EVALS_DIR = ROOT / "data" / "evals"
+#: The part of the records that ships with the package; see `skill_facts.maturity`.
+PACKAGED = ROOT / "youcisla_swarm" / "skill_evidence.json"
 SCHEMA_VERSION = 1
 TIER_NAMES = {
     0: "Metadata",
@@ -262,6 +264,26 @@ def compute_tier(static: dict, routing: dict | None, behavioural: dict | None) -
     return tier
 
 
+def compute_maturity(tier: int, category: str, behavioural: dict | None) -> str:
+    """`verified` needs a real run that the skill won. A scored loss earns nothing."""
+    if (
+        tier >= 3
+        and behavioural is not None
+        and behavioural.get("verdict") == "skill_better"
+        and not behavioural.get("provider_stub")
+    ):
+        return "verified"
+    return "core" if category == "core" and tier >= 2 else "experimental"
+
+
+def packaged_text(records: list[dict]) -> str:
+    skills = {
+        row["skill"]: {"maturity": row["maturity"], "sha256": row["body_sha256"]}
+        for row in sorted(records, key=lambda row: row["skill"])
+    }
+    return json.dumps({"schema_version": SCHEMA_VERSION, "skills": skills}, indent=2) + "\n"
+
+
 def build_record(
     skill: dict,
     path: Path,
@@ -345,6 +367,7 @@ def build_record(
         "body_sha256": current_hash,
         "tier": tier,
         "tier_name": TIER_NAMES[tier],
+        "maturity": compute_maturity(tier, skill["category"], behavioural),
         "max_auto_tier": 3,
         "evidence": {
             "metadata": {
@@ -491,6 +514,8 @@ def check_records(records: list[dict], output_dir: Path) -> list[str]:
                 f"{skill_id}: tier {road.get('tier')} != regenerated tier "
                 f"{want['tier']}; run gen-skill-evidence.py"
             )
+        if road.get("maturity") != want["maturity"]:
+            failures.append(f"{skill_id}: maturity is stale; run gen-skill-evidence.py")
         if (
             road.get("evidence", {}).get("routing", {}).get("corpus_sha256")
             != want["evidence"]["routing"]["corpus_sha256"]
@@ -558,10 +583,16 @@ def main(argv: list[str] | None = None) -> int:
     problems: list[str] = []
     if args.check:
         problems = check_records(records, args.output_dir)
+        if args.output_dir == RECORDS_DIR and (
+            not PACKAGED.is_file() or PACKAGED.read_text(encoding="utf-8") != packaged_text(records)
+        ):
+            problems.append(f"{PACKAGED.name} is stale; run gen-skill-evidence.py")
         summary["ok"] = not problems
         summary["problems"] = problems
     else:
         write_records(records, args.output_dir, args.reviewed_by)
+        if args.output_dir == RECORDS_DIR:
+            PACKAGED.write_text(packaged_text(records), encoding="utf-8")
     if args.json:
         print(json.dumps(summary, indent=2))
     else:

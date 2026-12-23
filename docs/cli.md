@@ -402,6 +402,65 @@ Show a stored loop session.
 | `SESSION_ID` | integer |  |  |
 | `--json` | flag | `Sentinel.UNSET` | Machine-readable output (default) |
 
+## `youcisla-swarm skills`
+
+What each skill can do, what it needs, and how to undo an update.
+
+## `youcisla-swarm skills check`
+
+Report wrong declarations and missing prerequisites.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
+
+## `youcisla-swarm skills list`
+
+List the skills in use with their effects and maturity.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `--effect` | choice | `Sentinel.UNSET` | Only skills that do this |
+| `--maturity` | choice | `Sentinel.UNSET` | Only this level |
+| `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
+
+## `youcisla-swarm skills restore`
+
+Put back an earlier text of an installed skill.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `SKILL` | text |  |  |
+| `--version` | text | `Sentinel.UNSET` | Start of a version from `skills versions`. Default: the last one |
+
+## `youcisla-swarm skills show`
+
+Show one skill: effects, needs, limits, origin and size.
+
+SKILL is an id, or layer:id to insist on where it comes from.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `SKILL` | text |  |  |
+| `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
+
+## `youcisla-swarm skills similar`
+
+Report skills that overlap or do too much, with advice.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
+
+## `youcisla-swarm skills versions`
+
+List the stored texts of an installed skill, newest first.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `SKILL` | text |  |  |
+| `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
+
 ## `youcisla-swarm status`
 
 Show routing, fallback, failure-kind, and cost-status distributions.

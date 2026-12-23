@@ -92,6 +92,7 @@ REQUIRED_DATA = (
     "youcisla_swarm/judge_rubric.md",
     "youcisla_swarm/py.typed",
     "youcisla_swarm/routing_examples.jsonl",
+    "youcisla_swarm/skill_evidence.json",
 )
 FORBIDDEN_PREFIXES = ("plans/", "docs/research/", "tests/", "web/demo/", ".git/")
 

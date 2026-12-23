@@ -1,5 +1,5 @@
 {
-  "body_sha256": "a26c75f1e497372e0e0eeffc65592fa3c3dde7b54c6318a52f9416f55ef4c2b0",
+  "body_sha256": "b76f322b35818cedcf5f5c55d203358da2b9e2063b170467170ed9b9dfdef9d7",
   "category": "optional",
   "caveats": [
     "Routing evidence proves skill selection only; it is not task efficacy.",
@@ -52,6 +52,7 @@
     "reviewer": "",
     "revision": ""
   },
+  "maturity": "experimental",
   "max_auto_tier": 3,
   "needs_review": false,
   "path": "skills/optional/persistent-memory/SKILL.md",

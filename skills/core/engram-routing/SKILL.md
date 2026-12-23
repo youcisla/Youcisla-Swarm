@@ -6,6 +6,8 @@ license: MIT
 author: Youcisla Swarm Contributors
 source: local
 status: active
+effects: [write, run]
+avoid_when: [url routing, network routing, page routing]
 ---
 
 # Engram Routing

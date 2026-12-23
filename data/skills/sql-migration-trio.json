@@ -1,5 +1,5 @@
 {
-  "body_sha256": "5b47acd0984dd3125def627ce9b9e9ffba18032b16747ddb75b46aacc1a65a0e",
+  "body_sha256": "ceb71a27231e30c6d86c7b499115156bac284d61e6462cf7ee64e10fca46a823",
   "category": "optional",
   "caveats": [
     "Routing evidence proves skill selection only; it is not task efficacy.",
@@ -52,6 +52,7 @@
     "reviewer": "",
     "revision": ""
   },
+  "maturity": "experimental",
   "max_auto_tier": 3,
   "needs_review": false,
   "path": "skills/optional/sql-migration-trio/SKILL.md",

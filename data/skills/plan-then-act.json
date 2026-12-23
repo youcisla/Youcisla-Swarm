@@ -1,5 +1,5 @@
 {
-  "body_sha256": "5425284494a6d135c81d89b3df28ba35aecef0fc38be7ecef5d07386537977ef",
+  "body_sha256": "a1ba4a1ff1388db1e148a5dab5a377d1cf6e8e72d5f344483d6b48b1a065a9dd",
   "category": "core",
   "caveats": [
     "Routing evidence proves skill selection only; it is not task efficacy.",
@@ -54,6 +54,7 @@
     "reviewer": "",
     "revision": ""
   },
+  "maturity": "core",
   "max_auto_tier": 3,
   "needs_review": false,
   "path": "skills/core/plan-then-act/SKILL.md",

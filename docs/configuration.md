@@ -70,6 +70,7 @@ Runtime paths, provider defaults, daemon and executor limits.
 | `retention_days` | int | `0` | 0..36500 | Prune rows older than this many days (0 = keep). |
 | `daemon_max_concurrency` | int | `8` | 1..1000 |  |
 | `mcp_tools` | list[str] | `[]` |  | MCP tools to offer. Empty offers all of them. |
+| `skill_versions_kept` | int | `5` | 0..100 | Earlier texts kept per skill for `skills restore` (0 = none). |
 
 ## `[planner]`
 

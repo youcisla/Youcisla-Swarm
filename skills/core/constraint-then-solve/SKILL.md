@@ -8,6 +8,7 @@ license: MIT
 author: Youcisla Swarm Contributors
 source: local
 status: active
+effects: [none]
 ---
 
 # Constraint Then Solve

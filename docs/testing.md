@@ -171,6 +171,8 @@ python scripts/gen-skill-evidence.py --json
 - `--check` fails when the body hash, routing corpus hash, or tier in a
   committed record differs from the regenerated record; a body edit requires
   `--write` plus a new `--reviewed-by` stamp.
+- `youcisla_swarm/skill_evidence.json` holds the maturity level and hash of each
+  skill for `youcisla-swarm skills`. The same command writes and checks it.
 - Behavioural artifacts live in `data/evals/<run-id>.json`:
   `{"run_id", "revision", "provider_stub": true, "results": [{"skill": "<id>",
   "tasks": [{"id", "verifier": "deterministic", "passed"}]}]}`. A skill reaches

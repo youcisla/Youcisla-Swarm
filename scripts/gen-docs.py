@@ -41,6 +41,7 @@ EFFECTS = {
     "executor_retries": "Additional attempts after a transport failure.",
     "judge_escalation_threshold": "Quality below which the judge escalates to a larger model.",
     "retention_days": "Prune rows older than this many days (0 = keep).",
+    "skill_versions_kept": "Earlier texts kept per skill for `skills restore` (0 = none).",
     "spill_enabled": "Persist full outputs outside the response body.",
     "semantic_enabled": "Compare prompts with example requests by meaning, using a local model. Needs the `semantic` extra.",
     "rerank_enabled": "Ask the model to reorder the top candidates.",

@@ -59,8 +59,17 @@ def _stem(word: str) -> str:
     return word
 
 
+def _words(text: str) -> list[str]:
+    return re.findall(r"[a-z0-9]+", text.lower().replace("'", "").replace("\u2019", ""))
+
+
+def stems(text: str) -> list[str]:
+    """Every word in order with its ending folded, common words included."""
+    return [_stem(word) for word in _words(text)]
+
+
 def terms(text: str) -> list[str]:
-    words = re.findall(r"[a-z0-9]+", text.lower().replace("'", "").replace("\u2019", ""))
+    words = _words(text)
     return [_stem(word) for word in words if len(word) > 1 and word not in _STOPWORDS]
 
 

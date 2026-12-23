@@ -35,6 +35,7 @@ license: MIT
 author: {author}
 source: local
 status: {status}
+effects: [read]
 ---
 
 # {title}
@@ -164,7 +165,8 @@ def main(argv: list[str] | None = None) -> int:
         )
         print("or move the folder under skills/<category>/ and set status: active.")
     else:
-        print("next: python scripts/check.py --contributor")
+        print("next: set `effects` to what the skill really does, then run")
+        print("      python scripts/check.py --contributor")
     return 0
 
 
