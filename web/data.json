@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "version": "0.6.0",
-  "revision": "03615c79",
-  "generated": "2026-10-25",
+  "revision": "9a7c2ec9",
+  "generated": "2026-12-23",
   "counts": {
     "skills": 41,
     "core": 31,
