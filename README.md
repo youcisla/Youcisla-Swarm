@@ -58,6 +58,10 @@ Start a new session. The map opens by itself when the window is wide enough, and
 `/work-map` opens or closes it. (`agent-foundry` is the project's old name, which the
 marketplace keeps.)
 
+While it installs, Claude Code warns that a hook may approve or rewrite tool calls. It says
+so because it cannot check a plugin that contains code. The map
+[has no such hook](https://github.com/youcisla/Youcisla-Swarm/blob/main/docs/work-map.md#privacy).
+
 ### Codex, Cursor, Gemini CLI and other tools: the skills
 
 You need Node 22.14+. This finds your tool and copies the skills into its folder:
@@ -90,6 +94,9 @@ To remove the Claude Code plugin, type `/plugin uninstall youcisla-swarm@agent-f
 
 </details>
 
+**Step-by-step guides:** [Claude Code](https://youcisla-agents.vercel.app/guides/claude-code) · [Codex](https://youcisla-agents.vercel.app/guides/codex) ·
+[Cursor](https://youcisla-agents.vercel.app/guides/cursor) · [Gemini CLI](https://youcisla-agents.vercel.app/guides/gemini-cli) · [OpenCode](https://youcisla-agents.vercel.app/guides/opencode)
+
 More ways to install are in [INSTALL.md](https://github.com/youcisla/Youcisla-Swarm/blob/main/INSTALL.md). Coming from Agent Foundry, the name
 until 0.8? See [how to move](https://github.com/youcisla/Youcisla-Swarm/blob/main/docs/identity-migration.md).
 
@@ -112,8 +119,10 @@ The [work map](https://github.com/youcisla/Youcisla-Swarm/blob/main/docs/work-ma
 - **A red number** counts what failed or was refused since your last message.
 - **The timeline** shows how long each step took and what ran at the same time.
 - **Edits since the last passing check** tells you when "done" has not been tested.
+- **Claude may be stuck** appears when the same call keeps failing or repeating.
 
-You can record a session, replay it, compare two, or save one as a web page. The map
+You can record a session, replay it, compare two, or save one as a web page.
+`/work-map share` makes a picture to post, without file names or prompts. The map
 cannot approve or change what Claude does, and sends nothing over the network. It
 needs a [recent Claude Code](https://github.com/youcisla/Youcisla-Swarm/blob/main/docs/work-map.md#where-it-works), in the terminal, the desktop app or VS Code. Codex, Cursor and
 Gemini CLI can show it [in a second terminal](https://github.com/youcisla/Youcisla-Swarm/blob/main/docs/work-map.md#codex-cursor-and-gemini-cli).
