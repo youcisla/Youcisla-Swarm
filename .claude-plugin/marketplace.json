@@ -7,7 +7,7 @@
     {
       "name": "youcisla-swarm",
       "source": "./",
-      "description": "Curated agent skills for the local orchestrator. Original work, MIT-licensed, harness-agnostic."
+      "description": "Agent skills that tell Claude Code how to plan, test, review and finish a job, with a live work map of what Claude is doing. Original work."
     }
   ],
   "renames": {

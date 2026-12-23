@@ -2,9 +2,9 @@
   "name": "youcisla-swarm",
   "displayName": "Youcisla Swarm",
   "version": "0.8.0",
-  "description": "Curated agent skills and a local orchestrator for AI coding assistants.",
+  "description": "Agent skills that tell Cursor how to plan, test, review and finish a job. Original work.",
   "category": "Developer Tools",
-  "keywords": ["skills", "agents", "orchestrator", "discipline", "token-efficiency"],
+  "keywords": ["agent-skills", "cursor", "planning", "testing", "code-review"],
   "author": {
     "name": "Youcisla Swarm Contributors"
   },
