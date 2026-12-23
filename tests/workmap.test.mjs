@@ -102,7 +102,7 @@ test('the picture holds no text from a call', () => {
 // An app shows nothing at all for a picture that is not well-formed.
 function checkMarkup(source) {
   const open = []
-  const rest = source.replace(/<(\/?)([a-z]+)((?: [a-zA-Z:-]+="[^"<&]*")*)(\/?)>/g, (_, isEnd, name, more, isWhole) => {
+  const rest = source.replace(/<(\/?)([a-zA-Z]+)((?: [a-zA-Z:-]+="[^"<&]*")*)(\/?)>/g, (_, isEnd, name, more, isWhole) => {
     if (isEnd) assert.equal(open.pop(), name)
     else if (!isWhole) open.push(name)
     return ''
@@ -131,6 +131,11 @@ test('the picture stays whole at every moment, also in the first second of a ste
   check(9000)
   map.turnEnded(9100)
   check(9100)
+})
+
+test('the map names its four groups', () => {
+  const { source } = picture(createMap().get(), 0)
+  for (const name of ['Guidance', 'Changes', 'Proof', 'Finding out']) assert.ok(source.includes(`>${name}<`), name)
 })
 
 test('a failure stays in the list while the message lasts', () => {
