@@ -15,6 +15,8 @@ from collections.abc import Callable
 from pathlib import Path
 from types import SimpleNamespace
 
+import site_features
+
 from youcisla_swarm.lexical import _STOPWORDS as STOPWORDS
 from youcisla_swarm.lexical import _SUFFIXES as SUFFIXES
 from youcisla_swarm.lexical import LexicalModel
@@ -127,22 +129,24 @@ VERDICTS: tuple[tuple[str, str, str, str], ...] = (
 
 RUNTIME: tuple[tuple[str, str], ...] = (
     ("plan", "See which skills fit a task before you start it."),
-    ("workflow", "Run several steps as one job that you can stop and continue."),
+    ("repo-map", "List the files that matter for a task."),
     ("trace", "See what happened in a run, step by step."),
-    ("cost-report", "See what your runs spent."),
-    ("eval", "Run the same task with and without a skill, and compare."),
-    ("attest", "Sign the installed skills, then check later that none changed."),
-    ("memory", "Keep short project notes that are used only after you approve them."),
     ("compare", "Test a changed skill against the one you have."),
-    ("mcp", "Offer all of this to any MCP client."),
+    ("optimize", "Make shorter copies of a skill and keep the one that tests well."),
+    ("overhead", "See how many tokens skills and tools add to each request."),
+    ("inspect", "Look for hostile tool descriptions and risky hooks."),
+    ("attest", "Sign the installed skills, then check later that none changed."),
+    ("audit", "Read the signed log of allowed and refused calls."),
+    ("approvals", "Allow an action once, or for longer, and take it back."),
+    ("rejudge", "Score a stored answer again without a new run."),
+    ("doctor", "Check that everything is set up and working."),
 )
 
 
-#: Real answers of `repo-map` on data/demo-shop, recorded by scripts/gen-map-demo.py.
-MAP_DEMO = Path(__file__).resolve().parent.parent / "data" / "map-demo.json"
 #: The plugin's own drawing of made-up activity, by scripts/gen-work-map-demo.mjs.
-WORK_MAP_DEMO = MAP_DEMO.with_name("work-map-demo.json")
-WORK_MAP_PICTURE = MAP_DEMO.parent.parent / "hooks" / "workmap" / "picture.js"
+ROOT = Path(__file__).resolve().parent.parent
+WORK_MAP_DEMO = ROOT / "data" / "work-map-demo.json"
+WORK_MAP_PICTURE = ROOT / "hooks" / "workmap" / "picture.js"
 
 
 def first_sentence(text: str) -> str:
@@ -320,14 +324,18 @@ _RIM = ("Guidance", "Changes", "Proof", "Finding out")
 _WING = "M14 0C11-2 7-2.4 5-2.6C3-9-4-15-13-18C-8-13-4-8-3.500-2.200C-7-2-11-1.500-17-4L-13 0Z"
 
 
+#: Where the names stand, so that no column, bird or group name covers them.
+_SIDE = ("front", "left", "front", "right")
+
+
 def _scene() -> str:
     """The 3D map at rest. web/scene.js moves it, and 1em is 1/640 of its width."""
     groups, icons = _map_look()
     spots = []
     for g, (color, areas) in enumerate(groups):
         for i, area in enumerate(areas):
-            angle = math.radians(g * 90 - 120 + i * 30)
-            x, y = round(196 * math.cos(angle), 1), round(196 * math.sin(angle), 1)
+            angle = math.radians(g * 90 - 118 + i * 28)
+            x, y = round(182 * math.cos(angle), 1), round(182 * math.sin(angle), 1)
             icon = (
                 f'<svg viewBox="0 0 24 24"><path d="{icons[area]}" fill="none" stroke="#2b1237" '
                 'stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
@@ -337,7 +345,7 @@ def _scene() -> str:
                 f'style="--c:{color};transform:translate3d({x}em,{y}em,0)">'
                 '<i class="foot"><i class="glow"></i></i><i class="side"><i class="glow"></i></i>'
                 f'<div class="lift"><i class="top"><i class="glow"></i><i class="bad"></i>{icon}</i>'
-                f"<b><u>{area.capitalize()}</u></b></div></div>"
+                f'</div><b class="{_SIDE[g]}">{area.capitalize()}</b></div>'
             )
     wing = f'<svg viewBox="-20 -20 40 20"><path fill="currentColor" d="{_WING}"/></svg>'
     birds = "".join(
@@ -347,8 +355,8 @@ def _scene() -> str:
         for n in range(4)
     )
     arcs = "".join(
-        f'<path d="M0-232A232 232 0 0 1 232 0" transform="rotate({g * 90 - 45})" fill="none" '
-        f'stroke="{color}" stroke-width="5" stroke-dasharray="300 400" stroke-dashoffset="-32" '
+        f'<path d="M0-244A244 244 0 0 1 244 0" transform="rotate({g * 90 - 45})" fill="none" '
+        f'stroke="{color}" stroke-width="5" stroke-dasharray="316 420" stroke-dashoffset="-34" '
         'stroke-linecap="round"/>'
         for g, (color, _) in enumerate(groups)
     )
@@ -358,12 +366,12 @@ def _scene() -> str:
         for g, ((color, _), word) in enumerate(zip(groups, _RIM, strict=True))
     )
     floor = (
-        '<svg class="floor" viewBox="-270 -270 540 540"><defs>'
-        '<path id="rim-a" d="M0 246A246 246 0 1 1 .1 246"/>'
-        '<path id="rim-b" d="M-259 0A259 259 0 0 0 259 0"/></defs>'
-        '<circle r="270" fill="#2b1237"/><circle r="196" fill="none" stroke="#4a3060" stroke-width="2"/>'
+        '<svg class="floor" viewBox="-290 -290 580 580"><defs>'
+        '<path id="rim-a" d="M0 258A258 258 0 1 1 .1 258"/>'
+        '<path id="rim-b" d="M-276 0A276 276 0 0 0 276 0"/></defs>'
+        '<circle r="290" fill="#2b1237"/><circle r="182" fill="none" stroke="#4a3060" stroke-width="2"/>'
         f'<circle r="54" fill="#3b2150" stroke="#c8a8ff" stroke-width="3"/>{arcs}{words}'
-        '<text y="8" class="middle">Claude</text></svg>'
+        '<text y="82" class="middle">Claude</text></svg>'
     )
     return (
         '<div class="scene"><div class="stage" aria-hidden="true"><div class="tilt"><div class="cam">'
@@ -402,11 +410,11 @@ def _work_map(repo_url: str, command: str) -> str:
         '<div class="window"><div class="chat"><div class="chat-log">'
         '<p class="said in">The discount is missing from the cart total. Fix it.</p></div></div>'
         '<div class="map-pane"><div class="map-picture" role="img" '
-        f'aria-label="{html.escape(demo["alt"])}"><img src="/work-map.svg" width="536" '
+        f'aria-label="{html.escape(demo["alt"])}"><img src="/work-map.svg" width="580" '
         f'height="{demo["height"]}" loading="lazy" alt=""></div><ul class="map-lines">{lines}</ul></div></div>'
         '<div class="controls"><button type="button" class="play">Play</button>'
         '<input type="range" class="seek" min="0" max="20" step="0.1" value="0" aria-label="Time"></div></div>'
-        '<div class="map-facts"><div><h3>Follow the path</h3><p>Arrows show the last five moves. '
+        '<div class="map-facts"><div><h3>Follow the path</h3><p>Arrows show the last four moves. '
         "Bars under the map show how long each step took and what ran at the same time.</p></div>"
         "<div><h3>See trouble early</h3><p>The map says when Claude repeats a step that keeps failing. "
         "Click a result to read what ran and why it failed.</p></div>"
@@ -422,10 +430,10 @@ def _work_map(repo_url: str, command: str) -> str:
 def _film() -> str:
     return (
         '<section class="band" id="film"><div class="wrap film">'
-        '<video controls playsinline preload="none" width="1280" height="720" poster="/film.jpg" '
+        '<video loop muted controls playsinline preload="none" width="1280" height="720" poster="/film.jpg" '
         'aria-describedby="film-text"><source src="/film.mp4" type="video/mp4"></video>'
         "<div><h2>From request to proof</h2><p>One request, the skills that fit it, three agents at work, "
-        "and a map that shows what failed. 28 seconds, no sound.</p>"
+        "and a map that shows what failed. 28 seconds, no sound, and it starts again by itself.</p>"
         '<details id="film-text"><summary>What the film shows</summary><ol>'
         "<li>Someone asks to compare date libraries, and the finder lists the skills that fit.</li>"
         "<li>On the 3D map, one bird loads a skill and three more birds search, test and read.</li>"
@@ -449,35 +457,21 @@ def _groups(groups: list[tuple[str, str, list[dict]]], count: str, summary: str)
     )
 
 
-def _runtime(command: str) -> str:
-    demo = json.loads(MAP_DEMO.read_text(encoding="utf-8"))
-    verdicts = "".join(
-        f'<li><b class="{verdict}">{verdict}</b><code>{html.escape(value)}</code>'
-        f"<span>{html.escape(reason)}</span></li>"
-        for verdict, _, value, reason in VERDICTS
-    )
-    answer = demo["answers"][0]
-    files = "".join(
-        "<li><code>{}</code><span>{}</span></li>".format(*map(html.escape, line.split(": ", 1)))
-        for line in answer["output"].splitlines()
-    )
-    commands = "".join(
+def _features(command: str, repo_url: str) -> str:
+    rows = "".join(site_features.row(group, repo_url) for group in site_features.GROUPS)
+    more = "".join(
         f"<div><dt><code>{name}</code></dt><dd>{html.escape(text)}</dd></div>"
         for name, text in RUNTIME
     )
     return (
-        '<section class="band" id="runtime"><div class="wrap"><div class="top"><div>'
-        "<h2>Add the runtime for limits and a record</h2>"
-        "<p>An optional Python package. It runs skills with your own model key and keeps every run "
-        "in a database on your computer.</p></div></div>"
-        '<div class="demos"><div><h3>Check an action before it runs</h3>'
-        "<p><code>gate</code> answers allow, confirm or deny. Your script or hook acts on it.</p>"
-        f'<ul class="verdicts">{verdicts}</ul></div>'
-        "<div><h3>Find the right files first</h3>"
-        f"<p><code>repo-map &quot;{html.escape(answer['query'])}&quot;</code> on a small sample "
-        "shop, best match first. It calls no model.</p>"
-        f'<ul class="files">{files}</ul></div></div>'
-        f'<dl class="commands">{commands}</dl>{command}</div></section>'
+        '<section class="band" id="features"><div class="wrap"><div class="top"><div>'
+        "<h2>Everything it does</h2><p>The four groups and colors are the ones on the work map.</p></div>"
+        '<button type="button" class="play clips-play" hidden>Pause</button></div>'
+        f'{rows}<div class="runtime" id="runtime"><div><h3>Add the runtime</h3>'
+        "<p>The skills and the map work without it. Memory, the gate, code search, workflows, "
+        "measuring and MCP come from this optional Python package. It keeps its records in a database "
+        f"on your computer.</p></div><div>{command}<details><summary>More commands</summary>"
+        f'<dl class="commands">{more}</dl></details></div></div></div></section>'
     )
 
 
@@ -523,9 +517,9 @@ def render_home(
         f'<a class="button quiet" href="#film">Watch the film</a></p></div>{_scene()}</div></section>'
         f'<section class="band find"><div class="wrap">{_finder(skills, inline)}</div></section>'
         + _work_map(repo_url, commands["plugin"])
+        + _features(commands["runtime"], repo_url)
         + _film()
         + _groups(grouped(skills), count, summary)
         + _install(adapters, commands["tools"], targets, guides)
-        + _runtime(commands["runtime"])
         + _LIMITS
     )

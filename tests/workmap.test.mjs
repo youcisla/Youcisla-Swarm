@@ -115,7 +115,7 @@ function checkMarkup(source) {
 test('the picture stays whole at every moment, also in the first second of a step', () => {
   const map = createMap()
   const check = (now) => {
-    checkMarkup(picture(map.get(), now).source)
+    for (const width of [300, 360, 480, 580, 760, 1200]) checkMarkup(picture(map.get(), now, { width }).source)
     checkMarkup(sharePicture(map.get(), now))
   }
   check(0)
@@ -136,6 +136,32 @@ test('the picture stays whole at every moment, also in the first second of a ste
 test('the map names its four groups', () => {
   const { source } = picture(createMap().get(), 0)
   for (const name of ['Guidance', 'Changes', 'Proof', 'Finding out']) assert.ok(source.includes(`>${name}<`), name)
+})
+
+test('no arrow crosses the middle, whatever the move and the width', () => {
+  const areas = AREAS.slice(1)
+  for (const width of [460, 580, 760]) {
+    for (const from of areas) {
+      for (const to of areas) {
+        if (from === to) continue
+        const map = createMap()
+        map.turnStarted(0)
+        for (const area of [to, from, to, from, to]) map.end(map.begin({ area, label: 'x' }, 0), true, 1)
+        const { source } = picture(map.get(), 2, { width })
+        const [, x, y, r] = /<circle cx="([\d.]+)" cy="([\d.]+)" r="(44)"/.exec(source).map(Number)
+        for (const [, path] of source.matchAll(/<g opacity="[\d.]+"><path d="([^"]+)"/g)) {
+          const points = path.match(/[\d.]+ [\d.]+/g).map((pair) => pair.split(' ').map(Number))
+          points.slice(1).forEach(([bx, by], i) => {
+            const [ax, ay] = points[i]
+            for (let t = 0; t <= 1; t += 0.05) {
+              const gap = Math.hypot(ax + (bx - ax) * t - x, ay + (by - ay) * t - y)
+              assert.ok(gap > r + 3, `${from} to ${to} at ${width}: ${gap}`)
+            }
+          })
+        }
+      }
+    }
+  }
 })
 
 test('a failure stays in the list while the message lasts', () => {

@@ -1,7 +1,7 @@
 // The work map demo: a sample conversation beside the map that the plugin draws for it.
 
 import { NAMES, describe, history, lines } from "./workmap/draw.js";
-import { picture } from "./workmap/picture.js";
+import { picture, usualHeight } from "./workmap/picture.js";
 import { SESSIONS, mapAt, place } from "./session.js";
 
 const DRAWINGS = 8; // a second, at most
@@ -17,12 +17,13 @@ export function setupDemo(root, { isStill, whenSeen }) {
   const find = (name) => root.querySelector("." + name);
   const chat = find("chat-log"), map = find("map-picture"), notes = find("map-lines");
   const play = find("play"), bar = find("seek");
-  let session = SESSIONS[0], now = 0, isPlaying = false, isSeen = false, drawnAt = -1, last = null, rows = [];
+  let session = SESSIONS[0], now = 0, isPlaying = false, isSeen = false, drawnAt = -1, last = null, next = 0, rows = [];
 
   const length = () => session.ends + 1;
 
-  function choose(next) {
-    session = next;
+  function choose(chosen) {
+    window.clearTimeout(next);
+    session = chosen;
     now = 0;
     root.querySelectorAll("[data-session]").forEach((tab) => {
       tab.setAttribute("aria-pressed", String(tab.dataset.session === session.id));
@@ -54,7 +55,10 @@ export function setupDemo(root, { isStill, whenSeen }) {
     drawnAt = now;
     const state = mapAt(session, now);
     // The plugin's picture holds numbers and fixed words only, never text from a step.
-    map.innerHTML = picture(state, now * 1000).source;
+    // As wide as its place, and with room for the lines that a session adds.
+    const width = Math.round(map.clientWidth);
+    map.style.cssText = `aspect-ratio:auto;min-height:${usualHeight(width)}px`;
+    map.innerHTML = picture(state, now * 1000, { width }).source;
     map.setAttribute("aria-label", describe(state));
     notes.textContent = "";
     for (const [text, tone] of [...lines(state, now * 1000), ...history(state)].slice(0, 7)) notes.append(make("li", tone, text));
@@ -69,8 +73,15 @@ export function setupDemo(root, { isStill, whenSeen }) {
     last = time;
     const isOver = now >= length();
     if (isOver || now - drawnAt >= 1 / DRAWINGS) draw();
-    if (isOver) set(false);
-    else window.requestAnimationFrame(frame);
+    if (isOver && SESSIONS.length > 1) {
+      // On to the next session, after a moment to read the answer.
+      last = null;
+      next = window.setTimeout(() => {
+        if (!isPlaying) return;
+        choose(SESSIONS[(SESSIONS.indexOf(session) + 1) % SESSIONS.length]);
+        if (isSeen) window.requestAnimationFrame(frame);
+      }, 2500);
+    } else window.requestAnimationFrame(frame);
   }
 
   function set(playing) {

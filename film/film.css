@@ -40,3 +40,15 @@ html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; }
 .end p { margin: 0; font-size: 46px; color: #34445a; }
 .end pre { display: inline-block; margin: 62px 0 0; padding: 30px 48px; border-radius: 20px; background: #10151f; color: #fff; font: 34px var(--mono); }
 .sample { right: 40px; bottom: 28px; font-size: 26px; color: #34445a; }
+
+/* The features film */
+.tour .rows { inset: 0; }
+.tour .feature-row { position: absolute; inset: 0; margin: 0; padding: 130px 70px 0; }
+.tour .feature-head { display: block; margin: 0 0 56px; }
+.tour .feature-head h3 { display: inline-block; padding: 10px 44px 16px; border-radius: 60px; font-size: 92px; letter-spacing: -0.04em; line-height: 1; }
+.tour .feature-head p { margin: 22px 0 0 8px; font-size: 42px; color: #34445a; }
+.tour .feature-row ul { grid-template-columns: repeat(3, 1fr); gap: 40px; }
+.tour .feature-row h4 { margin: 28px 0 8px; font-size: 40px; letter-spacing: -0.02em; line-height: 1.1; }
+.tour .feature-row li p { font-size: 27px; line-height: 1.35; color: #34445a; }
+.tour .feature-row li p:last-child { display: none; }
+.tour .clip { border-radius: 28px; }

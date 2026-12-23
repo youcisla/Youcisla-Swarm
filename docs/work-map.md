@@ -28,15 +28,18 @@ opened the map there yourself.
 ## What it shows
 
 **The map.** Claude is in the middle, with the time since your message and, on the
-ring around it, how full the context is. Around it are twelve kinds of work in four
-groups, each with its own color and its name on the edge:
+ring around it, how full the context is. Around it are four cards with three kinds of
+work each:
 
-| Group | What it tells you | Kinds of work |
+| Card | What it tells you | Kinds of work |
 |---|---|---|
-| Guidance, at the top | How Claude was told to work | Plan, Skills, Memory |
-| Changes, on the right | What Claude does to your files and apps | Edit, Shell, Apps (MCP servers) |
-| Proof, at the bottom | Whether the result is right and safe | Checks, Safety, Hooks |
-| Finding out, on the left | What Claude reads and looks up | Read, Web, Agents |
+| Guidance | How Claude should work | Plan, Skills, Memory |
+| Finding out | What Claude looks up | Read, Web, Agents |
+| Changes | What Claude does | Edit, Shell, Apps (MCP servers) |
+| Proof | Whether it is right | Checks, Safety, Hooks |
+
+In a wide panel the timeline stands beside the map. In a narrow one the cards stand
+one under the other, without arrows.
 
 | You see | It means |
 |---|---|
@@ -44,7 +47,7 @@ groups, each with its own color and its name on the edge:
 | A filled circle and a number | How often it happened in this conversation. Larger means more often |
 | A dark, small circle | Not used yet |
 | `?` | Claude Code tells the map nothing about this here. It does not mean that nothing happened |
-| Arrows | The last five moves from one kind of work to the next. The yellow one is the latest |
+| Arrows | The last four moves from one kind of work to the next. The yellow one is the latest |
 | A red number | How many failed or were refused since your last message |
 
 **The timeline** under it covers your last message. Each kind of work has a line,
