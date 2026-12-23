@@ -133,6 +133,47 @@ def test_the_shown_work_map_is_what_the_plugin_draws():
     assert json.loads(result.stdout) == stored, "run node scripts/gen-work-map-demo.mjs"
 
 
+def _sessions() -> list[dict]:
+    script = (
+        "import { SESSIONS, mapAt, place } from './web/session.js';"
+        "console.log(JSON.stringify(SESSIONS.map((s) => ({ ...s, places: s.steps.map(place), "
+        "done: mapAt(s, 999).turn }))))"
+    )
+    command = ["node", "--input-type=module", "-e", script]
+    run = subprocess.run(
+        command, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", check=True
+    )
+    return json.loads(run.stdout)
+
+
+def test_the_sample_sessions_match_the_page_and_the_catalog():
+    sessions = _sessions()
+    assert tuple((s["id"], s["name"]) for s in sessions) == home.SESSIONS
+    page = home._work_map("https://example.com", "")
+    assert f">{sessions[0]['prompt']}</p>" in page
+    areas = set(re.findall(r'data-area="(\w+)"', home._scene()))
+    ids = {skill["id"] for skill in SKILLS}
+    assert len(areas) == 12
+    for session in sessions:
+        used = {place["area"] for place in session["places"]}
+        assert used <= areas
+        assert {p["label"] for p in session["places"] if p["area"] == "skills"} <= ids
+        assert max(step["at"] + step["takes"] for step in session["steps"]) <= session["ends"]
+
+
+def test_the_site_runs_the_same_work_map_code_as_the_plugin():
+    for name in ("state.js", "draw.js", "picture.js"):
+        shown, real = ROOT / "web/workmap" / name, ROOT / "hooks/workmap" / name
+        assert shown.read_text(encoding="utf-8") == real.read_text(encoding="utf-8")
+
+
+def test_the_film_can_be_put_together(tmp_path):
+    script = str(ROOT / "film/make.py")
+    subprocess.run([sys.executable, script, str(tmp_path)], check=True, capture_output=True)
+    page = (tmp_path / "index.html").read_text(encoding="utf-8")
+    assert page.count('class="spot"') == 12 and "<!-- " not in page
+
+
 def test_first_sentence():
     assert home.first_sentence("Plan first. Then act.") == "Plan first."
     assert home.first_sentence("Use when caching: build a key. More.") == "Build a key."
