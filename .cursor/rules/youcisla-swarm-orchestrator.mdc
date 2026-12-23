@@ -1,0 +1,16 @@
+---
+description: Use when working with Youcisla Swarm's orchestration daemon
+---
+
+# Youcisla Swarm Orchestrator
+
+Plan -> execute -> verify with the local daemon on port 8765.
+
+- `youcisla-swarm plan "<prompt>"` — rank skills
+- `youcisla-swarm run "<prompt>"` — plan + execute top match
+- `youcisla-swarm doctor` — health check
+- `youcisla-swarm status` — routing accuracy, cost
+
+Always check `youcisla-swarm doctor` before assuming the daemon is running.
+The daemon is lazy-started; first command may take ~1s to boot.
+Data stays in `~/.config/youcisla-swarm/executions.db`.

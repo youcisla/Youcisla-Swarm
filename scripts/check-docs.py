@@ -52,7 +52,7 @@ PRIVATE_PATHS = (r"\bplans/", r"\bdocs/research/")
 # Gitignored paths the docs name on purpose; a clean checkout never has them.
 UNTRACKED_PATHS = {"docs/research/", "skills/index.json"}
 
-PY_MODULES = {"pytest", "pip", "agent_foundry", "agent_foundry.cli", "agent_foundry.mcp_server"}
+PY_MODULES = {"pytest", "pip", "youcisla_swarm", "youcisla_swarm.cli", "youcisla_swarm.mcp_server"}
 LINK_RE = re.compile(r"\[[^\]]*\]\(([^)\s]+)")
 REPO_PATH_RE = re.compile(
     r"(?<![\w./-])((?:\./)?(?:scripts|docs|tests|hooks|schemas|agents|skills|community|assets)/[\w./*-]+)"
@@ -111,10 +111,11 @@ def installer_flags() -> set[str]:
 def cli_surface() -> tuple[set[str], dict[str, set[str]], set[str]]:
     """(command names, per-command option flags, root option flags)."""
     try:
-        from agent_foundry.cli import cli
+        from youcisla_swarm.cli import cli
     except Exception:  # pragma: no cover - only when deps are missing
-        source = (ROOT / "agent_foundry" / "cli.py").read_text(encoding="utf-8")
-        names = set(re.findall(r'@cli\.command\("([\w-]+)"\)', source))
+        source = (ROOT / "youcisla_swarm" / "cli.py").read_text(encoding="utf-8")
+        source += (ROOT / "youcisla_swarm" / "commands.py").read_text(encoding="utf-8")
+        names = set(re.findall(r'@(?:cli|click)\.(?:command|group)\("([\w-]+)"\)', source))
         return names, {name: set() for name in names}, set()
     commands = set(cli.commands)
 
@@ -123,6 +124,8 @@ def cli_surface() -> tuple[set[str], dict[str, set[str]], set[str]]:
         for param in command.params:
             for option in getattr(param, "opts", []):
                 found.add(option)
+        for nested in getattr(command, "commands", {}).values():
+            found |= flags_of(nested)
         return found
 
     per_command = {name: flags_of(command) for name, command in cli.commands.items()}
@@ -210,7 +213,7 @@ def validate_command(text: str, report) -> None:
             rest = rest[index + 1 :]
         if rest and rest[0].endswith((".sh", ".ps1")) and not (ROOT / rest[0]).exists():
             report(f"wrapper does not exist: {rest[0]}")
-    elif command in {"agent-foundry-runtime", "agent-foundry"}:
+    elif command in {"youcisla-swarm"}:
         commands, per_command, root_flags = cli_surface()
         rest = [token for token in tokens[1:] if not token.startswith("-")]
         if not rest:
@@ -224,7 +227,7 @@ def validate_command(text: str, report) -> None:
             flag_name = flag.split("=", 1)[0]
             if flag_name not in known:
                 report(f"CLI command {name!r} has no flag {flag_name}")
-    elif command in {"agent-foundry-install"}:
+    elif command in {"youcisla-swarm-install"}:
         known = installer_flags()
         for flag in flags:
             name = flag.split("=", 1)[0]

@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from agent_foundry.logging_db import SCHEMA_VERSION, init_db
+from youcisla_swarm.logging_db import SCHEMA_VERSION, init_db
 
 
 class MigrationTests(unittest.TestCase):

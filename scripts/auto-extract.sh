@@ -2,7 +2,7 @@
 # auto-extract.sh - On-demand: extract a skill draft from a session or conversation
 #
 # Reads plans/sessions/<file>.md (or any markdown conversation log),
-# extracts the "Patterns observed" section, and asks the agent-foundry
+# extracts the "Patterns observed" section, and asks the youcisla-swarm
 # knowledge-extract skill to draft a new skill.
 #
 # Usage:
@@ -14,7 +14,7 @@
 #   plans/skills/drafts/<name>/SKILL.md (private, gitignored; requires manual review)
 #
 # Drafts never enter skills/core. Promotion is a deliberate human step:
-#   1. Edit the draft, then run ./scripts/foundry-eval.py --target <draft>/SKILL.md
+#   1. Edit the draft, then run ./scripts/swarm-lint.py --target <draft>/SKILL.md
 #   2. Move the folder to skills/core/<name> and change status: draft to active
 #   3. Run ./scripts/validate.sh and regenerate hooks/skill-index.txt
 
@@ -101,7 +101,7 @@ name: $NAME
 description: "<!-- TODO: trigger phrase here -->. Use when <!-- specific situation -->."
 version: 0.1.0
 license: MIT
-author: Agent Foundry Contributors
+author: Youcisla Swarm Contributors
 status: draft
 source: local
 ---
@@ -136,7 +136,7 @@ echo "Drafted: $DRAFT_DIR/SKILL.md"
 echo ""
 echo "Next steps:"
 echo "1. Edit the draft (fill in trigger phrase, procedure, anti-patterns)"
-echo "2. Run: ./.venv/Scripts/python.exe scripts/foundry-eval.py --target $DRAFT_DIR/SKILL.md"
+echo "2. Run: ./.venv/Scripts/python.exe scripts/swarm-lint.py --target $DRAFT_DIR/SKILL.md"
 echo "3. Run: bash scripts/validate.sh"
 echo "4. Promote by moving $DRAFT_DIR to skills/core/$NAME and changing status: draft to active"
 echo "5. Regenerate hooks/skill-index.txt and add a CHANGELOG entry"

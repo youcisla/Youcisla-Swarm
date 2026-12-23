@@ -4,7 +4,7 @@ The structural assertion (the CLI module must not import pydantic, FastAPI,
 or any runtime execution module) is the real gate: it is deterministic and
 machine-independent. The timing assertion is deliberately generous because
 interpreter startup dominates and CI runners vary; record the measured value
-when it changes. Set AGENT_FOUNDRY_PERF=1 to also print the measured help
+when it changes. Set YOUCISLA_SWARM_PERF=1 to also print the measured help
 latency, which docs/testing.md quotes.
 """
 
@@ -24,7 +24,7 @@ PROBE = """
 import json
 import sys
 
-import agent_foundry.cli  # noqa: F401
+import youcisla_swarm.cli  # noqa: F401
 
 heavy = [
     name
@@ -32,19 +32,19 @@ heavy = [
         "pydantic",
         "fastapi",
         "uvicorn",
-        "agent_foundry.executor",
-        "agent_foundry.daemon",
-        "agent_foundry.mcp_server",
-        "agent_foundry.loop",
-        "agent_foundry.logging_db",
-        "agent_foundry.planner",
+        "youcisla_swarm.executor",
+        "youcisla_swarm.daemon",
+        "youcisla_swarm.mcp_server",
+        "youcisla_swarm.loop",
+        "youcisla_swarm.logging_db",
+        "youcisla_swarm.planner",
     )
     if name in sys.modules
 ]
 print(json.dumps({"imported": heavy}))
 """
 
-HELP_COMMAND = [sys.executable, "-m", "agent_foundry.cli", "--help"]
+HELP_COMMAND = [sys.executable, "-m", "youcisla_swarm.cli", "--help"]
 
 
 def _run(command: list[str], timeout: float = 120.0) -> subprocess.CompletedProcess:
@@ -83,7 +83,7 @@ class ImportBudgetTests(unittest.TestCase):
             2500.0,
             f"--help took {help_ms:.0f} ms (cold {cold_ms:.0f} ms)",
         )
-        if os.environ.get("AGENT_FOUNDRY_PERF") == "1":
+        if os.environ.get("YOUCISLA_SWARM_PERF") == "1":
             print(
                 f"\nmeasured: cli --help cold={cold_ms:.0f}ms warm={help_ms:.0f}ms",
                 file=sys.stderr,
@@ -91,7 +91,7 @@ class ImportBudgetTests(unittest.TestCase):
 
     def test_fast_commands_do_not_import_the_daemon(self):
         # argument errors are a fast path too: they must not start a daemon.
-        result = _run([sys.executable, "-m", "agent_foundry.cli", "status", "--json"])
+        result = _run([sys.executable, "-m", "youcisla_swarm.cli", "status", "--json"])
         self.assertEqual(result.returncode, 0, result.stderr)
         payload = json.loads(result.stdout)
         self.assertIn("stats", payload)

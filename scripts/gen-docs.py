@@ -44,6 +44,22 @@ EFFECTS = {
     "spill_enabled": "Persist full outputs outside the response body.",
     "semantic_enabled": "Enable the optional sentence-transformers reranker.",
     "rerank_enabled": "Ask the model to reorder the top candidates.",
+    "mcp_tools": "MCP tools to offer. Empty offers all of them.",
+    "user_skills_dir": "Your own skills. They win over installed ones, except protected ones.",
+    "project_skills": "Also read .youcisla-swarm/skills in the current project. Turn on only for projects you trust.",
+    "protected_skills": "More skill ids that a project may not replace.",
+    "allowed_models": "Model names or patterns such as deepseek/*. Empty allows every model.",
+    "allowed_skills": "Skill ids or patterns that may run. Empty allows every skill.",
+    "denied_skills": "Skill ids or patterns that never run.",
+    "max_cost_usd_per_day": "Known cost of the last 24 hours at which calls stop (0 = no limit).",
+    "max_calls_per_hour": "Executions of the last hour at which calls stop (0 = no limit).",
+    "write_roots": "Folders the gate allows writes in. Empty uses the workspace.",
+    "allowed_hosts": "Hosts the gate allows. Empty leaves the normal rules in place.",
+    "audit": "Write every decision to a signed local log. A call is refused when the log cannot be written.",
+    "enabled": "Allow project notes to be stored and used.",
+    "max_tokens": "Most tokens of notes added to one prompt.",
+    "min_confidence": "Notes below this are not used.",
+    "ttl_days": "Days until a new note expires.",
 }
 
 
@@ -62,7 +78,7 @@ def default_repr(value: object) -> str:
 
 
 def configuration_doc() -> str:
-    from agent_foundry import config as cfg_module
+    from youcisla_swarm import config as cfg_module
 
     int_ranges = getattr(cfg_module, "_INT_RANGES", {})
     float_ranges = getattr(cfg_module, "_FLOAT_RANGES", {})
@@ -70,20 +86,26 @@ def configuration_doc() -> str:
 
     lines = [HEADER, "# Configuration", ""]
     lines += [
-        "The runtime reads config.toml from ~/.config/agent-foundry/config.toml;",
+        "The runtime reads config.toml from ~/.config/youcisla-swarm/config.toml;",
         "use --config to point at another file. Missing keys fall back to the",
         "defaults below. A malformed value is warned about and replaced by the",
-        "default, or refused when AGENT_FOUNDRY_STRICT_CONFIG=1 is set. That",
+        "default, or refused when YOUCISLA_SWARM_STRICT_CONFIG=1 is set. That",
         "environment variable is the only supported override for configuration",
         "values.",
         "",
-        "The file is two TOML tables plus two root keys:",
+        "The file has these TOML tables plus two root keys:",
         "",
         FENCE + "toml",
         "[core]",
         "# runtime paths and limits",
         "[planner]",
         "# ranking weights",
+        "[layers]",
+        "# more places for skills",
+        "[scope]",
+        "# what the runtime may do",
+        "[memory]",
+        "# project notes",
         FENCE,
         "",
     ]
@@ -98,6 +120,14 @@ def configuration_doc() -> str:
             cfg_module.PlannerConfig,
             "Skill ranking weights. Frozen; change the TOML, not the object.",
         ),
+        ("[layers]", cfg_module.LayersConfig, "Skills from more places than the installer."),
+        (
+            "[scope]",
+            cfg_module.ScopeConfig,
+            "What the runtime may do. The defaults set no limit. It cannot stop a coding "
+            "tool from acting on its own.",
+        ),
+        ("[memory]", cfg_module.MemoryConfig, "Short project notes. Off by default."),
     )
     for heading, cls, intro in sections:
         lines += [f"## {code(heading)}", "", intro, ""]
@@ -105,6 +135,8 @@ def configuration_doc() -> str:
         for field_info in dataclasses.fields(cls):
             key = field_info.name
             default = field_info.default
+            if field_info.default_factory is not dataclasses.MISSING:
+                default = field_info.default_factory()
             default_text = "(required)" if default is dataclasses.MISSING else default_repr(default)
             bounds = int_ranges.get(key) or float_ranges.get(key)
             bounds_text = f"{bounds[0]}..{bounds[1]}" if bounds else ""
@@ -155,11 +187,13 @@ def param_rows(params: list) -> list[str]:
 
 
 def cli_doc() -> str:
-    from agent_foundry.cli import cli
+    import click
+
+    from youcisla_swarm.cli import cli
 
     lines = [HEADER, "# CLI reference", ""]
     lines += [
-        "Generated from the Click command tree in agent_foundry/cli.py.",
+        "Generated from the Click command tree of the runtime.",
         "Every command also accepts --help.",
         "",
         "## Global options",
@@ -169,9 +203,13 @@ def cli_doc() -> str:
     ]
     lines += param_rows(list(cli.params))
     lines.append("")
-    for name in sorted(cli.commands):
-        command = cli.commands[name]
-        lines += [f"## {code('agent-foundry-runtime ' + name)}", ""]
+    commands: dict[str, click.Command] = {}
+    for name, command in cli.commands.items():
+        commands[name] = command
+        for sub, nested in getattr(command, "commands", {}).items():
+            commands[f"{name} {sub}"] = nested
+    for name, command in sorted(commands.items()):
+        lines += [f"## {code('youcisla-swarm ' + name)}", ""]
         doc = (command.help or command.short_help or "").strip()
         if doc:
             lines += [doc, ""]
@@ -183,11 +221,11 @@ def cli_doc() -> str:
 
 
 def mcp_doc() -> str:
-    from agent_foundry.mcp_server import TOOLS
+    from youcisla_swarm.mcp_server import TOOLS
 
     lines = [HEADER, "# MCP tools", ""]
     lines += [
-        "The stdio server (agent-foundry-runtime mcp) exposes these tools over",
+        "The stdio server (youcisla-swarm mcp) exposes these tools over",
         "JSON-RPC. Arguments are validated against the declared schema before a",
         "call is dispatched.",
         "",

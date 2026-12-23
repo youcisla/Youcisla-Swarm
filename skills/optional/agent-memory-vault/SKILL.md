@@ -3,11 +3,11 @@ name: agent-memory-vault
 description: "Structured, file-backed memory for autonomous agents that must recall decisions and preferences across runs. Use when a workflow needs durable facts that outlive a single session."
 version: 1.0.0
 license: MIT
-author: Agent Foundry Contributors
+author: Youcisla Swarm Contributors
 status: active
 source: local
 category: optional
-tags: [agent-foundry, agent, memory, persistent, autonomous, cron, state]
+tags: [youcisla-swarm, agent, memory, persistent, autonomous, cron, state]
 platforms: [linux, macos, windows]
 ---
 

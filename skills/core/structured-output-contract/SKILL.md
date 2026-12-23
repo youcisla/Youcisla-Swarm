@@ -6,7 +6,7 @@ description: 'When output feeds a program, define the schema before calling the 
   machine-read value is required.'
 version: 0.1.0
 license: MIT
-author: Agent Foundry Contributors
+author: Youcisla Swarm Contributors
 source: local
 status: active
 ---

@@ -24,7 +24,7 @@ Deep material that was moved out of the main skill body to keep it under the 150
 ## Step 4 — Validate
 
 ```bash
-./.venv/Scripts/python.exe scripts/foundry-eval.py --target plans/skills/drafts/<name>/SKILL.md
+./.venv/Scripts/python.exe scripts/swarm-lint.py --target plans/skills/drafts/<name>/SKILL.md
 bash scripts/validate.sh
 ```
 

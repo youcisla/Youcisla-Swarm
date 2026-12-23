@@ -3,7 +3,7 @@ import os
 import unittest
 from pathlib import Path
 
-from agent_foundry.executor import _with_schema, build_messages
+from youcisla_swarm.executor import _with_schema, build_messages
 
 ROOT = Path(__file__).resolve().parent.parent
 SNAPSHOTS = Path(__file__).resolve().parent / "snapshots" / "prompts"

@@ -1,5 +1,5 @@
 #!/usr/bin/env pwsh
-# activate.ps1 — PowerShell venv activator for Agent Foundry.
+# activate.ps1 — PowerShell venv activator for Youcisla Swarm.
 # Cross-platform: works on Windows PowerShell 5+ and PowerShell 7+ (incl. macOS/Linux).
 #
 # Usage:
@@ -42,9 +42,9 @@ if (-not (Test-Path $ActivateScript)) {
 
 if ($env:VIRTUAL_ENV) {
     if ($IsWin) {
-        $env:AGENT_FOUNDRY_PY = Join-Path $env:VIRTUAL_ENV "Scripts\python.exe"
+        $env:YOUCISLA_SWARM_PY = Join-Path $env:VIRTUAL_ENV "Scripts\python.exe"
     } else {
-        $env:AGENT_FOUNDRY_PY = Join-Path $env:VIRTUAL_ENV "bin\python"
+        $env:YOUCISLA_SWARM_PY = Join-Path $env:VIRTUAL_ENV "bin\python"
     }
-    Write-Host "Agent Foundry venv activated (Python: $env:AGENT_FOUNDRY_PY)" -ForegroundColor Green
+    Write-Host "Youcisla Swarm venv activated (Python: $env:YOUCISLA_SWARM_PY)" -ForegroundColor Green
 }

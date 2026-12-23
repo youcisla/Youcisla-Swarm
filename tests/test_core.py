@@ -4,17 +4,17 @@ import unittest
 from pathlib import Path
 from typing import ClassVar
 
-from agent_foundry.attest import (
+from youcisla_swarm.attest import (
     MANIFEST_NAME,
     attest_root,
     load_or_create_key,
     verify_manifest,
 )
-from agent_foundry.config import Config, PlannerConfig
-from agent_foundry.eval import _verify
-from agent_foundry.executor import _verify_integrity, execute
-from agent_foundry.indexer import build_index, parse_frontmatter, write_index
-from agent_foundry.logging_db import (
+from youcisla_swarm.config import Config, PlannerConfig
+from youcisla_swarm.eval import _verify
+from youcisla_swarm.executor import _verify_integrity, execute
+from youcisla_swarm.indexer import build_index, parse_frontmatter, write_index
+from youcisla_swarm.logging_db import (
     approve_instinct,
     cluster_instincts,
     create_loop_session,
@@ -29,12 +29,12 @@ from agent_foundry.logging_db import (
     update_skill_weights,
     write_proposals,
 )
-from agent_foundry.loop import resume_loop
-from agent_foundry.mcp_server import McpServer
-from agent_foundry.model_catalog import DEFAULT_MODEL, list_models, resolve_model
-from agent_foundry.models import ExecuteRequest, LoopResumeRequest, PlanRequest
-from agent_foundry.planner import _safe_graph_path, plan
-from agent_foundry.policy import PolicyAction, evaluate
+from youcisla_swarm.loop import resume_loop
+from youcisla_swarm.mcp_server import McpServer
+from youcisla_swarm.model_catalog import DEFAULT_MODEL, list_models, resolve_model
+from youcisla_swarm.models import ExecuteRequest, LoopResumeRequest, PlanRequest
+from youcisla_swarm.planner import _safe_graph_path, plan
+from youcisla_swarm.policy import PolicyAction, evaluate
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -75,7 +75,7 @@ class PlannerTests(unittest.TestCase):
 
         idx = build_index(ROOT / "skills")
         with patch(
-            "agent_foundry.planner._llm_rerank",
+            "youcisla_swarm.planner._llm_rerank",
             side_effect=AssertionError("rerank should not run"),
         ):
             resp = plan(
@@ -154,7 +154,7 @@ class LoopSessionTests(unittest.TestCase):
                 captured["messages"] = messages
                 return ("second answer", 10, 0.001, "test-model")
 
-            with patch("agent_foundry.loop.complete_chain", fake_complete):
+            with patch("youcisla_swarm.loop.complete_chain", fake_complete):
                 resp = resume_loop(
                     LoopResumeRequest(session_id=sid, prompt="follow up"),
                     cfg=cfg,
@@ -209,7 +209,7 @@ class McpTests(unittest.TestCase):
     def test_initialize_and_tools(self):
         server = McpServer(Config())
         init = server.handle({"jsonrpc": "2.0", "id": 1, "method": "initialize"})
-        self.assertEqual(init["result"]["serverInfo"]["name"], "agent-foundry")
+        self.assertEqual(init["result"]["serverInfo"]["name"], "youcisla-swarm")
         tools = server.handle({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
         names = {t["name"] for t in tools["result"]["tools"]}
         self.assertEqual(
@@ -333,7 +333,7 @@ class ExecutorRoutingTests(unittest.TestCase):
                 raise RuntimeError("overloaded")
             return ("ok", 5, 0.01)
 
-        with patch("agent_foundry.executor.complete", fake):
+        with patch("youcisla_swarm.executor.complete", fake):
             resp = execute(
                 ExecuteRequest(skill_id="generic-reasoning", prompt="p"),
                 model="primary-model",
@@ -356,7 +356,7 @@ class ExecutorRoutingTests(unittest.TestCase):
             calls.append(model)
             raise AuthError("invalid api key")
 
-        with patch("agent_foundry.executor.complete", fake):
+        with patch("youcisla_swarm.executor.complete", fake):
             resp = execute(
                 ExecuteRequest(skill_id="generic-reasoning", prompt="p"),
                 model="primary-model",
@@ -378,7 +378,7 @@ class StructuredOutputTests(unittest.TestCase):
         from unittest.mock import patch
 
         with patch(
-            "agent_foundry.executor.complete",
+            "youcisla_swarm.executor.complete",
             lambda messages, **kw: ('{"answer": "yes"}', 5, 0.0),
         ):
             resp = execute(
@@ -394,7 +394,7 @@ class StructuredOutputTests(unittest.TestCase):
         from unittest.mock import patch
 
         fenced = '```json\n{"answer": "yes"}\n```'
-        with patch("agent_foundry.executor.complete", lambda messages, **kw: (fenced, 5, 0.0)):
+        with patch("youcisla_swarm.executor.complete", lambda messages, **kw: (fenced, 5, 0.0)):
             resp = execute(
                 ExecuteRequest(skill_id="generic-reasoning", prompt="p", output_schema=self.SCHEMA),
                 model="m",
@@ -411,7 +411,7 @@ class StructuredOutputTests(unittest.TestCase):
         def fake(messages, **kwargs):
             return (next(replies), 5, 0.0)
 
-        with patch("agent_foundry.executor.complete", fake):
+        with patch("youcisla_swarm.executor.complete", fake):
             resp = execute(
                 ExecuteRequest(skill_id="generic-reasoning", prompt="p", output_schema=self.SCHEMA),
                 model="m",
@@ -425,7 +425,7 @@ class StructuredOutputTests(unittest.TestCase):
         from unittest.mock import patch
 
         with patch(
-            "agent_foundry.executor.complete",
+            "youcisla_swarm.executor.complete",
             lambda messages, **kw: ("still not json", 5, 0.0),
         ):
             resp = execute(
@@ -470,8 +470,8 @@ class AttestTests(unittest.TestCase):
             self.assertIn("skill-0", result.mismatched)
 
     def test_strict_requires_manifest(self):
-        from agent_foundry.executor import execute
-        from agent_foundry.models import ExecuteRequest
+        from youcisla_swarm.executor import execute
+        from youcisla_swarm.models import ExecuteRequest
 
         resp = execute(
             ExecuteRequest(skill_id="api-design", prompt="x"),
@@ -488,7 +488,7 @@ class AttestTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             key_path = Path(d) / "key"
             raw = b"\n" * 32
-            with patch("agent_foundry.attest.secrets.token_bytes", return_value=raw):
+            with patch("youcisla_swarm.attest.secrets.token_bytes", return_value=raw):
                 created = load_or_create_key(key_path)
             self.assertEqual(created, raw)
             self.assertEqual(key_path.read_bytes(), raw)
@@ -666,7 +666,7 @@ class DaemonTests(unittest.TestCase):
 
         from fastapi.testclient import TestClient
 
-        from agent_foundry.daemon import create_app
+        from youcisla_swarm.daemon import create_app
 
         with tempfile.TemporaryDirectory() as d:
             index_path = Path(d) / "index.json"
@@ -694,8 +694,8 @@ class DaemonTests(unittest.TestCase):
 
         from fastapi.testclient import TestClient
 
-        from agent_foundry.daemon import create_app
-        from agent_foundry.local_auth import config_fingerprint
+        from youcisla_swarm.daemon import create_app
+        from youcisla_swarm.local_auth import config_fingerprint
 
         with tempfile.TemporaryDirectory() as d:
             index_path = Path(d) / "index.json"
@@ -721,7 +721,7 @@ class DaemonTests(unittest.TestCase):
             )
             # /health stays open and reports the real service identity.
             health = client.get("/health").json()
-            self.assertEqual(health["service"], "agent-foundry")
+            self.assertEqual(health["service"], "youcisla-swarm")
             self.assertIn("config_id", health)
             self.assertEqual(health["config_id"], config_fingerprint(test_cfg))
 
@@ -731,7 +731,7 @@ class DaemonTests(unittest.TestCase):
 
         from fastapi.testclient import TestClient
 
-        from agent_foundry.daemon import create_app
+        from youcisla_swarm.daemon import create_app
 
         with tempfile.TemporaryDirectory() as d:
             index_path = Path(d) / "index.json"
@@ -747,7 +747,7 @@ class DaemonTests(unittest.TestCase):
                 daemon_token_path=str(token_file),
             )
             cfg = dataclasses.replace(Config(), core=core)
-            with patch("agent_foundry.daemon.LOG_DB_PATH", Path(d) / "log.db"):
+            with patch("youcisla_swarm.daemon.LOG_DB_PATH", Path(d) / "log.db"):
                 client = TestClient(create_app(cfg))
             r = client.post(
                 "/execute",

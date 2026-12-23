@@ -1,6 +1,4 @@
-"""Enable `python -m agent_foundry`."""
-
-from .cli import main
+from youcisla_swarm.cli import main
 
 if __name__ == "__main__":
     main()

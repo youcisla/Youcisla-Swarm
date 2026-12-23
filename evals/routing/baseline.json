@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "tool": "foundry-route-eval",
+  "tool": "swarm-route-eval",
   "corpus": {
     "path": "evals/routing/prompts.jsonl",
     "sha256": "0b673b1df36979b7564757f55b24db3b8a3076809525e05c8cf9bb570247a449",

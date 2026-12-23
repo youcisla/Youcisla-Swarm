@@ -1,4 +1,4 @@
-# Agent Foundry — Qwen CLI Adapter
+# Youcisla Swarm — Qwen CLI Adapter
 
 **Status:** Beta — adapter structure defined.
 
@@ -9,9 +9,9 @@ Qwen CLI uses `.qwen/` with skills, commands, rules.
 ```
 .qwen/
   rules/
-    agent-foundry.md
+    youcisla-swarm.md
   skills/
-    agent-foundry/
+    youcisla-swarm/
       SKILL.md
   commands/
     af.md

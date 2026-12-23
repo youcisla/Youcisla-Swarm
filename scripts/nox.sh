@@ -26,7 +26,7 @@ NOX_TERMS=(
 ALLOW_REGEX='^scripts/nox\.sh$'
 # Catalog-content scope. Meta-documentation (e.g. competitive-position.md)
 # intentionally references competitor names and is excluded.
-SCAN_REGEX='^(skills|agents|agent_foundry|web|install\.sh|claude_code_plugin\.json|pyproject\.toml|scripts/|\.claude-plugin/)'
+SCAN_REGEX='^(skills|agents|youcisla_swarm|web|install\.sh|claude_code_plugin\.json|pyproject\.toml|scripts/|\.claude-plugin/)'
 
 FAILED=0
 for term in "${NOX_TERMS[@]}"; do

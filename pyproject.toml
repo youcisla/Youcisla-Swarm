@@ -1,18 +1,19 @@
 [build-system]
-requires = ["setuptools>=68.0", "wheel"]
+requires = ["setuptools>=77.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "agent-foundry-runtime"
 version = "0.7.1"
-description = "Agent Foundry: curated skill runtime for AI coding assistants. Plan, execute, verify."
+description = "Youcisla Swarm: curated skill runtime for AI coding assistants. Plan, execute, verify."
 readme = "README.md"
 # LiteLLM 1.106.12 declares Python <3.15; keep the package ceiling aligned.
 requires-python = ">=3.10,<3.15"
-license = { text = "MIT" }
-authors = [{ name = "Agent Foundry Contributors" }]
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Youcisla Swarm Contributors" }]
 keywords = [
-    "agent-foundry",
+    "youcisla-swarm",
     "ai",
     "agents",
     "agent-skills",
@@ -74,22 +75,25 @@ dev = [
 ]
 
 [project.scripts]
-agent-foundry = "agent_foundry.cli:main"
-agent-foundry-runtime = "agent_foundry.cli:main"
+youcisla-swarm = "youcisla_swarm.cli:main"
+# Names from before the rename to Youcisla Swarm. `uvx agent-foundry-runtime mcp`
+# needs the second one for as long as the PyPI package has that name.
+agent-foundry = "youcisla_swarm.cli:main"
+agent-foundry-runtime = "youcisla_swarm.cli:main"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 markers = [
-    "live: needs a real provider or network; opt in with AGENT_FOUNDRY_RUN_LIVE=1",
-    "paid: spends provider tokens or money; opt in with AGENT_FOUNDRY_RUN_PAID=1",
+    "live: needs a real provider or network; opt in with YOUCISLA_SWARM_RUN_LIVE=1",
+    "paid: spends provider tokens or money; opt in with YOUCISLA_SWARM_RUN_PAID=1",
     "slow: takes more than a few seconds; excluded from the fast profile",
 ]
 
 [tool.setuptools]
-packages = ["agent_foundry", "agent_foundry.logging_db"]
+packages = ["youcisla_swarm", "youcisla_swarm.logging_db", "agent_foundry"]
 
 [tool.setuptools.package-data]
-agent_foundry = ["judge_rubric.md", "py.typed"]
+youcisla_swarm = ["judge_rubric.md", "py.typed"]
 
 [tool.ruff]
 target-version = "py310"
@@ -112,7 +116,7 @@ ignore = ["E501", "SIM105", "E402"]
 
 [tool.mypy]
 python_version = "3.10"
-files = ["agent_foundry"]
+files = ["youcisla_swarm"]
 # Ratchet profile: the package is annotated but predates strict checking.
 # New code should be typed; these knobs may tighten as modules are cleaned up.
 ignore_missing_imports = true
@@ -127,18 +131,18 @@ show_error_codes = true
 # remove each override as the module becomes clean.
 [[tool.mypy.overrides]]
 module = [
-    "agent_foundry.config",
-    "agent_foundry.executor",
-    "agent_foundry.indexer",
-    "agent_foundry.logging_db",
-    "agent_foundry.logging_db.*",
-    "agent_foundry.loop",
-    "agent_foundry.mcp_server",
+    "youcisla_swarm.config",
+    "youcisla_swarm.executor",
+    "youcisla_swarm.indexer",
+    "youcisla_swarm.logging_db",
+    "youcisla_swarm.logging_db.*",
+    "youcisla_swarm.loop",
+    "youcisla_swarm.mcp_server",
 ]
 ignore_errors = true
 
 [tool.coverage.run]
-source = ["agent_foundry"]
+source = ["youcisla_swarm"]
 branch = false
 
 [tool.coverage.report]

@@ -4,7 +4,7 @@ description: 'Before ending a session: reconcile changed files, update docs and 
   list loose ends, write a handoff note. Apply at the end of any multi-step project.'
 version: 0.1.0
 license: MIT
-author: Agent Foundry Contributors
+author: Youcisla Swarm Contributors
 source: local
 status: active
 ---

@@ -3,10 +3,10 @@
 #
 # Manual by default: no raw transcript is stored and no model is called.
 # Both behaviors are explicit opt-ins, from the environment or from
-# ${AGENT_FOUNDRY_SESSION_CONFIG:-~/.config/agent-foundry/session-end.conf}:
+# ${YOUCISLA_SWARM_SESSION_CONFIG:-~/.config/youcisla-swarm/session-end.conf}:
 #
-#   AGENT_FOUNDRY_SESSION_PERSIST=1   attach the raw transcript to the artifact
-#   AGENT_FOUNDRY_SESSION_DISTILL=1   ask the local daemon to distill (model call)
+#   YOUCISLA_SWARM_SESSION_PERSIST=1   attach the raw transcript to the artifact
+#   YOUCISLA_SWARM_SESSION_DISTILL=1   ask the local daemon to distill (model call)
 #
 # The config file is KEY=VALUE lines; the environment wins when both are set.
 # This script is not registered in hooks/hooks.json. Invoke it manually, or
@@ -45,17 +45,20 @@ while [[ $# -gt 0 ]]; do
 done
 
 # Opt-ins: environment first, then the user-owned config file.
-PERSIST="${AGENT_FOUNDRY_SESSION_PERSIST:-}"
-DISTILL="${AGENT_FOUNDRY_SESSION_DISTILL:-}"
-CONFIG_FILE="${AGENT_FOUNDRY_SESSION_CONFIG:-$HOME/.config/agent-foundry/session-end.conf}"
+PERSIST="${YOUCISLA_SWARM_SESSION_PERSIST:-${AGENT_FOUNDRY_SESSION_PERSIST:-}}"
+DISTILL="${YOUCISLA_SWARM_SESSION_DISTILL:-${AGENT_FOUNDRY_SESSION_DISTILL:-}}"
+# Settings from before the rename to Youcisla Swarm keep working.
+CONFIG_DIR="$HOME/.config/youcisla-swarm"
+[[ -d "$CONFIG_DIR" ]] || [[ ! -d "$HOME/.config/agent-foundry" ]] || CONFIG_DIR="$HOME/.config/agent-foundry"
+CONFIG_FILE="${YOUCISLA_SWARM_SESSION_CONFIG:-${AGENT_FOUNDRY_SESSION_CONFIG:-$CONFIG_DIR/session-end.conf}}"
 if [[ -f "$CONFIG_FILE" ]]; then
   while IFS='=' read -r key value; do
     key="${key%%[[:space:]]*}"
     value="${value%%#*}"
     value="${value//[[:space:]]/}"
     case "$key" in
-      AGENT_FOUNDRY_SESSION_PERSIST) [[ -z "$PERSIST" ]] && PERSIST="$value" ;;
-      AGENT_FOUNDRY_SESSION_DISTILL) [[ -z "$DISTILL" ]] && DISTILL="$value" ;;
+      YOUCISLA_SWARM_SESSION_PERSIST|AGENT_FOUNDRY_SESSION_PERSIST) [[ -z "$PERSIST" ]] && PERSIST="$value" ;;
+      YOUCISLA_SWARM_SESSION_DISTILL|AGENT_FOUNDRY_SESSION_DISTILL) [[ -z "$DISTILL" ]] && DISTILL="$value" ;;
     esac
   done < "$CONFIG_FILE"
 fi
@@ -66,7 +69,7 @@ fi
 mkdir -p "$SESSIONS_DIR"
 
 # 1. Copy the transcript to a private temp file. It is never written to the
-# artifact unless AGENT_FOUNDRY_SESSION_PERSIST=1.
+# artifact unless YOUCISLA_SWARM_SESSION_PERSIST=1.
 TMP_TRANSCRIPT="$(mktemp "${TMPDIR:-/tmp}/af-transcript.XXXXXX")"
 TMP_REQUEST=""
 trap 'rm -f "$TMP_TRANSCRIPT" ${TMP_REQUEST:+"$TMP_REQUEST"}' EXIT
@@ -160,7 +163,7 @@ fi
 if [[ "$PERSIST" == "1" ]]; then
   PERSIST_STATUS="attached below (private plans/; pattern-based redaction, review before sharing)"
 else
-  PERSIST_STATUS="not stored (opt-in: AGENT_FOUNDRY_SESSION_PERSIST=1)"
+  PERSIST_STATUS="not stored (opt-in: YOUCISLA_SWARM_SESSION_PERSIST=1)"
 fi
 
 redact_transcript() {

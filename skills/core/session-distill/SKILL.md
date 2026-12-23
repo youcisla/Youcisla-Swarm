@@ -3,7 +3,7 @@ name: session-distill
 description: "Turn a working session into a structured artifact covering changes, decisions, open questions, and reusable patterns. Use when wrapping up a session or handing work to another agent."
 version: 0.2.0
 license: MIT
-author: Agent Foundry Contributors
+author: Youcisla Swarm Contributors
 source: local
 status: active
 ---
@@ -89,8 +89,8 @@ Specific enough to act on. Name the file, function, or open question.
 `hooks/session-end.sh` is a manual helper, not a registered hook. By default it
 stores no transcript and calls no model. Two explicit opt-ins change that:
 
-- `AGENT_FOUNDRY_SESSION_PERSIST=1` appends a redacted raw transcript.
-- `AGENT_FOUNDRY_SESSION_DISTILL=1` requests model distillation from the local
+- `YOUCISLA_SWARM_SESSION_PERSIST=1` appends a redacted raw transcript.
+- `YOUCISLA_SWARM_SESSION_DISTILL=1` requests model distillation from the local
   daemon and falls back to a labeled manual placeholder when unavailable.
 
 Review the artifact before sharing. Redaction is pattern-based, not a guarantee.

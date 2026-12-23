@@ -2,8 +2,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from agent_foundry.logging_db import log_execution
-from agent_foundry.retry_policy import allocate_attempts, success_rate
+from youcisla_swarm.logging_db import log_execution
+from youcisla_swarm.retry_policy import allocate_attempts, success_rate
 
 
 class RetryPolicyTests(unittest.TestCase):

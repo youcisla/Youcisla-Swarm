@@ -6,7 +6,7 @@ description: Every PR that touches the front door must state which funnel step i
   landing, auth, onboarding, or pricing pages.
 version: 0.1.0
 license: MIT
-author: Agent Foundry Contributors
+author: Youcisla Swarm Contributors
 source: local
 status: active
 ---

@@ -4,7 +4,7 @@ description: "Score a completed task output on correctness, slop, and scope. The
 model: inherit
 tools: []
 version: 0.2.0
-author: Agent Foundry Contributors
+author: Youcisla Swarm Contributors
 license: MIT
 status: active
 source: local

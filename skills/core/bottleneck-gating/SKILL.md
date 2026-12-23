@@ -6,7 +6,7 @@ description: Phase plans by measured bottleneck, not by requested order. Each ph
   haven't been ordered by measurement.
 version: 0.1.0
 license: MIT
-author: Agent Foundry Contributors
+author: Youcisla Swarm Contributors
 source: local
 status: active
 ---

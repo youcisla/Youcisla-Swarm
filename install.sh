@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# install.sh: install Agent Foundry skills into a harness (macOS / Linux / Git Bash).
+# install.sh: install Youcisla Swarm skills into a harness (macOS / Linux / Git Bash).
 #
 # Skills only: this requires Node.js 22.14+ and never installs Python.
 # The runtime is a separate, explicit step:
-#   pip install agent-foundry-runtime && agent-foundry-runtime init
+#   pip install agent-foundry-runtime && youcisla-swarm init
 #
 # Idempotent: re-run to update.
 
@@ -26,7 +26,7 @@ case "${AF_PROFILE:-}" in
     ;;
   minimal|core|full)
     echo "NOTE: AF_PROFILE is retired; skills install by default and the runtime is separate:" >&2
-    echo "      pip install agent-foundry-runtime && agent-foundry-runtime init" >&2
+    echo "      pip install agent-foundry-runtime && youcisla-swarm init" >&2
     ;;
   *)
     echo "ERROR: unknown AF_PROFILE '$AF_PROFILE' (profiles are retired)." >&2
@@ -58,7 +58,7 @@ run_installer() {
     echo "ERROR: npx not found; install Node.js 22.14+ (includes npm/npx)." >&2
     exit 1
   fi
-  npx --yes --package @youcisla/agent-foundry agent-foundry-install "$@"
+  npx --yes --package @youcisla/agent-foundry youcisla-swarm-install "$@"
 }
 
 run_installer "$@" || exit $?
@@ -67,4 +67,4 @@ echo
 echo "Skills installed."
 echo "Runtime (CLI, daemon, MCP) is a separate, optional step:"
 echo "  pip install agent-foundry-runtime"
-echo "  agent-foundry-runtime init"
+echo "  youcisla-swarm init"

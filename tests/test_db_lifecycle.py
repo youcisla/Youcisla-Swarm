@@ -14,7 +14,7 @@ class DbLifecycleTests(unittest.TestCase):
             db = Path(d) / "log.db"
             code = (
                 "from pathlib import Path;"
-                "from agent_foundry.logging_db import init_db, prune_db;"
+                "from youcisla_swarm.logging_db import init_db, prune_db;"
                 f"db=Path(r'{db}');"
                 "init_db(db); prune_db(db, older_than_days=30, dry_run=True);"
                 "init_db(db); print('ok')"
@@ -34,8 +34,8 @@ class DbLifecycleTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             db = Path(d) / "log.db"
             baseline = Path(d) / "baseline.json"
-            from agent_foundry.logging_db import init_db
-            from agent_foundry.perf_cache import record_sample
+            from youcisla_swarm.logging_db import init_db
+            from youcisla_swarm.perf_cache import record_sample
 
             init_db(db)
             record_sample(
@@ -49,7 +49,7 @@ class DbLifecycleTests(unittest.TestCase):
             refresh = subprocess.run(
                 [
                     sys.executable,
-                    "scripts/foundry-bench.py",
+                    "scripts/swarm-bench.py",
                     "--db",
                     str(db),
                     "--baseline",
@@ -70,7 +70,7 @@ class DbLifecycleTests(unittest.TestCase):
             check = subprocess.run(
                 [
                     sys.executable,
-                    "scripts/foundry-bench.py",
+                    "scripts/swarm-bench.py",
                     "--db",
                     str(db),
                     "--baseline",
@@ -91,7 +91,7 @@ class DbOwnershipTests(unittest.TestCase):
     def test_reads_do_not_rewrite_schema_metadata(self):
         import sqlite3
 
-        from agent_foundry.logging_db import (
+        from youcisla_swarm.logging_db import (
             SCHEMA_VERSION,
             engram_lookup,
             get_stats,
@@ -125,7 +125,7 @@ class DbOwnershipTests(unittest.TestCase):
     def test_future_version_refused_before_schema_writes(self):
         import sqlite3
 
-        from agent_foundry.logging_db import SCHEMA_VERSION, init_db, log_execution
+        from youcisla_swarm.logging_db import SCHEMA_VERSION, init_db, log_execution
 
         with tempfile.TemporaryDirectory() as d:
             db = Path(d) / "log.db"
@@ -167,7 +167,7 @@ class DbOwnershipTests(unittest.TestCase):
     def test_fresh_database_uses_wal(self):
         import sqlite3
 
-        from agent_foundry.logging_db import init_db
+        from youcisla_swarm.logging_db import init_db
 
         with tempfile.TemporaryDirectory() as d:
             db = Path(d) / "log.db"

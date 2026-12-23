@@ -6,7 +6,7 @@ description: 'Before building anything in a competitive space, research 5-10 com
   a feature in a competitive space.'
 version: 0.1.0
 license: MIT
-author: Agent Foundry Contributors
+author: Youcisla Swarm Contributors
 source: local
 status: active
 evidence: mapped

@@ -1,6 +1,6 @@
 ---
 name: af
-description: Plan + run the Agent Foundry orchestrator.
+description: Plan + run the Youcisla Swarm orchestrator.
 ---
 
-`agent-foundry plan "$1"` then `agent-foundry run "$1"`.
+`youcisla-swarm plan "$1"` then `youcisla-swarm run "$1"`.

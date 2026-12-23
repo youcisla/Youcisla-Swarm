@@ -85,8 +85,10 @@ ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist" / "check"
 TMP = ROOT / ".check-tmp"
 MANIFEST = ROOT / "scripts" / "wheel-contents.txt"
-REPO_PKG = ROOT / "agent_foundry"
-REQUIRED_DATA = ("agent_foundry/judge_rubric.md", "agent_foundry/py.typed")
+REPO_PKG = ROOT / "youcisla_swarm"
+#: Keeps `import agent_foundry` working for code written before the rename.
+COMPAT = ("agent_foundry/__init__.py", "agent_foundry/__main__.py")
+REQUIRED_DATA = ("youcisla_swarm/judge_rubric.md", "youcisla_swarm/py.typed")
 FORBIDDEN_PREFIXES = ("plans/", "docs/research/", "tests/", "web/demo/", ".git/")
 
 
@@ -105,7 +107,7 @@ def run(command: list[str], *, cwd: Path = ROOT, extra_path: Path | None = None)
             "TEMP": str(TMP),
             "TMP": str(TMP),
             "TMPDIR": str(TMP),
-            "AGENT_FOUNDRY_TMP": str(TMP),
+            "YOUCISLA_SWARM_TMP": str(TMP),
             "UV_CACHE_DIR": str(TMP / "uvcache"),
             "PYTHONPATH": os.pathsep.join(
                 part
@@ -135,7 +137,7 @@ def manifest_entries() -> list[str]:
 def _manifest_entries() -> list[str]:
     """Build the manifest from the repo, never from the previous manifest."""
     entries = {module.relative_to(ROOT).as_posix() for module in REPO_PKG.rglob("*.py")}
-    entries.update(REQUIRED_DATA)
+    entries.update((*REQUIRED_DATA, *COMPAT))
     return sorted(entries)
 
 
@@ -189,7 +191,7 @@ def check_wheel(wheel: Path) -> None:
     )
     if unexpected:
         fail("wheel contains forbidden entries: " + ", ".join(unexpected[:10]))
-    package_files = [n for n in names if n.startswith("agent_foundry/") and n.endswith(".py")]
+    package_files = [n for n in names if n.startswith("youcisla_swarm/") and n.endswith(".py")]
     repo_files = {p.relative_to(ROOT).as_posix() for p in REPO_PKG.rglob("*.py")}
     missing_modules = sorted(repo_files - set(package_files))
     if missing_modules:
@@ -235,11 +237,7 @@ def install_wheel(wheel: Path) -> None:
             python = venv_dir / ("Scripts" if sys.platform == "win32" else "bin") / "python"
             run([str(python), "-m", "pip", "install", "--no-deps", "--quiet", str(wheel)])
             check_imports(python, cwd=Path(tmp))
-            script = (
-                venv_dir
-                / ("Scripts" if sys.platform == "win32" else "bin")
-                / "agent-foundry-runtime"
-            )
+            script = venv_dir / ("Scripts" if sys.platform == "win32" else "bin") / "youcisla-swarm"
             run([str(script), "--help"], cwd=Path(tmp))
     else:
         print("NOTE pip is unavailable here; verifying the wheel as an extracted package")
@@ -249,17 +247,19 @@ def install_wheel(wheel: Path) -> None:
             with zipfile.ZipFile(wheel) as zf:
                 zf.extractall(target)
             check_imports(sys.executable, cwd=Path(tmp), extra_path=target)
-            run([sys.executable, "-m", "agent_foundry", "--help"], cwd=Path(tmp), extra_path=target)
+            run(
+                [sys.executable, "-m", "youcisla_swarm", "--help"], cwd=Path(tmp), extra_path=target
+            )
     print("OK wheel installs and the console entry point starts")
 
 
 def check_imports(python: Path | str, *, cwd: Path, extra_path: Path | None = None) -> None:
     code = (
-        "import importlib.resources as r, agent_foundry, pathlib; "
-        "root = r.files('agent_foundry'); "
+        "import importlib.resources as r, youcisla_swarm, pathlib; "
+        "root = r.files('youcisla_swarm'); "
         "assert (root / 'judge_rubric.md').is_file(), 'rubric missing'; "
         "assert (root / 'py.typed').is_file(), 'py.typed missing'; "
-        "print('import ok', agent_foundry.__version__)"
+        "print('import ok', youcisla_swarm.__version__)"
     )
     run([str(python), "-c", code], cwd=cwd, extra_path=extra_path)
 
@@ -280,7 +280,7 @@ def main(argv: list[str] | None = None) -> int:
         return write_manifest()
     TMP.mkdir(exist_ok=True)
     os.environ.update(
-        {"TEMP": str(TMP), "TMP": str(TMP), "TMPDIR": str(TMP), "AGENT_FOUNDRY_TMP": str(TMP)}
+        {"TEMP": str(TMP), "TMP": str(TMP), "TMPDIR": str(TMP), "YOUCISLA_SWARM_TMP": str(TMP)}
     )
 
     if not args.no_build:

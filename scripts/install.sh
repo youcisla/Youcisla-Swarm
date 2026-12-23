@@ -33,4 +33,4 @@ if ! command -v npx >/dev/null 2>&1; then
   echo "npx not found. Install Node.js 22.14+ (includes npm and npx) from https://nodejs.org/" >&2
   exit 1
 fi
-exec npx --yes --package @youcisla/agent-foundry agent-foundry-install "$@"
+exec npx --yes --package @youcisla/agent-foundry youcisla-swarm-install "$@"

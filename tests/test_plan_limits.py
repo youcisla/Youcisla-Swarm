@@ -7,15 +7,15 @@ from datetime import datetime
 from pathlib import Path
 from unittest.mock import patch
 
-from agent_foundry.config import Config
-from agent_foundry.executor import execute
-from agent_foundry.models import (
+from youcisla_swarm.config import Config
+from youcisla_swarm.executor import execute
+from youcisla_swarm.models import (
     ExecuteRequest,
     PlanRequest,
     SkillIndex,
     SkillManifest,
 )
-from agent_foundry.planner import plan
+from youcisla_swarm.planner import plan
 
 
 def _index() -> SkillIndex:
@@ -73,7 +73,7 @@ class PlanLimitTests(unittest.TestCase):
 
     def test_unknown_skill_never_calls_provider(self):
         with tempfile.TemporaryDirectory() as d:
-            with patch("agent_foundry.executor.complete") as complete:
+            with patch("youcisla_swarm.executor.complete") as complete:
                 resp = execute(
                     ExecuteRequest(skill_id="typo-skill", prompt="p"),
                     model="test-model",
@@ -86,7 +86,7 @@ class PlanLimitTests(unittest.TestCase):
             self.assertIn("typo-skill", resp.error)
 
     def test_reserved_generic_id_still_runs(self):
-        with patch("agent_foundry.executor.complete", return_value=("ok", 3, 0.0)):
+        with patch("youcisla_swarm.executor.complete", return_value=("ok", 3, 0.0)):
             resp = execute(
                 ExecuteRequest(skill_id="generic-reasoning", prompt="p"),
                 model="test-model",

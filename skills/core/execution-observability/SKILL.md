@@ -5,7 +5,7 @@ description: 'Log what ran, on which model, with which skill, at what cost, and 
   and spend. Use after adding execution paths or when a run must be auditable.'
 version: 0.1.0
 license: MIT
-author: Agent Foundry Contributors
+author: Youcisla Swarm Contributors
 source: local
 status: active
 evidence: mapped

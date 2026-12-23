@@ -2,8 +2,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from agent_foundry.logging_db import init_db
-from agent_foundry.perf_cache import estimate, load_bucket, record_sample
+from youcisla_swarm.logging_db import init_db
+from youcisla_swarm.perf_cache import estimate, load_bucket, record_sample
 
 
 class PerfCacheTests(unittest.TestCase):

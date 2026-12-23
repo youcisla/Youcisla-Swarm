@@ -1,5 +1,5 @@
 {
-  "_comment": "Agent Foundry Claude Code config — cross-platform venv activation.",
+  "_comment": "Youcisla Swarm Claude Code config — cross-platform venv activation.",
   "_windows": "Git Bash uses bash; PowerShell uses pwsh (respects parent policy).",
   "_unix": "macOS and Linux use bash directly. Source scripts/activate.sh.",
   "python": {

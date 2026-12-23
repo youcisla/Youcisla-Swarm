@@ -19,7 +19,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-INSTALL_COMMAND = "npx --yes --package @youcisla/agent-foundry agent-foundry-install"
+INSTALL_COMMAND = "npx --yes --package @youcisla/agent-foundry youcisla-swarm-install"
 
 _SHIM = """
 import os
@@ -59,7 +59,7 @@ def _child_env(home: Path, workdir: Path, site: Path | None = None) -> dict:
             "TMP": str(temp),
             "TEMP": str(temp),
             "TMPDIR": str(temp),
-            "AGENT_FOUNDRY_TMP": str(temp),
+            "YOUCISLA_SWARM_TMP": str(temp),
             "PYTHONIOENCODING": "utf-8",
         }
     )
@@ -140,8 +140,8 @@ class PipLaneTests(unittest.TestCase):
     def test_wheel_is_runtime_only(self):
         with zipfile.ZipFile(self.wheel) as archive:
             names = archive.namelist()
-        self.assertTrue(any(name.startswith("agent_foundry/") for name in names))
-        self.assertIn("agent_foundry/py.typed", names)
+        self.assertTrue(any(name.startswith("youcisla_swarm/") for name in names))
+        self.assertIn("youcisla_swarm/py.typed", names)
         self.assertFalse(any(name.startswith("skills/") for name in names))
         self.assertFalse(any(name.startswith("web/") for name in names))
         self.assertFalse(any(name.startswith("tests/") for name in names))
@@ -151,7 +151,7 @@ class PipLaneTests(unittest.TestCase):
         home, site = self._extract()
         env = _child_env(home, self.workdir, site)
         init = subprocess.run(
-            [sys.executable, "-m", "agent_foundry.cli", "init"],
+            [sys.executable, "-m", "youcisla_swarm.cli", "init"],
             cwd=self.workdir,
             env=env,
             capture_output=True,
@@ -164,14 +164,14 @@ class PipLaneTests(unittest.TestCase):
         self.assertIn("0 real skills", combined)
         self.assertIn(INSTALL_COMMAND, combined)
 
-        index_path = home / ".config" / "agent-foundry" / "skills-index.json"
+        index_path = home / ".config" / "youcisla-swarm" / "skills-index.json"
         self.assertTrue(index_path.exists())
         index = json.loads(index_path.read_text(encoding="utf-8"))
         self.assertEqual(len(index["skills"]), 1)
         self.assertTrue(index["skills"][0]["is_fallback"])
 
         doctor = subprocess.run(
-            [sys.executable, "-m", "agent_foundry.cli", "doctor", "--json"],
+            [sys.executable, "-m", "youcisla_swarm.cli", "doctor", "--json"],
             cwd=self.workdir,
             env=env,
             capture_output=True,
@@ -192,7 +192,7 @@ class PipLaneTests(unittest.TestCase):
         home, site = self._extract()
         env = _child_env(home, self.workdir, site)
         subprocess.run(
-            [sys.executable, "-m", "agent_foundry.cli", "init"],
+            [sys.executable, "-m", "youcisla_swarm.cli", "init"],
             cwd=self.workdir,
             env=env,
             capture_output=True,
@@ -203,10 +203,10 @@ class PipLaneTests(unittest.TestCase):
         script = (
             "import dataclasses, json\n"
             "from pathlib import Path\n"
-            "import agent_foundry\n"
-            "from agent_foundry.config import Config\n"
-            "from agent_foundry.daemon import create_app\n"
-            "from agent_foundry.local_auth import ensure_token\n"
+            "import youcisla_swarm\n"
+            "from youcisla_swarm.config import Config\n"
+            "from youcisla_swarm.daemon import create_app\n"
+            "from youcisla_swarm.local_auth import ensure_token\n"
             "from fastapi.testclient import TestClient\n"
             "cfg = Config.load()\n"
             "ensure_token(cfg)\n"
@@ -216,7 +216,7 @@ class PipLaneTests(unittest.TestCase):
             "client = TestClient(create_app(cfg))\n"
             "response = client.post('/plan', json={'prompt': 'design an API'}, "
             "headers={'Authorization': 'Bearer ' + token})\n"
-            "print(json.dumps({'module': agent_foundry.__file__, "
+            "print(json.dumps({'module': youcisla_swarm.__file__, "
             "'status': response.status_code, 'body': response.json()}))\n"
         )
         result = subprocess.run(

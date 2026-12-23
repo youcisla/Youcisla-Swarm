@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-provenance-audit.py - Per-skill provenance audit for the Agent Foundry catalog.
+provenance-audit.py - Per-skill provenance audit for the Youcisla Swarm catalog.
 
 Confirms the catalog is clean-room original work (no verbatim third-party text). It produces a
 checklist output so a human can review which skills are clean-room rewrites

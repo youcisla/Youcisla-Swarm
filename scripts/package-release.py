@@ -2,9 +2,9 @@
 """Build the release archives and checksums.
 
 Outputs, under dist/release/:
-  agent-foundry-core-skills.zip
-  agent-foundry-optional-skills.zip
-  agent-foundry-agents.zip
+  youcisla-swarm-core-skills.zip
+  youcisla-swarm-optional-skills.zip
+  youcisla-swarm-agents.zip
   SHA256SUMS
 
 Each skill archive puts <skill>/SKILL.md at the archive root so the result can
@@ -37,9 +37,9 @@ AGENTS_ROOT = "agents"
 ALLOWED_ROOT_FILES = {"LICENSE"}
 SKIP_PARTS = {"__pycache__", ".pytest_cache"}
 
-CORE_ZIP = "agent-foundry-core-skills.zip"
-OPTIONAL_ZIP = "agent-foundry-optional-skills.zip"
-AGENTS_ZIP = "agent-foundry-agents.zip"
+CORE_ZIP = "youcisla-swarm-core-skills.zip"
+OPTIONAL_ZIP = "youcisla-swarm-optional-skills.zip"
+AGENTS_ZIP = "youcisla-swarm-agents.zip"
 
 
 def _git(*args: str) -> bytes:

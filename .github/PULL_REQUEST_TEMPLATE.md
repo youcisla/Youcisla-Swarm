@@ -5,7 +5,7 @@
 ## Scope
 
 - [ ] Skill / agent content (which skills or agents)
-- [ ] Runtime code (`agent_foundry/`)
+- [ ] Runtime code (`youcisla_swarm/`)
 - [ ] Tests
 - [ ] Docs / packaging
 - [ ] CI / release

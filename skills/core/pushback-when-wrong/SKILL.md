@@ -6,7 +6,7 @@ description: When the brief contradicts verified reality, push back with evidenc
   Use when reviewing an assertion that smells off, or an action you suspect is wrong.
 version: 0.1.0
 license: MIT
-author: Agent Foundry Contributors
+author: Youcisla Swarm Contributors
 source: local
 status: active
 ---

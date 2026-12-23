@@ -5,7 +5,7 @@ description: 'Every SQL migration = three files: up (forward DDL), down (reverse
   or reviewing any SQL migration in a Supabase or Postgres project.'
 version: 0.1.0
 license: MIT
-author: Agent Foundry Contributors
+author: Youcisla Swarm Contributors
 source: local
 status: active
 ---

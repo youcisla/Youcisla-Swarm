@@ -14,9 +14,9 @@ import unittest.mock
 from pathlib import Path
 from typing import ClassVar
 
-from agent_foundry.config import Config
-from agent_foundry.eval import run_eval
-from agent_foundry.indexer import build_index, write_index
+from youcisla_swarm.config import Config
+from youcisla_swarm.eval import run_eval
+from youcisla_swarm.indexer import build_index, write_index
 
 ROOT = Path(__file__).resolve().parent.parent
 RECORDS = ROOT / "data" / "skills"
@@ -253,7 +253,7 @@ class PairedRunEvidenceTests(unittest.TestCase):
             encoding="utf-8",
         )
         reply = ("ok", 2, 0.001, {"prompt_tokens": 1, "completion_tokens": 1})
-        with unittest.mock.patch("agent_foundry.executor.complete", return_value=reply):
+        with unittest.mock.patch("youcisla_swarm.executor.complete", return_value=reply):
             result = run_eval(tasks, cfg=cfg, artifact_dir=directory / "evals")
         return Path(result["artifact_path"])
 

@@ -7,7 +7,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from typing import ClassVar
 from unittest.mock import patch
 
-from agent_foundry.executor import complete
+from youcisla_swarm.executor import complete
 
 
 class _Provider(BaseHTTPRequestHandler):

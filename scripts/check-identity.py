@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
-"""Offline repository identity check for the legacy repository slug.
+"""Offline check that the old repository slug and product name are gone.
 
 Reads the current repository slug from `git remote get-url origin` (or the
 `--slug` override), scans tracked files for the legacy slug, and enforces a
 path-plus-reason allowlist for historical documentation, tests, and the scanner
 itself. Live operational files may never be allowlisted.
+
+The old product name is searched separately. Registry names that cannot be
+renamed in place are always allowed; every other use needs an entry with a
+reason in `PRODUCT_ALLOWLIST`.
 
 Exit codes: 0 clean, 1 violations/stale allowlist/policy errors, 2 usage error.
 """
@@ -45,6 +49,41 @@ ALLOWLIST: dict[str, str] = {
     "tests/test_identity_migration.py": (
         "Identity scanner tests: fixtures intentionally contain the legacy repository slug."
     ),
+}
+
+#: Any spelling of the old product name.
+_PRODUCT_RE = re.compile(r"(?i)agent[-_ ]?foundry")
+#: Names in public registries. They change only when the new ones are registered.
+_REGISTRY_RE = re.compile(
+    r"(?i)@youcisla(?:/|%2f)agent-foundry|%40youcisla%2fagent--foundry|io\.github\.youcisla/agent-foundry"
+    r"|agent[-_]foundry[-_]runtime|pkgs/npm/agent-foundry"
+)
+_COMPAT = "Keeps installations, scripts or imports from before the rename working."
+PRODUCT_ALLOWLIST: dict[str, str] = {
+    ".claude-plugin/marketplace.json": "Marketplace id, and the rename entry for installed plugins.",
+    "CHANGELOG.md": "Release history.",
+    "INSTALL.md": "Tells existing users how to move.",
+    "README.md": "Tells existing users how to move.",
+    "agent_foundry/__init__.py": _COMPAT,
+    "agent_foundry/__main__.py": _COMPAT,
+    "docs/cli.md": "Generated help text of `migrate`.",
+    "docs/identity-migration.md": "Migration record.",
+    "docs/plans/MASTER_IMPLEMENTATION_PLAN.md": "Records the rename.",
+    "hooks/session-end.sh": _COMPAT,
+    "hooks/session-start.sh": _COMPAT,
+    "package.json": _COMPAT,
+    "pyproject.toml": _COMPAT,
+    "scripts/check-identity.py": "This scanner.",
+    "scripts/check_artifacts.py": _COMPAT,
+    "scripts/install.js": _COMPAT,
+    "scripts/test-install.js": "Tests the upgrade from the old name.",
+    "scripts/wheel-contents.txt": _COMPAT,
+    "tests/conftest.py": "Removes old variables from the test environment.",
+    "tests/test_rename.py": "Tests the upgrade from the old name.",
+    "youcisla_swarm/cli.py": _COMPAT,
+    "youcisla_swarm/commands.py": "Help text of `migrate`.",
+    "web/llms.txt": "Tells readers the old name.",
+    "youcisla_swarm/paths.py": _COMPAT,
 }
 
 _LIVE_EXACT = frozenset(
@@ -372,6 +411,27 @@ def scan_repository(
     }
 
 
+def scan_product_name(root: Path, allowlist: Mapping[str, str]) -> dict[str, list]:
+    """Uses of the old product name outside the allowlist, and stale entries."""
+    root = Path(root).resolve()
+    hits: list[dict[str, object]] = []
+    used = set()
+    for path in _tracked_files(root):
+        target = root / path
+        if target.is_symlink() or not target.is_file():
+            continue
+        try:
+            lines = target.read_text(encoding="utf-8").splitlines()
+        except (OSError, UnicodeDecodeError):
+            continue
+        for number, line in enumerate([path, *lines]):
+            if _PRODUCT_RE.search(_REGISTRY_RE.sub("", _SLUG_RE.sub("", line))):
+                used.add(path)
+                if path not in allowlist:
+                    hits.append({"path": path, "line": number, "line_text": line.strip()[:160]})
+    return {"product_name": hits, "stale_product_allowlist": sorted(set(allowlist) - used)}
+
+
 def _print_human(result: Mapping[str, object]) -> None:
     print(
         f"identity check: current slug {result['current_slug']}; "
@@ -403,6 +463,10 @@ def _print_human(result: Mapping[str, object]) -> None:
         print(f"POLICY {message}")
     allowed_hits = result["allowlisted_hits"]
     assert isinstance(allowed_hits, list)
+    for hit in result["product_name"]:  # type: ignore[attr-defined]
+        print(f"FAIL {hit['path']}:{hit['line']} old product name: {hit['line_text']}")
+    for path in result["stale_product_allowlist"]:  # type: ignore[attr-defined]
+        print(f"STALE product name entry {path}")
     if result["ok"]:
         allowed_paths = {str(hit["path"]) for hit in allowed_hits}
         print(
@@ -444,6 +508,9 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     try:
         result = scan_repository(root, current_slug=args.slug)
+        product = scan_product_name(root, PRODUCT_ALLOWLIST if args.root is None else {})
+        result.update(product)
+        result["ok"] = bool(result["ok"]) and not any(product.values())
     except (OSError, RuntimeError, ValueError) as exc:
         if args.json:
             print(json.dumps({"ok": False, "error": str(exc)}, indent=2, sort_keys=True))

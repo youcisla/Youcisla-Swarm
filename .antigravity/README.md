@@ -1,4 +1,4 @@
-# Agent Foundry — Antigravity Adapter
+# Youcisla Swarm — Antigravity Adapter
 
 **Status:** Beta — paths follow current Antigravity docs; harness load not yet
 verified on a live install.
@@ -31,7 +31,7 @@ Each of the 41 skills is a direct child of the chosen skills root:
     plan-before-code/SKILL.md
     ... (41 total)
   rules/
-    agent-foundry.md
+    youcisla-swarm.md
 ```
 
 ## Test status

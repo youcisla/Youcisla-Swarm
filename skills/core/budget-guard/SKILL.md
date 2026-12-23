@@ -5,7 +5,7 @@ description: 'Set a hard spend ceiling before a paid loop starts, measure each c
   clock. Use for any agent loop, batch, or retry policy that spends money.'
 version: 0.1.0
 license: MIT
-author: Agent Foundry Contributors
+author: Youcisla Swarm Contributors
 source: local
 status: active
 evidence: mapped

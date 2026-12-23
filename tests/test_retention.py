@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from agent_foundry.logging_db import (
+from youcisla_swarm.logging_db import (
     SCHEMA_VERSION,
     create_loop_session,
     log_execution,
@@ -111,7 +111,7 @@ class RetentionClassTests(unittest.TestCase):
                 duration_seconds=0.1,
                 success=True,
             )
-            self.assertEqual(SCHEMA_VERSION, 10)
+            self.assertEqual(SCHEMA_VERSION, 11)
             conn = sqlite3.connect(db)
             try:
                 columns = {r[1] for r in conn.execute("PRAGMA table_info(executions)")}

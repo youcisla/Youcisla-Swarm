@@ -3,8 +3,8 @@ import time
 import unittest
 from pathlib import Path
 
-from agent_foundry.spill import preview, read_output, save_output
-from agent_foundry.timing import PhaseTimer
+from youcisla_swarm.spill import preview, read_output, save_output
+from youcisla_swarm.timing import PhaseTimer
 
 
 class TimingTests(unittest.TestCase):

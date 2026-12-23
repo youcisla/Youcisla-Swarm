@@ -3,7 +3,7 @@ name: persistent-memory
 description: "Decide when a cross-session memory backend is worth adopting, then set capture, retention, redaction, and injection limits before enabling it. Use when an agent must recall decisions across sessions and the harness has no built-in memory."
 version: 0.2.0
 license: Apache-2.0
-author: Agent Foundry Contributors
+author: Youcisla Swarm Contributors
 status: active
 source: local
 example: none

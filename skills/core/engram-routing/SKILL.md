@@ -3,7 +3,7 @@ name: engram-routing
 description: "Use an approved, hash-keyed routing instinct to annotate a repeated prompt before the planner ranks skills. Use when a prompt pattern recurs and routing should reuse prior evidence."
 version: 0.2.0
 license: MIT
-author: Agent Foundry Contributors
+author: Youcisla Swarm Contributors
 source: local
 status: active
 ---
@@ -17,8 +17,8 @@ It annotates the planner result, not replaces it, and is not a hard fast path.
 
 ### What ships
 
-- `agent_foundry/logging_db/`: multi-head N-gram lookup, instinct storage
-- `agent_foundry/daemon.py`: `GET /engram` and `/plan` annotation
+- `youcisla_swarm/logging_db/`: multi-head N-gram lookup, instinct storage
+- `youcisla_swarm/daemon.py`: `GET /engram` and `/plan` annotation
 - CLI: `learn`, `instincts`, `instinct-approve`
 
 An instinct is a trigger pattern learned from execution history. It becomes
@@ -40,11 +40,11 @@ than assuming a value.
 ## Inspect and approve
 
 ```bash
-agent-foundry learn
-agent-foundry instincts
-agent-foundry instincts --approved
-agent-foundry instincts --explain <id>
-agent-foundry instinct-approve <id>
+youcisla-swarm learn
+youcisla-swarm instincts
+youcisla-swarm instincts --approved
+youcisla-swarm instincts --explain <id>
+youcisla-swarm instinct-approve <id>
 ```
 
 `learn` analyzes the execution log and updates instinct confidence. It prints

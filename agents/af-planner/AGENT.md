@@ -4,7 +4,7 @@ description: "Decompose a request into a skill/agent plan. Use when a request is
 model: inherit
 tools: []
 version: 0.1.0
-author: Agent Foundry Contributors
+author: Youcisla Swarm Contributors
 license: MIT
 status: active
 source: local

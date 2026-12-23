@@ -1,7 +1,7 @@
 import unittest
 
-from agent_foundry.config import Config
-from agent_foundry.mcp_server import TOOLS, McpServer
+from youcisla_swarm.config import Config
+from youcisla_swarm.mcp_server import TOOLS, McpServer
 
 
 class McpContractTests(unittest.TestCase):

@@ -4,7 +4,7 @@ smoke-test.py - Verify a harness adapter end-to-end.
 
 What "tested" means (see docs/adapters/README.md):
   1. The install path exists and is readable.
-  2. The Agent Foundry indexer builds a valid SkillIndex from it.
+  2. The Youcisla Swarm indexer builds a valid SkillIndex from it.
   3. The index has every repo skill + 1 fallback.
   4. Each skill has non-empty frontmatter (name, description).
 
@@ -36,7 +36,7 @@ KIMI = HOME / ".kimi-code" if (HOME / ".kimi-code").exists() else HOME / ".kimi"
 
 ADAPTER_PATHS = {
     "claude-code": HOME / ".claude" / "skills",
-    "hermes": HERMES / "skills" / "agent-foundry",
+    "hermes": HERMES / "skills" / "youcisla-swarm",
     "codex": HOME / ".agents" / "skills",
     "cursor": HOME / ".cursor" / "skills",
     "gemini-cli": HOME / ".gemini" / "skills",
@@ -44,7 +44,7 @@ ADAPTER_PATHS = {
     "antigravity": HOME / ".gemini" / "config" / "skills",
     "qwen": HOME / ".qwen" / "skills",
     "kimi": KIMI / "skills",
-    "openclaw": HOME / ".openclaw" / "skills" / "agent-foundry",
+    "openclaw": HOME / ".openclaw" / "skills" / "youcisla-swarm",
     "zed": HOME / ".agents" / "skills",
 }
 
@@ -54,10 +54,10 @@ EXPECTED_SKILL_COUNT = sum(1 for _ in (REPO_ROOT / "skills").rglob("SKILL.md"))
 
 
 def load_indexer():
-    """Import agent_foundry.indexer without requiring pip install."""
+    """Import youcisla_swarm.indexer without requiring pip install."""
     repo_root = Path(__file__).resolve().parent.parent
     spec = importlib.util.spec_from_file_location(
-        "agent_foundry", repo_root / "agent_foundry" / "__init__.py"
+        "youcisla_swarm", repo_root / "youcisla_swarm" / "__init__.py"
     )
     if spec is None:
         return None, None
@@ -65,8 +65,8 @@ def load_indexer():
     import sys
 
     sys.path.insert(0, str(repo_root))
-    from agent_foundry.indexer import build_index
-    from agent_foundry.models import SkillManifest
+    from youcisla_swarm.indexer import build_index
+    from youcisla_swarm.models import SkillManifest
 
     return build_index, SkillManifest
 
@@ -82,7 +82,7 @@ def check_path(label: str, path: Path) -> bool:
 def check_indexer(label: str, path: Path) -> tuple[bool, int]:
     build_index, _ = load_indexer()
     if build_index is None:
-        print(f"  [SKIP] {label}: agent_foundry not importable")
+        print(f"  [SKIP] {label}: youcisla_swarm not importable")
         return True, -1
     try:
         idx = build_index(path, strict=True)
@@ -101,7 +101,7 @@ def check_indexer(label: str, path: Path) -> tuple[bool, int]:
 
 
 def managed_skills(path: Path) -> set[str] | None:
-    marker = path / ".agent-foundry-installed.json"
+    marker = path / ".youcisla-swarm-installed.json"
     if not marker.exists():
         return None
     try:

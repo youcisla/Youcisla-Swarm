@@ -6,21 +6,36 @@ import unittest
 from collections import Counter
 from pathlib import Path
 
-from agent_foundry.config import PlannerConfig
-from agent_foundry.indexer import (
+from youcisla_swarm.config import PlannerConfig
+from youcisla_swarm.indexer import (
     build_index,
     get_index_cached,
     invalidate_cache,
     write_index,
 )
-from agent_foundry.lexical import LexicalModel, terms
-from agent_foundry.models import SkillManifest
-from agent_foundry.planner import rank_skills
+from youcisla_swarm.lexical import LexicalModel, terms
+from youcisla_swarm.models import SkillManifest
+from youcisla_swarm.planner import rank_skills
 
 ROOT = Path(__file__).resolve().parent.parent
 CORPUS = ROOT / "evals" / "routing" / "paraphrases.jsonl"
 #: Lowest accepted count per split: right skill first, in top three, correct silence.
 FLOORS = {"dev": (13, 20, 17), "test": (16, 18, 16)}
+
+SILENT_FLOOR = 27
+ACTIVATION_FLOOR = 95
+#: Prompts a protected skill should answer, or stay silent on, and does not yet.
+KNOWN_PROTECTED_MISSES = {
+    "sec-verify-first-4",
+    "sec-reverify-4",
+    "sec-prompt-discipline-3",
+    "sec-read-before-build-3",
+    "sec-pushback-3",
+    "sec-neg-injection-1",
+    "sec-neg-secret-1",
+    "sec-neg-approval-1",
+    "sec-neg-policy-1",
+}
 
 
 class ParaphraseRoutingTests(unittest.TestCase):
@@ -55,6 +70,37 @@ class ParaphraseRoutingTests(unittest.TestCase):
                 ("first", "top three", "silent"), (first, top_three, silent), floors, strict=True
             ):
                 self.assertGreaterEqual(value, floor, f"{split} {name}")
+
+
+class SituationTests(unittest.TestCase):
+    """Counts of right answers. Raise a floor after an improvement, never lower one."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.index = build_index(ROOT / "skills")
+
+    def _rows(self, name):
+        lines = (ROOT / "evals" / name).read_text(encoding="utf-8").splitlines()
+        for row in map(json.loads, lines):
+            yield row, [r.skill_id for r in rank_skills(row["prompt"], self.index, PlannerConfig())]
+
+    def test_unrelated_prompts_and_protected_cases(self):
+        silent, protected_missed = 0, set()
+        for row, ranked in self._rows("routing/situations.jsonl"):
+            right = ranked[:1] == row["acceptable"][:1] if row["acceptable"] else not ranked
+            silent += right and not row["acceptable"]
+            if row["protected"] and not right:
+                protected_missed.add(row["id"])
+        self.assertGreaterEqual(silent, SILENT_FLOOR)
+        self.assertLessEqual(protected_missed, KNOWN_PROTECTED_MISSES)
+
+    def test_activation_prompts(self):
+        first = sum(
+            ranked[:1] == [row["skill"]]
+            for row, ranked in self._rows("activation/prompts.jsonl")
+            if row["kind"] == "positive"
+        )
+        self.assertGreaterEqual(first, ACTIVATION_FLOOR)
 
 
 class IndexUpgradeTests(unittest.TestCase):

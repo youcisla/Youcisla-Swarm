@@ -6,7 +6,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from agent_foundry import judge
+from youcisla_swarm import judge
 
 
 def _response(payload) -> SimpleNamespace:

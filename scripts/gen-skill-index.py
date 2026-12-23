@@ -19,9 +19,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from agent_foundry import catalog
+from youcisla_swarm import catalog
 
-# Kept in sync with scripts/foundry-lint.py LIMITS (asserted by the lint).
+# Kept in sync with scripts/swarm-lint.py LIMITS (asserted by the lint).
 SUMMARY_WIDTH = 76
 PER_DESCRIPTION_MAX_CHARS = 76
 COMPACT_MAX_TOKENS = 1000

@@ -5,7 +5,7 @@ description: Keep tool outputs small, sandbox large files, reference not repeat.
   than a few minutes.
 version: 0.1.0
 license: MIT
-author: Agent Foundry Contributors
+author: Youcisla Swarm Contributors
 source: local
 status: active
 evidence: mapped
@@ -51,11 +51,11 @@ A failing test run reduced to a pointer plus the decisive frames.
 
 ```text
 tool result (2,000 lines):
-  ... 3 failed, 197 passed ... (saved to .foundry/spill/pytest-42.log)
+  ... 3 failed, 197 passed ... (saved to .youcisla-swarm/spill/pytest-42.log)
 
 answer:
   3 failures; first is KeyError in cache.py:88
-  File "agent_foundry/cache.py", line 88, in load
+  File "youcisla_swarm/cache.py", line 88, in load
     value = raw["value"]
 ```
 

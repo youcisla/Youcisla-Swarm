@@ -1,4 +1,4 @@
-# Agent Foundry — CodeBuddy Adapter
+# Youcisla Swarm — CodeBuddy Adapter
 
 **Status:** Beta — adapter structure defined, end-to-end behavior not yet tested.
 
@@ -9,7 +9,7 @@ CodeBuddy uses a flattened rules/skills/commands/agents layout.
 ```text
 .codebuddy/
   rules/
-    agent-foundry.md
+    youcisla-swarm.md
   skills/
     api-design/SKILL.md
     plan-before-code/SKILL.md

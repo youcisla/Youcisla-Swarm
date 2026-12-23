@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Cross-platform smoke test for the harness installer. Creates a throwaway
 // home, installs every target, and asserts the documented skill roots.
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync,
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, renameSync,
          symlinkSync, writeFileSync, cpSync, chmodSync, copyFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
@@ -117,7 +117,7 @@ function sha256(path) {
 }
 
 function writeMarker(root, skills, entries) {
-  writeFileSync(join(root, '.agent-foundry-installed.json'), JSON.stringify({
+  writeFileSync(join(root, '.youcisla-swarm-installed.json'), JSON.stringify({
     manifest_version: 3, skills, entries,
   }));
 }
@@ -163,7 +163,7 @@ function checkCorruptMarker() {
   try {
     const root = join(h, '.claude', 'skills');
     mkdirSync(root, { recursive: true });
-    writeFileSync(join(root, '.agent-foundry-installed.json'), '{not json');
+    writeFileSync(join(root, '.youcisla-swarm-installed.json'), '{not json');
     const r = runArgs(['--harness=claude-code'], h, fixtureEnv(h));
     if (r.status === 0) failures.push('corrupt marker: installer exited 0');
     if (!/not valid JSON/.test(`${r.stdout}${r.stderr}`)) {
@@ -251,7 +251,7 @@ function checkCopyInventory() {
       return;
     }
     const manifest = JSON.parse(readFileSync(
-      join(h, '.claude', 'skills', '.agent-foundry-installed.json'), 'utf8'));
+      join(h, '.claude', 'skills', '.youcisla-swarm-installed.json'), 'utf8'));
     const entries = manifest.entries || [];
     if (manifest.manifest_version !== 3 || !entries.length) {
       failures.push('copy install: missing v3 entries');
@@ -297,7 +297,7 @@ function checkV2Upgrade() {
     const legacy = join(root, 'legacy-skill');
     mkdirSync(legacy, { recursive: true });
     writeFileSync(join(legacy, 'SKILL.md'), 'legacy user skill\n');
-    writeFileSync(join(root, '.agent-foundry-installed.json'), JSON.stringify({
+    writeFileSync(join(root, '.youcisla-swarm-installed.json'), JSON.stringify({
       package: '@youcisla/agent-foundry',
       manifest_version: 2,
       skills: ['legacy-skill'],
@@ -305,7 +305,7 @@ function checkV2Upgrade() {
     }, null, 2));
     const r = runArgs(['--harness=claude-code'], h, fixtureEnv(h));
     if (r.status !== 0) failures.push(`v2 upgrade: exit ${r.status}\n${r.stderr}`);
-    const manifest = JSON.parse(readFileSync(join(root, '.agent-foundry-installed.json'), 'utf8'));
+    const manifest = JSON.parse(readFileSync(join(root, '.youcisla-swarm-installed.json'), 'utf8'));
     if (manifest.manifest_version !== 3) {
       failures.push(`v2 upgrade: marker stayed at version ${manifest.manifest_version}`);
     }
@@ -313,6 +313,36 @@ function checkV2Upgrade() {
       failures.push(`v2 upgrade: manifest lists ${(manifest.skills || []).length}/${expected}`);
     }
     if (!existsSync(legacy)) failures.push('v2 upgrade: unrecorded legacy directory was deleted');
+  } finally {
+    rmFixture(h);
+  }
+}
+
+// An installation made under the old product name is taken over, not duplicated.
+function checkOldNameUpgrade() {
+  const h = mkdtempSync(join(tmpdir(), 'af-rename-'));
+  try {
+    const root = join(h, '.claude', 'skills');
+    let r = runArgs(['--harness=claude-code', '--copy'], h, fixtureEnv(h));
+    if (r.status !== 0) failures.push(`old name: first install exit ${r.status}\n${r.stderr}`);
+    const marker = join(root, '.youcisla-swarm-installed.json');
+    const old = join(root, '.agent-foundry-installed.json');
+    renameSync(marker, old);
+    r = runArgs(['--harness=claude-code', '--copy'], h, fixtureEnv(h));
+    if (r.status !== 0) failures.push(`old name: upgrade exit ${r.status}\n${r.stderr}`);
+    if (existsSync(old) || !existsSync(marker)) failures.push('old name: record was not renamed');
+    if (countSkills(root) !== expected) failures.push('old name: skill count changed');
+    // Edited skills are kept and reported, exactly as in a normal update.
+    renameSync(marker, old);
+    const edited = join(root, 'api-design', 'SKILL.md');
+    writeFileSync(edited, 'my own version\n');
+    r = runArgs(['--harness=claude-code', '--copy'], h, fixtureEnv(h));
+    if (r.status !== 1 || !/files were edited/.test(`${r.stdout}${r.stderr}`)) {
+      failures.push('old name: an edited skill was not reported');
+    }
+    if (readFileSync(edited, 'utf8') !== 'my own version\n') {
+      failures.push('old name: an edited skill was overwritten');
+    }
   } finally {
     rmFixture(h);
   }
@@ -345,7 +375,7 @@ function checkReadOnlyRoot() {
     try { chmodSync(root, 0o500); restricted = true; } catch { /* platform ignores dir modes */ }
     const r = runArgs(['--harness=claude-code'], h, fixtureEnv(h));
     const text = `${r.stdout}${r.stderr}`;
-    const marker = join(root, '.agent-foundry-installed.json');
+    const marker = join(root, '.youcisla-swarm-installed.json');
     if (r.status === 0) {
       if (countSkills(root) !== expected) {
         failures.push('read-only root: exit 0 but the install is incomplete');
@@ -390,7 +420,7 @@ async function checkConcurrentInstall() {
       }
     }
     const root = join(h, '.claude', 'skills');
-    const marker = join(root, '.agent-foundry-installed.json');
+    const marker = join(root, '.youcisla-swarm-installed.json');
     if (!existsSync(marker)) {
       failures.push('concurrent install: marker missing');
       return;
@@ -457,7 +487,7 @@ function checkInstalledPackageLayout() {
   const base = mkdtempSync(join(tmpdir(), 'af-npx-'));
   const h = mkdtempSync(join(tmpdir(), 'af-npx-home-'));
   try {
-    const pkg = join(base, 'node_modules', '@youcisla', 'agent-foundry');
+    const pkg = join(base, 'node_modules', '@youcisla', 'youcisla-swarm');
     mkdirSync(join(pkg, 'scripts'), { recursive: true });
     copyFileSync(join(REPO, 'package.json'), join(pkg, 'package.json'));
     copyFileSync(join(REPO, 'scripts', 'install.js'), join(pkg, 'scripts', 'install.js'));
@@ -486,7 +516,7 @@ function checkPackageCacheInstall() {
   const base = mkdtempSync(join(tmpdir(), 'af-cache-'));
   const h = mkdtempSync(join(tmpdir(), 'af-cache-home-'));
   try {
-    const pkg = join(base, '_npx', 'abc123', 'node_modules', '@youcisla', 'agent-foundry');
+    const pkg = join(base, '_npx', 'abc123', 'node_modules', '@youcisla', 'youcisla-swarm');
     mkdirSync(join(pkg, 'scripts'), { recursive: true });
     copyFileSync(join(REPO, 'package.json'), join(pkg, 'package.json'));
     copyFileSync(INSTALLER, join(pkg, 'scripts', 'install.js'));
@@ -497,7 +527,7 @@ function checkPackageCacheInstall() {
     });
     if (r.status !== 0) failures.push(`package cache: exit ${r.status}\n${r.stderr}`);
     rmSync(join(base, '_npx'), { recursive: true, force: true });
-    for (const root of [join(h, '.claude', 'skills'), join(h, '.config', 'agent-foundry', 'skills')]) {
+    for (const root of [join(h, '.claude', 'skills'), join(h, '.config', 'youcisla-swarm', 'skills')]) {
       const alive = existsSync(root)
         ? readdirSync(root).filter((name) => existsSync(join(root, name, 'SKILL.md'))).length : 0;
       if (alive !== expected) {
@@ -536,7 +566,7 @@ function checkIndexerSmoke() {
       return;
     }
     const root = join(corruptHome, '.claude', 'skills');
-    const manifest = JSON.parse(readFileSync(join(root, '.agent-foundry-installed.json'), 'utf8'));
+    const manifest = JSON.parse(readFileSync(join(root, '.youcisla-swarm-installed.json'), 'utf8'));
     const victim = manifest.skills[0];
     writeFileSync(join(root, victim, 'SKILL.md'), 'frontmatter deliberately removed\n');
     const result = runSmoke(corruptHome, 'claude-code');
@@ -556,7 +586,7 @@ const roots = {
   'claude-project': join(project, '.claude', 'skills'),
   'codex': join(home, '.agents', 'skills'),
   'cursor': join(home, '.cursor', 'skills'),
-  'hermes': join(home, '.hermes', 'skills', 'agent-foundry'),
+  'hermes': join(home, '.hermes', 'skills', 'youcisla-swarm'),
   'gemini-cli': join(home, '.gemini', 'skills'),
   'opencode': join(home, '.config', 'opencode', 'skills'),
   'antigravity': join(home, '.gemini', 'config', 'skills'),
@@ -564,7 +594,7 @@ const roots = {
   'joycode': join(home, '.joycode', 'skills'),
   'qwen': join(home, '.qwen', 'skills'),
   'kimi': join(home, '.kimi-code', 'skills'),
-  'openclaw': join(home, '.openclaw', 'skills', 'agent-foundry'),
+  'openclaw': join(home, '.openclaw', 'skills', 'youcisla-swarm'),
   'zed': join(home, '.agents', 'skills'),
 };
 
@@ -576,7 +606,7 @@ try {
   for (const [harness, root] of Object.entries(roots)) {
     const n = countSkills(root);
     if (n !== expected) failures.push(`${harness}: ${n}/${expected} skills at ${root}`);
-    const marker = join(root, '.agent-foundry-installed.json');
+    const marker = join(root, '.youcisla-swarm-installed.json');
     if (!existsSync(marker)) {
       failures.push(`${harness}: missing ${marker}`);
     } else {
@@ -596,12 +626,12 @@ try {
     }
   }
 
-  const ext = join(home, '.gemini', 'extensions', 'agent-foundry', 'skills');
+  const ext = join(home, '.gemini', 'extensions', 'youcisla-swarm', 'skills');
   if (countSkills(ext) !== expected) {
     failures.push(`gemini extension: ${countSkills(ext)}/${expected} skills at ${ext}`);
   }
 
-  const indexRoot = join(home, '.config', 'agent-foundry', 'skills');
+  const indexRoot = join(home, '.config', 'youcisla-swarm', 'skills');
   if (countSkills(indexRoot) !== expected) {
     failures.push(`CLI index: ${countSkills(indexRoot)}/${expected} skills at ${indexRoot}`);
   }
@@ -621,6 +651,7 @@ try {
   // N29 matrix: upgrade, hostile user state, wrappers, package layout, and the
   // real indexer smoke that backs the "tested" claim in the docs.
   checkV2Upgrade();
+  checkOldNameUpgrade();
   checkNonAsciiHome();
   checkReadOnlyRoot();
   await checkConcurrentInstall();

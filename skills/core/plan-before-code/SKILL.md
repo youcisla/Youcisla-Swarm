@@ -5,7 +5,7 @@ description: No implementation without an agreed spec for non-trivial work. Brai
   change, or refactor with more than one reasonable approach.
 version: 0.2.0
 license: MIT
-author: Agent Foundry Contributors
+author: Youcisla Swarm Contributors
 source: local
 status: active
 evidence: mapped

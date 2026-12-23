@@ -1,6 +1,6 @@
-# Agent Foundry — Gemini CLI / Antigravity CLI Guide
+# Youcisla Swarm — Gemini CLI / Antigravity CLI Guide
 
-Agent Foundry installs as an agent-skills bundle plus a Gemini extension.
+Youcisla Swarm installs as an agent-skills bundle plus a Gemini extension.
 
 ## Skill discovery
 
@@ -8,7 +8,7 @@ Agent Foundry installs as an agent-skills bundle plus a Gemini extension.
 | --- | --- |
 | Gemini CLI user | `~/.gemini/skills/<skill>/SKILL.md` |
 | Cross-tool user | `~/.agents/skills/<skill>/SKILL.md` |
-| Gemini extension | `~/.gemini/extensions/agent-foundry/skills/<skill>/SKILL.md` |
+| Gemini extension | `~/.gemini/extensions/youcisla-swarm/skills/<skill>/SKILL.md` |
 | Workspace | `.gemini/skills/` or `.agents/skills/` |
 
 Skills must be **direct children** of the skills root. Do not nest a shared

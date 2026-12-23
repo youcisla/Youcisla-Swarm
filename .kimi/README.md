@@ -1,4 +1,4 @@
-# Agent Foundry — Kimi Adapter
+# Youcisla Swarm — Kimi Adapter
 
 **Status:** Beta — Kimi's plugin system is undocumented. We ship a
 best-guess layout based on community reports.
@@ -8,9 +8,9 @@ best-guess layout based on community reports.
 ```
 .kimi/
   rules/
-    agent-foundry.md
+    youcisla-swarm.md
   skills/
-    agent-foundry/
+    youcisla-swarm/
       SKILL.md
 ```
 

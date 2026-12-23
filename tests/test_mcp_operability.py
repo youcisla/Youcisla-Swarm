@@ -15,9 +15,9 @@ from unittest.mock import patch
 
 import jsonschema
 
-from agent_foundry.config import Config
-from agent_foundry.indexer import build_index, write_index
-from agent_foundry.mcp_server import (
+from youcisla_swarm.config import Config
+from youcisla_swarm.indexer import build_index, write_index
+from youcisla_swarm.mcp_server import (
     CANCELLED_CODE,
     OUTPUT_SCHEMAS,
     QUEUE_SIZE,
@@ -26,7 +26,7 @@ from agent_foundry.mcp_server import (
     McpServer,
     _serve,
 )
-from agent_foundry.models import ExecuteResponse
+from youcisla_swarm.models import ExecuteResponse
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -81,7 +81,7 @@ class StructuredOutputTests(unittest.TestCase):
             cost_usd=0.01,
             cost_status="reported",
         )
-        with patch("agent_foundry.mcp_server.execute_skill", return_value=fake):
+        with patch("youcisla_swarm.mcp_server.execute_skill", return_value=fake):
             response = _call(server, "execute", {"skill_id": "api-design", "prompt": "x"})
         result = response["result"]
         payload = result["structuredContent"]
@@ -288,14 +288,14 @@ class ContentStateTests(unittest.TestCase):
         self.assertEqual(payload["content_state"], "missing")
         self.assertTrue(payload["fallback_only"])
         self.assertEqual(payload["real_skill_count"], 0)
-        self.assertIn("agent-foundry-install", payload["install_command"])
+        self.assertIn("youcisla-swarm-install", payload["install_command"])
 
     def test_plan_refuses_content_free_runtime(self):
         server = _server(self, content=False)
         response = _call(server, "plan", {"prompt": "design an API"})
         result = response["result"]
         self.assertTrue(result["isError"])
-        self.assertIn("agent-foundry-install", result["content"][0]["text"])
+        self.assertIn("youcisla-swarm-install", result["content"][0]["text"])
 
 
 class CapabilityTests(unittest.TestCase):

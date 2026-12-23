@@ -4,10 +4,10 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from agent_foundry.config import Config
-from agent_foundry.executor import execute
-from agent_foundry.judge import _extract_json_object, judge_output
-from agent_foundry.logging_db import (
+from youcisla_swarm.config import Config
+from youcisla_swarm.executor import execute
+from youcisla_swarm.judge import _extract_json_object, judge_output
+from youcisla_swarm.logging_db import (
     _ngram_hashes,
     create_loop_session,
     finish_attempt,
@@ -18,9 +18,9 @@ from agent_foundry.logging_db import (
     start_attempt,
     update_skill_weights,
 )
-from agent_foundry.loop import _compact_history
-from agent_foundry.models import ExecuteRequest
-from agent_foundry.verifiers import run
+from youcisla_swarm.loop import _compact_history
+from youcisla_swarm.models import ExecuteRequest
+from youcisla_swarm.verifiers import run
 
 
 class EngramContractTests(unittest.TestCase):
@@ -37,7 +37,7 @@ class EngramContractTests(unittest.TestCase):
     def test_legacy_single_head_row_still_matches(self):
         import sqlite3
 
-        from agent_foundry.logging_db import _legacy_hash, engram_lookup, init_db
+        from youcisla_swarm.logging_db import _legacy_hash, engram_lookup, init_db
 
         with tempfile.TemporaryDirectory() as d:
             db = Path(d) / "log.db"
@@ -97,7 +97,7 @@ class JudgeContractTests(unittest.TestCase):
 
 class ExecutionContractTests(unittest.TestCase):
     def test_provider_failure_kind(self):
-        with patch("agent_foundry.executor.complete", side_effect=RuntimeError("down")):
+        with patch("youcisla_swarm.executor.complete", side_effect=RuntimeError("down")):
             resp = execute(
                 ExecuteRequest(skill_id="generic-reasoning", prompt="p"),
                 model="m",
@@ -113,7 +113,7 @@ class ExecutionContractTests(unittest.TestCase):
             "required": ["a"],
             "properties": {"a": {"type": "string"}},
         }
-        with patch("agent_foundry.executor.complete", return_value=("not json", 5, 0.0)):
+        with patch("youcisla_swarm.executor.complete", return_value=("not json", 5, 0.0)):
             resp = execute(
                 ExecuteRequest(skill_id="generic-reasoning", prompt="p", output_schema=schema),
                 model="m",
@@ -233,7 +233,7 @@ class VerifierTests(unittest.TestCase):
             "properties": {"a": {"type": "string"}},
         }
         verifier = {"kind": "json_schema", "spec": {"schema": schema}}
-        with patch("agent_foundry.executor.complete", return_value=('{"a": "ok"}', 5, 0.0)):
+        with patch("youcisla_swarm.executor.complete", return_value=('{"a": "ok"}', 5, 0.0)):
             resp = execute(
                 ExecuteRequest(skill_id="generic-reasoning", prompt="p", verifier=verifier),
                 model="m",
@@ -252,7 +252,7 @@ class CalibrationTests(unittest.TestCase):
     def test_calibration_bins(self):
         import sqlite3
 
-        from agent_foundry.calibration import calibration_report
+        from youcisla_swarm.calibration import calibration_report
 
         with tempfile.TemporaryDirectory() as d:
             db = Path(d) / "log.db"
@@ -300,7 +300,7 @@ class CacheRootTests(unittest.TestCase):
     def test_env_precedence(self):
         from unittest.mock import patch
 
-        from agent_foundry.spill import default_spill_root
+        from youcisla_swarm.spill import default_spill_root
 
         with patch.dict("os.environ", {"AF_SPILL_DIR": "/tmp/spill"}, clear=False):
             self.assertEqual(default_spill_root(), Path("/tmp/spill"))
@@ -322,7 +322,7 @@ class ConfigStrictTests(unittest.TestCase):
 
 class ProvenanceTests(unittest.TestCase):
     def test_skill_defaults_are_honest(self):
-        from agent_foundry.indexer import build_index
+        from youcisla_swarm.indexer import build_index
 
         idx = build_index(Path(__file__).resolve().parent.parent / "skills")
         real = next(s for s in idx.skills if not s.is_fallback)
@@ -332,7 +332,7 @@ class ProvenanceTests(unittest.TestCase):
         self.assertIsNone(real.extracted_at)
 
     def test_unknown_model_status(self):
-        from agent_foundry.model_catalog import get_model_spec
+        from youcisla_swarm.model_catalog import get_model_spec
 
         spec = get_model_spec("made-up-model")
         self.assertEqual(spec["status"], "unknown")
@@ -346,7 +346,7 @@ class PrecedenceTests(unittest.TestCase):
         return {"x": str(path)}
 
     def test_contract_precedes_skill(self):
-        from agent_foundry.executor import PROMPT_PRECEDENCE_CONTRACT, build_messages
+        from youcisla_swarm.executor import PROMPT_PRECEDENCE_CONTRACT, build_messages
 
         with tempfile.TemporaryDirectory() as d:
             messages, _ = build_messages("x", "USER TASK", self._skill(Path(d)))
@@ -356,7 +356,7 @@ class PrecedenceTests(unittest.TestCase):
         self.assertLess(system.index(PROMPT_PRECEDENCE_CONTRACT), system.index("SKILL BODY"))
 
     def test_disabled_contract_is_old_shape(self):
-        from agent_foundry.executor import build_messages
+        from youcisla_swarm.executor import build_messages
 
         with tempfile.TemporaryDirectory() as d:
             messages, _ = build_messages(
@@ -367,12 +367,12 @@ class PrecedenceTests(unittest.TestCase):
     def test_folded_user_puts_user_before_skill(self):
         from unittest.mock import patch
 
-        from agent_foundry.executor import build_messages
+        from youcisla_swarm.executor import build_messages
 
         with (
             tempfile.TemporaryDirectory() as d,
             patch(
-                "agent_foundry.executor.get_model_spec",
+                "youcisla_swarm.executor.get_model_spec",
                 return_value={"supports_system_prompt": False},
             ),
         ):

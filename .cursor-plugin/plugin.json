@@ -1,12 +1,12 @@
 {
-  "name": "agent-foundry",
-  "displayName": "Agent Foundry",
+  "name": "youcisla-swarm",
+  "displayName": "Youcisla Swarm",
   "version": "0.7.1",
   "description": "Curated agent skills and a local orchestrator for AI coding assistants.",
   "category": "Developer Tools",
   "keywords": ["skills", "agents", "orchestrator", "discipline", "token-efficiency"],
   "author": {
-    "name": "Agent Foundry Contributors"
+    "name": "Youcisla Swarm Contributors"
   },
   "homepage": "https://youcisla-agents.vercel.app/",
   "repository": "https://github.com/youcisla/Youcisla-Swarm",

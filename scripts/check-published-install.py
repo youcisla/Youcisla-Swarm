@@ -78,7 +78,7 @@ def check(npm_spec: str, pip_spec: str, work: Path) -> None:
     }
     env.pop("PYTHONPATH", None)
 
-    run(["npx", "--yes", "--package", npm_spec, "agent-foundry-install"], env, work)
+    run(["npx", "--yes", "--package", npm_spec, "youcisla-swarm-install"], env, work)
     shutil.rmtree(cache / "_npx", ignore_errors=True)
     skills = home / ".claude" / "skills"
     installed = [p for p in skills.glob("*") if (p / "SKILL.md").is_file()]
@@ -90,10 +90,10 @@ def check(npm_spec: str, pip_spec: str, work: Path) -> None:
     python = str(bin_dir / ("python.exe" if os.name == "nt" else "python"))
     run([python, "-m", "pip", "install", "--quiet", pip_spec], env, work)
     suffix = ".exe" if os.name == "nt" else ""
-    runtime = str(bin_dir / f"agent-foundry-runtime{suffix}")
+    runtime = str(bin_dir / f"youcisla-swarm{suffix}")
     run([runtime, "init"], env, work)
 
-    config = home / ".config" / "agent-foundry"
+    config = home / ".config" / "youcisla-swarm"
     index = json.loads((config / "skills-index.json").read_text(encoding="utf-8"))
     real = [s for s in index["skills"] if not s.get("is_fallback")]
     if len(real) < len(installed):

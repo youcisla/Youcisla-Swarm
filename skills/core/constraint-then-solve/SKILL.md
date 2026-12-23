@@ -5,7 +5,7 @@ description: Before solving, restate the problem, list unknowns, and catalog eve
   non-trivial reasoning task before jumping to a solution.
 version: 0.2.0
 license: MIT
-author: Agent Foundry Contributors
+author: Youcisla Swarm Contributors
 source: local
 status: active
 ---

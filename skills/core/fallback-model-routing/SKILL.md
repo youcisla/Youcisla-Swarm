@@ -6,7 +6,7 @@ description: 'Route around provider overload, rate limits, and timeouts without 
   must continue.'
 version: 0.1.0
 license: MIT
-author: Agent Foundry Contributors
+author: Youcisla Swarm Contributors
 source: local
 status: active
 ---

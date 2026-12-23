@@ -95,13 +95,13 @@ def test_valid_fixture_passes(workdir: Path):
 
 def test_forbidden_python_sources_fail(workdir: Path):
     root = write_minimal_checkout(workdir)
-    (root / "agent_foundry").mkdir()
-    (root / "agent_foundry" / "cli.py").write_text("print('x')\n", encoding="utf-8")
+    (root / "youcisla_swarm").mkdir()
+    (root / "youcisla_swarm" / "cli.py").write_text("print('x')\n", encoding="utf-8")
     manifest = json.loads((root / "package.json").read_text(encoding="utf-8"))
-    manifest["files"] = [*BASE_FILES, "agent_foundry"]
+    manifest["files"] = [*BASE_FILES, "youcisla_swarm"]
     (root / "package.json").write_text(json.dumps(manifest), encoding="utf-8")
     subprocess.run(["git", "add", "-A"], cwd=root, check=True)
-    assert any("agent_foundry/" in problem for problem in problems_for(root))
+    assert any("youcisla_swarm/" in problem for problem in problems_for(root))
 
 
 def test_generated_index_and_pyc_fail_when_tracked(workdir: Path):

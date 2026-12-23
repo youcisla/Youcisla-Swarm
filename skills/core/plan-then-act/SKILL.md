@@ -5,7 +5,7 @@ description: Plan first, then act. State the plan in one sentence before making 
   and the order matters.
 version: 0.2.0
 license: MIT
-author: Agent Foundry Contributors
+author: Youcisla Swarm Contributors
 source: local
 status: active
 ---
