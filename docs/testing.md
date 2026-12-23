@@ -148,6 +148,35 @@ python scripts/gen-skill-evidence.py --json
   L3 only when at least three deterministic-verifier tasks are stored and the
   artifact path resolves. No paid run is required or implied.
 
+- An artifact written by `agent-foundry-runtime eval` is read directly. It counts
+  only when the run is `valid`, and only while the skill text it tested is
+  unchanged. Negative and inconclusive verdicts are recorded too.
+
+## Behavioural study
+
+`evals/behaviour/tasks.json` holds 40 original tasks, eight for each of five
+skills. Each has a deterministic verifier plus one passing and one failing
+sample answer; `tests/test_behaviour_tasks.py` scores the samples offline.
+
+```bash
+# Size and price the run. Calls no model.
+agent-foundry-runtime eval --tasks evals/behaviour/tasks.json --repeats 3 --estimate
+# Paid: runs every task with and without its skill, three times.
+agent-foundry-runtime eval --tasks evals/behaviour/tasks.json --repeats 3 \
+  --max-cost-usd 10 --save-outputs --model <provider/model>
+```
+
+- The cap stops the run before a pair that could exceed it, judged by the most
+  expensive pair so far; one unusually long pair can still overshoot. A capped
+  run also stops when the provider reports no cost, so omit the cap for a free
+  local model. A stopped run reports no lift.
+- The unit is the task: repeats reduce noise but do not add sample. The verdict
+  is an exact sign test at 5%, so eight tasks need at least six wins and no
+  losses. Per-skill verdicts are exploratory; the overall one is primary.
+- Verifiers check the requested outcome, not the skill's wording. They are
+  still narrow: read the saved outputs before quoting a result, and publish
+  negative results as well.
+
 ## Artifacts
 
 `python scripts/check_artifacts.py` builds the sdist and wheel with the pinned

@@ -10,6 +10,13 @@ All notable changes to Agent Foundry. Everything here is original work by the Ag
   wrong place, so the daemon never started.
 - Fixed: running the installer through npx copies skills instead of linking
   into a cache that npx later deletes. Re-running it repairs dead links.
+- Added: `eval` options `--repeats`, `--max-cost-usd`, `--save-outputs` and
+  `--estimate`; task-level statistics with a verdict per skill; verifiers
+  `all`, `any`, `not`, `max_words` and `json_schema`; and a 40-task
+  behavioural set in `evals/behaviour/`.
+- Fixed: skill evidence records now read the artifact `eval` writes. The formats
+  differed, so a real run could never count.
+- Fixed: a loop's cost now includes the optional LLM rerank call.
 - Fixed: `/loop/resume` now counts against `daemon_max_concurrency`.
 - Security: the shell policy check parses arguments. It now asks before
   `curl ... | bash`, `rm -r -f`, `git push origin +main`, `find -delete`, reads
