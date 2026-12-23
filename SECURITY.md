@@ -30,7 +30,9 @@ include live credentials, private keys, or private `docs/research/` content.
 - GitHub Actions are pinned to full commit SHAs.
 - CI installs `pip-audit` from a hashed lock file.
 - LiteLLM is pinned to a reviewed release. The 1.107.0 release was compromised
-  on 2026-10-21; the pin stays on the clean 1.106 line (1.106.12).
+  on 2026-10-21. The pin is 1.114.2, which has the fixes for the five proxy flaws
+  published on 2026-12-18. The runtime uses LiteLLM as a library and never starts
+  its proxy.
 - Release artifacts include `SHA256SUMS` over the wheel, the sdist and the skill
   archives; the MCP publisher download is pinned and checksum-verified.
 - Each release attaches a CycloneDX SBOM generated offline from the shipped

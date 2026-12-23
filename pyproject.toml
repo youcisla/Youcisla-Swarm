@@ -7,7 +7,7 @@ name = "youcisla-swarm"
 version = "0.8.0"
 description = "MCP server, CLI and local daemon that pick, run and log agent skills for Claude Code, Codex, Cursor and other AI coding assistants."
 readme = "README.md"
-# LiteLLM 1.106.12 declares Python <3.15; keep the package ceiling aligned.
+# Tested up to 3.14. LiteLLM 1.114.2 itself allows 3.15.
 requires-python = ">=3.10,<3.15"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -56,10 +56,10 @@ dependencies = [
     "httpx>=0.27",
     "pyyaml>=6.0",
     "python-frontmatter>=1.0",
-    # LiteLLM 1.107.0 was compromised on 2026-10-21. 1.106.12 is a later patch
-    # of the clean 1.106 line; it is the first there to allow the patched
-    # filelock 4.x. Review before widening.
-    "litellm==1.106.12",
+    # LiteLLM 1.107.0 was compromised on 2026-10-21. Everything below 1.108.33,
+    # and 1.114.0, has the five proxy flaws published on 2026-12-18. The runtime
+    # never starts that proxy, but the package ships it. Review before widening.
+    "litellm==1.114.2",
     # LiteLLM retries fail without it, and it does not declare it.
     "tenacity>=8.2,<10",
     "tomli>=2.0; python_version < '3.11'",
@@ -77,8 +77,8 @@ semantic = ["sentence-transformers>=2.7"]
 dev = [
     "pytest==9.2.0",
     "pytest-cov==7.1.0",
-    "ruff==0.17.2",
-    "mypy==2.4.0",
+    "ruff==0.17.7",
+    "mypy==2.5.0",
 ]
 
 [project.scripts]

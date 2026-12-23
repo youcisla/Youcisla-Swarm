@@ -1,3 +1,4 @@
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -67,10 +68,41 @@ class IndexLifecycleTests(unittest.TestCase):
             write_index(idx, Path(d) / "index.json")
             self.assertTrue(_stats_match(idx))
             # Filesystem mtimes can be coarse; force a distinct root time.
-            import os
-
             os.utime(root, ns=(idx.root_mtime_ns + 10_000_000,) * 2)
             self.assertFalse(_stats_match(idx))
+
+    def test_same_size_and_time_edit_invalidates_cached_index(self):
+        from youcisla_swarm.indexer import _stats_match, build_index
+
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d) / "skills"
+            _skill(root, "one", "one")
+            path = root / "one" / "SKILL.md"
+            idx = build_index(root)
+            before = path.stat()
+            new = path.read_bytes().replace(b"body", b"BODY")
+            replacement = path.with_suffix(".new")
+            replacement.write_bytes(new)
+            os.utime(replacement, ns=(before.st_atime_ns, before.st_mtime_ns))
+            os.replace(replacement, path)
+            after = path.stat()
+            self.assertEqual(
+                (after.st_size, after.st_mtime_ns), (before.st_size, before.st_mtime_ns)
+            )
+            self.assertFalse(_stats_match(idx))
+
+    def test_restored_file_with_the_same_content_keeps_the_index(self):
+        from youcisla_swarm.indexer import _stats_match, build_index
+
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d) / "skills"
+            _skill(root, "one", "one")
+            idx = build_index(root)
+            path = str(root / "one" / "SKILL.md")
+            idx.skill_stats[path][2] -= 1
+            self.assertTrue(_stats_match(idx))
+            idx.skill_stats[path] = idx.skill_stats[path][:2]
+            self.assertTrue(_stats_match(idx), "an index without change times still works")
 
     def test_flat_optional_skill_category(self):
         from youcisla_swarm.indexer import build_index

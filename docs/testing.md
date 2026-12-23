@@ -357,7 +357,7 @@ start a second 12-job matrix.
 ## Tooling pins
 
 - `pyproject.toml` dev extra: `pytest==9.2.0`, `pytest-cov==7.1.0`,
-  `ruff==0.17.2`, `mypy==2.4.0`.
+  `ruff==0.17.7`, `mypy==2.5.0`.
 - `requirements-release.txt`: `build==1.6.1`, `twine==7.0.0`,
   `setuptools==84.2.1`, `wheel==0.48.0`.
 - `requirements-ci.in` / `requirements-ci.txt`: hashed `pip-audit==2.10.1`,
