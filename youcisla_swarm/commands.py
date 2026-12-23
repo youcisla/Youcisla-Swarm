@@ -6,6 +6,7 @@ Modules are imported inside each command, so `--help` stays fast.
 from __future__ import annotations
 
 import json
+from collections.abc import Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -72,18 +73,28 @@ def run_context(cfg: Config, prompt: str, with_map: bool) -> str | None:
     return "\n\n".join(parts) or None
 
 
-def explain_plan(cfg: Config, prompt: str, compose: bool, max_tokens: int, ranked: list) -> dict:
+def explain_plan(
+    cfg: Config, prompt: str, compose: bool, max_tokens: int, ranked: list, files: Sequence[str]
+) -> dict:
     """The local part of `plan --explain` and `plan --compose`."""
-    from .assessment import STRATEGIES, assess
+    from .assessment import STRATEGIES, assess, clarifying_questions
     from .composition import compose as pick
+    from .logging_db import get_skill_weights
     from .models import PlanResult
+    from .planner import rank_skills
 
-    found = assess(prompt)
+    found = assess(prompt, other_languages=cfg.planner.other_languages)
+    index = _index(cfg)
+    why: dict[str, list[str]] = {}
+    rank_skills(
+        prompt, index, cfg.planner, weights=get_skill_weights(_database()), files=files, why=why
+    )
     report: dict[str, Any] = {
         "assessment": {**found.to_dict(), "advice": STRATEGIES[found.strategy]},
+        "questions": clarifying_questions(prompt, found) if found.strategy == "clarify" else (),
+        "reasons": why,
     }
     if compose:
-        index = _index(cfg)
         known = {skill.id for skill in index.skills}
         results = [PlanResult(**row) for row in ranked if row["skill_id"] in known]
         report["composition"] = pick(prompt, index, results, max_tokens=max_tokens)
@@ -98,6 +109,8 @@ def print_explanation(report: dict[str, Any], *, explain: bool) -> None:
             f"uncertainty {found['uncertainty']}, risk {found['risk']}"
         )
         click.echo(f"Advice: {found['advice']}")
+        for question in report["questions"]:
+            click.echo(f"  - {question}")
         if found["review"]:
             click.echo("Have the result checked separately.")
         if found["reasons"]:
@@ -269,11 +282,15 @@ def workflow_group():
 
 
 def _print_run(run: dict[str, Any]) -> None:
+    from .workflow import next_step
+
     click.echo(f"{run['id']}  {run['name']}: {run['state']}")
     for step in run["steps"]:
         note = f"  {step['error']}" if step["error"] else ""
         click.echo(f"  {step['id']:<20} {step['state']:<10} {step['attempts']} call(s){note}")
     click.echo(f"  total {run['calls']} call(s), ${run['cost_usd']:.4f} known cost")
+    if advice := next_step(run):
+        click.echo(f"  next: {advice}")
 
 
 def _run_workflow(
@@ -307,15 +324,17 @@ def workflow_validate(file):
 
 @workflow_group.command("run")
 @click.argument("file", type=click.Path(exists=True, dir_okay=False))
+@click.option("--reuse", default=None, help="Keep the answers of this run that are still valid")
 @click.pass_context
-def workflow_run(ctx, file):
+def workflow_run(ctx, file, reuse):
     """Run FILE from the start. This calls the model for every step."""
-    from .workflow import WorkflowError, create, load
+    from .workflow import WorkflowError, create, get_run, load
 
     cfg = ctx.obj["cfg"]
     _index(cfg)
     try:
-        run_id = create(_database(), load(Path(file)))
+        earlier = get_run(_database(), reuse) if reuse else None
+        run_id = create(_database(), load(Path(file)), reuse=earlier)
     except WorkflowError as exc:
         raise fail(str(exc)) from exc
     click.echo(f"run {run_id}", err=True)
@@ -532,3 +551,6 @@ def register(cli: click.Group) -> None:
         skills_group,
     ):
         cli.add_command(command)
+    from . import adaptive_commands
+
+    adaptive_commands.register(cli)

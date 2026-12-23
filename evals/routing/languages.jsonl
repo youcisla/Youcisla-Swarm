@@ -1,0 +1,51 @@
+{"id": "fr-1", "language": "fr", "prompt": "ajoute une colonne à la table des utilisateurs avec un retour en arrière", "english": "add a column to the users table with a rollback", "acceptable": ["sql-migration-trio"]}
+{"id": "fr-2", "language": "fr", "prompt": "la tâche cron de cette nuit n'a pas tourné, trouve pourquoi", "english": "the cron job did not run last night, find out why", "acceptable": ["cron-troubleshoot"]}
+{"id": "fr-3", "language": "fr", "prompt": "conçois les endpoints de l'API pour notre service de réservation", "english": "design the API endpoints for our booking service", "acceptable": ["api-design"]}
+{"id": "fr-4", "language": "fr", "prompt": "quels parcours méritent un test dans le navigateur avec Playwright", "english": "which flows deserve a browser test with Playwright", "acceptable": ["e2e-test-strategy"]}
+{"id": "fr-5", "language": "fr", "prompt": "les couleurs et la typographie de l'interface ne vont pas ensemble", "english": "the colors and typography of the interface do not go together", "acceptable": ["design-language"]}
+{"id": "fr-6", "language": "fr", "prompt": "résume cette session pour que je puisse reprendre demain", "english": "summarize this session so I can pick up tomorrow", "acceptable": ["session-closeout", "session-distill"]}
+{"id": "fr-7", "language": "fr", "prompt": "ne dépasse pas un budget de 5 dollars pour cette tâche", "english": "do not go over a budget of 5 dollars for this task", "acceptable": ["budget-guard"]}
+{"id": "fr-8", "language": "fr", "prompt": "la page est lente, mesure avant de changer quoi que ce soit", "english": "the page is slow, measure before you change anything", "acceptable": ["measure-first"]}
+{"id": "fr-9", "language": "fr", "prompt": "fais un plan par étapes puis exécute-le", "english": "make a plan in steps and then carry it out", "acceptable": ["plan-then-act", "plan-before-code"]}
+{"id": "fr-10", "language": "fr", "prompt": "transforme ce livre en compétence réutilisable", "english": "turn this book into a reusable skill", "acceptable": ["book-to-skill"]}
+{"id": "fr-11", "language": "fr", "prompt": "vérifie que cette fonction existe avant de me répondre", "english": "verify that this function exists before you answer me", "acceptable": ["verify-first", "re-verify-findings"]}
+{"id": "fr-12", "language": "fr", "prompt": "si le modèle est en panne, utilise un modèle de secours", "english": "if the model is down, use a fallback model", "acceptable": ["fallback-model-routing"]}
+{"id": "fr-13", "language": "fr", "prompt": "la sortie doit être du JSON valide selon ce schéma", "english": "the output must be valid JSON according to this schema", "acceptable": ["structured-output-contract"]}
+{"id": "fr-14", "language": "fr", "prompt": "quelle est la capitale de la France", "english": "what is the capital of France", "acceptable": []}
+{"id": "fr-15", "language": "fr", "prompt": "écris un poème sur la pluie et le vent", "english": "write a poem about the rain and the wind", "acceptable": []}
+{"id": "fr-16", "language": "fr", "prompt": "comment faire cuire un œuf dans une poêle", "english": "how do I cook an egg in a pan", "acceptable": []}
+{"id": "fr-17", "language": "fr", "prompt": "raconte une blague pour les enfants", "english": "tell a joke for the children", "acceptable": []}
+{"id": "es-1", "language": "es", "prompt": "añade una columna a la tabla de usuarios con una migración reversible", "english": "add a column to the users table with a reversible migration", "acceptable": ["sql-migration-trio"]}
+{"id": "es-2", "language": "es", "prompt": "el trabajo de cron no se ejecutó esta noche, averigua por qué", "english": "the cron job did not run last night, find out why", "acceptable": ["cron-troubleshoot"]}
+{"id": "es-3", "language": "es", "prompt": "diseña los endpoints de la API para nuestro servicio de reservas", "english": "design the API endpoints for our booking service", "acceptable": ["api-design"]}
+{"id": "es-4", "language": "es", "prompt": "qué flujos merecen una prueba en el navegador con Playwright", "english": "which flows deserve a browser test with Playwright", "acceptable": ["e2e-test-strategy"]}
+{"id": "es-5", "language": "es", "prompt": "los colores y la tipografía de la interfaz no combinan", "english": "the colors and typography of the interface do not go together", "acceptable": ["design-language"]}
+{"id": "es-6", "language": "es", "prompt": "resume esta sesión para que pueda seguir mañana", "english": "summarize this session so I can pick up tomorrow", "acceptable": ["session-closeout", "session-distill"]}
+{"id": "es-7", "language": "es", "prompt": "no gastes más de un presupuesto de 5 dólares en esta tarea", "english": "do not spend more than a budget of 5 dollars on this task", "acceptable": ["budget-guard"]}
+{"id": "es-8", "language": "es", "prompt": "la página es lenta, mide antes de cambiar nada", "english": "the page is slow, measure before you change anything", "acceptable": ["measure-first"]}
+{"id": "es-9", "language": "es", "prompt": "haz un plan por pasos y luego ejecútalo", "english": "make a plan in steps and then carry it out", "acceptable": ["plan-then-act", "plan-before-code"]}
+{"id": "es-10", "language": "es", "prompt": "convierte este libro en una habilidad reutilizable", "english": "turn this book into a reusable skill", "acceptable": ["book-to-skill"]}
+{"id": "es-11", "language": "es", "prompt": "verifica que esta función existe antes de responder", "english": "verify that this function exists before you answer me", "acceptable": ["verify-first", "re-verify-findings"]}
+{"id": "es-12", "language": "es", "prompt": "si el modelo falla, usa un modelo de reserva", "english": "if the model is down, use a fallback model", "acceptable": ["fallback-model-routing"]}
+{"id": "es-13", "language": "es", "prompt": "la salida debe ser JSON válido según este esquema", "english": "the output must be valid JSON according to this schema", "acceptable": ["structured-output-contract"]}
+{"id": "es-14", "language": "es", "prompt": "cuál es la capital de Francia", "english": "what is the capital of France", "acceptable": []}
+{"id": "es-15", "language": "es", "prompt": "escribe un poema sobre la lluvia y el viento", "english": "write a poem about the rain and the wind", "acceptable": []}
+{"id": "es-16", "language": "es", "prompt": "cómo se cocina un huevo en la sartén", "english": "how do I cook an egg in a pan", "acceptable": []}
+{"id": "es-17", "language": "es", "prompt": "cuenta un chiste para los niños", "english": "tell a joke for the children", "acceptable": []}
+{"id": "de-1", "language": "de", "prompt": "füge der Tabelle der Benutzer eine Spalte mit einer Migration hinzu", "english": "add a column to the users table with a migration", "acceptable": ["sql-migration-trio"]}
+{"id": "de-2", "language": "de", "prompt": "der Cron-Job ist heute Nacht nicht gelaufen, finde heraus warum", "english": "the cron job did not run last night, find out why", "acceptable": ["cron-troubleshoot"]}
+{"id": "de-3", "language": "de", "prompt": "entwirf die Endpunkte der API für unseren Buchungsdienst", "english": "design the API endpoints for our booking service", "acceptable": ["api-design"]}
+{"id": "de-4", "language": "de", "prompt": "welche Abläufe verdienen einen Test im Browser mit Playwright", "english": "which flows deserve a browser test with Playwright", "acceptable": ["e2e-test-strategy"]}
+{"id": "de-5", "language": "de", "prompt": "die Farben und die Schrift der Oberfläche passen nicht zusammen", "english": "the colors and typography of the interface do not go together", "acceptable": ["design-language"]}
+{"id": "de-6", "language": "de", "prompt": "fasse diese Sitzung zusammen, damit ich morgen weitermachen kann", "english": "summarize this session so I can pick up tomorrow", "acceptable": ["session-closeout", "session-distill"]}
+{"id": "de-7", "language": "de", "prompt": "gib nicht mehr als ein Budget von 5 Dollar für diese Aufgabe aus", "english": "do not spend more than a budget of 5 dollars on this task", "acceptable": ["budget-guard"]}
+{"id": "de-8", "language": "de", "prompt": "die Seite ist langsam, miss zuerst, bevor du etwas änderst", "english": "the page is slow, measure before you change anything", "acceptable": ["measure-first"]}
+{"id": "de-9", "language": "de", "prompt": "mach einen Plan in Schritten und führe ihn dann aus", "english": "make a plan in steps and then carry it out", "acceptable": ["plan-then-act", "plan-before-code"]}
+{"id": "de-10", "language": "de", "prompt": "mach aus diesem Buch eine wiederverwendbare Fähigkeit", "english": "turn this book into a reusable skill", "acceptable": ["book-to-skill"]}
+{"id": "de-11", "language": "de", "prompt": "prüfe, ob es diese Funktion gibt, bevor du mir antwortest", "english": "verify that this function exists before you answer me", "acceptable": ["verify-first", "re-verify-findings"]}
+{"id": "de-12", "language": "de", "prompt": "wenn das Modell ausfällt, nimm ein Ersatz-Modell", "english": "if the model is down, use a fallback model", "acceptable": ["fallback-model-routing"]}
+{"id": "de-13", "language": "de", "prompt": "die Ausgabe muss gültiges JSON nach diesem Schema sein", "english": "the output must be valid JSON according to this schema", "acceptable": ["structured-output-contract"]}
+{"id": "de-14", "language": "de", "prompt": "was ist die Hauptstadt von Frankreich", "english": "what is the capital of France", "acceptable": []}
+{"id": "de-15", "language": "de", "prompt": "schreib ein Gedicht über den Regen und den Wind", "english": "write a poem about the rain and the wind", "acceptable": []}
+{"id": "de-16", "language": "de", "prompt": "wie koche ich ein Ei in der Pfanne", "english": "how do I cook an egg in a pan", "acceptable": []}
+{"id": "de-17", "language": "de", "prompt": "erzähl einen Witz für die Kinder", "english": "tell a joke for the children", "acceptable": []}

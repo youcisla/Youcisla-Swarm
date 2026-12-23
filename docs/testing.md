@@ -118,6 +118,10 @@ python scripts/swarm-route-eval.py --decoys 60 160 460  # with made-up skills ad
   requests per skill, taken from the positive rows of
   `evals/activation/prompts.jsonl`. Those rows can no longer measure routing. A
   test fails if an example also appears in `evals/routing/`.
+- `evals/routing/languages.jsonl` holds 39 requests and 12 unrelated prompts in
+  French, Spanish and German, each with its English version. With
+  `other_languages` on, 23 of 39 get the right skill first and no unrelated
+  prompt gets one. The author of the word list wrote these prompts too.
 - Local model: `semantic_enabled = true` with the `semantic` extra compares the
   prompt with these examples by meaning. It makes no provider call. Without the
   library or the model file, the word model answers alone. CI uses a stand-in;

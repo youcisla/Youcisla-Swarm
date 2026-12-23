@@ -688,6 +688,7 @@ Rank skills for a prompt.
 | `--explain` | flag | `Sentinel.UNSET` | Also show the kind, size and risk of the task |
 | `--compose` | flag | `Sentinel.UNSET` | Also pick the smallest set of skills to load |
 | `--max-tokens` | integer range | `6000` | Skill text limit for --compose |
+| `--file` | text | `Sentinel.UNSET` | Name of a file the task is about. Repeatable |
 
 ## `youcisla-swarm prune`
 
@@ -752,6 +753,7 @@ Plan + execute the top-ranked skill.
 | `--force` | flag | `Sentinel.UNSET` | Skip budget confirmation prompt |
 | `--judge` | flag | `Sentinel.UNSET` | Score output via af-critic after execution |
 | `--repo-map` | flag | `Sentinel.UNSET` | Send matching file and symbol names too |
+| `--file` | text | `Sentinel.UNSET` | Name of a file the task is about. Repeatable |
 
 ## `youcisla-swarm serve`
 
@@ -840,6 +842,28 @@ Show routing, fallback, failure-kind, and cost-status distributions.
 | `--markdown` | flag | `Sentinel.UNSET` | Output in portable markdown |
 | `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
 
+## `youcisla-swarm strategy`
+
+How `run` adapts to a task when [adaptive] is on. Calls no model.
+
+## `youcisla-swarm strategy results`
+
+Show how adaptive runs were rated, per kind of task and model.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
+
+## `youcisla-swarm strategy show`
+
+Show the model, effort and checks that PROMPT would get.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `PROMPT` | text |  |  |
+| `--model` | text |  | The model you would pass to `run` |
+| `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
+
 ## `youcisla-swarm trace`
 
 Show what happened in RUN (an execution id or a workflow id).
@@ -902,6 +926,29 @@ Stop a run. A call that is under way still finishes.
 |---|---|---|---|
 | `RUN_ID` | text |  |  |
 
+## `youcisla-swarm workflow changes`
+
+Compare FILE with the version that RUN_ID used, and find old answers.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `RUN_ID` | text |  |  |
+| `FILE` | file |  |  |
+| `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
+
+## `youcisla-swarm workflow draft`
+
+Build a workflow file for TASK. Calls no model and runs nothing.
+
+Your own file is a workflow with {{task}} where the task goes.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `TASK` | text |  |  |
+| `--template` | text |  | A form from `workflow templates`, or your own file |
+| `--max-cost-usd` | float range | `0.0` | Limit for the run |
+| `--output` | file | `Sentinel.UNSET` | Write here instead of printing |
+
 ## `youcisla-swarm workflow output`
 
 Print the answer of one step.
@@ -928,6 +975,7 @@ Run FILE from the start. This calls the model for every step.
 | Option | Kind | Default | Help |
 |---|---|---|---|
 | `FILE` | file |  |  |
+| `--reuse` | text |  | Keep the answers of this run that are still valid |
 
 ## `youcisla-swarm workflow status`
 
@@ -937,6 +985,10 @@ Show one run, or list the latest ones.
 |---|---|---|---|
 | `RUN_ID` | text |  |  |
 | `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
+
+## `youcisla-swarm workflow templates`
+
+List the forms that `workflow draft` can use.
 
 ## `youcisla-swarm workflow validate`
 

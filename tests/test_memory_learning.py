@@ -450,7 +450,7 @@ class DraftTests(_Notes):
         self.assertTrue(errors)
         # Only the parts that a person has to write are missing.
         for error in errors:
-            self.assertRegex(error, "anti-patterns|checklist|example|license|author")
+            self.assertRegex(error, "anti-patterns|checklist|example|license|author|effects")
         with self.assertRaises(memory.MemoryRefused):
             lessons.draft_skill(notes, "ship-it", "again", self.root)
 

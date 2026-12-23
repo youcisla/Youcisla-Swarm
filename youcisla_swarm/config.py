@@ -88,6 +88,8 @@ semantic_model = "all-MiniLM-L6-v2"
 semantic_weight = 0.35
 rerank_enabled = false
 rerank_top_k = 10
+# Also understand common French, Spanish and German words.
+other_languages = false
 
 [layers]
 # Your own skills, used before the installed ones. "" turns the layer off.
@@ -112,6 +114,24 @@ confirm_effects = []
 denied_effects = []
 # Keep a signed log of every decision. If it cannot be written, the call is refused.
 audit = false
+
+[adaptive]
+# Off by default. When on, `run` picks model, effort and checks by the task.
+enabled = false
+# Model for small, low-risk tasks. "" uses default_llm.
+fast_model = ""
+# Model for hard or risky tasks, and for a second answer after a failed check.
+deep_model = ""
+# Reasoning effort for small and hard tasks: low, medium, high, or "" for none.
+simple_effort = "low"
+complex_effort = "high"
+# Check the answer to a risky task with one more call.
+check_risky = true
+# Ask before a run that would cost more. 0 means no limit.
+max_cost_usd = 0.0
+# Use the next stronger model for a kind of task when fewer rated answers were good.
+min_ratings = 10
+min_good_share = 0.7
 
 [memory]
 # Off by default: nothing is stored or added to a prompt until you turn it on.
@@ -171,6 +191,7 @@ _INT_RANGES: dict[str, tuple[int, int]] = {
     "max_calls_per_hour": (0, 10**6),
     "max_tokens": (1, 10**6),
     "ttl_days": (0, 36500),
+    "min_ratings": (1, 10**6),
 }
 _FLOAT_RANGES: dict[str, tuple[float, float]] = {
     "pattern_match_weight": (0.0, 100.0),
@@ -180,9 +201,12 @@ _FLOAT_RANGES: dict[str, tuple[float, float]] = {
     "judge_escalation_threshold": (0.0, 1.0),
     "max_cost_usd_per_day": (0.0, 10**9),
     "min_confidence": (0.0, 1.0),
+    "max_cost_usd": (0.0, 10**9),
+    "min_good_share": (0.0, 1.0),
 }
 _LEGAL_POLICY_MODES = ("off", "warn", "enforce")
-_SECTIONS = ("core", "planner", "layers", "scope", "memory")
+EFFORTS = ("", "low", "medium", "high")
+_SECTIONS = ("core", "planner", "layers", "scope", "adaptive", "memory")
 _ROOT_KEYS = {"schema_version", "fallback_system_prompt", *_SECTIONS}
 _TRUTHY_ENV = frozenset({"1", "true", "yes", "on"})
 
@@ -231,6 +255,8 @@ def _validated_override(
             return reject(f"out of range [{low}, {high}]")
     if key == "policy_mode" and value not in _LEGAL_POLICY_MODES:
         return reject(f"expected one of {_LEGAL_POLICY_MODES}")
+    if key in ("simple_effort", "complex_effort") and value not in EFFORTS:
+        return reject(f"expected one of {EFFORTS}")
     return True, value
 
 
@@ -247,6 +273,7 @@ class PlannerConfig:
     semantic_weight: float = 0.35
     rerank_enabled: bool = False
     rerank_top_k: int = 10
+    other_languages: bool = False
 
 
 @dataclass(frozen=True)
@@ -325,6 +352,21 @@ class ScopeConfig:
 
 
 @dataclass(frozen=True)
+class AdaptiveConfig:
+    """Opt-in settings that follow the task."""
+
+    enabled: bool = False
+    fast_model: str = ""
+    deep_model: str = ""
+    simple_effort: str = "low"
+    complex_effort: str = "high"
+    check_risky: bool = True
+    max_cost_usd: float = 0.0
+    min_ratings: int = 10
+    min_good_share: float = 0.7
+
+
+@dataclass(frozen=True)
 class MemoryConfig:
     """Opt-in project memory."""
 
@@ -348,6 +390,7 @@ class Config:
     planner: PlannerConfig = field(default_factory=PlannerConfig)
     layers: LayersConfig = field(default_factory=LayersConfig)
     scope: ScopeConfig = field(default_factory=ScopeConfig)
+    adaptive: AdaptiveConfig = field(default_factory=AdaptiveConfig)
     memory: MemoryConfig = field(default_factory=MemoryConfig)
     fallback_system_prompt: str | None = None
     config_path: Path = CONFIG_PATH
