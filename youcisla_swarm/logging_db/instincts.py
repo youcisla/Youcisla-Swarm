@@ -43,7 +43,7 @@ def explain_instinct(db_path: Path, instinct_id: int) -> dict | None:
         "successes": row[8],
         "failures": row[9],
         "evidence_count": row[10],
-        "confidence_formula": "(successes + 1) / (successes + failures + 2)",
+        "confidence_formula": "(good + 1) / (good + bad + 2); an unchecked reply counts half",
         "observations": [
             {
                 "id": o[0],
@@ -204,11 +204,31 @@ def list_instincts(db_path: Path, approved_only: bool = False) -> list[dict]:
     ]
 
 
-def approve_instinct(db_path: Path, instinct_id: int) -> bool:
+def approve_instinct(db_path: Path, instinct_id: int, *, approved: bool = True) -> bool:
+    """Allow a pattern to be used, or with `approved=False` stop using it."""
     init_db(db_path)
     conn = connect(db_path, isolation_level=None)
     try:
-        cur = conn.execute("UPDATE instincts SET approved = 1 WHERE id = ?", (instinct_id,))
+        cur = conn.execute(
+            "UPDATE instincts SET approved = ? WHERE id = ?", (int(approved), instinct_id)
+        )
         return cur.rowcount > 0
     finally:
         conn.close()
+
+
+def conflicting_instincts(db_path: Path, instinct_id: int) -> list[dict]:
+    """Approved patterns with the same words that point to another skill."""
+    known = list_instincts(db_path)
+    chosen = next((row for row in known if row["id"] == instinct_id), None)
+    if chosen is None:
+        return []
+    words = set(chosen["pattern"].split(" or "))
+    return [
+        row
+        for row in known
+        if row["approved"]
+        and row["skill"] != chosen["skill"]
+        and (row["scope"], row["project_id"]) == (chosen["scope"], chosen["project_id"])
+        and _overlap(words, set(row["pattern"].split(" or "))) >= 0.8
+    ]

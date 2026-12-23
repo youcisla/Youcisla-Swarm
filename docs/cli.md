@@ -190,11 +190,12 @@ Create config.toml and build the initial skill index.
 
 ## `youcisla-swarm instinct-approve`
 
-Approve a suggested instinct.
+Approve a suggested instinct, or take the approval back.
 
 | Option | Kind | Default | Help |
 |---|---|---|---|
 | `INSTINCT_ID` | integer |  |  |
+| `--revoke` | flag | `Sentinel.UNSET` | Stop using it |
 
 ## `youcisla-swarm instincts`
 
@@ -251,6 +252,47 @@ Allow a note to be added to prompts.
 |---|---|---|---|
 | `NOTE_ID` | integer |  |  |
 | `--all-projects` | flag | `Sentinel.UNSET` | Use the note in every project |
+| `--replace` | integer | `Sentinel.UNSET` | Retire this note, which said otherwise |
+| `--keep-both` | flag | `Sentinel.UNSET` | Approve although another note seems to disagree |
+
+## `youcisla-swarm memory check`
+
+Find notes that repeat or contradict each other, or name missing files.
+
+Run it in the main folder of the project. It changes nothing.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
+
+## `youcisla-swarm memory draft-skill`
+
+Start a skill from approved notes. You finish and install it yourself.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `NAME` | text |  |  |
+| `--when` | text | `Sentinel.UNSET` | Completes the sentence: Use when ... |
+| `--note` | integer | `Sentinel.UNSET` | Only this note. Repeatable |
+| `--out` | directory | `PosixPath('.youcisla-swarm-drafts')` |  |
+
+## `youcisla-swarm memory edit`
+
+Change the TEXT of a note. It needs your approval again.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `NOTE_ID` | integer |  |  |
+| `TEXT` | text |  |  |
+
+## `youcisla-swarm memory export`
+
+Print the notes as JSON.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `--all-projects` | flag | `Sentinel.UNSET` |  |
+| `--out` | file | `Sentinel.UNSET` | Write a file |
 
 ## `youcisla-swarm memory forget`
 
@@ -263,6 +305,14 @@ Delete notes for good.
 | `--expired` | flag | `Sentinel.UNSET` | Delete every expired note |
 | `--yes` | flag | `Sentinel.UNSET` | Skip the question |
 
+## `youcisla-swarm memory import`
+
+Add the notes of FILE to this project. Each one needs your approval.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `FILE` | file |  |  |
+
 ## `youcisla-swarm memory list`
 
 List the notes of this project and the shared ones.
@@ -271,6 +321,16 @@ List the notes of this project and the shared ones.
 |---|---|---|---|
 | `--all-projects` | flag | `Sentinel.UNSET` |  |
 | `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
+
+## `youcisla-swarm memory merge`
+
+Join note OTHER into note KEEP.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `KEEP` | integer |  |  |
+| `OTHER` | integer |  |  |
+| `--text` | text |  | New wording. It needs your approval again |
 
 ## `youcisla-swarm memory outcome`
 
@@ -281,11 +341,50 @@ Raise or lower confidence. A correction retires the note.
 | `NOTE_ID` | integer |  |  |
 | `RESULT` | choice |  |  |
 | `--event` | text | `Sentinel.UNSET` | What showed it, such as a run id. Counted once |
+| `--basis` | choice | `'person'` | Who saw it: a check that ran, you, a judge model, or the model itself |
 | `--reason` | text | `''` |  |
+
+## `youcisla-swarm memory propose`
+
+Suggest notes from recorded runs, or from session files.
+
+Finds rules and corrections you wrote, requests you repeated, commands that
+needed another form, and results that repeat. Calls no model.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `--from` | path | `Sentinel.UNSET` | A session file of your coding tool, or a folder with them. Repeatable |
+| `--save` | flag | `Sentinel.UNSET` | Store them, still waiting for your approval |
+| `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
+
+## `youcisla-swarm memory reject`
+
+Refuse a note, and do not propose it again.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `NOTE_ID` | integer |  |  |
 
 ## `youcisla-swarm memory show`
 
-Print one note with its history.
+Print one note with its outcomes and what it said before.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `NOTE_ID` | integer |  |  |
+
+## `youcisla-swarm memory summary`
+
+Summarise recorded runs, or session files, without a model.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `--from` | path | `Sentinel.UNSET` | A session file of your coding tool, or a folder with them. Repeatable |
+| `--days` | integer range | `1` |  |
+
+## `youcisla-swarm memory undo`
+
+Take back the last change of a note. Repeat it to go further back.
 
 | Option | Kind | Default | Help |
 |---|---|---|---|

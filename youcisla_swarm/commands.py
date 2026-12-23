@@ -62,7 +62,7 @@ def run_context(cfg: Config, prompt: str, with_map: bool) -> str | None:
         if notes:
             ids = ", ".join(str(note["id"]) for note in notes)
             click.echo(f"Using memory notes: {ids}", err=True)
-            parts.append("Notes from earlier work:\n" + memory.as_context(notes))
+            parts.append("Notes from earlier work:\n" + memory.as_context(notes, Path.cwd()))
     if with_map:
         from .context import repo_map
 
@@ -217,146 +217,6 @@ def cmd_overhead(ctx, as_json):
     for name, value in report.items():
         click.echo(f"{name.replace('_', ' '):<24} {value}")
     click.echo("Token counts are estimates (four characters per token).")
-
-
-# ----- memory -----
-
-
-@click.group("memory")
-def memory_group():
-    """Short project notes that you approve before they are used."""
-
-
-def _note_line(note: dict[str, Any]) -> str:
-    where = "every project" if note["project_id"] == "*" else "this project"
-    state = "expired" if note["expired"] else note["state"]
-    return f"{note['id']:>4}  {state:<9} {note['confidence']:.2f}  {note['text']}  [{where}]"
-
-
-def _project() -> str:
-    from .logging_db import current_project_id
-
-    return current_project_id(None)
-
-
-@memory_group.command("add")
-@click.argument("text")
-@click.option("--source", required=True, help="Where this comes from")
-@click.option("--evidence", default="", help="A file, commit or run that shows it")
-@click.option(
-    "--kind",
-    type=click.Choice(["fact", "preference", "procedure"]),
-    default="fact",
-    show_default=True,
-)
-@click.pass_context
-def memory_add(ctx, text, source, evidence, kind):
-    """Store a note. It is not used until you approve it."""
-    from . import memory
-
-    cfg = ctx.obj["cfg"].memory
-    if not cfg.enabled:
-        raise fail("Memory is off. Set `enabled = true` under [memory] in config.toml.")
-    try:
-        note = memory.add(
-            _database(),
-            _project(),
-            text,
-            kind=kind,
-            source=source,
-            evidence=evidence,
-            ttl_days=cfg.ttl_days,
-        )
-    except memory.MemoryRefused as exc:
-        raise fail(str(exc)) from exc
-    click.echo(_note_line(note))
-    if note["state"] == "candidate":
-        click.echo(f"Approve it with: youcisla-swarm memory approve {note['id']}")
-
-
-@memory_group.command("list")
-@click.option("--all-projects", is_flag=True)
-@json_option
-def memory_list(all_projects, as_json):
-    """List the notes of this project and the shared ones."""
-    from . import memory
-
-    notes = memory.list_notes(_database(), None if all_projects else _project())
-    if as_json:
-        show(notes)
-        return
-    for note in notes:
-        click.echo(_note_line(note))
-    if not notes:
-        click.echo("No notes.")
-
-
-@memory_group.command("show")
-@click.argument("note_id", type=int)
-def memory_show(note_id):
-    """Print one note with its history."""
-    from . import memory
-
-    try:
-        show(memory.get(_database(), note_id))
-    except memory.MemoryRefused as exc:
-        raise fail(str(exc), "not_found") from exc
-
-
-@memory_group.command("approve")
-@click.argument("note_id", type=int)
-@click.option("--all-projects", is_flag=True, help="Use the note in every project")
-@click.pass_context
-def memory_approve(ctx, note_id, all_projects):
-    """Allow a note to be added to prompts."""
-    from . import memory
-
-    try:
-        note = memory.approve(_database(), note_id, for_all_projects=all_projects)
-    except memory.MemoryRefused as exc:
-        raise fail(str(exc)) from exc
-    if ctx.obj["cfg"].scope.audit:
-        from .audit_log import append
-
-        append(
-            _database(), "memory", {"event": "approved", "note": note_id, "shared": all_projects}
-        )
-    click.echo(_note_line(note))
-
-
-@memory_group.command("outcome")
-@click.argument("note_id", type=int)
-@click.argument("result", type=click.Choice(["success", "failure", "correction"]))
-@click.option("--event", required=True, help="What showed it, such as a run id. Counted once")
-@click.option("--reason", default="")
-def memory_outcome(note_id, result, event, reason):
-    """Raise or lower confidence. A correction retires the note."""
-    from . import memory
-
-    try:
-        note = memory.record_outcome(_database(), note_id, result, event_key=event, reason=reason)
-    except memory.MemoryRefused as exc:
-        raise fail(str(exc)) from exc
-    click.echo(_note_line(note))
-
-
-@memory_group.command("forget")
-@click.argument("note_id", type=int, required=False)
-@click.option("--project", is_flag=True, help="Delete every note of this project")
-@click.option("--expired", is_flag=True, help="Delete every expired note")
-@click.option("--yes", is_flag=True, help="Skip the question")
-def memory_forget(note_id, project, expired, yes):
-    """Delete notes for good."""
-    from . import memory
-
-    if sum([note_id is not None, project, expired]) != 1:
-        raise fail("Give one note id, --project or --expired.")
-    if project and not yes:
-        click.confirm("Delete every note of this project?", abort=True)
-    count = memory.forget(
-        _database(), note_id, project_id=_project() if project else None, expired=expired
-    )
-    click.echo(f"Deleted {count} note(s).")
 
 
 # ----- audit -----
@@ -641,6 +501,8 @@ def cmd_compare(
 
 
 def register(cli: click.Group) -> None:
+    from .memory_commands import memory_group
+
     for command in (
         cmd_migrate,
         cmd_layers,
