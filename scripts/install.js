@@ -1139,12 +1139,12 @@ function installedHarnesses() {
   return names;
 }
 
-// A link is ours only while it still points into the package that made it.
+// A link is ours only while it still points at the skills of the package that made it.
 function isOurLink(path, repo) {
   try {
     const plain = (p) => resolve(p.replace(/^\\\\\?\\/, ''));
     const target = plain(resolve(dirname(path), readlinkSync(path)));
-    return [repo, REPO].some((base) => base && target.startsWith(plain(base) + sep));
+    return [repo, REPO].some((base) => base && target.startsWith(join(plain(base), 'skills') + sep));
   } catch {
     return false;
   }
