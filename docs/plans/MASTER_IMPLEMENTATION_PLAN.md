@@ -40,7 +40,7 @@ nothing for its popularity.
 ## 3. Status
 
 [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md) checks the maintainer's full feature list against the
-code and splits what is missing into work areas. This section covers this plan's own items.
+code and says what is left. This section covers this plan's own items.
 
 **Done** means built and covered by a test that runs in CI. **Partly** and
 **Blocked** say what is missing.
