@@ -239,7 +239,11 @@ def render_readme_block(payload: dict) -> str:
         ("commands", "Commands", "youcisla_swarm/cli.py (Click tree)"),
         ("http_endpoints", "HTTP endpoints", "youcisla_swarm/daemon.py (routes)"),
         ("routing_top1", "Routing test, right skill first", "evals/routing/baseline.json"),
-        ("routing_top3", "Routing test, right skill in the top three", "evals/routing/baseline.json"),
+        (
+            "routing_top3",
+            "Routing test, right skill in the top three",
+            "evals/routing/baseline.json",
+        ),
         ("gates", "Checks", "scripts/check.py"),
     )
     lines = [
@@ -250,9 +254,7 @@ def render_readme_block(payload: dict) -> str:
         "|---|---|---|",
     ]
     for row, label, source in rows:
-        lines.append(
-            f"| {label} | {_format_value(payload, row)} | `{source}` |"
-        )
+        lines.append(f"| {label} | {_format_value(payload, row)} | `{source}` |")
     lines.extend(
         [
             "",
