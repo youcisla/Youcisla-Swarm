@@ -89,7 +89,7 @@ export function steps(recording) {
     const step = byId.get(v[0])
     if (kind === 'name' && step) step.label = v[1]
     if (kind === 'end' && step) {
-      step.outcome = v[1] ? 'ok' : 'failed'
+      step.outcome = v[1] ? 'ok' : v[1] === null ? 'ended, result not reported' : 'failed'
       step.ms = at - step.at
     }
   }
@@ -130,7 +130,7 @@ export function summary(recording) {
   const { events, startedAt, isCut } = recording
   const count = (test) => events.filter(test).length
   const started = count((event) => event[1] === 'begin')
-  const failed = count((event) => event[1] === 'end' && !event[3])
+  const failed = count((event) => event[1] === 'end' && event[3] === false)
   return [
     stamp(startedAt),
     duration(events.at(-1)?.[0] ?? 0),

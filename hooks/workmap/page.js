@@ -32,7 +32,7 @@ ${honeycomb(map)}
 <tbody>
 ${rows}
 </tbody></table>
-<p>Only the main conversation is listed. Steps inside agents are in the counts. Prompts, answers, commands and file contents are never recorded.</p>
+<p>${recording.tool ? '' : 'Only the main conversation is listed. Steps inside agents are in the counts. '}Prompts, answers, commands and file contents are never recorded.</p>
 </body></html>
 `
 }

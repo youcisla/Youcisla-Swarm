@@ -1,7 +1,8 @@
 # Work map
 
 A pane beside the Claude Code chat that shows what Claude is doing right now.
-It is part of the Claude Code plugin. Other tools do not have it.
+It is part of the Claude Code plugin. For Codex, Cursor and Gemini CLI the same
+map runs [in a second terminal](#codex-cursor-and-gemini-cli).
 
 ```text
 /work-map
@@ -110,9 +111,43 @@ small terminal shows one line of counts instead.
 If `/work-map` is missing, mods may be turned off. `disableAllHooks` in your
 settings or a rule from your organization does that.
 
+## Codex, Cursor and Gemini CLI
+
+These tools report their work through hooks. The map reads those hooks and draws
+in a terminal of its own. The command is new after version 0.8.0.
+
+```bash
+npm install -g @youcisla/youcisla-swarm
+youcisla-swarm-map setup codex     # or cursor, or gemini
+youcisla-swarm-map                 # in a second terminal
+```
+
+`setup` prints the lines to add to the tool's settings and changes nothing
+itself. Recording starts when you add them and stops when you remove them.
+`list`, `show`, `compare`, `export` and `delete` work as they do in Claude Code.
+
+| Tool | What it does not report |
+|---|---|
+| Codex | Whether a shell command worked, web searches, hooks, memory, context and cost |
+| Cursor | What is running right now, hooks, memory, context and cost. A step appears when it finishes |
+| Gemini CLI | Agents as a group, other hooks, context and cost |
+
+A `•` marks a step whose result the tool did not report. A check like that does
+not reset the count of unchecked edits. When a turn ends, steps still open are
+closed the same way, because a refused call never reports its end.
+
+- Each hook starts one short Node process and gives no answer to the tool, so it
+  cannot allow, refuse or change anything. In Cursor, only events that come after
+  a step are used.
+- The files are in `~/.local/state/youcisla-swarm-map`, readable by you only. They
+  hold the same names as a recording, with the same masks except Claude Code's
+  own. The ten latest sessions are kept, each up to 2,000 events.
+- The hook formats follow each vendor's documentation of 2026-12-23 and are
+  tested with messages made from it, not inside the tools themselves.
+
 ## Tests
 
 ```bash
-python scripts/check.py --gate workmap   # logic and speed, needs only Node
+python scripts/check.py --gate workmap   # logic, speed and the other tools, needs only Node
 claude plugin test                       # the same code inside Claude Code's test kit
 ```

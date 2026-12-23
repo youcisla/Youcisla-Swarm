@@ -10,7 +10,7 @@ export const NAMES = {
 }
 
 // Claude's thinking sits in the middle and the work lies around it.
-const ROWS = [
+export const ROWS = [
   ['plan', 'skills', 'memory', 'safety'],
   ['read', 'edit', 'think', 'shell', 'checks'],
   ['agents', 'web', 'apps', 'hooks'],
@@ -148,8 +148,8 @@ export function notices(map) {
 
 export function history(map) {
   return map.recent.map((item) => [
-    `${item.isOk ? '✓' : '✗'} ${NAMES[item.area]}: ${item.label}${item.ms === undefined ? '' : `  ${duration(item.ms)}`}`,
-    item.isOk ? 'dim' : 'bad',
+    `${item.isOk ? '✓' : item.isOk === null ? '•' : '✗'} ${NAMES[item.area]}: ${item.label}${item.ms === undefined ? '' : `  ${duration(item.ms)}`}`,
+    item.isOk === false ? 'bad' : 'dim',
   ])
 }
 

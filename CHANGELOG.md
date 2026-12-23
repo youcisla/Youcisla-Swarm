@@ -16,6 +16,8 @@ All notable changes to Youcisla Swarm, called Agent Foundry until 0.8. Everythin
   decisions, memory, hooks, Claude's task list, and what the last turn added to
   context and cost. It says "not reported" where Claude Code tells it nothing.
   `/work-map export` saves a recording as a web page.
+- Added: the work map for Codex, Cursor and Gemini CLI, in a second terminal:
+  `youcisla-swarm-map`. `youcisla-swarm-map setup codex` prints the hooks to add.
 - Added: the work map says when a skill's text was not seen loading and when two
   skills share a name.
 - Changed: routing understands everyday wording better. Each skill now has

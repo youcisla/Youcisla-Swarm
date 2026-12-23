@@ -138,7 +138,8 @@ described in [docs/workflows.md](docs/workflows.md).
 ```
 
 A pane beside the chat shows what Claude is doing, which skills it used, and how
-many edits no check has covered yet. See [docs/work-map.md](docs/work-map.md).
+many edits no check has covered yet. Codex, Cursor and Gemini CLI get the same map
+in a second terminal. See [docs/work-map.md](docs/work-map.md).
 
 ### 3. Or browse first
 

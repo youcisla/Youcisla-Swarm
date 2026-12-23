@@ -206,20 +206,23 @@ export function createMap(journal = () => {}) {
       journal(now, 'name', id, kept)
     },
 
-    /** Ends a call once. An id from before a reset is ignored. */
+    /**
+     * Ends a call once. An id from before a reset is ignored. `isOk` is null
+     * when nobody said how it went: that proves neither success nor failure.
+     */
     end(id, isOk, now) {
       const item = map.running.get(id)
       if (!item) return
       map.running.delete(id)
       const cell = map.cells[item.area]
       cell.running -= 1
-      if (!isOk) cell.failed += 1
+      if (isOk === false) cell.failed += 1
       else if (item.area === 'edit') map.edits += 1
-      else if (item.area === 'checks') map.edits = 0
-      else if (item.isFile) rememberSkill(item.label)
+      else if (item.area === 'checks' && isOk) map.edits = 0
+      else if (item.isFile && isOk) rememberSkill(item.label)
       if (item.area === 'skills' && !map.skills.includes(item.label)) {
         limited(map.unseen, item.label, 
-          !isOk ? 'the call failed or was refused'
+          isOk === false ? 'the call failed or was refused'
             : hasHeardSkill ? 'Claude Code did not report it'
               : UNHEARD)
       }

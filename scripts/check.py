@@ -111,7 +111,12 @@ def build_gates() -> list[Gate]:
         ),
         _gate(
             "workmap",
-            [NODE or "node", "--test", str(ROOT / "tests" / "workmap.test.mjs")],
+            [
+                NODE or "node",
+                "--test",
+                str(ROOT / "tests" / "workmap.test.mjs"),
+                str(ROOT / "tests" / "workmap-cli.test.mjs"),
+            ],
             (FAST,),
             detail="work map logic and drawing limits",
         ),
