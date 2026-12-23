@@ -129,7 +129,8 @@ youcisla-swarm doctor
 ```
 
 Jobs with several steps, spending limits, project memory and your own skills are
-described in [docs/workflows.md](docs/workflows.md).
+described in [docs/workflows.md](docs/workflows.md). Approvals, backups and checks for
+hostile tools are in [docs/safety.md](docs/safety.md).
 
 **See the work as it happens** (Claude Code plugin):
 

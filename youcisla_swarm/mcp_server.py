@@ -166,7 +166,7 @@ TOOLS = [
     {
         "name": "check_action",
         "description": "Use when: classify a shell, file, network, or text action before acting. Do not use when: executing the action. Returns: decision allow|confirm|deny, rule_id, receipt_hash, and a prefix_rule suggestion for one safe shell segment.",
-        "annotations": _annotations("Check action"),
+        "annotations": _annotations("Check action", idempotent=False),
         "inputSchema": {
             "type": "object",
             "properties": {

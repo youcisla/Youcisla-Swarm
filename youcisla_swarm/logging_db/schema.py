@@ -5,7 +5,7 @@ numbered upgrade list applied on top of SCHEMA to existing databases."""
 
 from __future__ import annotations
 
-SCHEMA_VERSION = 11
+SCHEMA_VERSION = 12
 
 
 #: Workflow state, the signed audit log and scoped memory (schema 11).
@@ -37,6 +37,18 @@ _V11 = (
         event_key TEXT NOT NULL, outcome TEXT NOT NULL, before REAL NOT NULL,
         after REAL NOT NULL, reason TEXT NOT NULL DEFAULT '', created DATETIME NOT NULL,
         UNIQUE(memory_id, event_key))""",
+)
+
+#: Recorded answers to the action gate (schema 12).
+_V12 = (
+    """CREATE TABLE IF NOT EXISTS approvals (
+        id INTEGER PRIMARY KEY AUTOINCREMENT, digest TEXT NOT NULL, kind TEXT NOT NULL,
+        rule_id TEXT NOT NULL, summary TEXT NOT NULL, verdict TEXT NOT NULL,
+        source TEXT NOT NULL, reason TEXT NOT NULL, created REAL NOT NULL,
+        expires REAL NOT NULL, uses_left INTEGER NOT NULL, state TEXT NOT NULL,
+        mac TEXT NOT NULL)""",
+    "CREATE INDEX IF NOT EXISTS idx_approvals_digest ON approvals(digest)",
+    "CREATE INDEX IF NOT EXISTS idx_audit_kind ON audit_log(kind)",
 )
 
 SCHEMA = """
@@ -202,7 +214,7 @@ CREATE TABLE IF NOT EXISTS request_keys (
 
 
 # Numbered, append-only. Never edit or reorder an applied entry.
-SCHEMA += "".join(f"{statement};\n" for statement in _V11)
+SCHEMA += "".join(f"{statement};\n" for statement in (*_V11, *_V12))
 
 MIGRATIONS: list[tuple[int, str]] = [
     (1, "ALTER TABLE executions ADD COLUMN feedback INTEGER"),
@@ -301,4 +313,5 @@ MIGRATIONS: list[tuple[int, str]] = [
         ),
     ),
     *((11, statement) for statement in _V11),
+    *((12, statement) for statement in _V12),
 ]

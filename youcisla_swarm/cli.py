@@ -20,6 +20,7 @@ import click
 from . import errors
 from .commands import register
 from .paths import config_dir, legacy_dir, marker_path
+from .safety_commands import register as register_safety
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from .config import Config
@@ -1420,6 +1421,10 @@ def cmd_gate(ctx, kind, value, text, direction, workspace, as_json):
         click.echo(json.dumps(decision.to_dict(), indent=2, ensure_ascii=False))
     else:
         click.echo(f"{decision.decision}: {decision.rule_id or 'no-rule'} ({decision.reason})")
+        if decision.effects:
+            click.echo(f"effects: {', '.join(decision.effects)}")
+        if decision.decision == "confirm":
+            click.echo("A person can answer with `youcisla-swarm approvals grant`.", err=True)
     sys.exit({"allow": 0, "confirm": 2, "deny": 1}[decision.decision])
 
 
@@ -1727,6 +1732,7 @@ def cmd_eval(
 
 
 register(cli)
+register_safety(cli)
 
 
 def main():

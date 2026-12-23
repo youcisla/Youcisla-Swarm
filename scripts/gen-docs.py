@@ -55,6 +55,8 @@ EFFECTS = {
     "max_calls_per_hour": "Executions of the last hour at which calls stop (0 = no limit).",
     "write_roots": "Folders the gate allows writes in. Empty uses the workspace.",
     "allowed_hosts": "Hosts the gate allows. Empty leaves the normal rules in place.",
+    "confirm_effects": "Effects the gate asks about: read, change, network or unknown. See docs/safety.md.",
+    "denied_effects": "Effects the gate refuses, such as change and network for a read-only setup.",
     "audit": "Write every decision to a signed local log. A call is refused when the log cannot be written.",
     "enabled": "Allow project notes to be stored and used.",
     "max_tokens": "Most tokens of notes added to one prompt.",

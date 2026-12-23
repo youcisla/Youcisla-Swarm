@@ -110,6 +110,8 @@ What the runtime may do. The defaults set no limit. It cannot stop a coding tool
 | `max_calls_per_hour` | int | `0` | 0..1000000 | Executions of the last hour at which calls stop (0 = no limit). |
 | `write_roots` | list[str] | `[]` |  | Folders the gate allows writes in. Empty uses the workspace. |
 | `allowed_hosts` | list[str] | `[]` |  | Hosts the gate allows. Empty leaves the normal rules in place. |
+| `confirm_effects` | list[str] | `[]` |  | Effects the gate asks about: read, change, network or unknown. See docs/safety.md. |
+| `denied_effects` | list[str] | `[]` |  | Effects the gate refuses, such as change and network for a read-only setup. |
 | `audit` | bool | `False` |  | Write every decision to a signed local log. A call is refused when the log cannot be written. |
 
 ## `[memory]`

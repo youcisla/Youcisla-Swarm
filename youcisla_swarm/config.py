@@ -104,6 +104,9 @@ max_calls_per_hour = 0
 # Limits for the action gate (`gate`, `check_action`).
 write_roots = []
 allowed_hosts = []
+# What an action does: "read", "change", "network" or "unknown".
+confirm_effects = []
+denied_effects = []
 # Keep a signed log of every decision. If it cannot be written, the call is refused.
 audit = false
 
@@ -310,6 +313,8 @@ class ScopeConfig:
     max_calls_per_hour: int = 0
     write_roots: list[str] = field(default_factory=list)
     allowed_hosts: list[str] = field(default_factory=list)
+    confirm_effects: list[str] = field(default_factory=list)
+    denied_effects: list[str] = field(default_factory=list)
     audit: bool = False
 
 

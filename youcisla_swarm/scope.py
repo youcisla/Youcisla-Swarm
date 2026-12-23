@@ -2,7 +2,7 @@
 
 The runtime sends text to models. It never runs shell commands or edits files
 for a skill, so the limits here cover models, skills, spend and call rate.
-`write_roots` and `allowed_hosts` narrow the action gate, which tells a host
+`write_roots`, `allowed_hosts` and the effect limits narrow the action gate, which tells a host
 agent what is allowed. The gate cannot stop a host that ignores its answer.
 """
 
@@ -19,7 +19,7 @@ from urllib.parse import urlsplit
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from .config import ScopeConfig
-    from .policy import PolicyAction, PolicyDecision
+    from .policy import Decision, PolicyAction, PolicyDecision
 
 _ANYTHING = ("*",)
 
@@ -165,22 +165,63 @@ def gate_denial(cfg: ScopeConfig, kind: str, value: str, workspace: Path) -> str
     return None
 
 
-def gated(cfg: ScopeConfig, action: PolicyAction, db_path: Path | None) -> PolicyDecision:
-    """The action gate with the configured limits on top of the built-in rules."""
-    from .policy import decide, evaluate
+def _effect_limit(cfg: ScopeConfig, effects: tuple[str, ...]) -> tuple[Decision, str] | None:
+    """What `denied_effects` and `confirm_effects` say about an action."""
+    from .policy import EFFECTS
 
+    limits = {*cfg.denied_effects, *cfg.confirm_effects}
+    if not limits or not effects:
+        return None
+    if wrong := sorted(limits - set(EFFECTS)):
+        # A misspelled limit must not look like no limit.
+        return "deny", f"unknown effect in the configuration: {', '.join(wrong)}"
+    if denied := [name for name in effects if name in cfg.denied_effects]:
+        return "deny", f"denied_effects does not allow: {', '.join(denied)}"
+    if asked := [name for name in effects if name in cfg.confirm_effects]:
+        return "confirm", f"confirm_effects asks about: {', '.join(asked)}"
+    if "unknown" in effects:
+        return "confirm", "it is not known what this command does, and effects are limited"
+    return None
+
+
+def gated(
+    cfg: ScopeConfig, action: PolicyAction, db_path: Path | None, *, use_answers: bool = True
+) -> PolicyDecision:
+    """The action gate: built-in rules, configured limits, then recorded answers.
+
+    An answer can only settle a `confirm`. A `deny` always stands.
+    """
+    from .policy import decide, effects_of, evaluate
+
+    effects = effects_of(action)
     decision = evaluate(action)
     if decision.decision != "deny":
         workspace = Path(str(action.context.get("workspace") or Path.cwd())).expanduser()
         reason = gate_denial(cfg, action.kind, action.value, workspace)
         if reason:
             decision = decide(action, "deny", "scope", reason)
+    limit = _effect_limit(cfg, effects)
+    if limit and decision.decision != "deny":
+        verdict, reason = limit
+        if verdict == "deny" or decision.decision == "allow":
+            decision = decide(action, verdict, "effects", reason)
+    if use_answers and decision.decision == "confirm" and db_path is not None:
+        from .approvals import settle
+
+        decision = settle(db_path, action, decision)
+    decision = replace(decision, effects=effects)
     if cfg.audit:
         from .audit_log import append
 
-        detail = {"decision": decision.decision, "kind": action.kind, "rule": decision.rule_id}
+        detail: dict[str, Any] = {
+            "decision": decision.decision,
+            "kind": action.kind,
+            "rule": decision.rule_id,
+        }
+        detail |= {"effects": list(effects), "approval": decision.approval}
         try:
             append(db_path, "action", {**detail, "receipt": decision.receipt_hash})
         except Exception as exc:
-            decision = decide(action, "deny", "audit", f"the audit log cannot be written: {exc}")
+            refusal = f"the audit log cannot be written: {exc}"
+            decision = replace(decide(action, "deny", "audit", refusal), effects=effects)
     return decision
