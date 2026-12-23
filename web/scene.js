@@ -403,7 +403,7 @@
       if (focus >= 0) return;
       var aspect = stage.width / stage.height;
       goal.far = Math.max(21, narrow() ? 23 / aspect : 35 / aspect);
-      goal.at = narrow() ? [1.8, 0, 0] : [0, 0, 0.6];
+      goal.at = narrow() ? [1.8, 0, 0] : [0, 0, 1.7];
       if (!touched) goal.yaw = narrow() ? 1.35 : 0;
       if (!view) { cam.far = goal.far * 1.5; cam.pitch = 1.25; cam.yaw = goal.yaw - 0.7; cam.at = goal.at; }
     }
