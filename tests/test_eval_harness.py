@@ -10,6 +10,7 @@ from __future__ import annotations
 import dataclasses
 import json
 import tempfile
+import types
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -423,7 +424,12 @@ class ArtifactTests(unittest.TestCase):
                 }
             ],
         )
-        with patch("youcisla_swarm.executor.complete", _provider("ok", "ok")):
+        # Call times are measured, so the clock is fixed like the run id and the date.
+        clock = types.SimpleNamespace(time=lambda: 0.0)
+        with (
+            patch("youcisla_swarm.executor.complete", _provider("ok", "ok")),
+            patch("youcisla_swarm.executor.time", clock),
+        ):
             return run_eval(tasks, cfg=cfg, min_paired_sample=1, **kwargs)
 
     def test_artifact_is_written_and_stable(self):
