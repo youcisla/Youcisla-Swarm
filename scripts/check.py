@@ -89,7 +89,7 @@ def build_gates() -> list[Gate]:
             "metrics",
             [*_script("gen-metrics.py"), "--check"],
             (FAST,),
-            detail="generated metrics/README block must be current",
+            detail="the README block and web/metrics.js must be current",
         ),
         _gate(
             "claims",
@@ -172,7 +172,7 @@ def build_gates() -> list[Gate]:
             [*_script("gen-site-data.py"), "--check"],
             (ALL,),
             timeout=300,
-            detail="skipped with a reason until the generator supports --check",
+            detail="two builds of the website must be the same",
         ),
         _gate("artifacts", _script("check_artifacts.py"), (RELEASE,), timeout=600),
         _gate("sbom", [*_script("gen-sbom.py"), "--check"], (RELEASE,), timeout=180),
@@ -237,6 +237,16 @@ def run_gate(gate: Gate, env: dict[str, str]) -> dict[str, object]:
     }
 
 
+def build_site(env: dict[str, str]) -> bool:
+    """Build web/, which is not committed. Several gates and tests read it."""
+    done = subprocess.run(
+        _script("gen-site-data.py"), cwd=ROOT, env=env, capture_output=True, text=True, check=False
+    )
+    if done.returncode:
+        print(f"FAIL website build\n{(done.stdout + done.stderr)[-2500:]}", file=sys.stderr)
+    return done.returncode == 0
+
+
 def tracked_state() -> str | None:
     """Uncommitted tracked content, or None outside a git checkout."""
     try:
@@ -291,6 +301,8 @@ def main(argv: list[str] | None = None) -> int:
         selected = [g for g in gates if want in g.scopes]
 
     env = hermetic_env()
+    if not build_site(env):
+        return 1
     results: list[dict[str, object]] = []
     for gate in gates:
         if gate not in selected:

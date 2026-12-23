@@ -40,6 +40,29 @@ class PlanTests(unittest.TestCase):
         self.assertEqual(self.bump("Changed: a. This is a breaking\n  change."), "none")
         self.assertEqual(release_plan.decide("## 1.0.0\n- Added: a", released=True)[0], "none")
 
+    def test_change_files_are_collected_into_the_changelog(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "changes").mkdir()
+            for name, text in (("README", "How to"), ("a", "- Added: a."), ("b", "- Fixed: b.\n")):
+                (root / "changes" / f"{name}.md").write_text(text, encoding="utf-8")
+            old = changelog("Fixed: c.")
+            waiting = [file.read_text(encoding="utf-8") for file in release_plan.change_files(root)]
+            merged = release_plan.with_changes(old, waiting)
+            self.assertEqual(
+                release_plan.unreleased(merged), ["Added: a.", "Fixed: b.", "Fixed: c."]
+            )
+            self.assertEqual(release_plan.decide(merged, released=True)[0], "minor")
+            (root / "CHANGELOG.md").write_text(old, encoding="utf-8")
+            release_plan.collect("1.1.0", root)
+            text = (root / "CHANGELOG.md").read_text(encoding="utf-8")
+            self.assertEqual([p.name for p in (root / "changes").iterdir()], ["README.md"])
+            self.assertNotIn("Unreleased", text)
+            notes = release_notes.notes(text, "1.1.0")
+            self.assertTrue(notes.endswith("\n\n- Added: a.\n- Fixed: b.\n- Fixed: c.\n"), notes)
+            later = release_plan.with_changes(text, ["- Fixed: d."])
+            self.assertEqual(release_plan.unreleased(later), ["Fixed: d."])
+
     def test_an_unfinished_version_comes_first(self):
         self.assertEqual(self.bump("Added: a.", released=False), "none")
 

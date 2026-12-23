@@ -372,55 +372,19 @@ def guide_main(
 # ---------------------------------------------------------------------------
 # Sitemap and llms.txt
 # ---------------------------------------------------------------------------
-def _content(page: str) -> tuple[str, ...]:
-    """What a reader or a result page sees, without the shared header and footer."""
-    return tuple(
-        match[0] if (match := re.search(pattern, page, re.S)) else ""
-        for pattern in (r"<title>.*?</title>", r'<meta name="description"[^>]*>', r"<main.*</main>")
-    )
-
-
-def last_changed(
-    files: dict[str, str], routes: dict[str, str], web: Path, base: str, today: str
-) -> dict[str, str]:
-    """Route to date. A page keeps its published date until its own content changes,
-    because search engines stop using dates that change on every build."""
-    try:
-        old = (web / "sitemap.xml").read_text(encoding="utf-8")
-    except OSError:
-        old = ""
-    known = dict(re.findall(r"<loc>([^<]+)</loc>\s*<lastmod>([^<]+)</lastmod>", old))
-    dates = {}
-    for route, rel in routes.items():
-        published = web / rel
-        same = published.is_file() and _content(published.read_text(encoding="utf-8")) == _content(
-            files[rel]
-        )
-        dates[route] = known.get(base + route, today) if same else today
-    return dates
-
-
-def sitemap(base: str, dates: dict[str, str]) -> str:
-    entries = "".join(
-        f"  <url>\n    <loc>{base}{route}</loc>"
-        + (f"\n    <lastmod>{date}</lastmod>" if date else "")
-        + "\n  </url>\n"
-        for route, date in dates.items()
-    )
+def sitemap(base: str, routes: Iterable[str]) -> str:
+    """Without dates: search engines ignore dates that change on every build."""
+    entries = "".join(f"  <url>\n    <loc>{base}{route}</loc>\n  </url>\n" for route in routes)
     return (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + entries + "</urlset>\n"
     )
 
 
-LLMS_MARK = "<!-- generated: guides and skills -->"
-
-
 def llms_txt(
-    current: str, base: str, skills: list[dict], first_sentence: Callable[[str], str]
+    intro: str, base: str, skills: list[dict], first_sentence: Callable[[str], str]
 ) -> str:
-    """The hand-written part of web/llms.txt, then links to every guide and skill."""
-    head = current.split(LLMS_MARK)[0].rstrip()
+    """The hand-written scripts/llms-intro.md, then links to every guide and skill."""
     guides = "\n".join(
         f"- [Install in {g['name']}]({base}{guide_path(g['target'])}): folders, command, check, removal"
         for g in GUIDES
@@ -429,4 +393,4 @@ def llms_txt(
         f"- [{s['name']}]({base}/skills/{s['id']}): {first_sentence(s['description'])}"
         for s in skills
     )
-    return f"{head}\n\n{LLMS_MARK}\n\n## Install guides\n\n{guides}\n\n## Skills\n\n{listed}\n"
+    return f"{intro.rstrip()}\n\n## Install guides\n\n{guides}\n\n## Skills\n\n{listed}\n"
