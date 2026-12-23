@@ -145,7 +145,9 @@ def judge_output(
     retries: int = 1,
 ) -> JudgeResult:
     """Score output. Transport errors retry; parse failures never become a score."""
-    import litellm
+    from .providers import load_litellm, provider_model
+
+    litellm = load_litellm()
 
     judge_prompt = (
         f"## Task\n{task}\n\n## Output\n{output}\n\n"
@@ -169,7 +171,7 @@ def judge_output(
     for attempt in range(1, attempts + 1):
         try:
             resp = litellm.completion(
-                model=model,
+                model=provider_model(model),
                 messages=messages,
                 response_format={"type": "json_object"},
                 timeout=timeout_seconds,

@@ -118,7 +118,7 @@ def config_fingerprint(cfg) -> str:
         config_path = str(cfg.config_path or "")
     payload = {
         "config_path": config_path,
-        "default_llm": cfg.core.default_llm,
+        "default_llm": cfg.stored_model,
         "fallback_llms": list(cfg.core.fallback_llms),
         "index_path": cfg.core.index_path,
         "skills_dir": cfg.core.skills_dir,

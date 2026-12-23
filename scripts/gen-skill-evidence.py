@@ -151,6 +151,7 @@ def _paired_run_evidence(data: dict, path: Path) -> dict[str, dict]:
     if data.get("status") != "valid":
         return {}
     tested = (data["arms"].get("with_skill") or {}).get("skill_hashes") or {}
+    settings = data.get("settings") or {}
     current = {p.parent.name: body_sha256(p) for p in discover_skills()}
     evidence: dict[str, dict] = {}
     for skill, stats in (data.get("per_skill") or {}).items():
@@ -165,6 +166,8 @@ def _paired_run_evidence(data: dict, path: Path) -> dict[str, dict]:
         failed = {row["id"] for row in rows if row["with_skill"]["state"] != "pass"}
         evidence[skill] = {
             "status": "recorded",
+            "model": str(settings.get("model") or "unknown"),
+            "endpoint": str(settings.get("endpoint") or ""),
             "tasks": len(tasks),
             "passed": len(tasks - failed),
             "verdict": stats["verdict"],

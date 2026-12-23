@@ -2,6 +2,24 @@
 
 All notable changes to Agent Foundry. Everything here is original work by the Agent Foundry contributors, released under MIT.
 
+## Unreleased
+
+- Added: the runtime works with the provider you already use. With no model
+  configured it follows the model and endpoint Claude Code is set to use, such
+  as DeepSeek. `docs/models.md` lists the setup for each provider.
+- Fixed: a config file written by 0.1 no longer pins a retired Claude model.
+- Fixed: replies from a gateway that reports another model name are priced.
+  When no price is known the cost is `unknown` instead of a reported zero.
+- Added: `eval --price` for models without a list price. Local models can run
+  under a spending cap. Results record who answered and through which host.
+- Fixed: a model name without a provider, and a reply cut off before any answer,
+  give an error that says what to change.
+- Changed: `doctor` checks the credential of the configured provider and no
+  longer fails when it is missing, because skills do not need one. It does fail
+  when the installed packages do not match this version; `eval` refuses to start.
+- Changed: the bundled agents use your session's model (`inherit`) instead of
+  `opus`, and the OpenCode example no longer names Claude models.
+
 ## 0.7.1 - 2026-12-23
 
 - Fixed: failed model calls are retried. The library that does this needs

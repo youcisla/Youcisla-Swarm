@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from .model_catalog import DEFAULT_MODEL
+from .providers import session_model
 
 CONFIG_PATH = Path.home() / ".config" / "agent-foundry" / "config.toml"
 LOG_DB_PATH = Path.home() / ".config" / "agent-foundry" / "executions.db"
@@ -279,8 +280,9 @@ class Config:
         p = Path(path) if path else CONFIG_PATH
         cfg = cls()
         strict_env = strict_config_enabled()
+        session = dataclasses.replace(cfg.core, default_llm=session_model(DEFAULT_MODEL))
         if not p.exists():
-            return dataclasses.replace(cfg, config_path=p)
+            return dataclasses.replace(cfg, core=session, config_path=p)
 
         try:
             with open(p, "rb") as f:
@@ -293,7 +295,7 @@ class Config:
                     f"{message} (AGENT_FOUNDRY_STRICT_CONFIG refuses to load)"
                 ) from exc
             print(f"WARN: {message}; keeping defaults.", file=sys.stderr)
-            return dataclasses.replace(cfg, config_path=p)
+            return dataclasses.replace(cfg, core=session, config_path=p)
 
         strict = strict_env
         if isinstance(data.get("core"), dict) and data["core"].get("strict_config"):
@@ -344,6 +346,7 @@ class Config:
             return accepted
 
         core = dataclasses.replace(cfg.core, **collect("core", core_data, cfg.core))
+        core = dataclasses.replace(core, default_llm=session_model(core.default_llm))
         planner = dataclasses.replace(cfg.planner, **collect("planner", planner_data, cfg.planner))
 
         fallback_prompt = data.get("fallback_system_prompt")
@@ -361,6 +364,12 @@ class Config:
             fallback_system_prompt=fallback_prompt,
             config_path=p,
         )
+
+    @property
+    def stored_model(self) -> str:
+        """`default_llm` without a model that came from the environment."""
+        name = self.core.default_llm
+        return DEFAULT_MODEL if name == session_model(DEFAULT_MODEL) else name
 
     def save(self, path: Path | None = None) -> Path:
         """Write current config to disk (overwrites)."""
@@ -382,7 +391,7 @@ class Config:
             lines.append('# fallback_system_prompt = "You are a helpful assistant..."')
         lines.append("")
         lines.append("[core]")
-        for k, v in vars(self.core).items():
+        for k, v in (vars(self.core) | {"default_llm": self.stored_model}).items():
             lines.append(f"{k} = {_toml_value(v)}")
         lines.append("")
         lines.append("[planner]")
