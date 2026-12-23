@@ -131,6 +131,15 @@ youcisla-swarm doctor
 Jobs with several steps, spending limits, project memory and your own skills are
 described in [docs/workflows.md](docs/workflows.md).
 
+**See the work as it happens** (Claude Code plugin):
+
+```text
+/work-map
+```
+
+A pane beside the chat shows what Claude is doing, which skills it used, and how
+many edits no check has covered yet. See [docs/work-map.md](docs/work-map.md).
+
 ### 3. Or browse first
 
 → **[youcisla-agents.vercel.app](https://youcisla-agents.vercel.app)** has the
@@ -402,7 +411,7 @@ them by hand.
 | Http Endpoints | 15 | `youcisla_swarm/daemon.py (routes)` |
 | Routing Top1 | 100.0% (prompts echo skill wording; see docs/testing.md) | `evals/routing/baseline.json` |
 | Routing Top3 | 100.0% | `evals/routing/baseline.json` |
-| Gates | 21 named gates | `scripts/check.py` |
+| Gates | 22 named gates | `scripts/check.py` |
 
 **31 core + 10 optional = 41 skills**
 

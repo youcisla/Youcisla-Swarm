@@ -18,7 +18,7 @@ python scripts/check.py --json          # machine-readable summary
 ```
 
 Gates are explicit and named: `version`, `catalog`, `encoding`, `content-lint`,
-`route-eval`, `metrics`, `claims`, `web`, `docs`, `ruff`, `ruff-format`,
+`route-eval`, `metrics`, `claims`, `web`, `docs`, `workmap`, `ruff`, `ruff-format`,
 `mypy`, `pytest`, `coverage`, `installer`, `package`, `generated`, `artifacts`,
 `sbom`.
 The `fast` and `all` scopes never require bash or network. A gate whose script

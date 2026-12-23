@@ -166,6 +166,30 @@ jobs:
           python scripts/gen-site-data.py
           git diff --exit-code
 
+  # The work map runs inside Claude Code, so test it with Claude Code's own kit.
+  # The kit needs no sign-in and calls no model.
+  workmap:
+    name: work map
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+
+      - name: Install Claude Code
+        run: npm install --global @anthropic-ai/claude-code@2.1.357
+
+      - name: Validate the plugin
+        run: claude plugin validate .
+
+      - name: Test the work map
+        run: claude plugin test
+
   # Build the published artifacts and verify their contents on both OSes.
   package:
     name: package (${{ matrix.os }})

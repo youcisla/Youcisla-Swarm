@@ -1,0 +1,74 @@
+// Runs the work map inside Claude Code's own test kit: claude plugin test
+import { expect, mock, test } from 'claude-code/testing'
+
+const PANE = {
+  plugin: 'youcisla-swarm',
+  component: 'Pane',
+  requestId: 'work-map',
+  viewport: { columns: 160, rows: 50 },
+  props: {
+    title: 'Work map',
+    isFocused: false,
+    bodyColumns: 48,
+    placement: 'dock',
+    scroll: { offset: 0, bodyRows: 40 },
+    view: {},
+  },
+} as const
+
+test('the pane follows tool calls in every app', async ($, on) => {
+  mock.clock(on)
+  on('tool.call', ($, e) => (e.tool === 'Bash' ? { deny: 'no' } : { result: 'ok' }))
+  on('turn.start', ($, e) => ({ turnId: e.turnId }))
+
+  await $.turn.start({ text: 'hi', turnId: 't' })
+  await $.tool.call({ tool: 'Edit', file_path: '/w/cart.py', old_string: 'a', new_string: 'b' })
+  await $.tool.call({ tool: 'Bash', command: 'ls', description: 'List files' })
+
+  for (const surface of ['terminal', 'desktop', 'vscode'] as const) {
+    const ui = await $.ui.mount({ ...PANE, surface })
+    expect(await ui.find({ type: 'Text', text: /✓ Edit: cart\.py/ })).toBeDefined()
+    expect(await ui.find({ type: 'Text', text: /✗ Shell: List files/ })).toBeDefined()
+    expect(await ui.find({ type: 'Text', text: '1 edit since the last passing check' })).toBeDefined()
+    if (surface !== 'terminal') expect(await ui.find({ type: 'Svg' })).toBeDefined()
+    await ui.unmount()
+  }
+})
+
+test('/work-map opens the pane, then closes it', async ($, on) => {
+  mock.clock(on)
+  const calls: string[] = []
+  const saved = new Map<string, unknown>()
+  on('store.get', ($, e) => ({ value: saved.get(e.key) }))
+  on('store.set', ($, e) => {
+    saved.set(e.key, e.value)
+    return { value: undefined }
+  })
+  on('ui.open', ($, e) => {
+    calls.push('open ' + e.id)
+    return { value: { isPlaced: true } }
+  })
+  on('ui.close', ($, e) => {
+    calls.push('close ' + e.id)
+    return { value: undefined }
+  })
+
+  await $.command.run({ command: 'work-map', args: '' })
+  expect(saved.get('isOpen')).toBe(true)
+  await $.command.run({ command: 'work-map', args: '' })
+  expect(saved.get('isOpen')).toBe(false)
+  expect(calls).toEqual(['open work-map', 'close work-map'])
+})
+
+test('the session start registers the command', async ($, on) => {
+  mock.clock(on)
+  mock.store(on, {})
+  const names: string[] = []
+  on('session.start', () => ({ cwd: '/w' }))
+  on('command.register', ($, e) => {
+    names.push(e.name)
+    return { value: undefined }
+  })
+  await $.session.start({ surface: 'terminal', isInteractive: true, cwd: '/w' })
+  expect(names).toEqual(['work-map'])
+})

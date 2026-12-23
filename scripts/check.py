@@ -109,6 +109,12 @@ def build_gates() -> list[Gate]:
             (FAST,),
             detail="skipped with a reason until the docs checker lands",
         ),
+        _gate(
+            "workmap",
+            [NODE or "node", "--test", str(ROOT / "tests" / "workmap.test.mjs")],
+            (FAST,),
+            detail="work map logic and drawing limits",
+        ),
         _gate("ruff", _module("ruff", "check", "youcisla_swarm", "scripts", "tests"), (ALL,)),
         _gate(
             "ruff-format",
