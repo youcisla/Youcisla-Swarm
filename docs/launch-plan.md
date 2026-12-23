@@ -291,7 +291,7 @@ After implementing the above, the repository should contain:
 1. Run the installer:
 
    ```bash
-   curl -fsSL https://raw.githubusercontent.com/youcisla/Agent-Foundry/main/install.sh | bash
+   curl -fsSL https://raw.githubusercontent.com/youcisla/Youcisla-Swarm/main/install.sh | bash
    ```
 
 2. Set your API key:

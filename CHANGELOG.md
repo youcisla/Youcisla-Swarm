@@ -6,6 +6,9 @@ All notable changes to Agent Foundry. Everything here is original work by the Ag
 
 - Fixed: the runtime index now includes skills the installer linked. Before,
   a normal Linux or macOS install indexed no real skills.
+- Fixed: package metadata, install links and the release guide name the renamed
+  repository, `youcisla/Youcisla-Swarm`. npm rejects a trusted publish when
+  they differ. A new `identity` gate keeps the old name out.
 - Fixed: commands that start the daemon on demand passed `--config` in the
   wrong place, so the daemon never started.
 - Fixed: running the installer through npx copies skills instead of linking

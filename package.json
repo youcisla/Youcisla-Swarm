@@ -65,10 +65,10 @@
   "homepage": "https://youcisla-agents.vercel.app/",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/youcisla/Agent-Foundry.git"
+    "url": "git+https://github.com/youcisla/Youcisla-Swarm.git"
   },
   "bugs": {
-    "url": "https://github.com/youcisla/Agent-Foundry/issues"
+    "url": "https://github.com/youcisla/Youcisla-Swarm/issues"
   },
   "author": "youcisla (https://github.com/youcisla)",
   "license": "MIT"

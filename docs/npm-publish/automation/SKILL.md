@@ -18,7 +18,7 @@ Push → quality.yml (gates) · npm-publish check (dry-run) · workflow_dispatch
 
 ### 1. Create NPM_TOKEN in GitHub Secrets
 
-Go to: https://github.com/youcisla/Agent-Foundry/settings/secrets/actions
+Go to: https://github.com/youcisla/Youcisla-Swarm/settings/secrets/actions
 
 Create a **repository secret** named `NPM_TOKEN` with a **granular access
 token** from npmjs.com:
@@ -39,7 +39,7 @@ needed.
 
 ### Via workflow_dispatch
 
-1. https://github.com/youcisla/Agent-Foundry/actions/workflows/npm-publish.yml
+1. https://github.com/youcisla/Youcisla-Swarm/actions/workflows/npm-publish.yml
 2. Click "Run workflow" → choose `patch`/`minor`/`major` → Run
 3. Action: gates → bump → publish (npmjs + GitHub Packages) → tag
 
