@@ -416,7 +416,7 @@ them by hand.
 | Skills | 41 (31 core + 10 optional) | `skills/ (filesystem)` |
 | Agents | 3 | `agents/ (filesystem)` |
 | Adapters | 14 | `scripts/install.js` |
-| Commands | 36 | `youcisla_swarm/cli.py (Click tree)` |
+| Commands | 47 | `youcisla_swarm/cli.py (Click tree)` |
 | Http Endpoints | 15 | `youcisla_swarm/daemon.py (routes)` |
 | Routing Top1 | 100.0% (prompts echo skill wording; see docs/testing.md) | `evals/routing/baseline.json` |
 | Routing Top3 | 100.0% | `evals/routing/baseline.json` |
