@@ -40,6 +40,7 @@ Last verified: 2026-10-25 against `pyproject.toml`, `requirements-ci.txt`,
 | `pyyaml` | `>=6.0` | Frontmatter parsing for skills and agents. | Reviewed 2026-10-25; owner: maintainers. | 2027-04-30 |
 | `python-frontmatter` | `>=1.0` | Frontmatter parsing helper. | Reviewed 2026-10-25; owner: maintainers. | 2027-04-30 |
 | `litellm` | `==1.106.12` | Provider abstraction. Exact pin: **1.107.0 was reported compromised on 2026-10-21**. 1.106.12 is a later patch of the clean 1.106 line, has no known advisories, and is the first there to allow `filelock` 4.x, whose 4.3.0 release fixes a batch of CVEs. Do not widen without a new advisory review. | Reviewed 2026-12-23; owner: maintainers. | 2026-12-31 (re-review before widening) |
+| `tenacity` | `>=8.2,<10` | Used by LiteLLM for `num_retries`, but not declared by it. Without it every retry fails and hides the provider error. Apache-2.0. | Reviewed 2026-12-23; owner: maintainers. | With each LiteLLM review |
 | `tomli` | `>=2.0; python_version < '3.11'` | TOML parsing on Python 3.10. Marker keeps it off newer interpreters. | Reviewed 2026-10-25; owner: maintainers. | 2027-04-30 |
 
 ## Optional extras

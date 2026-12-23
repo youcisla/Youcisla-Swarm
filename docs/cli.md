@@ -84,6 +84,7 @@ Run a paired skill eval (with vs without skill) and report honest evidence.
 | `--no-artifact` | flag | `Sentinel.UNSET` | Do not write the generated evidence artifact |
 | `--repeats` | integer range | `1` | Run the task list this many times; tasks stay the statistical unit |
 | `--max-cost-usd` | float range |  | Stop before a pair that could exceed this spend; stops if cost is not reported |
+| `--skills-dir` | directory |  | Test the skills in this directory instead of the installed ones |
 | `--save-outputs` | flag | `Sentinel.UNSET` | Store model outputs in the artifact for audit |
 | `--estimate` | flag | `Sentinel.UNSET` | Print call count, tokens and estimated cost without calling a model |
 | `--require-valid` | flag | `Sentinel.UNSET` | Exit nonzero when the evidence is insufficient |
