@@ -14,7 +14,8 @@ lift, and a machine-callable surface for other agents.
 ## Decision
 
 1. **Routing is tiered.** Engram cache (O(1)) first, then regex triggers, then
-   keyword overlap, then optional embeddings. An optional LLM or decision-model
+   lexical relevance (BM25 over the skill's name, description and body; keyword
+   overlap before 0.6.1), then optional embeddings. An optional LLM or decision-model
    rerank can sit on top. Every tier degrades to the previous one; no tier is
    required.
 2. **Weights are learned, not guessed.** Judge scores and feedback update a

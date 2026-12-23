@@ -25,33 +25,33 @@
   "metrics": {
     "all": {
       "cases": 113,
-      "top1": 97,
-      "top1_rate": 0.858407,
-      "top3": 112,
-      "top3_rate": 0.99115,
-      "top3_strict": 112,
-      "top3_strict_rate": 0.99115,
-      "mrr": 0.921091
+      "top1": 111,
+      "top1_rate": 0.982301,
+      "top3": 113,
+      "top3_rate": 1.0,
+      "top3_strict": 113,
+      "top3_strict_rate": 1.0,
+      "mrr": 0.99115
     },
     "dev": {
       "cases": 82,
-      "top1": 74,
-      "top1_rate": 0.902439,
+      "top1": 82,
+      "top1_rate": 1.0,
       "top3": 82,
       "top3_rate": 1.0,
       "top3_strict": 82,
       "top3_strict_rate": 1.0,
-      "mrr": 0.947154
+      "mrr": 1.0
     },
     "holdout": {
       "cases": 31,
-      "top1": 23,
-      "top1_rate": 0.741935,
-      "top3": 30,
-      "top3_rate": 0.967742,
-      "top3_strict": 30,
-      "top3_strict_rate": 0.967742,
-      "mrr": 0.852151
+      "top1": 29,
+      "top1_rate": 0.935484,
+      "top3": 31,
+      "top3_rate": 1.0,
+      "top3_strict": 31,
+      "top3_strict_rate": 1.0,
+      "mrr": 0.967742
     }
   },
   "per_skill": {
@@ -67,7 +67,7 @@
     },
     "anti-slop": {
       "cases": 4,
-      "top1": 3,
+      "top1": 4,
       "top3": 4
     },
     "api-design": {
@@ -87,12 +87,12 @@
     },
     "book-to-skill": {
       "cases": 2,
-      "top1": 1,
+      "top1": 2,
       "top3": 2
     },
     "bottleneck-gating": {
       "cases": 4,
-      "top1": 3,
+      "top1": 4,
       "top3": 4
     },
     "budget-guard": {
@@ -122,7 +122,7 @@
     },
     "cron-troubleshoot": {
       "cases": 2,
-      "top1": 1,
+      "top1": 2,
       "top3": 2
     },
     "design-language": {
@@ -142,12 +142,12 @@
     },
     "execution-observability": {
       "cases": 4,
-      "top1": 2,
+      "top1": 3,
       "top3": 4
     },
     "fallback-model-routing": {
       "cases": 4,
-      "top1": 3,
+      "top1": 4,
       "top3": 4
     },
     "feedback-loop": {
@@ -177,12 +177,12 @@
     },
     "measure-first": {
       "cases": 4,
-      "top1": 3,
-      "top3": 3
+      "top1": 4,
+      "top3": 4
     },
     "persistent-memory": {
       "cases": 3,
-      "top1": 2,
+      "top1": 3,
       "top3": 3
     },
     "plan-before-code": {
@@ -192,7 +192,7 @@
     },
     "plan-then-act": {
       "cases": 3,
-      "top1": 2,
+      "top1": 3,
       "top3": 3
     },
     "prompt-discipline": {
@@ -207,7 +207,7 @@
     },
     "quality-protocol": {
       "cases": 3,
-      "top1": 2,
+      "top1": 3,
       "top3": 3
     },
     "re-verify-findings": {
@@ -227,7 +227,7 @@
     },
     "session-distill": {
       "cases": 3,
-      "top1": 2,
+      "top1": 3,
       "top3": 3
     },
     "show-your-work": {
@@ -247,12 +247,12 @@
     },
     "token-compression": {
       "cases": 3,
-      "top1": 1,
+      "top1": 3,
       "top3": 3
     },
     "verify-first": {
       "cases": 4,
-      "top1": 3,
+      "top1": 4,
       "top3": 4
     },
     "workflow-decompose": {
@@ -265,58 +265,18 @@
     [
       "execution-observability",
       "cache-identity",
-      2
-    ],
-    [
-      "token-compression",
-      "context-optimization",
-      2
-    ],
-    [
-      "anti-slop",
-      "plan-before-code",
       1
     ],
     [
-      "book-to-skill",
-      "knowledge-extract",
-      1
-    ],
-    [
-      "bottleneck-gating",
-      "budget-guard",
-      1
-    ],
-    [
-      "cron-troubleshoot",
-      "agent-team-standards",
-      1
-    ],
-    [
-      "fallback-model-routing",
-      "budget-guard",
-      1
-    ],
-    [
-      "measure-first",
-      "cache-identity",
-      1
-    ],
-    [
-      "persistent-memory",
-      "agent-memory-vault",
-      1
-    ],
-    [
-      "plan-then-act",
-      "verify-first",
+      "read-before-build",
+      "sql-migration-trio",
       1
     ]
   ],
-  "measured_at": "2026-10-25T18:43:35+00:00",
-  "revision": "03615c7",
+  "measured_at": "2026-12-23T16:46:43+00:00",
+  "revision": "a74d0aa",
   "environment": {
     "python": "3.13",
-    "platform": "windows"
+    "platform": "linux"
   }
 }

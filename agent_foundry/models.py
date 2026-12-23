@@ -72,16 +72,22 @@ class SkillManifest(BaseModel):
     status: Literal["active", "inactive", "deprecated"] = "active"
     contract_status: Literal["verified", "reconstructed", "inactive"] | None = None
     extracted_at: str | None = None
+    #: Stemmed body term counts for routing; empty in version 1 indexes.
+    body_terms: dict[str, int] = Field(default_factory=dict)
 
     def total_cost(self) -> int:
         c = self.estimated_token_cost or {}
         return (c.get("input", 0) or 0) + (c.get("output", 0) or 0)
 
 
+#: Raise when the index gains data the router needs; older files are upgraded on load.
+INDEX_VERSION = "2"
+
+
 class SkillIndex(BaseModel):
     """The full skill index."""
 
-    version: str = "1"
+    version: str = INDEX_VERSION
     generated_at: datetime
     skills: list[SkillManifest]
     skill_paths: dict[str, str] = Field(default_factory=dict)

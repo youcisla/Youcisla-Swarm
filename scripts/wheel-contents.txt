@@ -15,6 +15,7 @@ agent_foundry/indexer.py
 agent_foundry/invocation.py
 agent_foundry/judge.py
 agent_foundry/judge_rubric.md
+agent_foundry/lexical.py
 agent_foundry/local_auth.py
 agent_foundry/logging_db/__init__.py
 agent_foundry/logging_db/connections.py

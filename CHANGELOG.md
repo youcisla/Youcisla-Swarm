@@ -16,6 +16,11 @@ All notable changes to Agent Foundry. Everything here is original work by the Ag
   behavioural set in `evals/behaviour/`.
 - Fixed: skill evidence records now read the artifact `eval` writes. The formats
   differed, so a real run could never count.
+- Changed: the router scores prompts by lexical relevance to each skill's name,
+  description and body instead of counting shared words, and returns no skill
+  when the evidence is weak. It picks the right skill first more often and
+  skips unrelated prompts more often, but also returns nothing for more
+  loosely worded requests. Measurements are in `docs/testing.md`.
 - Fixed: a loop's cost now includes the optional LLM rerank call.
 - Fixed: `/loop/resume` now counts against `daemon_max_concurrency`.
 - Security: the shell policy check parses arguments. It now asks before
