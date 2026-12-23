@@ -51,6 +51,8 @@ import re
 import shlex
 import subprocess
 import time
+from collections import Counter
+from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -256,6 +258,38 @@ def paired_statistics(rows: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
+def missing_data(rows: list[dict[str, Any]], planned: int) -> dict[str, Any]:
+    """Which pairs have no score, and how far they could move the result.
+
+    The bounds score every missing pair as a loss for the skill, then as a win.
+    A result that keeps its sign across both does not depend on them.
+    """
+    scored = [row for row in rows if row["scored"]]
+    states = {
+        arm: {
+            state: sum(1 for row in rows if row[arm]["state"] == state)
+            for state in ("provider_failure", "unscored")
+        }
+        for arm in (ARM_WITH, ARM_WITHOUT)
+    }
+    missing = planned - len(scored)
+    total = sum(
+        (row[ARM_WITH]["state"] == "pass") - (row[ARM_WITHOUT]["state"] == "pass") for row in scored
+    )
+    bounds = [round((total + sign * missing) / planned, 3) for sign in (-1, 1)]
+    return {
+        "planned_pairs": planned,
+        "scored_pairs": len(scored),
+        "not_run": planned - len(rows),
+        "by_arm": states,
+        "missing_by_skill": dict(
+            sorted(Counter(row["skill"] for row in rows if not row["scored"]).items())
+        ),
+        "difference_bounds": bounds,
+        "could_change_sign": missing > 0 and bounds[0] <= 0 <= bounds[1],
+    }
+
+
 def _per_skill(rows: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
     skills = sorted({row["skill"] for row in rows if row["skill"] != GENERIC_REASONING_ID})
     return {
@@ -360,6 +394,7 @@ def _evaluate_arm(
         "served_model": response.served_model,
         "failure_kind": response.failure_kind,
         "tokens_used": int(response.tokens_used),
+        "duration_seconds": round(float(response.duration_seconds), 3),
     }
     if not response.success:
         error = sanitize_error(str(response.error or ""), "enforce").strip()
@@ -399,7 +434,7 @@ def _run_arm(
         seed=seed,
         temperature=temperature,
     )
-    policy = build_invocation(cfg, request, model=model)
+    policy = replace(build_invocation(cfg, request, model=model), origin="eval")
     return execute(
         request,
         model=policy.primary_model,
@@ -755,6 +790,7 @@ def run_eval(
             "skills": with_skill_ids,
             "hash": _arm_hash(hashes, with_skill_ids),
         }
+    artifact["missing_data"] = missing_data(results, len(schedule))
     artifact_path: Path | None = None
     if write_artifact:
         artifact_path = Path(artifact_dir or DEFAULT_ARTIFACT_DIR) / f"{run_id}.json"
@@ -792,6 +828,11 @@ def run_eval(
                 for r in paired
                 if r["with_skill"]["state"] == "fail" and r["no_skill"]["state"] == "pass"
             ),
+        },
+        "missing_data": artifact["missing_data"],
+        "skill_hashes": {
+            sid: {"first_arm": first_hashes.get(sid, ""), "installed": hashes.get(sid, "")}
+            for sid in with_skill_ids
         },
         "cost": cost,
         "total_cost_usd": cost["total_usd"],

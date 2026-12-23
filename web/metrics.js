@@ -9,7 +9,7 @@ window.AF_METRICS = {
   "optional": 10,
   "agents": 3,
   "adapters": 14,
-  "commands": 41,
+  "commands": 37,
   "http_endpoints": 15,
   "routing_top1": 100.0,
   "routing_top3": 100.0,
@@ -103,6 +103,6 @@ window.AF_METRICS = {
       "scope": "release"
     }
   ],
-  "generated_at": "2026-12-23T21:34:15+00:00",
-  "revision": "e717471"
+  "generated_at": "2026-12-23T21:32:42+00:00",
+  "revision": "dfdc77a"
 };

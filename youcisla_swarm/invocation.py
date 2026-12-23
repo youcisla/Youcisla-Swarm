@@ -125,6 +125,8 @@ class InvocationPolicy:
     session_id: int | None = None
     request_id: str | None = None
     scope: ExecutionScope | None = None
+    #: Who started the call when it was not a person, such as "eval".
+    origin: str = ""
 
     @property
     def primary_model(self) -> str:

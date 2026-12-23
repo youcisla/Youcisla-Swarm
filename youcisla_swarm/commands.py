@@ -501,6 +501,13 @@ def cmd_compare(
             )
         if result["run_reasons"]:
             click.echo(f"  evidence: {', '.join(result['run_reasons'])}")
+        if times := result["times"]:
+            click.echo(
+                f"  middle time: {times['candidate_p50_seconds']}s, "
+                f"current {times['current_p50_seconds']}s"
+            )
+        if result.get("verdict_path"):
+            click.echo(f"  saved: {result['verdict_path']}")
     if control and not result["control_passed"]:
         raise fail("the control found a difference between identical skills", "conflict")
 

@@ -131,4 +131,5 @@ youcisla-swarm compare tasks.json --candidate drafts/ --max-cost-usd 5
 form as for `eval`, and some need `"split": "holdout"`. The answer is ACCEPT,
 REJECT or INCONCLUSIVE. With few tasks it is usually INCONCLUSIVE. Nothing is
 installed. Run it once with `--control` first: comparing a skill with itself must
-not find a difference.
+not find a difference. [Measuring and improving](measurement.md) shows the whole
+way, from collecting tasks to undoing a change.

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import random
+import statistics
 from pathlib import Path
 from typing import Any
 
@@ -119,6 +120,21 @@ def decide(
     }
 
 
+def _times(rows: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """Middle reply time per arm. Shown, but never part of the verdict."""
+    result = {}
+    for name, arm in (("candidate", "with_skill"), ("current", "no_skill")):
+        seconds = [
+            row[arm]["duration_seconds"]
+            for row in rows
+            if row["scored"] and row[arm].get("duration_seconds") is not None
+        ]
+        if not seconds:
+            return None
+        result[f"{name}_p50_seconds"] = round(statistics.median(seconds), 3)
+    return result
+
+
 def compare(
     tasks_path: Path,
     candidate_dir: Path | None,
@@ -137,6 +153,13 @@ def compare(
     holdout = {
         str(t.get("id")) for t in tasks if isinstance(t, dict) and t.get("split") == "holdout"
     }
+    unchecked = [
+        t for t in tasks if isinstance(t, dict) and not (t.get("expect") or t.get("verify"))
+    ]
+    if unchecked:
+        raise ValueError(
+            f"{len(unchecked)} task(s) have no check in `expect`, so the calls would be wasted"
+        )
     result = run_eval(tasks_path, candidate_dir=candidate_dir, against_current=True, **run)
     decision = decide(
         result["tasks"],
@@ -147,6 +170,15 @@ def compare(
     )
     if candidate_dir is None:
         decision["control_passed"] = decision["verdict"] == "INCONCLUSIVE"
+    decision["skills"] = {
+        skill: {"candidate": found["first_arm"], "current": found["installed"]}
+        for skill, found in result["skill_hashes"].items()
+    }
+    decision["candidate_dir"] = str(candidate_dir) if candidate_dir else None
+    decision["model"] = result["settings"]["model"]
+    decision["run_id"] = result["run_id"]
+    decision["times"] = _times(result["tasks"])
+    decision["missing_data"] = result["missing_data"]
     decision["run_reasons"] = result["reasons"]
     decision["cost_usd"] = result["total_cost_usd"]
     decision["artifact_path"] = result["artifact_path"]
