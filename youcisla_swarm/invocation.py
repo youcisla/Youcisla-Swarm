@@ -40,6 +40,7 @@ OPTION_KEYS: tuple[str, ...] = (
     "queue_depth",
     "session_id",
     "scope",
+    "effort",
 )
 
 
@@ -76,16 +77,18 @@ def request_digest(request: Any, policy: InvocationPolicy) -> str:
         payload.pop("request_id", None)
         payload.pop("force", None)
         # Fields added later must not change the digest of requests without them.
-        for name in ("context", "project_root"):
+        for name in ("context", "project_root", "files"):
             if payload.get(name) is None:
                 payload.pop(name, None)
-    identity = {
+    identity: dict[str, Any] = {
         "model_chain": list(policy.model_chain),
         "policy_mode": policy.policy_mode,
         "attest_strict": policy.attest_strict,
         "prompt_contract_enabled": policy.prompt_contract_enabled,
         "per_call_token_budget": policy.per_call_token_budget,
     }
+    if policy.effort:
+        identity["effort"] = policy.effort
     material = json.dumps({"payload": payload, "identity": identity}, sort_keys=True, default=str)
     return hashlib.sha256(material.encode("utf-8")).hexdigest()
 
@@ -125,6 +128,8 @@ class InvocationPolicy:
     session_id: int | None = None
     request_id: str | None = None
     scope: ExecutionScope | None = None
+    #: How much a reasoning model may think: low, medium or high. "" sends nothing.
+    effort: str = ""
 
     @property
     def primary_model(self) -> str:
@@ -159,6 +164,7 @@ class InvocationPolicy:
             "queue_depth": self.queue_depth,
             "session_id": self.session_id,
             "scope": self.scope,
+            "effort": self.effort,
         }
 
     @classmethod
@@ -212,6 +218,7 @@ class InvocationPolicy:
             queue_depth=int(_first(opts.get("queue_depth"), 0)),
             session_id=opts.get("session_id"),
             scope=opts.get("scope"),
+            effort=str(_first(opts.get("effort"), "")),
         )
 
 
@@ -305,4 +312,5 @@ def build_invocation(
         session_id=_first(opts.get("session_id"), session_id),
         request_id=request_id,
         scope=_first(opts.get("scope"), ExecutionScope.from_config(cfg.scope)),
+        effort=str(_first(opts.get("effort"), "")),
     )

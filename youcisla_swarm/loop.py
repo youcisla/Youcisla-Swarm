@@ -4,7 +4,10 @@ from __future__ import annotations
 
 import time
 import uuid
+from collections.abc import Sequence
+from dataclasses import replace
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from .config import Config
 from .executor import (
@@ -23,7 +26,7 @@ from .executor import (
 )
 from .indexer import GENERIC_REASONING_ID
 from .invocation import build_invocation, request_digest
-from .judge import JudgeResult, judge_output
+from .judge import JudgeResult, judge_output, normalise_scores
 from .layers import load_index
 from .models import (
     CallRecord,
@@ -33,10 +36,13 @@ from .models import (
     PlanResult,
     TokenEstimate,
 )
-from .planner import rank_skills
+from .planner import _name_in_prompt, rank_skills
 from .replay import request_metadata, trace_digest
 from .scope import check as check_scope
 from .timing import PhaseTimer
+
+if TYPE_CHECKING:  # pragma: no cover - typing only
+    from .adaptive import Decision
 
 
 def _estimate_total(
@@ -77,17 +83,32 @@ def _pick_skill(
     cfg: Config,
     weights: dict[str, float] | None = None,
     calls: list[CallRecord] | None = None,
+    files: Sequence[str] = (),
 ) -> tuple[str | None, list[PlanResult], float | None]:
     """Pick the best skill. Return (skill_id, plan, planner_score).
     If nothing matches, use the generic-reasoning fallback."""
     rerank = cfg.core.default_llm if cfg.planner.rerank_enabled else None
     ranked = rank_skills(
-        prompt, idx, cfg.planner, weights=weights, rerank_model=rerank, calls=calls
+        prompt, idx, cfg.planner, weights=weights, rerank_model=rerank, calls=calls, files=files
     )
     if ranked:
         top = ranked[0]
         return (top.skill_id, ranked, top.score)
     return (GENERIC_REASONING_ID, [], None)
+
+
+def _leave_out(decision: Decision, idx, skill_id: str, prompt: str) -> str | None:
+    """Why this run does without the matching skill, or None."""
+    from .adaptive import SKILL_WINDOW_SHARE, context_window
+
+    skill = next(s for s in idx.skills if s.id == skill_id)
+    if not decision.use_skill and not _name_in_prompt(prompt, skill):
+        return f"small task, so {skill_id} is not loaded"
+    tokens = int(skill.estimated_token_cost.get("input", 0))
+    window = context_window(decision.model)
+    if window and tokens > window * SKILL_WINDOW_SHARE:
+        return f"{skill_id} is too long for the context window of {decision.model}"
+    return None
 
 
 def _compact_history(history: list, max_tokens: int, keep_turns: int) -> tuple[list, int, int]:
@@ -120,6 +141,9 @@ def _judge_quality(judged: JudgeResult | None) -> float | None:
         return None
     value = judged.scores.get("quality")
     return float(value) if isinstance(value, (int, float)) else None
+
+
+_JUDGE_COLUMNS = {"correctness": "corr", "slop": "slop", "scope": "scope"}
 
 
 def _log_loop(
@@ -241,7 +265,12 @@ def _replay_loop_response(db_path, claim: dict, *, preview_chars: int) -> LoopRe
             ),
             failure_kind="request_incomplete",
         )
+    # The rationale is not stored, so a replay has the scores without it.
+    axes = {axis: row.get(f"judge_{column}") for axis, column in _JUDGE_COLUMNS.items()}
     return LoopResponse(
+        judge_score=normalise_scores(axes)[0],
+        judged=row.get("judge_verdict") is not None,
+        judge_status=row.get("judge_status"),
         skill_id=row.get("skill_id"),
         output=output[:preview_chars],
         tokens_used=int(row.get("tokens_used") or 0),
@@ -268,11 +297,48 @@ def run_loop(
     queue_depth: int = 0,
     options: dict | None = None,
 ) -> LoopResponse:
+    """Plan and run one prompt. `[adaptive]` settings are applied here when on."""
+
+    def once(request: LoopRequest, decision: Decision | None = None) -> LoopResponse:
+        return _run_once(
+            request,
+            cfg=cfg,
+            db_path=db_path,
+            model_override=model_override,
+            queue_depth=queue_depth,
+            options=options,
+            decision=decision,
+        )
+
+    if not cfg.adaptive.enabled:
+        return once(req)
+    from .adaptive import run
+
+    return run(req, once, cfg=cfg, db_path=db_path, model=model_override or req.model)
+
+
+def _run_once(
+    req: LoopRequest,
+    *,
+    cfg: Config,
+    db_path,
+    model_override: str | None,
+    queue_depth: int,
+    options: dict | None,
+    decision: Decision | None,
+) -> LoopResponse:
     timer = PhaseTimer()
     t0 = time.time()
     policy = build_invocation(
         cfg, req, model=model_override, queue_depth=queue_depth, options=options
     )
+    # Request identity and the judge follow what was asked for, not the decision:
+    # ratings can change a decision between two sends of the same request.
+    asked = policy
+    if decision is not None:
+        policy = decision.apply(policy)
+    sent_prompt = decision.prompt(req.prompt) if decision else req.prompt
+    checked = req.judge or bool(decision and decision.check)
     persist_content = policy.persist_content
 
     with timer.phase("index"):
@@ -308,7 +374,7 @@ def run_loop(
         )
 
     models = list(policy.model_chain)
-    if req.judge:
+    if checked:
         models += [m for m in (cfg.core.judge_escalation_model,) if m]
 
     def denied(skill: str | None) -> LoopResponse | None:
@@ -324,7 +390,10 @@ def run_loop(
             failure_kind="policy",
         )
 
-    if cfg.planner.rerank_enabled and (refused := denied(None)):
+    plan_cfg = cfg
+    if decision and not decision.use_skill:
+        plan_cfg = replace(cfg, planner=replace(cfg.planner, rerank_enabled=False))
+    if plan_cfg.planner.rerank_enabled and (refused := denied(None)):
         return refused
 
     from .logging_db import get_skill_weights
@@ -332,8 +401,18 @@ def run_loop(
     call_log: list[CallRecord] = []
     with timer.phase("plan"):
         skill_id, plan_list, planner_score = _pick_skill(
-            req.prompt, idx, cfg, weights=get_skill_weights(db_path), calls=call_log
+            req.prompt,
+            idx,
+            plan_cfg,
+            weights=get_skill_weights(db_path),
+            calls=call_log,
+            files=req.files or (),
         )
+        if decision and skill_id and skill_id != GENERIC_REASONING_ID:
+            reason = _leave_out(decision, idx, skill_id, req.prompt)
+            if reason:
+                decision = replace(decision, reasons=(*decision.reasons, reason))
+                skill_id, plan_list, planner_score = GENERIC_REASONING_ID, [], None
     if skill_id is None:
         return LoopResponse(
             plan=plan_list,
@@ -392,7 +471,7 @@ def run_loop(
             db_path,
             request_id=request_key,
             project_id=request_project,
-            payload_digest=request_digest(req, policy),
+            payload_digest=request_digest(req, asked),
         )
         if request_claim["state"] != "claimed":
             return _replay_loop_response(
@@ -418,7 +497,7 @@ def run_loop(
         create_loop_session,
     )
 
-    model = policy.primary_model
+    model = asked.primary_model
     messages_chain = list(policy.model_chain)
     fallback_prompt = policy.fallback_prompt
     skill_hash = next((s.sha256 for s in idx.skills if s.id == skill_id), "")
@@ -470,7 +549,7 @@ def run_loop(
         with timer.phase("execute"):
             messages, _ = prepare_messages(
                 skill_id,
-                req.prompt,
+                sent_prompt,
                 idx.skill_paths,
                 policy,
                 expected_sha256=skill_hash,
@@ -693,6 +772,8 @@ def run_loop(
         temperature=req.temperature,
         schema=None,
     )
+    if decision is not None:
+        config["adaptive"] = decision.to_dict()
 
     # Content opt-out: no spill file, session output, or history is written.
     if persist_content and policy.spill_enabled:
@@ -723,7 +804,7 @@ def run_loop(
 
         finish_attempt(db_path, attempt_id, "ok")
 
-    if getattr(req, "judge", False):
+    if checked:
         with timer.phase("judge"):
             judged = judge_output(
                 task=req.prompt,
@@ -858,6 +939,7 @@ def run_loop(
         output_ref=output_ref,
         cost_status=cost_status,
         full_output_available=full_output_available(text, policy.output_preview_chars, output_ref),
+        decision=decision.to_dict() if decision else None,
     )
 
 

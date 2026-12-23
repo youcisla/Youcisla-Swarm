@@ -112,6 +112,38 @@ class CommandTests(unittest.TestCase):
             output = self.run_cli("plan", prompt, "--explain", "--compose")
         self.assertIn("Advice:", output)
         self.assertIn("Load: api-design", output)
+        self.assertIn("why: ", output)
+
+    def test_a_draft_runs_and_its_answers_are_reused(self):
+        path = self.root / "draft.json"
+        self.assertIn("implementation", self.run_cli("workflow", "templates"))
+        self.run_cli("workflow", "draft", "add a button to the page", "--output", str(path))
+        self.run_cli("workflow", "draft", "add a button", "--output", str(path), code=5)
+        reply = ("fine\nVERDICT: pass", 10, 0.01, {"prompt_tokens": 5, "completion_tokens": 5})
+        with patch("youcisla_swarm.executor.complete", return_value=reply) as call:
+            self.assertIn(": done", self.run_cli("workflow", "run", str(path)))
+            run_id = json.loads(self.run_cli("workflow", "status", "--json"))[0]["id"]
+            raw = json.loads(path.read_text(encoding="utf-8"))
+            raw["steps"][2]["prompt"] = "Check it again."
+            path.write_text(json.dumps(raw), encoding="utf-8")
+            self.assertIn(
+                "reusable  plan, work", self.run_cli("workflow", "changes", run_id, str(path))
+            )
+            self.run_cli("workflow", "run", str(path), "--reuse", run_id)
+        self.assertEqual(call.call_count, 4)
+
+    def test_strategy_shows_the_decision_without_a_call(self):
+        output = self.run_cli("strategy", "show", "migrate the production users table")
+        self.assertIn("plan_execute", output)
+        self.assertIn("Not in use", output)
+        self.assertIn("No adaptive runs", self.run_cli("strategy", "results"))
+
+    def test_run_prints_the_questions_of_an_unclear_task(self):
+        reply = {"requires_confirmation": True, "questions": ["Which file?"]}
+        with patch("youcisla_swarm.cli._call_or_daemon", return_value=reply):
+            output = self.run_cli("run", "fix it")
+        self.assertIn("Which file?", output)
+        self.assertIn("--force", output)
 
     def test_run_sends_approved_notes_as_context(self):
         self.run_cli("memory", "add", "deploys need a tag", "--source", "team")

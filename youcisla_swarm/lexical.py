@@ -124,6 +124,15 @@ class LexicalModel:
                 result[sid] = score
         return result
 
+    def shared_words(self, prompt: str, skill_id: str) -> list[str]:
+        """Words of the prompt that this skill uses too, rarest first."""
+        found: dict[str, float] = {}
+        for word in re.findall(r"[a-z0-9]+", prompt.lower()):
+            for term in terms(word):
+                if term in self._documents.get(skill_id, {}):
+                    found.setdefault(word, self._rarity[term])
+        return sorted(found, key=lambda word: (-found[word], word))
+
     def coverage(self, prompt: str, *skill_ids: str) -> float:
         """Share of the prompt's meaning found in these skills, from 0 to 1.
 

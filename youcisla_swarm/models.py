@@ -107,6 +107,7 @@ class PlanRequest(BaseModel):
     max_results: int = 5
     graph_path: str | None = None
     project_root: str | None = None  # where project skills are looked up
+    files: list[str] | None = None  # names of files the task is about; never opened
 
 
 class PlanResult(BaseModel):
@@ -207,6 +208,7 @@ class LoopRequest(BaseModel):
     temperature: float | None = None
     context: str | None = None  # reference material, sent as data and never logged
     project_root: str | None = None
+    files: list[str] | None = None  # names of files the task is about; never opened
 
 
 class LoopResponse(BaseModel):
@@ -236,6 +238,8 @@ class LoopResponse(BaseModel):
     cost_status: CostStatus = "unknown"
     full_output_available: bool = True
     compacted_turns: int = 0
+    questions: list[str] = Field(default_factory=list)  # to answer before the run starts
+    decision: dict | None = None  # settings chosen by [adaptive], when it is on
     failure_kind: (
         Literal[
             "provider",
@@ -243,6 +247,7 @@ class LoopResponse(BaseModel):
             "policy",
             "attest",
             "budget",
+            "unclear",
             "internal",
             "unknown_skill",
             "session_conflict",

@@ -4,6 +4,20 @@ All notable changes to Youcisla Swarm, called Agent Foundry until 0.8. Everythin
 
 ## Unreleased
 
+- Added: `run` can follow the task. With `[adaptive] enabled = true` it picks the
+  model and the reasoning effort, plans hard tasks first, checks risky answers, and
+  writes a bad answer again once. It asks you when a task is unclear. Off by
+  default. `strategy show` prints the choice without a model call.
+- Added: `workflow draft` builds a workflow from a task, with research, security,
+  test and performance roles when the task needs them.
+- Added: workflow steps can depend on an answer (`when`), have their own cost and
+  time limit, and use a stronger model for the last try (`escalate`).
+- Added: `workflow run --reuse` keeps the answers of an earlier run that are still
+  valid. `workflow changes` shows which ones are not.
+- Added: `plan --explain` says why each skill was chosen and what to answer first
+  when a task is unclear. `--file` tells `plan` and `run` which file it is about.
+- Added: `other_languages` makes routing understand common French, Spanish and
+  German words. Off by default.
 - Added: a live work map for Claude Code. `/work-map` opens a pane beside the
   chat that shows what Claude is doing, which skills it used, what failed, and
   how many edits no check has covered yet. It draws nothing while idle or

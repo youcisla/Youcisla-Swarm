@@ -63,7 +63,9 @@ class ValidationTests(unittest.TestCase):
         self.assertEqual((plan["calls"], plan["calls_at_most"]), (3, 5))
 
 
-class RunTests(unittest.TestCase):
+class WorkflowCase(unittest.TestCase):
+    """A temporary database and scripted answers instead of a provider."""
+
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
@@ -93,6 +95,8 @@ class RunTests(unittest.TestCase):
     def _states(self, run):
         return {s["id"]: s["state"] for s in run["steps"]}
 
+
+class RunTests(WorkflowCase):
     def test_answers_flow_to_the_steps_that_need_them(self):
         self.answers = ["first answer", "second answer"]
         run = self._run(spec(step("a"), step("b", "a")))

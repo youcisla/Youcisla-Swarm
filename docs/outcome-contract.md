@@ -33,6 +33,7 @@ fields they already knew.
 | `not_found` | 404 | no |
 | `attest` | 409 | no |
 | `budget` | 409 | no |
+| `unclear` | 409 | no |
 | `session_conflict` | 409 | no |
 | `index_missing` | 409 | no |
 | `content_missing` | 409 | no |
@@ -55,7 +56,7 @@ Backpressure: when `core.daemon_max_concurrency` requests are already running,
 | 2 | usage error (Click argument/option validation) |
 | 3 | policy denied |
 | 4 | not found (unknown skill, session, or row) |
-| 5 | conflict (budget, attestation, concurrency, missing index/content) |
+| 5 | conflict (budget, unclear task, attestation, concurrency, missing index/content) |
 | 6 | invalid request (bad input or schema) |
 | 7 | provider failure |
 | 8 | timeout |

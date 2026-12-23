@@ -169,7 +169,10 @@ def _client_timeout(cfg: Config) -> float:
     than inviting a blind paid retry.
     """
     attempts = max(1, cfg.core.executor_retries + 1)
-    return float(max(30.0, cfg.core.executor_timeout_seconds * attempts + 15))
+    seconds = cfg.core.executor_timeout_seconds * attempts
+    if cfg.adaptive.enabled:  # Up to two answers, each with a check.
+        seconds = 2 * (seconds + cfg.core.judge_timeout_seconds * (cfg.core.judge_retries + 1))
+    return float(max(30.0, seconds + 15))
 
 
 def _daemon_failure(response, cfg: Config) -> CliFailure:
@@ -552,13 +555,15 @@ def cmd_cost_report(ctx, cheapest, only_core, only_optional, actual, since, skil
     show_default=True,
     help="Skill text limit for --compose",
 )
+@click.option("--file", "files", multiple=True, help="Name of a file the task is about. Repeatable")
 @click.pass_context
-def cmd_plan(ctx, prompt, max_results, explain, compose, max_tokens):
+def cmd_plan(ctx, prompt, max_results, explain, compose, max_tokens, files):
     """Rank skills for a prompt."""
     cfg = ctx.obj["cfg"]
     payload = {
         "prompt": prompt,
         "max_results": (max_results if max_results is not None else cfg.planner.max_results),
+        **({"files": list(files)} if files else {}),
         **_project_root(cfg),
     }
     data = _call_or_daemon(cfg, "POST", "/plan", payload)
@@ -566,7 +571,7 @@ def cmd_plan(ctx, prompt, max_results, explain, compose, max_tokens):
     if explain or compose:
         from .commands import explain_plan, print_explanation
 
-        report = explain_plan(cfg, prompt, compose, max_tokens, results)
+        report = explain_plan(cfg, prompt, compose, max_tokens, results, files)
         print_explanation(report, explain=explain)
     if not results:
         click.echo(f"No skills matched. (Total available: {data.get('total_available', 0)})")
@@ -579,6 +584,8 @@ def cmd_plan(ctx, prompt, max_results, explain, compose, max_tokens):
         )
         if r.get("matched_patterns"):
             click.echo(f"   matched: {r['matched_patterns']}")
+        if explain and (reasons := report["reasons"].get(r["skill_id"])):
+            click.echo(f"   why: {'; '.join(reasons)}")
 
 
 @cli.command("execute")
@@ -639,8 +646,9 @@ def cmd_execute(ctx, skill_id, prompt, model, seed, temperature, force):
 @click.option(
     "--repo-map", "with_map", is_flag=True, help="Send matching file and symbol names too"
 )
+@click.option("--file", "files", multiple=True, help="Name of a file the task is about. Repeatable")
 @click.pass_context
-def cmd_run(ctx, prompt, model, budget, seed, temperature, force, judge, with_map):
+def cmd_run(ctx, prompt, model, budget, seed, temperature, force, judge, with_map, files):
     """Plan + execute the top-ranked skill."""
     cfg = ctx.obj["cfg"]
     payload = {
@@ -651,6 +659,7 @@ def cmd_run(ctx, prompt, model, budget, seed, temperature, force, judge, with_ma
         "judge": judge,
         "seed": seed,
         "temperature": temperature,
+        **({"files": list(files)} if files else {}),
         **_project_root(cfg),
     }
     if with_map or cfg.memory.enabled:
@@ -662,7 +671,17 @@ def cmd_run(ctx, prompt, model, budget, seed, temperature, force, judge, with_ma
         return _call_or_daemon(cfg, "POST", "/loop", req)
 
     data = call(payload)
+    if data.get("requires_confirmation") and data.get("questions"):
+        click.echo("The task is unclear. Nothing was sent to a model. Please answer first:")
+        for question in data["questions"]:
+            click.echo(f"  - {question}")
+        click.echo(
+            "Run it again with the answers in the prompt, or use --force to run it as it is."
+        )
+        return
     if data.get("requires_confirmation"):
+        if data.get("error"):
+            click.echo(data["error"])
         c = data.get("estimated_cost", {})
         click.echo(
             f"Estimated cost: {c.get('total', 0)} tokens "
@@ -683,9 +702,13 @@ def cmd_run(ctx, prompt, model, budget, seed, temperature, force, judge, with_ma
                 click.echo("Aborted — no tokens spent.")
             return
 
+    from .adaptive_commands import describe_decision
+
     fb = " [FALLBACK]" if data.get("was_fallback") else ""
     plan_skills = [p["skill_id"] for p in data.get("plan", [])]
     click.echo(f"--> Skill: {data.get('skill_id')}{fb}   Plan: {plan_skills}")
+    if decision := data.get("decision"):
+        click.echo(f"    {describe_decision(decision)}", err=True)
     if data.get("session_id"):
         click.echo(
             f"    session {data['session_id']} — continue with: "

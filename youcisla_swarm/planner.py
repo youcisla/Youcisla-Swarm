@@ -5,7 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -32,6 +32,29 @@ _ABSTAIN_BELOW = 0.12
 _MIN_COVERAGE = 0.25
 #: Words plus similarity a skill needs when the semantic model is on.
 _SEMANTIC_SUPPORT = 0.45
+
+
+#: How much a file name counts next to the same words in the prompt.
+_FILE_SHARE = 0.5
+#: Words that a kind of file stands for. First match wins.
+_FILE_WORDS = (
+    (r"(^|/)(test_|tests?/|e2e/|cypress/|playwright)|[._](test|spec)\.", "end-to-end test browser"),
+    (r"\.sql$|(^|/)migrations?/", "sql migration database schema"),
+    (r"openapi|swagger|\.proto$|\.graphql$|(^|/)(routes|api)/", "api endpoint design"),
+    (r"\.schema\.json$", "structured output json schema"),
+    (r"cron|\.timer$", "cron job schedule"),
+    (r"\.(css|scss|less|tsx|jsx|vue|svelte)$", "design interface colors typography"),
+    (r"(^|/)(SKILL|AGENTS|CLAUDE)\.md$", "agent instructions prompt"),
+)
+
+
+def file_words(files: Sequence[str]) -> str:
+    """What the names of the files say about the task. The files are not opened."""
+    found = []
+    for name in files:
+        path = name.replace("\\", "/")
+        found += [words for pattern, words in _FILE_WORDS if re.search(pattern, path)][:1]
+    return " ".join(dict.fromkeys(found))
 
 
 def _cost_penalty(total_cost: int, divisor: float) -> float:
@@ -255,12 +278,21 @@ def rank_skills(
     rerank_model: str | None = None,
     limit: int | None = None,
     calls: list[CallRecord] | None = None,
+    files: Sequence[str] = (),
+    why: dict[str, list[str]] | None = None,
 ) -> list[PlanResult]:
     """Return skills ranked by score (desc). Graph-aware: boosts skills related to the top match.
 
     `limit` is the request-specific top-N; it is applied exactly once, after
-    ranking. None falls back to the configured default.
+    ranking. None falls back to the configured default. `files` are names of
+    files the task is about: they reorder skills that the prompt already
+    supports and never add one. `why` is filled with the reasons for each score.
     """
+    wording = prompt
+    if cfg.other_languages:
+        from .languages import as_english
+
+        wording = as_english(prompt)
     results: list[tuple[float, PlanResult]] = []
 
     semantic: dict[str, float] = {}
@@ -270,7 +302,8 @@ def rank_skills(
         )
 
     model = model_for([s for s in idx.skills if not s.is_fallback])
-    lexical = model.scores(prompt)
+    lexical = model.scores(wording)
+    from_files = model.scores(file_words(files)) if files else {}
     supported = False
 
     for skill in idx.skills:
@@ -290,16 +323,34 @@ def rank_skills(
 
         if score <= 0:
             continue
+        hint = from_files.get(skill.id, 0.0) * _LEXICAL_WEIGHT * _FILE_SHARE
+        score += hint
         supported = supported or named
         if semantic:
             supported = supported or words + similarity >= _SEMANTIC_SUPPORT
         elif not supported and words >= _ABSTAIN_BELOW:
-            supported = model.coverage(prompt, skill.id) >= _MIN_COVERAGE
+            supported = model.coverage(wording, skill.id) >= _MIN_COVERAGE
 
         total_cost = skill.total_cost()
         score *= _cost_penalty(total_cost, cfg.cost_penalty_divisor)
         if weights:
             score *= max(0.1, float(weights.get(skill.id, 1.0)))
+        if why is not None:
+            shared = model.shared_words(wording, skill.id)
+            learned = float((weights or {}).get(skill.id, 1.0))
+            why[skill.id] = [
+                reason
+                for present, reason in (
+                    (matched, f"matches {len(matched)} of its trigger phrases"),
+                    (_name_in_prompt(prompt, skill), "is named in the prompt"),
+                    (shared, f"shares the words {', '.join(shared[:6])}"),
+                    (similarity >= 0.3, f"is close in meaning ({similarity:.2f})"),
+                    (hint, "fits the given files"),
+                    (learned > 1.05, "did well in earlier runs"),
+                    (learned < 0.95, "did badly in earlier runs"),
+                )
+                if present
+            ]
 
         cost = TokenEstimate(
             input=int(skill.estimated_token_cost.get("input", 0)),
@@ -335,6 +386,8 @@ def rank_skills(
                 factor = boost.get(r.skill_id)
                 if factor:
                     results[i] = (s * factor, r)
+                    if why is not None:
+                        why[r.skill_id].append(f"is linked to {top_id}")
 
     results.sort(key=lambda x: x[0], reverse=True)
     if cfg.rerank_enabled and rerank_model and len(results) > 1:
@@ -376,6 +429,7 @@ def plan(
         weights=weights,
         rerank_model=rerank_model,
         limit=limit,
+        files=request.files or (),
     )
     return PlanResponse(
         prompt=request.prompt,

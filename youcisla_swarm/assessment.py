@@ -1,8 +1,9 @@
 """A cheap first look at a task: what kind, how big, how unclear, how risky.
 
-Word rules only, no model call, English only. The result is advice shown by
-`plan --explain`. It never blocks or starts anything, and the levels are labels,
-not probabilities.
+Word rules only, no model call. English, plus common French, Spanish and German
+words when `other_languages` is on. The result is advice shown by
+`plan --explain`; `run` follows it only with `[adaptive] enabled = true`. The
+levels are labels, not probabilities.
 """
 
 from __future__ import annotations
@@ -78,14 +79,46 @@ def _intent(prompt: str) -> str:
     return "ops" if name == "implementation" and _SETTINGS.search(prompt) else name
 
 
-def assess(prompt: str) -> Assessment:
+def understood(prompt: str, *, other_languages: bool = False) -> bool:
+    """Whether the prompt is a question or has a known verb. Without either, the
+    size is a guess, and nothing should be skipped because of it."""
+    if other_languages:
+        from .languages import as_english
+
+        prompt = as_english(prompt)
+    return bool(_QUESTION.match(prompt) or _FIRST_VERB.search(prompt))
+
+
+def clarifying_questions(prompt: str, found: Assessment) -> tuple[str, ...]:
+    """What to ask before starting, from the words that are missing. At most three."""
+    asked = []
+    if vague := _VAGUE.search(prompt):
+        asked.append(f"What does {vague.group(0).lower()!r} refer to: which file, page or feature?")
+    else:
+        asked.append("Which file, page or feature is this about?")
+    if found.risk == "high":
+        asked.append("Which environment is affected, and is there a backup or a way back?")
+    asked.append("How will you know that it worked?")
+    return tuple(asked)
+
+
+def assess(prompt: str, *, other_languages: bool = False) -> Assessment:
+    if other_languages:
+        from .languages import as_english
+
+        # Length still counts the original words.
+        return _assess(as_english(prompt), length=len(re.findall(r"[\w'-]+", prompt)))
+    return _assess(prompt)
+
+
+def _assess(prompt: str, length: int | None = None) -> Assessment:
     words = re.findall(r"[\w'-]+", prompt)
     intent = _intent(prompt)
     reasons = []
 
     size = 0
     for found, points, reason in (
-        (len(words) > 8, 1, "more than eight words"),
+        ((length or len(words)) > 8, 1, "more than eight words"),
         (_LINKED.search(prompt), 1, "several linked parts"),
         (
             _INVOLVED.search(prompt) or (intent == "ops" and _SETTINGS.search(prompt)),
