@@ -12,21 +12,22 @@
 <meta property="og:url" content="https://youcisla-agents.vercel.app/skills/show-your-work">
 <meta property="og:image" content="https://youcisla-agents.vercel.app/social-preview.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0a0a0b">
-<meta name="af-revision" content="535705de">
+<meta name="theme-color" content="#ffc21a">
+<meta name="af-revision" content="c08df6bc">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/familjen-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css">
 <script src="/metrics.js" defer></script><script src="/site.js" defer></script>
 </head>
 <body class="detail">
 <a class="skip-link" href="#main">Skip to main content</a>
-<header class="site-header"><div class="wrap"><a class="brand" href="/">Youcisla Swarm</a><button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="visually-hidden">Menu</span></button><nav id="site-nav" class="site-nav" aria-label="Main"><a href="/catalog">Skills</a><a href="/docs">Docs</a><a href="/architecture">Architecture</a><a href="/why">Why</a><a href="https://github.com/youcisla/Youcisla-Swarm" rel="noopener">GitHub</a></nav></div></header>
+<header class="site-header"><div class="wrap"><a class="brand" href="/"><svg viewBox="-20 -20 40 40" width="34" height="34" aria-hidden="true"><path fill="currentColor" transform="rotate(-35)" d="M14 0C11-2 7-2.4 5-2.6C3-9-4-15-13-18C-8-13-4-8-3.500-2.200C-7-2-11-1.500-17-4L-13 0L-17 4C-11 1.500-7 2-3.500 2.200C-4 8-8 13-13 18C-4 15 3 9 5 2.600C7 2.400 11 2 14 0Z"/></svg>Youcisla Swarm</a><button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="visually-hidden">Menu</span></button><nav id="site-nav" class="site-nav" aria-label="Main"><a href="/catalog">Skills</a><a href="/docs">Docs</a><a href="/architecture">Architecture</a><a href="/why">Why</a><a href="https://github.com/youcisla/Youcisla-Swarm" rel="noopener">GitHub</a></nav></div></header>
 <main id="main" tabindex="-1">
-<div class="wrap narrow"><nav class="breadcrumb" aria-label="Breadcrumb"><a href="/catalog">All skills and agents</a> <span aria-hidden="true">/</span> <span>show-your-work</span></nav><header class="page-head"><p class="kicker">Skill</p><h1>show-your-work</h1><p class="lead">Publish the evidence, rejected alternatives, and open uncertainties behind a non-obvious decision without exposing private reasoning. Use when explaining a decision or defending a result.</p></header><dl class="meta-grid"><div><dt>Category</dt><dd>core</dd></div><div><dt>Version</dt><dd>0.2.0</dd></div><div><dt>License</dt><dd>MIT</dd></div><div><dt>Status</dt><dd>active</dd></div><div><dt>Length</dt><dd>80 lines</dd></div><div><dt>Source</dt><dd><code>skills/core/show-your-work/SKILL.md</code></dd></div></dl><section class="section-inline"><h2>Install and discovery</h2><div class="code-block"><pre id="detail-install"><code>npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install</code></pre></div><button class="copy-btn" type="button" data-copy="detail-install">Copy command</button><span class="copy-status" role="status" aria-live="polite"></span><p>After the installer runs, this record is available as <code>show-your-work</code>. See the <a href="/docs">docs</a> for harness roots and verification steps.</p></section><section class="section-inline"><h2>Contents</h2><article class="prose"><h2>Show Your Work</h2>
-<p>A decision is easier to trust when the evidence is visible. Publish a decision record, not a transcript of private thought.</p>
-<h3>What to publish</h3>
+<header class="page-head"><div class="wrap"><nav class="breadcrumb" aria-label="Breadcrumb"><a href="/catalog">All skills and agents</a> <span aria-hidden="true">/</span> <span>Skill</span></nav><h1>show-your-work</h1><p class="lead">Publish the evidence, rejected alternatives, and open uncertainties behind a non-obvious decision without exposing private reasoning. Use when explaining a decision or defending a result.</p></div></header><div class="wrap detail-grid"><div class="aside"><dl class="meta-grid"><div><dt>Category</dt><dd>core</dd></div><div><dt>Version</dt><dd>0.2.0</dd></div><div><dt>License</dt><dd>MIT</dd></div><div><dt>Status</dt><dd>active</dd></div><div><dt>Length</dt><dd>80 lines</dd></div><div><dt>Source</dt><dd><code>skills/core/show-your-work/SKILL.md</code></dd></div></dl><p class="source-link"><a href="https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/show-your-work/SKILL.md" rel="noopener">View the source on GitHub</a></p></div><div><article class="prose"><p>A decision is easier to trust when the evidence is visible. Publish a decision record, not a transcript of private thought.</p>
+<h2>What to publish</h2>
 <p>After a complex audit, plan, redesign, or investigation, add a compact <strong>Decision record</strong> beside the deliverable with these sections:</p>
 <ol><li><strong>Evidence used.</strong> The files, commands, or sources that support the result.</li></ol>
 <p>Cite exact locations. Label anything inferred.</p>
@@ -37,25 +38,25 @@
 <ol><li><strong>Pivot, if any.</strong> The finding that changed the approach, stated as a fact</li></ol>
 <p>rather than a story.</p>
 <ol><li><strong>Next verification.</strong> The cheapest check that would falsify the result.</li></ol>
-<h3>Procedure</h3>
+<h2>Procedure</h2>
 <ol><li>State the decision in one sentence.</li><li>Attach the evidence for that sentence, closest source first.</li><li>List the alternatives that a reasonable reviewer might expect.</li><li>Mark each unresolved item as unknown or deferred; never fill a gap with</li></ol>
 <p>confident wording.</p>
 <ol><li>Keep the record short enough to read before the deliverable.</li></ol>
-<h3>Private reasoning stays private</h3>
+<h2>Private reasoning stays private</h2>
 <p>Do not publish hidden chain-of-thought, scratch deliberations, or requests for the model to reveal internal reasoning. Publish conclusions, evidence, and uncertainty instead. A reviewer needs reproducibility, not a monologue.</p>
-<h3>Good evidence</h3>
+<h2>Good evidence</h2>
 <ul><li><code>file:line</code> for a code claim</li><li>command output with the command shown</li><li>source title and date for an external claim</li><li>"inference" when no direct source exists</li></ul>
-<h3>Worked example</h3>
+<h2>Worked example</h2>
 <p>A compact decision record with evidence, a rejected alternative, and an unknown.</p>
 <pre><code class="language-text">Decision: move retries out of the executor into the provider client.
 Evidence: executor.py:412-460 (retry loop), provider.py:88 (single attempt), issue #214.
 Rejected: keep retries in the executor; it couples budget accounting to transport.
 Unknown: whether the provider retries idempotent POSTs; owner asked to confirm.</code></pre>
-<h3>Anti-patterns</h3>
+<h2>Anti-patterns</h2>
 <ul><li>A confident narrative with no citations.</li><li>Listing alternatives nobody would have chosen, to look thorough.</li><li>Performing certainty where the evidence is partial.</li><li>Publishing private deliberation instead of a decision record.</li><li>Generic praise ("did great work") in place of method.</li></ul>
-<h3>Verification Checklist</h3>
-<ul><li>[ ] The decision is stated in one sentence. (step 1)</li><li>[ ] Every factual claim has a citation or an inference label. (step 2)</li><li>[ ] At least one rejected alternative is named with a reason. (step 3)</li><li>[ ] Remaining uncertainty is explicit. (step 4)</li><li>[ ] The record contains no request for hidden reasoning. (step 5)</li></ul></article></section><p class="source-link"><a href="https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/show-your-work/SKILL.md" rel="noopener">View the source on GitHub</a></p><p class="back-link"><a href="/catalog">&larr; Back to all skills and agents</a></p></div>
+<h2>Verification Checklist</h2>
+<ul><li class="check">The decision is stated in one sentence. (step 1)</li><li class="check">Every factual claim has a citation or an inference label. (step 2)</li><li class="check">At least one rejected alternative is named with a reason. (step 3)</li><li class="check">Remaining uncertainty is explicit. (step 4)</li><li class="check">The record contains no request for hidden reasoning. (step 5)</li></ul></article><section class="section"><h2>Install it</h2><div class="code-block"><div class="cmd"><pre id="detail-install" tabindex="0"><code>npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install</code></pre><button class="copy-btn" type="button" data-copy="detail-install">Copy</button><span class="copy-status visually-hidden" role="status" aria-live="polite"></span></div></div><p>This installs every skill. Your tool then lists this one as <code>show-your-work</code>. See <a href="/architecture#roots">where each tool keeps its skills</a>.</p></section><p class="back-link"><a href="/catalog">All skills and agents</a></p></div></div>
 </main>
-<footer class="site-footer"><div class="wrap"><p>Youcisla Swarm is MIT-licensed, independent open-source work. Build revision <code>535705de</code>.</p><p class="footer-links"><a href="/catalog">Skills</a> <a href="/docs">Docs</a> <a href="/architecture">Architecture</a> <a href="https://github.com/youcisla/Youcisla-Swarm" rel="noopener">GitHub</a> <a href="https://www.npmjs.com/package/@youcisla/youcisla-swarm" rel="noopener">npm</a> <a href="https://pypi.org/project/youcisla-swarm/" rel="noopener">PyPI</a></p></div></footer>
+<footer class="site-footer"><div class="wrap"><p>Youcisla Swarm is MIT-licensed, independent open-source work. Build revision <code>c08df6bc</code>.</p><p class="footer-links"><a href="/catalog">Skills</a> <a href="/docs">Docs</a> <a href="/architecture">Architecture</a> <a href="https://github.com/youcisla/Youcisla-Swarm" rel="noopener">GitHub</a> <a href="https://www.npmjs.com/package/@youcisla/youcisla-swarm" rel="noopener">npm</a> <a href="https://pypi.org/project/youcisla-swarm/" rel="noopener">PyPI</a></p></div></footer>
 </body>
 </html>

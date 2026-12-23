@@ -12,32 +12,33 @@
 <meta property="og:url" content="https://youcisla-agents.vercel.app/skills/context-optimization">
 <meta property="og:image" content="https://youcisla-agents.vercel.app/social-preview.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0a0a0b">
-<meta name="af-revision" content="535705de">
+<meta name="theme-color" content="#ffc21a">
+<meta name="af-revision" content="c08df6bc">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/familjen-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css">
 <script src="/metrics.js" defer></script><script src="/site.js" defer></script>
 </head>
 <body class="detail">
 <a class="skip-link" href="#main">Skip to main content</a>
-<header class="site-header"><div class="wrap"><a class="brand" href="/">Youcisla Swarm</a><button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="visually-hidden">Menu</span></button><nav id="site-nav" class="site-nav" aria-label="Main"><a href="/catalog">Skills</a><a href="/docs">Docs</a><a href="/architecture">Architecture</a><a href="/why">Why</a><a href="https://github.com/youcisla/Youcisla-Swarm" rel="noopener">GitHub</a></nav></div></header>
+<header class="site-header"><div class="wrap"><a class="brand" href="/"><svg viewBox="-20 -20 40 40" width="34" height="34" aria-hidden="true"><path fill="currentColor" transform="rotate(-35)" d="M14 0C11-2 7-2.4 5-2.6C3-9-4-15-13-18C-8-13-4-8-3.500-2.200C-7-2-11-1.500-17-4L-13 0L-17 4C-11 1.500-7 2-3.500 2.200C-4 8-8 13-13 18C-4 15 3 9 5 2.600C7 2.400 11 2 14 0Z"/></svg>Youcisla Swarm</a><button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="visually-hidden">Menu</span></button><nav id="site-nav" class="site-nav" aria-label="Main"><a href="/catalog">Skills</a><a href="/docs">Docs</a><a href="/architecture">Architecture</a><a href="/why">Why</a><a href="https://github.com/youcisla/Youcisla-Swarm" rel="noopener">GitHub</a></nav></div></header>
 <main id="main" tabindex="-1">
-<div class="wrap narrow"><nav class="breadcrumb" aria-label="Breadcrumb"><a href="/catalog">All skills and agents</a> <span aria-hidden="true">/</span> <span>context-optimization</span></nav><header class="page-head"><p class="kicker">Skill</p><h1>context-optimization</h1><p class="lead">Keep tool outputs small, sandbox large files, reference not repeat. Use on any task that produces bulky tool output, touches large files, or runs longer than a few minutes.</p></header><dl class="meta-grid"><div><dt>Category</dt><dd>core</dd></div><div><dt>Version</dt><dd>0.1.0</dd></div><div><dt>License</dt><dd>MIT</dd></div><div><dt>Status</dt><dd>active</dd></div><div><dt>Length</dt><dd>85 lines</dd></div><div><dt>Source</dt><dd><code>skills/core/context-optimization/SKILL.md</code></dd></div></dl><section class="section-inline"><h2>Install and discovery</h2><div class="code-block"><pre id="detail-install"><code>npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install</code></pre></div><button class="copy-btn" type="button" data-copy="detail-install">Copy command</button><span class="copy-status" role="status" aria-live="polite"></span><p>After the installer runs, this record is available as <code>context-optimization</code>. See the <a href="/docs">docs</a> for harness roots and verification steps.</p></section><section class="section-inline"><h2>Contents</h2><article class="prose"><h2>Context Optimization</h2>
-<p>Small context is fast context. Apply these rules on any task that reads files or calls tools.</p>
-<h3>Procedure</h3>
-<h4>The rules</h4>
+<header class="page-head"><div class="wrap"><nav class="breadcrumb" aria-label="Breadcrumb"><a href="/catalog">All skills and agents</a> <span aria-hidden="true">/</span> <span>Skill</span></nav><h1>context-optimization</h1><p class="lead">Keep tool outputs small, sandbox large files, reference not repeat. Use on any task that produces bulky tool output, touches large files, or runs longer than a few minutes.</p></div></header><div class="wrap detail-grid"><div class="aside"><dl class="meta-grid"><div><dt>Category</dt><dd>core</dd></div><div><dt>Version</dt><dd>0.1.0</dd></div><div><dt>License</dt><dd>MIT</dd></div><div><dt>Status</dt><dd>active</dd></div><div><dt>Length</dt><dd>85 lines</dd></div><div><dt>Source</dt><dd><code>skills/core/context-optimization/SKILL.md</code></dd></div></dl><p class="source-link"><a href="https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/context-optimization/SKILL.md" rel="noopener">View the source on GitHub</a></p></div><div><article class="prose"><p>Small context is fast context. Apply these rules on any task that reads files or calls tools.</p>
+<h2>Procedure</h2>
+<h3>The rules</h3>
 <ol><li><strong>Don't dump — summarize.</strong> When a tool returns &gt;2K tokens, return a summary + the path. Not the whole blob.</li><li><strong>Sandbox large files.</strong> A 5,000-line file → write the interesting parts to a sandbox path, return the path + a grep tool the agent can use. Re-reads are free.</li><li><strong>Reference, don't repeat.</strong> If you read it once, don't paste it again. Quote the file path and the line range.</li><li><strong>One tool call, one purpose.</strong> Don't bundle a read + a search + a write in one step. Each call has its own tool result overhead.</li><li><strong>Stop when you have enough.</strong> First successful outcome is enough. Don't run the test 10 times to "be sure."</li></ol>
-<h3>When output really is the answer</h3>
+<h2>When output really is the answer</h2>
 <p>Some outputs must be verbatim:</p>
 <ul><li>Stack traces with file:line</li><li>Exact error messages</li><li>Test diffs</li><li>The user's quoted text</li></ul>
 <p>For these, the rule is <strong>truncate the noise, keep the signal</strong> — remove timestamps, request IDs, repeated headers.</p>
-<h3>When this conflicts with other goals</h3>
+<h2>When this conflicts with other goals</h2>
 <p>If the user asks for a literal paste of a file, do it. Context is a default, not a law.</p>
-<h3>When to skip</h3>
+<h2>When to skip</h2>
 <ul><li>The user is debugging interactively and needs the full output once.</li><li>The tool returns &lt;500 tokens — already small enough.</li></ul>
-<h3>Worked example</h3>
+<h2>Worked example</h2>
 <p>A failing test run reduced to a pointer plus the decisive frames.</p>
 <pre><code class="language-text">tool result (2,000 lines):
   ... 3 failed, 197 passed ... (saved to .youcisla-swarm/spill/pytest-42.log)
@@ -46,13 +47,13 @@ answer:
   3 failures; first is KeyError in cache.py:88
   File &quot;youcisla_swarm/cache.py&quot;, line 88, in load
     value = raw[&quot;value&quot;]</code></pre>
-<h3>Anti-patterns</h3>
+<h2>Anti-patterns</h2>
 <ul><li>Pasting a 5,000-line file when a line range and summary answer the question.</li><li>Repeating a file body instead of citing path and lines.</li><li>Truncating the only copy of an output.</li><li>Treating a spill locator as a parsed path.</li></ul>
-<h3>Verification Checklist</h3>
-<ul><li>[ ] Large output has a summary plus a retrieval reference. (step 1)</li><li>[ ] Exact errors and stack frames are preserved verbatim. (step 2)</li><li>[ ] The full output survives before any truncation. (step 2)</li><li>[ ] Cited line ranges still resolve. (step 3)</li><li>[ ] Output collection stops at the first sufficient result. (step 5)</li></ul>
-<h3>Compaction and Spill</h3>
-<ul><li>Cap history by estimated tokens and keep the newest N turns. Record <code>compacted_turns</code> and dropped tokens; silent loss is a correctness bug.</li><li>Compaction is destructive. State the approximation: dropped turns are gone, not summarized, unless a summary backend exists.</li><li>Spill the full output to a private artifact and keep a bounded inline preview. Never truncate the only copy.</li><li>Return an opaque locator plus retrieval guidance. Treat the locator as a handle, not a path to parse.</li><li>A spill failure keeps the inline result; it must not fail the model call.</li><li>Create artifact directories private (0700) and files exclusively (0600). Never derive a filename from user text.</li><li>Publish artifacts by temp file, fsync, rename. A half-written artifact is worse than a missing one.</li></ul></article></section><p class="source-link"><a href="https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/context-optimization/SKILL.md" rel="noopener">View the source on GitHub</a></p><p class="back-link"><a href="/catalog">&larr; Back to all skills and agents</a></p></div>
+<h2>Verification Checklist</h2>
+<ul><li class="check">Large output has a summary plus a retrieval reference. (step 1)</li><li class="check">Exact errors and stack frames are preserved verbatim. (step 2)</li><li class="check">The full output survives before any truncation. (step 2)</li><li class="check">Cited line ranges still resolve. (step 3)</li><li class="check">Output collection stops at the first sufficient result. (step 5)</li></ul>
+<h2>Compaction and Spill</h2>
+<ul><li>Cap history by estimated tokens and keep the newest N turns. Record <code>compacted_turns</code> and dropped tokens; silent loss is a correctness bug.</li><li>Compaction is destructive. State the approximation: dropped turns are gone, not summarized, unless a summary backend exists.</li><li>Spill the full output to a private artifact and keep a bounded inline preview. Never truncate the only copy.</li><li>Return an opaque locator plus retrieval guidance. Treat the locator as a handle, not a path to parse.</li><li>A spill failure keeps the inline result; it must not fail the model call.</li><li>Create artifact directories private (0700) and files exclusively (0600). Never derive a filename from user text.</li><li>Publish artifacts by temp file, fsync, rename. A half-written artifact is worse than a missing one.</li></ul></article><section class="section"><h2>Install it</h2><div class="code-block"><div class="cmd"><pre id="detail-install" tabindex="0"><code>npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install</code></pre><button class="copy-btn" type="button" data-copy="detail-install">Copy</button><span class="copy-status visually-hidden" role="status" aria-live="polite"></span></div></div><p>This installs every skill. Your tool then lists this one as <code>context-optimization</code>. See <a href="/architecture#roots">where each tool keeps its skills</a>.</p></section><p class="back-link"><a href="/catalog">All skills and agents</a></p></div></div>
 </main>
-<footer class="site-footer"><div class="wrap"><p>Youcisla Swarm is MIT-licensed, independent open-source work. Build revision <code>535705de</code>.</p><p class="footer-links"><a href="/catalog">Skills</a> <a href="/docs">Docs</a> <a href="/architecture">Architecture</a> <a href="https://github.com/youcisla/Youcisla-Swarm" rel="noopener">GitHub</a> <a href="https://www.npmjs.com/package/@youcisla/youcisla-swarm" rel="noopener">npm</a> <a href="https://pypi.org/project/youcisla-swarm/" rel="noopener">PyPI</a></p></div></footer>
+<footer class="site-footer"><div class="wrap"><p>Youcisla Swarm is MIT-licensed, independent open-source work. Build revision <code>c08df6bc</code>.</p><p class="footer-links"><a href="/catalog">Skills</a> <a href="/docs">Docs</a> <a href="/architecture">Architecture</a> <a href="https://github.com/youcisla/Youcisla-Swarm" rel="noopener">GitHub</a> <a href="https://www.npmjs.com/package/@youcisla/youcisla-swarm" rel="noopener">npm</a> <a href="https://pypi.org/project/youcisla-swarm/" rel="noopener">PyPI</a></p></div></footer>
 </body>
 </html>

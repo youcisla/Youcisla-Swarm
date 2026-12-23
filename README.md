@@ -443,11 +443,19 @@ is an emergency fallback only.
 
 ## Web app
 
-Browse the catalog, the knowledge graph, and the audit at
-**[youcisla-agents.vercel.app](https://youcisla-agents.vercel.app)**:
+**[youcisla-agents.vercel.app](https://youcisla-agents.vercel.app)** shows what
+the skills do and lets you search them:
 
 | Page | What |
 |---|---|
+| [Home](https://youcisla-agents.vercel.app) | Pick a job and see the skills written for it, then get the install command for your tool |
+| [Catalog](https://youcisla-agents.vercel.app/catalog) | All 41 skills and 3 agents, grouped and searchable |
+| [Docs](https://youcisla-agents.vercel.app/docs) | Install, verify, connect over MCP, configure |
+
+`scripts/gen-site-data.py` builds every page from the skill files. The home page
+is in `scripts/site_home.py`; a new skill must be added to a group there.
+
+---|---|
 | [Catalog](https://youcisla-agents.vercel.app/catalog) | All 41 skills + 3 agents with live search |
 | [Graph](https://youcisla-agents.vercel.app/graph) | Interactive knowledge graph canvas; no fixed counts are claimed here |
 | [Audit](https://youcisla-agents.vercel.app/audit) | God nodes, surprising connections, interactive React Flow diagrams |

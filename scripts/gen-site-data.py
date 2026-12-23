@@ -40,6 +40,9 @@ PYPI_URL = "https://pypi.org/project/youcisla-swarm/"
 TICK = chr(96)
 
 sys.path.insert(0, str(REPO))
+sys.path.insert(0, str(REPO / "scripts"))
+from site_home import first_sentence, grouped, render_home
+
 from youcisla_swarm.catalog import build_manifest, parse_document
 
 # ---------------------------------------------------------------------------
@@ -125,6 +128,9 @@ STATIC_FILES = (
     "site.js",
     "robots.txt",
     "llms.txt",
+    "fonts/familjen-grotesk.woff2",
+    "fonts/instrument-sans.woff2",
+    "fonts/OFL.txt",
     "favicon.svg",
     "favicon.png",
     "apple-touch-icon.png",
@@ -663,42 +669,6 @@ def _marker() -> str:
     )
 
 
-def diagram_pipeline() -> str:
-    boxes = [
-        _box(8, 20, 112, 44, "Prompt"),
-        _box(162, 20, 128, 44, "Planner"),
-        _box(332, 20, 128, 44, "Skill matcher"),
-        _box(502, 20, 120, 44, "Executor"),
-        _box(664, 20, 112, 44, "Judge"),
-        _box(8, 108, 112, 44, "MCP client", "alt"),
-        _box(162, 108, 128, 44, "Local daemon", "alt"),
-        _box(332, 108, 128, 44, "SQLite log", "alt"),
-        _box(502, 108, 120, 44, "Provider", "alt"),
-        _box(664, 108, 112, 44, "Result", "alt"),
-    ]
-    edges = [
-        _arrow(120, 42, 162, 42),
-        _arrow(290, 42, 332, 42),
-        _arrow(460, 42, 502, 42),
-        _arrow(622, 42, 664, 42),
-        _arrow(120, 130, 162, 130),
-        _arrow(290, 130, 332, 130),
-        _arrow(460, 130, 502, 130),
-        _arrow(622, 130, 664, 130),
-        _arrow(226, 64, 226, 108),
-        _arrow(396, 64, 396, 108),
-    ]
-    return (
-        '<svg class="diagram" viewBox="0 0 784 160" role="img" aria-labelledby="pipeline-title">'
-        '<title id="pipeline-title">Prompt flow: prompt to planner, skill matcher, executor and judge; '
-        "local clients reach the daemon, log, provider and result</title>"
-        + _marker()
-        + "".join(edges)
-        + "".join(boxes)
-        + "</svg>"
-    )
-
-
 def diagram_architecture() -> str:
     boxes = [
         _box(10, 16, 150, 48, "npm / PyPI / MCP"),
@@ -741,6 +711,15 @@ NAV = (
 )
 
 
+#: The swift from the home page flock, also used by web/favicon.svg.
+MARK = (
+    '<svg viewBox="-20 -20 40 40" width="34" height="34" aria-hidden="true"><path fill="currentColor" '
+    'transform="rotate(-35)" d="M14 0C11-2 7-2.4 5-2.6C3-9-4-15-13-18C-8-13-4-8-3.500-2.200'
+    "C-7-2-11-1.500-17-4L-13 0L-17 4C-11 1.500-7 2-3.500 2.200C-4 8-8 13-13 18C-4 15 3 9 5 2.600"
+    'C7 2.400 11 2 14 0Z"/></svg>'
+)
+
+
 def _nav(current: str) -> str:
     links = []
     for href, label in NAV:
@@ -748,7 +727,7 @@ def _nav(current: str) -> str:
         links.append('<a href="' + href + '"' + attr + ">" + label + "</a>")
     return (
         '<header class="site-header"><div class="wrap">'
-        '<a class="brand" href="/">Youcisla Swarm</a>'
+        '<a class="brand" href="/">' + MARK + "Youcisla Swarm</a>"
         '<button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" '
         'aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span>'
         '<span class="visually-hidden">Menu</span></button>'
@@ -803,11 +782,13 @@ def page(
         '<meta property="og:url" content="' + html.escape(canonical) + '">\n'
         '<meta property="og:image" content="' + BASE_URL + '/social-preview.png">\n'
         '<meta name="twitter:card" content="summary_large_image">\n'
-        '<meta name="theme-color" content="#0a0a0b">\n'
+        '<meta name="theme-color" content="#ffc21a">\n'
         '<meta name="af-revision" content="' + html.escape(revision) + '">\n'
         '<link rel="icon" type="image/svg+xml" href="/favicon.svg">\n'
         '<link rel="icon" type="image/png" href="/favicon.png">\n'
         '<link rel="apple-touch-icon" href="/apple-touch-icon.png">\n'
+        '<link rel="preload" href="/fonts/familjen-grotesk.woff2" as="font" type="font/woff2" crossorigin>\n'
+        '<link rel="preload" href="/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>\n'
         '<link rel="stylesheet" href="/styles.css">\n'
         + scripts
         + "\n"
@@ -824,50 +805,61 @@ def page(
     )
 
 
+def page_head(title: str, lead: str = "", extra: str = "") -> str:
+    """The coloured band that opens every page except the home page. `lead` is trusted HTML."""
+    return (
+        '<header class="page-head"><div class="wrap">'
+        + extra
+        + "<h1>"
+        + html.escape(title)
+        + "</h1>"
+        + ('<p class="lead">' + lead + "</p>" if lead else "")
+        + "</div></header>"
+    )
+
+
 def section(title: str, body: str, ident: str = "") -> str:
     anchor = ' id="' + ident + '"' if ident else ""
     return (
         '<section class="section"'
         + anchor
-        + '><div class="wrap"><h2>'
+        + "><h2>"
         + html.escape(title)
         + "</h2>"
         + body
-        + "</div></section>"
+        + "</section>"
     )
 
 
 def code_block(text: str, ident: str = "", label: str = "") -> str:
+    """A code block. With an id it also gets a copy button."""
     caption = '<p class="code-label">' + html.escape(label) + "</p>" if label else ""
     anchor = ' id="' + ident + '"' if ident else ""
+    copy = (
+        '<button class="copy-btn" type="button" data-copy="' + ident + '">Copy</button>'
+        '<span class="copy-status visually-hidden" role="status" aria-live="polite"></span>'
+        if ident
+        else ""
+    )
     return (
         '<div class="code-block">'
         + caption
-        + "<pre"
+        + '<div class="cmd"><pre'
         + anchor
-        + "><code>"
+        + ' tabindex="0"><code>'
         + html.escape(text)
-        + "</code></pre></div>"
-    )
-
-
-def copy_button(target_id: str, label: str) -> str:
-    return (
-        '<button class="copy-btn" type="button" data-copy="'
-        + target_id
-        + '">'
-        + html.escape(label)
-        + "</button>"
-        '<span class="copy-status" role="status" aria-live="polite"></span>'
+        + "</code></pre>"
+        + copy
+        + "</div></div>"
     )
 
 
 def diagram_figure(diagram: str, caption: str, text_items: list[str]) -> str:
     items = "".join("<li>" + html.escape(item) + "</li>" for item in text_items)
     return (
-        '<figure class="diagram-figure">'
+        '<figure class="diagram-figure"><div class="diagram-scroll">'
         + diagram
-        + "<figcaption>"
+        + "</div><figcaption>"
         + html.escape(caption)
         + "</figcaption>"
         + '<details class="text-version"><summary>Text version of the diagram</summary><ol>'
@@ -879,165 +871,27 @@ def diagram_figure(diagram: str, caption: str, text_items: list[str]) -> str:
 # ---------------------------------------------------------------------------
 # Pages
 # ---------------------------------------------------------------------------
-def render_index(metrics: dict, metrics_present: bool, revision: str) -> str:
-    skills = metric_span(metrics, "skills", "41")
-    agents = metric_span(metrics, "agents", "3")
-    core = metric_span(metrics, "core", "31")
-    optional = metric_span(metrics, "optional", "10")
-    adapters = metric_span(metrics, "adapters", "14")
-    gates = metric_span(metrics, "gates", "quality gates")
-    main = (
-        '<div class="wrap">'
-        '<section class="hero">'
-        "<h1>Disciplined skills for AI coding assistants, installed locally</h1>"
-        '<p class="lead">Youcisla Swarm is an MIT-licensed, local-first skill runtime. '
-        "It installs original skills and agents into the harness you already use, then offers a local "
-        "daemon and MCP server for planning, execution, logging, and verification.</p>"
-        '<p class="lead-note">No cloud account, no telemetry, no third-party skill content. '
-        "Provider calls happen only when you run the runtime with your own key.</p>"
-        '<p class="hero-links"><a class="button" href="#install">Install</a>'
-        '<a class="button secondary" href="/catalog">Browse skills</a>'
-        '<a class="button secondary" href="/docs">Read the docs</a></p>'
-        "</section>"
-        + section(
-            "Install",
-            (
-                '<div class="grid three">'
-                '<div class="card"><h3>Skills for your harness</h3>'
-                "<p>Installs every skill as a direct child of the target harness root.</p>"
-                + code_block(INSTALL_COMMANDS["skills"], "install-skills")
-                + copy_button("install-skills", "Copy command")
-                + '<p class="fine">Then list or choose a target: <code>node scripts/install.js --list</code>. '
-                "The installer reports each root it wrote and exits nonzero if a target is incomplete.</p></div>"
-                '<div class="card"><h3>From a clone</h3>'
-                "<p>Useful when you want to inspect or contribute before installing.</p>"
-                + code_block(INSTALL_COMMANDS["git"], "install-git")
-                + copy_button("install-git", "Copy command")
-                + '<p class="fine">Follow the printed target list; a dry run is available with '
-                "<code>--dry-run</code>.</p></div>"
-                '<div class="card"><h3>Runtime (optional)</h3>'
-                "<p>The Python package provides the local daemon, CLI, and MCP server.</p>"
-                + code_block(INSTALL_COMMANDS["pip"], "install-runtime")
-                + code_block(INSTALL_COMMANDS["mcp"], "mcp-runtime")
-                + copy_button("install-runtime", "Copy install command")
-                + '<p class="fine">Plugin users can install from the Claude Code marketplace with '
-                "<code>" + html.escape(INSTALL_COMMANDS["claude"]) + "</code>.</p></div>"
-                "</div>"
-            ),
-            "install",
-        )
-        + section(
-            "Verify it worked",
-            (
-                '<div class="grid two">'
-                "<div><h3>Skills are discoverable</h3>"
-                "<p>The installer prints the harness root and the number of skills it linked. "
-                "Confirm the folder exists and contains one directory per skill:</p>"
-                + code_block("ls ~/.claude/skills | head", "verify-skills")
-                + '<p class="fine">Use the root for your harness; the installer output names it.</p></div>'
-                "<div><h3>Runtime is healthy</h3>"
-                "<p>When the Python package is installed, the doctor command reports config, indexed skills, "
-                "daemon status, and whether a provider key is present:</p>"
-                + code_block("youcisla-swarm doctor", "verify-runtime")
-                + '<p class="fine">A missing API key is reported but does not block skills-only use.</p></div>'
-                "</div>"
-            ),
-        )
-        + section(
-            "What you get",
-            (
-                '<div class="grid three metrics">'
-                '<div class="metric"><span class="metric-value">'
-                + skills
-                + '</span><span class="metric-label">skills</span></div>'
-                '<div class="metric"><span class="metric-value">'
-                + agents
-                + '</span><span class="metric-label">agents</span></div>'
-                '<div class="metric"><span class="metric-value">'
-                + adapters
-                + '</span><span class="metric-label">harness adapters</span></div>'
-                '<div class="metric"><span class="metric-value">'
-                + core
-                + '</span><span class="metric-label">core skills</span></div>'
-                '<div class="metric"><span class="metric-value">'
-                + optional
-                + '</span><span class="metric-label">optional skills</span></div>'
-                '<div class="metric"><span class="metric-value">'
-                + gates
-                + '</span><span class="metric-label">repository gates</span></div>'
-                "</div>"
-                '<p class="fine">'
-                + str(metrics.get("skills"))
-                + " original skills ("
-                + str(metrics.get("core"))
-                + " core + "
-                + str(metrics.get("optional"))
-                + " optional) and "
-                + str(metrics.get("agents"))
-                + " agents. Counts are generated from the repository by the site build.</p>"
-            ),
-        )
-        + section(
-            "How a request flows",
-            (
-                diagram_figure(
-                    diagram_pipeline(),
-                    "Planning and execution stay on your machine; only the provider call leaves it.",
-                    [
-                        "A prompt enters through the CLI, daemon, or MCP client.",
-                        "The planner ranks the installed skills and agents.",
-                        "The executor calls your configured provider, then the judge scores the result.",
-                        "Execution metadata is written to a local SQLite database.",
-                    ],
-                )
-                + '<p><a href="/architecture">Architecture details</a> and '
-                '<a href="/docs">documentation</a> explain each component.</p>'
-            ),
-        )
-        + section(
-            "What the project does not claim",
-            (
-                '<ul class="plain-list">'
-                "<li>No hosted service: the daemon binds loopback and you supply the provider key.</li>"
-                "<li>No live telemetry: nothing is reported back to this site.</li>"
-                "<li>No guarantee that a skill helps every task; efficacy evidence lives in the repository "
-                "and its limits are documented there.</li>"
-                "<li>No vendor lock-in: skills are plain Markdown files you can copy, edit, or remove.</li>"
-                "</ul>"
-            ),
-        )
-        + section(
-            "Questions",
-            (
-                '<details class="faq"><summary>Can I use the skills without the Python runtime?</summary>'
-                "<p>Yes. The skills-only installer lane writes Markdown skills into a harness root and needs "
-                "only Node.js. The runtime adds planning, execution, logging, and the MCP server.</p></details>"
-                '<details class="faq"><summary>Which harnesses are supported?</summary>'
-                "<p>Claude Code, Codex, Cursor, Hermes, Gemini, OpenCode, Antigravity, CodeBuddy, JoyCode, "
-                "Qwen, Kimi, OpenClaw, a project-local Claude Code root, and Zed. Run "
-                "<code>node scripts/install.js --list</code> for the current list and roots.</p></details>"
-                '<details class="faq"><summary>Do I need a cloud account or API key?</summary>'
-                "<p>No account. Skill installation is fully local. Running the planner/executor with a model "
-                "requires a provider key that you configure locally; nothing is sent to this site.</p></details>"
-                '<details class="faq"><summary>How are the skill files licensed?</summary>'
-                "<p>MIT, plus two Apache-2.0 skills whose licenses are listed in the repository. "
-                "Every skill is original work; the repository has a provenance scan for third-party content.</p></details>"
-                '<details class="faq"><summary>Where does execution data live?</summary>'
-                "<p>In a local SQLite database under your config directory. Retention is configurable and "
-                "content retention can be disabled; see the docs.</p></details>"
-            ),
-        )
-        + '<section class="section cta"><div class="wrap"><h2>Start with one command</h2>'
-        + code_block(INSTALL_COMMANDS["skills"], "cta-install")
-        + copy_button("cta-install", "Copy command")
-        + '<p><a href="/catalog">Browse all skills</a> or <a href="/docs">read the setup guide</a>.</p>'
-        "</div></section>"
-        "</div>"
+def render_index(skills: list[dict], metrics: dict, metrics_present: bool, revision: str) -> str:
+    main = render_home(
+        skills=skills,
+        adapters=ADAPTERS,
+        count=metric_span(metrics, "skills", str(len(skills))),
+        summary=(
+            f"{metrics['skills']} original skills ({metrics['core']} core + "
+            f"{metrics['optional']} optional) and {metrics['agents']} agents"
+        ),
+        targets=metric_span(metrics, "adapters", str(len(ADAPTERS))),
+        commands={
+            "hero": code_block(INSTALL_COMMANDS["skills"], "hero-install"),
+            "tools": code_block(INSTALL_COMMANDS["skills"], "tool-install"),
+            "runtime": code_block(INSTALL_COMMANDS["pip"], "runtime-install"),
+        },
+        inline=render_inline,
     )
     return page(
-        title="Youcisla Swarm - disciplined skills for AI coding assistants",
-        description="MIT-licensed, local-first skill runtime for AI coding assistants: original skills and "
-        "agents, a local daemon, an MCP server, and a static catalog.",
+        title="Youcisla Swarm - skills for AI coding assistants",
+        description="Original skills that tell AI coding assistants how to plan, test, measure and finish "
+        "a job. They install into the tool you already use and stay on your computer.",
         path="/",
         main=main,
         metrics_present=metrics_present,
@@ -1047,60 +901,66 @@ def render_index(metrics: dict, metrics_present: bool, revision: str) -> str:
 
 
 def _catalog_item(item: dict, kind: str) -> str:
-    category = item.get("category", kind)
+    category = item.get("category", "agents")
     href = "/skills/" + item["id"] if kind == "skill" else "/agents/" + item["id"]
-    meta_bits = [
-        category,
-        "v" + str(item.get("version", "")),
-        str(item.get("lines", "")) + " lines",
-    ]
-    meta = " · ".join(bit for bit in meta_bits if bit)
     search = (item["id"] + " " + item["name"] + " " + item["description"]).lower()
+    note = (
+        "" if category != "optional" else '<span class="tag">' + html.escape(category) + "</span>"
+    )
     return (
         '<li class="record" data-cat="'
         + html.escape(category)
         + '" data-search="'
         + html.escape(search, quote=True)
+        + '"><a class="skill-card" href="'
+        + href
         + '">'
-        '<a class="skill-card" href="' + href + '">'
-        '<span class="record-name">' + html.escape(item["name"]) + "</span>"
-        '<span class="record-desc">' + html.escape(item["description"]) + "</span>"
-        '<span class="record-meta">' + html.escape(meta) + "</span></a></li>"
+        + html.escape(item["name"])
+        + "</a>"
+        + note
+        + "<p>"
+        + html.escape(first_sentence(item["description"]))
+        + "</p></li>"
     )
 
 
 def render_catalog(
     skills: list[dict], agents: list[dict], metrics: dict, metrics_present: bool, revision: str
 ) -> str:
-    items = "".join(_catalog_item(item, "skill") for item in skills)
-    items += "".join(_catalog_item(item, "agent") for item in agents)
+    groups = [(title, note, members, "skill") for title, note, members in grouped(skills)]
+    groups.append(("Agents", "Roles that plan, run and criticise the work.", agents, "agent"))
+    blocks = "".join(
+        '<section class="group"><div><h2>'
+        + html.escape(title)
+        + "</h2><p>"
+        + html.escape(note)
+        + '</p></div><ul class="records">'
+        + "".join(_catalog_item(item, kind) for item in members)
+        + "</ul></section>"
+        for title, note, members, kind in groups
+    )
     ids = [s["id"] for s in skills] + [a["id"] for a in agents]
     ids_json = json.dumps(ids, separators=(",", ":"))
     main = (
-        '<div class="wrap">'
-        '<header class="page-head"><h1>Skills and agents</h1>'
-        '<p>Browse <span id="cat-total">' + str(len(skills)) + "</span> skills and "
-        '<span id="cat-agents">'
-        + str(len(agents))
-        + "</span> agents generated from the repository. "
-        "Every card opens a standalone page that works without JavaScript; the filter below narrows the "
-        "list when JavaScript is available.</p>"
-        "</header>"
+        page_head(
+            "Skills and agents",
+            f'<span id="cat-total">{len(skills)}</span> skills and '
+            f'<span id="cat-agents">{len(agents)}</span> agents, sorted by the help you need.',
+        )
+        + '<div class="wrap">'
         '<form class="filter-bar" role="search" onsubmit="return false">'
-        '<label for="catalog-search">Search skills</label>'
-        '<input type="search" id="catalog-search" name="q" placeholder="name, id, or description" autocomplete="off">'
-        '<div class="filter-buttons" role="group" aria-label="Filter by category">'
+        '<label class="visually-hidden" for="catalog-search">Search skills</label>'
+        '<input type="search" id="catalog-search" name="q" placeholder="Search by name or topic" '
+        'autocomplete="off">'
+        '<div class="chips" role="group" aria-label="Show">'
         '<button type="button" class="filter-btn" data-filter="all" aria-pressed="true">All</button>'
         '<button type="button" class="filter-btn" data-filter="core" aria-pressed="false">Core</button>'
         '<button type="button" class="filter-btn" data-filter="optional" aria-pressed="false">Optional</button>'
         '<button type="button" class="filter-btn" data-filter="agents" aria-pressed="false">Agents</button>'
         "</div>"
-        '<p id="result-count" class="result-count" role="status" aria-live="polite"></p>'
+        '<p id="result-count" class="fine" role="status" aria-live="polite"></p>'
         "</form>"
-        '<ul class="record-grid" id="record-list">' + items + "</ul>"
-        '<p class="fine">Legacy links of the form <code>/catalog#skill-id</code> redirect to the canonical '
-        "page when JavaScript is available; without it, use the list above.</p>"
-        "</div>"
+        '<div id="record-list">' + blocks + "</div></div>"
         '<script type="application/json" id="af-record-ids">' + ids_json + "</script>"
     )
     return page(
@@ -1113,6 +973,14 @@ def render_catalog(
         revision=revision,
         body_class="catalog",
     )
+
+
+def render_body(markdown: str) -> str:
+    """A skill or agent file under a page that already shows its title."""
+    text = render_markdown(re.sub(r"\A\s*# [^\n]*\n", "", markdown))
+    # The page title is the h1, so the file's own sections start at h2.
+    text = re.sub(r"(</?h)([3-6])\b", lambda m: m[1] + str(int(m[2]) - 1), text)
+    return text.replace("<li>[ ] ", '<li class="check">')
 
 
 def _detail_shell(
@@ -1133,32 +1001,29 @@ def _detail_shell(
         for label, value in meta_rows
     )
     main = (
-        '<div class="wrap narrow">'
-        '<nav class="breadcrumb" aria-label="Breadcrumb"><a href="/catalog">All skills and agents</a>'
-        ' <span aria-hidden="true">/</span> <span>' + html.escape(name) + "</span></nav>"
-        '<header class="page-head"><p class="kicker">' + html.escape(kind_label) + "</p>"
-        "<h1>" + html.escape(name) + "</h1>"
-        '<p class="lead">' + html.escape(description) + "</p></header>"
-        '<dl class="meta-grid">'
+        page_head(
+            name,
+            html.escape(description),
+            '<nav class="breadcrumb" aria-label="Breadcrumb"><a href="/catalog">All skills and agents</a>'
+            ' <span aria-hidden="true">/</span> <span>' + html.escape(kind_label) + "</span></nav>",
+        )
+        + '<div class="wrap detail-grid"><div class="aside"><dl class="meta-grid">'
         + meta
         + "</dl>"
         + deps_html
-        + '<section class="section-inline"><h2>Install and discovery</h2>'
-        + code_block(INSTALL_COMMANDS["skills"], "detail-install")
-        + copy_button("detail-install", "Copy command")
-        + "<p>After the installer runs, this record is available as <code>"
-        + html.escape(name)
-        + '</code>. See the <a href="/docs">docs</a> for harness roots and '
-        "verification steps.</p></section>"
-        '<section class="section-inline"><h2>Contents</h2>'
-        '<article class="prose">' + body_html + "</article></section>"
-        '<p class="source-link"><a href="'
+        + '<p class="source-link"><a href="'
         + REPO_URL
         + "/blob/main/"
         + html.escape(source_path)
-        + '" rel="noopener">View the source on GitHub</a></p>'
-        '<p class="back-link"><a href="/catalog">&larr; Back to all skills and agents</a></p>'
-        "</div>"
+        + '" rel="noopener">View the source on GitHub</a></p></div><div>'
+        '<article class="prose">' + body_html + "</article>"
+        '<section class="section"><h2>Install it</h2>'
+        + code_block(INSTALL_COMMANDS["skills"], "detail-install")
+        + "<p>This installs every skill. Your tool then lists this one as <code>"
+        + html.escape(name)
+        + '</code>. See <a href="/architecture#roots">where each tool keeps its skills</a>.</p></section>'
+        '<p class="back-link"><a href="/catalog">All skills and agents</a></p>'
+        "</div></div>"
     )
     return page(
         title=name + " - Youcisla Swarm",
@@ -1193,7 +1058,7 @@ def render_skill_detail(
             ("Length", str(skill["lines"]) + " lines"),
             ("Source", "<code>" + html.escape(skill["path"]) + "</code>"),
         ],
-        body_html=render_markdown(skill["body"]),
+        body_html=render_body(skill["body"]),
         source_path=skill["path"],
         kind_label="Skill",
         deps_html=deps_html,
@@ -1214,7 +1079,7 @@ def render_agent_detail(agent: dict, metrics_present: bool, revision: str) -> st
             ("Length", str(agent["lines"]) + " lines"),
             ("Source", "<code>" + html.escape(agent["path"]) + "</code>"),
         ],
-        body_html=render_markdown(agent["body"]),
+        body_html=render_body(agent["body"]),
         source_path=agent["path"],
         kind_label="Agent",
         deps_html="",
@@ -1243,11 +1108,10 @@ def render_why(metrics: dict, metrics_present: bool, revision: str) -> str:
         for gate in gates
     )
     main = (
-        '<div class="wrap narrow">'
-        '<header class="page-head"><h1>Why Youcisla Swarm</h1>'
+        '<header class="page-head"><div class="wrap"><h1>Why Youcisla Swarm</h1>'
         '<p class="lead">Most agent tooling competes on the number of skills. Youcisla Swarm competes on '
         "whether each skill is original, reviewable, and installable into the tool you already use.</p>"
-        "</header>"
+        '</div></header><div class="wrap">'
         + section(
             "What we optimize for",
             (
@@ -1317,10 +1181,10 @@ def render_architecture(metrics: dict, metrics_present: bool, revision: str) -> 
         for _id, name, root in ADAPTERS
     )
     main = (
-        '<div class="wrap">'
-        '<header class="page-head"><h1>Architecture</h1>'
+        '<header class="page-head"><div class="wrap"><h1>Architecture</h1>'
         '<p class="lead">A small static site, a Markdown corpus, and an optional local runtime. '
-        "Nothing on this site executes third-party JavaScript, and the runtime never calls home.</p></header>"
+        "Nothing on this site executes third-party JavaScript, and the runtime never calls home.</p>"
+        '</div></header><div class="wrap">'
         + section(
             "How it fits together",
             (
@@ -1363,7 +1227,7 @@ def render_architecture(metrics: dict, metrics_present: bool, revision: str) -> 
                 "log, a deterministic indexer, and an MCP server. The daemon is started lazily by CLI commands.</p></div>"
                 "<div><h3>Site build</h3><p>One generator reads the tracked corpus and a metrics file, renders safe "
                 "Markdown and static pages, and publishes a manifest of hashed output files. Runtime JavaScript on "
-                "the site is limited to navigation, filtering, and copying commands.</p>"
+                "the site is limited to navigation, filtering, copying commands, and the home page animation.</p>"
                 "<h3>Trust boundary</h3><p>Execution content, provider keys, and local paths stay outside the site. "
                 "The published directory is allowlisted and checked for personal paths and receipt-like files.</p></div>"
                 "</div>"
@@ -1378,6 +1242,7 @@ def render_architecture(metrics: dict, metrics_present: bool, revision: str) -> 
                 '<p class="fine">Roots are maintained by the installer; run <code>node scripts/install.js --list</code> '
                 "for the current list.</p>"
             ),
+            "roots",
         )
         + "<p>Version <strong>"
         + version
@@ -1418,10 +1283,10 @@ def render_docs(metrics: dict, metrics_present: bool, revision: str) -> str:
         "}"
     )
     main = (
-        '<div class="wrap narrow">'
-        '<header class="page-head"><h1>Documentation</h1>'
+        '<header class="page-head"><div class="wrap"><h1>Documentation</h1>'
         '<p class="lead">Install the skills, optionally install the runtime, then verify what your harness '
-        "can see. Version <strong>" + version + "</strong>.</p></header>"
+        "can see. Version <strong>" + version + "</strong>.</p></div></header>"
+        '<div class="wrap docs-grid">'
         '<nav class="toc" aria-label="On this page"><a href="#install-skills">Install skills</a>'
         '<a href="#install-runtime">Install runtime</a><a href="#verify">Verify</a>'
         '<a href="#mcp">MCP</a><a href="#daemon">Daemon</a><a href="#config">Configuration</a>'
@@ -1437,7 +1302,6 @@ def render_docs(metrics: dict, metrics_present: bool, revision: str) -> str:
                     "docs-install-skills",
                     "Install for all detected harnesses",
                 )
-                + copy_button("docs-install-skills", "Copy command")
                 + code_block("node scripts/install.js --list", "docs-install-list", "List targets")
                 + code_block(
                     "node scripts/install.js --harness=codex --dry-run",
@@ -1488,7 +1352,6 @@ def render_docs(metrics: dict, metrics_present: bool, revision: str) -> str:
                 "list and search skills, get one skill, plan, execute, verify, classify an action, read runtime "
                 "status, and read execution history.</p>"
                 + code_block(mcp_json, "docs-mcp-json", "Example client configuration")
-                + copy_button("docs-mcp-json", "Copy JSON")
                 + "<p>MCP clients start the server themselves; no daemon port has to be open.</p>"
             ),
             "mcp",
@@ -1572,9 +1435,8 @@ def render_docs(metrics: dict, metrics_present: bool, revision: str) -> str:
 
 def render_404(metrics_present: bool, revision: str) -> str:
     main = (
-        '<div class="wrap narrow"><header class="page-head"><h1>Page not found</h1>'
-        '<p class="lead">That URL does not exist on this site. The catalog moved to stable skill pages.</p>'
-        '</header><p><a class="button" href="/catalog">Browse skills and agents</a> '
+        page_head("Page not found", "There is no page at this address.")
+        + '<div class="wrap narrow"><p><a class="button" href="/catalog">Browse skills and agents</a> '
         '<a class="button secondary" href="/">Go home</a></p></div>'
     )
     return page(
@@ -1600,7 +1462,7 @@ def render_site(
     generated: str,
 ) -> dict[str, str]:
     files: dict[str, str] = {
-        "index.html": render_index(metrics, metrics_present, revision),
+        "index.html": render_index(skills, metrics, metrics_present, revision),
         "catalog.html": render_catalog(skills, agents, metrics, metrics_present, revision),
         "why.html": render_why(metrics, metrics_present, revision),
         "architecture.html": render_architecture(metrics, metrics_present, revision),
