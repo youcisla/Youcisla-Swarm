@@ -42,6 +42,13 @@ function log(...args) { console.log(...args); }
 function vlog(...args) { if (opts.verbose) console.log('  ·', ...args); }
 function err(...args) { console.error('  ✗', ...args); }
 
+// npx, `pnpm dlx`, `yarn dlx` and bunx unpack into a cache that is deleted
+// later. Links into it would dangle, so those runs copy instead.
+function runsFromPackageCache(path) {
+  return path.split(/[\\/]/).some((part) =>
+    part === '_npx' || /^dlx(-|$)/.test(part) || /^bunx-/.test(part));
+}
+
 function home() {
   return process.env.HOME || process.env.USERPROFILE || homedir();
 }
@@ -877,6 +884,8 @@ for (const a of args) {
   else { console.error(`Unknown arg: ${a}`); printHelp(); process.exit(2); }
 }
 
+if (!opts.copy && runsFromPackageCache(REPO)) opts.copy = true;
+
 // ---------- main ----------
 function printHelp() {
   const STATUS_BADGE = { 'tested': '✓', 'coming-soon': '○' };
@@ -897,7 +906,8 @@ Options:
   --dry-run           Show what would happen
   --manual            Print manual install instructions
   --list              List supported targets
-  --copy              Copy skills instead of linking (portable, no live updates)
+  --copy              Copy skills instead of linking (portable, no live updates);
+                      always on when run through npx or another package cache
   --force, -f         Legacy; managed entries are always refreshed
   --verbose, -v       Verbose output
   --help, -h          Show this help
