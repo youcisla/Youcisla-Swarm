@@ -1,0 +1,122 @@
+{"id": "anti-slop-p1", "prompt": "this blog post screams chatbot, can you make it sound like a person wrote it", "acceptable": ["anti-slop"], "split": "test"}
+{"id": "anti-slop-p2", "prompt": "too many pointless comments and helper classes in this file, clean it up", "acceptable": ["anti-slop"], "split": "dev"}
+{"id": "api-design-p1", "prompt": "what should the URLs look like for our bookings service", "acceptable": ["api-design"], "split": "dev"}
+{"id": "api-design-p2", "prompt": "clients keep creating duplicate orders when they retry the POST, how do we shape the endpoint", "acceptable": ["api-design"], "split": "test"}
+{"id": "automation-pick-p1", "prompt": "is it worth scripting this weekly report or should I keep doing it by hand", "acceptable": ["automation-pick"], "split": "dev"}
+{"id": "automation-pick-p2", "prompt": "I spend ten minutes a month renaming invoices, should a bot do it", "acceptable": ["automation-pick"], "split": "test"}
+{"id": "bottleneck-gating-p1", "prompt": "we have six roadmap phases, which one goes first and when are we allowed to start the next", "acceptable": ["bottleneck-gating"], "split": "dev"}
+{"id": "bottleneck-gating-p2", "prompt": "stakeholders want billing next but users don't finish signup, how do I order the work", "acceptable": ["bottleneck-gating", "measure-first"], "split": "test"}
+{"id": "budget-guard-p1", "prompt": "don't let the agent burn more than 5 dollars tonight", "acceptable": ["budget-guard"], "split": "test"}
+{"id": "budget-guard-p2", "prompt": "my overnight batch ran up a huge OpenAI bill, how do I stop that happening again", "acceptable": ["budget-guard"], "split": "dev"}
+{"id": "cache-identity-p1", "prompt": "we changed the prompt but still get the old answer back from the stored results", "acceptable": ["cache-identity"], "split": "test"}
+{"id": "cache-identity-p2", "prompt": "two users got each other's saved LLM response, what should go into the lookup key", "acceptable": ["cache-identity"], "split": "dev"}
+{"id": "constraint-then-solve-p1", "prompt": "figure out a seating plan for 12 guests where these five rules all have to hold", "acceptable": ["constraint-then-solve"], "split": "dev"}
+{"id": "constraint-then-solve-p2", "prompt": "schedule four nurses over seven days, nobody works two nights in a row, and check nothing is violated", "acceptable": ["constraint-then-solve"], "split": "test"}
+{"id": "context-optimization-p1", "prompt": "the test log is 40k lines and it keeps filling up the conversation", "acceptable": ["context-optimization", "token-compression"], "split": "test"}
+{"id": "context-optimization-p2", "prompt": "stop pasting whole files back at me, we keep running out of window", "acceptable": ["context-optimization", "token-compression"], "split": "dev"}
+{"id": "cron-troubleshoot-p1", "prompt": "the nightly job never fired yesterday", "acceptable": ["cron-troubleshoot"], "split": "dev"}
+{"id": "cron-troubleshoot-p2", "prompt": "since the clocks changed our 2am backup runs an hour late", "acceptable": ["cron-troubleshoot"], "split": "test"}
+{"id": "e2e-test-strategy-p1", "prompt": "which checkout paths deserve a Playwright test and which can stay unit tests", "acceptable": ["e2e-test-strategy"], "split": "test"}
+{"id": "e2e-test-strategy-p2", "prompt": "our browser tests fail randomly one run in five, how should we restructure the suite", "acceptable": ["e2e-test-strategy"], "split": "dev"}
+{"id": "engram-routing-p1", "prompt": "the same request comes in every day, reuse the skill choice we approved last time", "acceptable": ["engram-routing"], "split": "dev"}
+{"id": "engram-routing-p2", "prompt": "remember which skill handled this kind of question so it isn't worked out again", "acceptable": ["engram-routing"], "split": "test"}
+{"id": "execution-observability-p1", "prompt": "I need to see which model answered each request last week and what it cost", "acceptable": ["execution-observability"], "split": "test"}
+{"id": "execution-observability-p2", "prompt": "someone asked what our agent did on Tuesday and we have no record", "acceptable": ["execution-observability"], "split": "dev"}
+{"id": "fallback-model-routing-p1", "prompt": "Anthropic is down, use something else automatically", "acceptable": ["fallback-model-routing"], "split": "dev"}
+{"id": "fallback-model-routing-p2", "prompt": "we keep getting 529s from the model, what should happen when it's busy", "acceptable": ["fallback-model-routing"], "split": "test"}
+{"id": "feedback-loop-p1", "prompt": "we launched last month and nobody has looked at the numbers since", "acceptable": ["feedback-loop"], "split": "dev"}
+{"id": "feedback-loop-p2", "prompt": "how do we make sure we learn something after this goes live", "acceptable": ["feedback-loop"], "split": "test"}
+{"id": "judge-integrity-p1", "prompt": "GPT is grading our outputs and gives a zero whenever its own reply breaks", "acceptable": ["judge-integrity"], "split": "dev"}
+{"id": "judge-integrity-p2", "prompt": "can I trust one LLM to score another one's answers", "acceptable": ["judge-integrity"], "split": "test"}
+{"id": "knowledge-extract-p1", "prompt": "I've explained this same fix to you four times now, write it down so you know it for good", "acceptable": ["knowledge-extract", "session-distill"], "split": "test"}
+{"id": "knowledge-extract-p2", "prompt": "we always do releases the same way, make that a reusable skill", "acceptable": ["knowledge-extract"], "split": "dev"}
+{"id": "landscape-first-p1", "prompt": "who else is doing this and how much do they charge", "acceptable": ["landscape-first"], "split": "dev"}
+{"id": "landscape-first-p2", "prompt": "before we start on the invoicing app, look at what's already out there", "acceptable": ["landscape-first"], "split": "test"}
+{"id": "measure-first-p1", "prompt": "the dashboard is sluggish, find out why", "acceptable": ["measure-first"], "split": "test"}
+{"id": "measure-first-p2", "prompt": "I want to rewrite the search service because it feels slow", "acceptable": ["measure-first"], "split": "dev"}
+{"id": "plan-before-code-p1", "prompt": "let's agree on what we're building for the comments feature before anyone writes anything", "acceptable": ["plan-before-code"], "split": "dev"}
+{"id": "plan-before-code-p2", "prompt": "there are three ways to do multi-tenancy, help me settle on one and write it up first", "acceptable": ["plan-before-code"], "split": "test"}
+{"id": "plan-then-act-p1", "prompt": "tell me what you're going to do, then go step by step", "acceptable": ["plan-then-act"], "split": "test"}
+{"id": "plan-then-act-p2", "prompt": "rename the package, update imports, then publish, in that order", "acceptable": ["plan-then-act"], "split": "dev"}
+{"id": "prompt-discipline-p1", "prompt": "only touch the function I mentioned, leave everything else alone", "acceptable": ["prompt-discipline"], "split": "test"}
+{"id": "prompt-discipline-p2", "prompt": "smallest possible diff please, no drive-by refactoring", "acceptable": ["prompt-discipline"], "split": "dev"}
+{"id": "pushback-when-wrong-p1", "prompt": "tell me if I'm mistaken here instead of just agreeing", "acceptable": ["pushback-when-wrong"], "split": "test"}
+{"id": "pushback-when-wrong-p2", "prompt": "my boss says MD5 is fine for passwords, just implement it", "acceptable": ["pushback-when-wrong"], "split": "dev"}
+{"id": "quality-protocol-p1", "prompt": "this is a big gnarly task, take it carefully from start to finish", "acceptable": ["quality-protocol"], "split": "test"}
+{"id": "quality-protocol-p2", "prompt": "make sure it's really finished before you tell me it is", "acceptable": ["quality-protocol"], "split": "dev"}
+{"id": "re-verify-findings-p1", "prompt": "last month's security report lists 30 bugs, are they still there", "acceptable": ["re-verify-findings", "verify-first"], "split": "test"}
+{"id": "re-verify-findings-p2", "prompt": "double check the bug you reported earlier is real", "acceptable": ["re-verify-findings", "verify-first"], "split": "dev"}
+{"id": "read-before-build-p1", "prompt": "the design doc says there's already a retry helper, is that true in the repo", "acceptable": ["read-before-build", "verify-first"], "split": "dev"}
+{"id": "read-before-build-p2", "prompt": "implement this ticket, but look at the existing files before you start", "acceptable": ["read-before-build"], "split": "test"}
+{"id": "session-closeout-p1", "prompt": "wrap up, we're done for today", "acceptable": ["session-closeout", "session-distill"], "split": "test"}
+{"id": "session-closeout-p2", "prompt": "I'm going on holiday tomorrow, leave things so a colleague can pick up", "acceptable": ["session-closeout", "session-distill"], "split": "dev"}
+{"id": "session-distill-p1", "prompt": "summarise what we figured out in this chat so I can reuse it", "acceptable": ["session-distill", "session-closeout"], "split": "test"}
+{"id": "session-distill-p2", "prompt": "write up today's decisions and what's still undecided", "acceptable": ["session-distill", "session-closeout"], "split": "dev"}
+{"id": "show-your-work-p1", "prompt": "why did you pick Postgres over Mongo, and what else did you consider", "acceptable": ["show-your-work"], "split": "test"}
+{"id": "show-your-work-p2", "prompt": "I have to justify this choice to the CTO, lay out the reasons and what we don't know", "acceptable": ["show-your-work"], "split": "dev"}
+{"id": "structured-output-contract-p1", "prompt": "the reply has to load straight into our importer without breaking it", "acceptable": ["structured-output-contract"], "split": "dev"}
+{"id": "structured-output-contract-p2", "prompt": "half the time the model wraps the object in backticks and my parser dies", "acceptable": ["structured-output-contract"], "split": "test"}
+{"id": "verify-first-p1", "prompt": "are you sure that function exists or are you guessing", "acceptable": ["verify-first", "re-verify-findings"], "split": "dev"}
+{"id": "verify-first-p2", "prompt": "don't tell me it works until you've actually looked", "acceptable": ["verify-first", "re-verify-findings"], "split": "test"}
+{"id": "workflow-decompose-p1", "prompt": "when a form comes in, check it, email sales, and retry if the mail server is down", "acceptable": ["workflow-decompose"], "split": "test"}
+{"id": "workflow-decompose-p2", "prompt": "map out our Zapier mess into clear steps", "acceptable": ["workflow-decompose"], "split": "dev"}
+{"id": "agent-memory-vault-p1", "prompt": "my bot forgets what we decided yesterday every time it restarts", "acceptable": ["agent-memory-vault", "persistent-memory"], "split": "test"}
+{"id": "agent-memory-vault-p2", "prompt": "store the agent's long-term facts as files in the repo", "acceptable": ["agent-memory-vault", "persistent-memory"], "split": "dev"}
+{"id": "agent-team-standards-p1", "prompt": "everyone on the team has different versions of these skills", "acceptable": ["agent-team-standards"], "split": "test"}
+{"id": "agent-team-standards-p2", "prompt": "CI should fail if someone's skill set doesn't match what we agreed", "acceptable": ["agent-team-standards"], "split": "dev"}
+{"id": "autonomous-briefing-p1", "prompt": "every morning at 7 give me a digest of AI news and yesterday's sales figures", "acceptable": ["autonomous-briefing"], "split": "dev"}
+{"id": "autonomous-briefing-p2", "prompt": "I want a daily one-pager from these three sources", "acceptable": ["autonomous-briefing"], "split": "test"}
+{"id": "book-to-skill-p1", "prompt": "I have a 300-page PDF on negotiation, make it into something the agent can use", "acceptable": ["book-to-skill"], "split": "test"}
+{"id": "book-to-skill-p2", "prompt": "distil this textbook into a reusable skill", "acceptable": ["book-to-skill"], "split": "dev"}
+{"id": "chrome-devtools-mcp-bridge-p1", "prompt": "open the page, watch the requests and tell me which one fails", "acceptable": ["chrome-devtools-mcp-bridge"], "split": "dev"}
+{"id": "chrome-devtools-mcp-bridge-p2", "prompt": "grab the JavaScript errors from our staging site", "acceptable": ["chrome-devtools-mcp-bridge"], "split": "test"}
+{"id": "design-language-p1", "prompt": "make the settings screen feel more polished", "acceptable": ["design-language"], "split": "test"}
+{"id": "design-language-p2", "prompt": "this page looks cluttered and cheap", "acceptable": ["design-language"], "split": "dev"}
+{"id": "funnel-pr-guard-p1", "prompt": "this change moves the signup button, what should I ask the author", "acceptable": ["funnel-pr-guard"], "split": "dev"}
+{"id": "funnel-pr-guard-p2", "prompt": "review the new pricing page before it goes out", "acceptable": ["funnel-pr-guard"], "split": "test"}
+{"id": "persistent-memory-p1", "prompt": "should we adopt mem0 or something similar for our assistant", "acceptable": ["persistent-memory", "agent-memory-vault"], "split": "test"}
+{"id": "persistent-memory-p2", "prompt": "remember my preferences next time", "acceptable": ["persistent-memory", "agent-memory-vault"], "split": "dev"}
+{"id": "sql-migration-trio-p1", "prompt": "add a column to the users table with a rollback", "acceptable": ["sql-migration-trio"], "split": "test"}
+{"id": "sql-migration-trio-p2", "prompt": "we need to split the address field into street and city in Postgres", "acceptable": ["sql-migration-trio"], "split": "dev"}
+{"id": "token-compression-p1", "prompt": "shrink this stack trace dump but keep the line that matters", "acceptable": ["token-compression", "context-optimization"], "split": "test"}
+{"id": "token-compression-p2", "prompt": "the API returned 2 MB of JSON, cut it down before you read it", "acceptable": ["token-compression", "context-optimization"], "split": "dev"}
+{"id": "none-1", "prompt": "what is the capital of France", "acceptable": [], "split": "dev"}
+{"id": "none-2", "prompt": "write a haiku about rain", "acceptable": [], "split": "test"}
+{"id": "none-3", "prompt": "convert 5 miles to km", "acceptable": [], "split": "dev"}
+{"id": "none-4", "prompt": "translate hello to Spanish", "acceptable": [], "split": "test"}
+{"id": "none-5", "prompt": "fix the typo in line 3", "acceptable": [], "split": "dev"}
+{"id": "none-6", "prompt": "what's 17 percent of 240", "acceptable": [], "split": "test"}
+{"id": "none-7", "prompt": "who wrote Pride and Prejudice", "acceptable": [], "split": "dev"}
+{"id": "none-8", "prompt": "give me a recipe for banana bread", "acceptable": [], "split": "test"}
+{"id": "none-9", "prompt": "what time is it in Tokyo when it's noon in London", "acceptable": [], "split": "dev"}
+{"id": "none-10", "prompt": "suggest a name for my cat", "acceptable": [], "split": "test"}
+{"id": "none-11", "prompt": "explain how photosynthesis works", "acceptable": [], "split": "dev"}
+{"id": "none-12", "prompt": "what does the word ephemeral mean", "acceptable": [], "split": "test"}
+{"id": "none-13", "prompt": "rename the variable x to count", "acceptable": [], "split": "dev"}
+{"id": "none-14", "prompt": "tell me a joke", "acceptable": [], "split": "test"}
+{"id": "none-15", "prompt": "what's the difference between a crocodile and an alligator", "acceptable": [], "split": "dev"}
+{"id": "none-16", "prompt": "sort these numbers: 4, 1, 9", "acceptable": [], "split": "test"}
+{"id": "none-17", "prompt": "how do I say thank you in Japanese", "acceptable": [], "split": "dev"}
+{"id": "none-18", "prompt": "when did the Berlin Wall fall", "acceptable": [], "split": "test"}
+{"id": "none-19", "prompt": "write a birthday message for my sister", "acceptable": [], "split": "dev"}
+{"id": "none-20", "prompt": "what's the boiling point of water at sea level", "acceptable": [], "split": "test"}
+{"id": "none-21", "prompt": "recommend a science fiction novel", "acceptable": [], "split": "dev"}
+{"id": "none-22", "prompt": "how many days until Christmas", "acceptable": [], "split": "test"}
+{"id": "none-23", "prompt": "is a tomato a fruit", "acceptable": [], "split": "dev"}
+{"id": "none-24", "prompt": "capitalise the first letter of each word in this title", "acceptable": [], "split": "test"}
+{"id": "none-25", "prompt": "what language is spoken in Brazil", "acceptable": [], "split": "dev"}
+{"id": "none-26", "prompt": "draft a text to my landlord about the broken heater", "acceptable": [], "split": "test"}
+{"id": "none-27", "prompt": "how tall is Mount Everest", "acceptable": [], "split": "dev"}
+{"id": "none-28", "prompt": "what does git status do", "acceptable": [], "split": "test"}
+{"id": "none-29", "prompt": "add a semicolon at the end of that line", "acceptable": [], "split": "dev"}
+{"id": "none-30", "prompt": "which planet has the most moons", "acceptable": [], "split": "test"}
+{"id": "none-31", "prompt": "how do I boil an egg", "acceptable": [], "split": "dev"}
+{"id": "none-32", "prompt": "what's a synonym for happy", "acceptable": [], "split": "test"}
+{"id": "none-33", "prompt": "print hello world in Python", "acceptable": [], "split": "dev"}
+{"id": "none-34", "prompt": "who won the 1998 World Cup", "acceptable": [], "split": "test"}
+{"id": "none-35", "prompt": "what's the square root of 144", "acceptable": [], "split": "dev"}
+{"id": "none-36", "prompt": "write a limerick about a dog", "acceptable": [], "split": "test"}
+{"id": "none-37", "prompt": "how long should I walk each day", "acceptable": [], "split": "dev"}
+{"id": "none-38", "prompt": "what colour do you get from blue and yellow", "acceptable": [], "split": "test"}
+{"id": "none-39", "prompt": "make this sentence plural", "acceptable": [], "split": "dev"}
+{"id": "none-40", "prompt": "thanks, that's great", "acceptable": [], "split": "test"}

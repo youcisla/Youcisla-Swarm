@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from .config import PlannerConfig
+from .lexical import model_for
 from .models import (
     CallRecord,
     PlanRequest,
@@ -20,49 +21,11 @@ from .models import (
     TokenEstimate,
 )
 
-_STOPWORDS = frozenset(
-    {
-        "the",
-        "and",
-        "for",
-        "that",
-        "this",
-        "with",
-        "from",
-        "how",
-        "what",
-        "when",
-        "why",
-        "where",
-        "which",
-        "your",
-        "have",
-        "will",
-        "can",
-        "are",
-        "not",
-        "but",
-        "all",
-        "was",
-        "out",
-        "use",
-        "into",
-        "any",
-        "its",
-        "our",
-    }
-)
-
-
-def _keyword_overlap(prompt: str, skill: SkillManifest, limit: int = 3) -> int:
-    """Cheap lexical fallback when trigger regexes miss. Count shared content words."""
-    p = {w for w in re.findall(r"[a-z]{3,}", prompt.lower()) if w not in _STOPWORDS}
-    d = {
-        w
-        for w in re.findall(r"[a-z]{3,}", (skill.description or "").lower())
-        if w not in _STOPWORDS
-    }
-    return min(limit, len(p & d))
+# Lexical scores are scaled to sit beside the configured pattern, name and
+# semantic weights. A prompt whose best evidence is below the floor gets no
+# skill: a wrong skill costs tokens and misdirects the answer.
+_LEXICAL_WEIGHT = 0.1
+_ABSTAIN_BELOW = 0.12
 
 
 def _cost_penalty(total_cost: int, divisor: float) -> float:
@@ -284,6 +247,9 @@ def rank_skills(
             prompt, [s for s in idx.skills if not s.is_fallback], cfg.semantic_model
         )
 
+    lexical = model_for([s for s in idx.skills if not s.is_fallback]).scores(prompt)
+    best_evidence = 0.0
+
     for skill in idx.skills:
         if skill.is_fallback:
             continue
@@ -294,15 +260,14 @@ def rank_skills(
         if _name_in_prompt(prompt, skill):
             score += cfg.name_in_prompt_boost
 
-        overlap = _keyword_overlap(prompt, skill)
-        if overlap:
-            score += overlap * 0.04
+        score += lexical.get(skill.id, 0.0) * _LEXICAL_WEIGHT
 
         if semantic:
             score += max(0.0, semantic.get(skill.id, 0.0)) * cfg.semantic_weight
 
         if score <= 0:
             continue
+        best_evidence = max(best_evidence, score)
 
         total_cost = skill.total_cost()
         score *= _cost_penalty(total_cost, cfg.cost_penalty_divisor)
@@ -327,6 +292,9 @@ def rank_skills(
                 ),
             )
         )
+
+    if best_evidence < _ABSTAIN_BELOW:
+        return []
 
     results.sort(key=lambda x: x[0], reverse=True)
 

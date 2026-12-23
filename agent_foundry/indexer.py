@@ -24,9 +24,11 @@ from .catalog import (
     estimate_time_from_name,
     iter_skill_paths,
     parse_frontmatter,
+    split_document,
     summarize_description,
 )
-from .models import SkillIndex, SkillManifest
+from .lexical import body_terms
+from .models import INDEX_VERSION, SkillIndex, SkillManifest
 
 __all__ = [
     "FRONTMATTER_RE",
@@ -113,7 +115,8 @@ def build_index(skills_dir: Path, *, strict: bool = False) -> SkillIndex:
                 raise ValueError(warnings[-1])
             continue
         try:
-            manifest = SkillManifest(**build_manifest(fm, path))
+            _, body = split_document(text)
+            manifest = SkillManifest(**build_manifest(fm, path), body_terms=body_terms(body))
         except Exception as exc:
             warnings.append(f"{path}: invalid metadata ({exc})")
             if strict:
@@ -138,7 +141,6 @@ def build_index(skills_dir: Path, *, strict: bool = False) -> SkillIndex:
         root_mtime = 0
 
     return SkillIndex(
-        version="1",
         generated_at=datetime.now(timezone.utc),
         skills=skills,
         skill_paths=skill_paths,
@@ -209,6 +211,21 @@ def _stats_match(idx: SkillIndex) -> bool:
     return True
 
 
+def _upgraded(idx: SkillIndex) -> SkillIndex:
+    """Add body terms to an index written by an older version, in memory.
+
+    Recorded hashes are kept, and a skill whose bytes no longer match its hash
+    gets no terms, so an upgrade never approves changed content.
+    """
+    if idx.version == INDEX_VERSION:
+        return idx
+    current = {(s.id, s.sha256): s.body_terms for s in build_index(Path(idx.root)).skills}
+    skills = [
+        s.model_copy(update={"body_terms": current.get((s.id, s.sha256), {})}) for s in idx.skills
+    ]
+    return idx.model_copy(update={"version": INDEX_VERSION, "skills": skills})
+
+
 def get_index_cached(index_path: Path, ttl_seconds: int = 60) -> SkillIndex | None:
     """Return cached index if fresh; else reload and validate file stats."""
     key = str(index_path.resolve())
@@ -221,6 +238,7 @@ def get_index_cached(index_path: Path, ttl_seconds: int = 60) -> SkillIndex | No
 
     idx = read_index(index_path)
     if idx is not None and _stats_match(idx):
+        idx = _upgraded(idx)
         _CACHE[key] = (now, idx)
         return idx
     return None

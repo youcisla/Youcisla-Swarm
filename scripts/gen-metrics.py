@@ -222,7 +222,7 @@ def _format_value(payload: dict, row: str) -> str:
     if row == "skills":
         return f"{payload['skills']} ({payload['core']} core + {payload['optional']} optional)"
     if row == "routing_top1":
-        return f"{payload['routing_top1']}%"
+        return f"{payload['routing_top1']}% (prompts echo skill wording; see docs/testing.md)"
     if row == "routing_top3":
         return f"{payload['routing_top3']}%"
     if row == "gates":

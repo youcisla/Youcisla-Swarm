@@ -194,9 +194,7 @@ class RoutingCliTests(unittest.TestCase):
     def test_check_mode_fails_on_inflated_baseline(self):
         baseline = json.loads(MODULE.DEFAULT_BASELINE.read_text(encoding="utf-8"))
         for split in MODULE.SPLITS:
-            baseline["metrics"][split]["top1_rate"] = min(
-                1.0, baseline["metrics"][split]["top1_rate"] + 0.1
-            )
+            baseline["metrics"][split]["top1_rate"] += 0.1
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "baseline.json"
             path.write_text(json.dumps(baseline), encoding="utf-8")
