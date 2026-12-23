@@ -20,7 +20,6 @@ Youcisla Swarm is an independent open-source project maintained by youcisla on G
 
 - [Homepage](https://youcisla-agents.vercel.app/): what it is, install lanes, verification
 - [Skills and agents](https://youcisla-agents.vercel.app/catalog): every skill and agent, with a detail page per record
-- [Skill map](https://youcisla-agents.vercel.app/map): every skill by group, and which skills name each other
 - [Docs](https://youcisla-agents.vercel.app/docs): install, verify, MCP, daemon, configuration, troubleshooting
 - [Architecture](https://youcisla-agents.vercel.app/architecture): channels, components, harness roots, trust boundary
 - [Why Youcisla Swarm](https://youcisla-agents.vercel.app/why): rationale, repository gates, explicit limits

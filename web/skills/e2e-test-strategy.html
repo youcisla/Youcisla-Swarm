@@ -12,22 +12,21 @@
 <meta property="og:url" content="https://youcisla-agents.vercel.app/skills/e2e-test-strategy">
 <meta property="og:image" content="https://youcisla-agents.vercel.app/social-preview.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#ffc21a">
-<meta name="af-revision" content="65e4e85a">
+<meta name="theme-color" content="#a9d3ff">
+<meta name="af-revision" content="6670693c">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="/fonts/familjen-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css">
 <script src="/metrics.js" defer></script><script src="/site.js" defer></script>
 </head>
 <body class="detail">
 <a class="skip-link" href="#main">Skip to main content</a>
-<header class="site-header"><div class="wrap"><a class="brand" href="/"><svg viewBox="-20 -20 40 40" width="34" height="34" aria-hidden="true"><path fill="currentColor" transform="rotate(-35)" d="M14 0C11-2 7-2.4 5-2.6C3-9-4-15-13-18C-8-13-4-8-3.500-2.200C-7-2-11-1.500-17-4L-13 0L-17 4C-11 1.500-7 2-3.500 2.200C-4 8-8 13-13 18C-4 15 3 9 5 2.600C7 2.400 11 2 14 0Z"/></svg>Youcisla Swarm</a><button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="visually-hidden">Menu</span></button><nav id="site-nav" class="site-nav" aria-label="Main"><a href="/catalog">Skills</a><a href="/map">Map</a><a href="/docs">Docs</a><a href="/architecture">Architecture</a><a href="/why">Why</a><a href="https://github.com/youcisla/Youcisla-Swarm" rel="noopener">GitHub</a></nav></div></header>
+<header class="site-header"><div class="wrap"><a class="brand" href="/"><svg viewBox="-20 -20 40 40" width="34" height="34" aria-hidden="true"><path fill="currentColor" transform="rotate(-35)" d="M14 0C11-2 7-2.4 5-2.6C3-9-4-15-13-18C-8-13-4-8-3.500-2.200C-7-2-11-1.500-17-4L-13 0L-17 4C-11 1.500-7 2-3.500 2.200C-4 8-8 13-13 18C-4 15 3 9 5 2.600C7 2.400 11 2 14 0Z"/></svg>Youcisla Swarm</a><button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="visually-hidden">Menu</span></button><nav id="site-nav" class="site-nav" aria-label="Main"><a href="/catalog">Skills</a><a href="/docs">Docs</a><a href="https://github.com/youcisla/Youcisla-Swarm" rel="noopener">GitHub</a><a class="button" href="/#install">Install</a></nav></div></header>
 <main id="main" tabindex="-1">
-<header class="page-head"><div class="wrap"><nav class="breadcrumb" aria-label="Breadcrumb"><a href="/catalog">All skills and agents</a> <span aria-hidden="true">/</span> <span>Skill</span></nav><h1>e2e-test-strategy</h1><p class="lead">Plan an end-to-end test pyramid: which flows to E2E, which to integration, which to unit. Seeding strategy, auth state handling, flake mitigation, parallel execution. Use when designing test coverage for a web app or API.</p></div></header><div class="wrap detail-grid"><div class="aside"><dl class="meta-grid"><div><dt>Category</dt><dd>core</dd></div><div><dt>Version</dt><dd>0.1.0</dd></div><div><dt>License</dt><dd>MIT</dd></div><div><dt>Status</dt><dd>active</dd></div><div><dt>Length</dt><dd>109 lines</dd></div><div><dt>Source</dt><dd><code>skills/core/e2e-test-strategy/SKILL.md</code></dd></div></dl><p><a href="/map#e2e-test-strategy">See it on the map</a></p><p class="source-link"><a href="https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/e2e-test-strategy/SKILL.md" rel="noopener">View the source on GitHub</a></p></div><div><article class="prose"><p>A test pyramid that catches the bugs that matter, runs fast, and doesn't flake.</p>
-<h2>Procedure</h2>
+<header class="page-head"><div class="wrap"><nav class="breadcrumb" aria-label="Breadcrumb"><a href="/catalog">All skills and agents</a> <span aria-hidden="true">/</span> <span>Skill</span></nav><h1>e2e-test-strategy</h1><p class="lead">Plan an end-to-end test pyramid: which flows to E2E, which to integration, which to unit. Seeding strategy, auth state handling, flake mitigation, parallel execution. Use when designing test coverage for a web app or API.</p></div></header><div class="wrap detail-grid"><nav class="toc" aria-label="On this page"><a href="#s-procedure">Procedure</a><a href="#s-decision-tree">Decision Tree</a><a href="#s-which-e2e-flows-matter">Which E2E Flows Matter</a><a href="#s-test-data-seeding">Test Data: Seeding</a><a href="#s-anti-patterns">Anti-patterns</a><a href="#s-references">References</a><a href="#s-verification-checklist">Verification Checklist</a><a href="#s-test-integrity-rules">Test Integrity Rules</a></nav><article class="prose"><p>A test pyramid that catches the bugs that matter, runs fast, and doesn't flake.</p>
+<h2 id="s-procedure">Procedure</h2>
 <h3>The Pyramid</h3>
 <pre><code>       ╱  E2E  ╲              few — 5-20 critical flows
       ╱─────────╲
@@ -36,15 +35,15 @@
    ╱     Unit     ╲         many — every function, every branch
   ╱─────────────────╲</code></pre>
 <p>Don't invert it. Lots of E2E = slow, flaky, low-signal.</p>
-<h2>Decision Tree</h2>
+<h2 id="s-decision-tree">Decision Tree</h2>
 <p>For any test case, ask in order:</p>
 <ol><li><strong>Can I test it with a pure function?</strong> → Unit</li><li><strong>Can I test it with one module + mocked deps?</strong> → Integration</li><li><strong>Does it span network / browser / external service?</strong> → E2E</li></ol>
 <table><thead><tr><th>Behavior</th><th>Layer</th></tr></thead><tbody><tr><td><code>validateEmail(s)</code> rejects bad input</td><td>Unit</td></tr><tr><td><code>UserRepo.create()</code> inserts and returns</td><td>Integration</td></tr><tr><td><code>POST /signup</code> returns 201 + sends email</td><td>E2E</td></tr><tr><td>Drag-drop reorders list</td><td>E2E</td></tr><tr><td>Pricing tier changes entitlement</td><td>Integration</td></tr><tr><td>Stripe webhook triggers subscription</td><td>E2E</td></tr></tbody></table>
-<h2>Which E2E Flows Matter</h2>
+<h2 id="s-which-e2e-flows-matter">Which E2E Flows Matter</h2>
 <p>E2E is expensive. Pick the 5-20 flows where a regression would cost the most.</p>
 <table><thead><tr><th>Always E2E</th><th>Never E2E</th></tr></thead><tbody><tr><td>Sign-up → first value moment</td><td>Internal helpers</td></tr><tr><td>Core monetization (checkout, subscription)</td><td>Pure UI styling</td></tr><tr><td>Critical auth (login, password reset)</td><td>Bulk data imports</td></tr><tr><td>Cross-service contracts (webhooks)</td><td>Background jobs</td></tr><tr><td>Critical admin actions</td><td></td></tr></tbody></table>
 <p>Rule: <strong>"What is the user-visible failure cost if this regresses?"</strong> Catastrophic → E2E. Cosmetic → unit or skip.</p>
-<h2>Test Data: Seeding</h2>
+<h2 id="s-test-data-seeding">Test Data: Seeding</h2>
 <p><strong>Bad</strong>: production DB or saved dumps.</p>
 <p><strong>Good</strong>: deterministic per-test seeding.</p>
 <pre><code class="language-typescript">async function seedUser(opts: { plan?: &#x27;free&#x27; | &#x27;pro&#x27; } = {}) {
@@ -54,15 +53,15 @@
 }</code></pre>
 <p>Rules:</p>
 <ul><li>Each test seeds only what it needs</li><li>Cleanup in <code>afterEach</code>, not <code>afterAll</code></li><li>Unique IDs per run (parallel-safe)</li><li>Pin time-relative data to fixtures</li></ul>
-<h2>Anti-patterns</h2>
+<h2 id="s-anti-patterns">Anti-patterns</h2>
 <ul><li>Putting every flow in E2E because it is end-to-end.</li><li>Sharing one seeded user across parallel tests.</li><li>Relying on production data or saved dumps.</li><li>A test that passes only when run alone.</li></ul>
-<h2>References</h2>
+<h2 id="s-references">References</h2>
 <ul><li>details</li></ul>
-<h2>Verification Checklist</h2>
+<h2 id="s-verification-checklist">Verification Checklist</h2>
 <ul><li class="check">Each behavior sits at the cheapest layer that can catch it.</li><li class="check">E2E set is limited to costly regressions.</li><li class="check">Tests seed deterministic, unique data.</li><li class="check">Auth state is created without manual steps.</li><li class="check">The suite passes in parallel and in isolation.</li></ul>
-<h2>Test Integrity Rules</h2>
-<ul><li>Snapshot byte-exact prompt assembly for a real skill, the fallback, and a schema-augmented request. A one-space template change must fail.</li><li>Probe provider capability once and mark skips explicitly; a missing provider is a skip, not a silent pass.</li><li>Install a raising stub in mocked-provider tests so an accidental real call fails loudly.</li><li>Reset module caches and env overrides before each test; a spec that passes only alone is a test defect.</li><li>Verify the world, not the self-report: re-read the file, row, or response. Assert untouched files are byte-identical.</li><li>A guard only guards if the regression fails it. Introduce the regression once, watch red, revert.</li></ul></article><section class="section"><h2>Install it</h2><div class="code-block"><div class="cmd"><pre id="detail-install" tabindex="0"><code>npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install</code></pre><button class="copy-btn" type="button" data-copy="detail-install">Copy</button><span class="copy-status visually-hidden" role="status" aria-live="polite"></span></div></div><p>This installs every skill. Your tool then lists this one as <code>e2e-test-strategy</code>. See <a href="/architecture#roots">where each tool keeps its skills</a>.</p></section><p class="back-link"><a href="/catalog">All skills and agents</a></p></div></div>
+<h2 id="s-test-integrity-rules">Test Integrity Rules</h2>
+<ul><li>Snapshot byte-exact prompt assembly for a real skill, the fallback, and a schema-augmented request. A one-space template change must fail.</li><li>Probe provider capability once and mark skips explicitly; a missing provider is a skip, not a silent pass.</li><li>Install a raising stub in mocked-provider tests so an accidental real call fails loudly.</li><li>Reset module caches and env overrides before each test; a spec that passes only alone is a test defect.</li><li>Verify the world, not the self-report: re-read the file, row, or response. Assert untouched files are byte-identical.</li><li>A guard only guards if the regression fails it. Introduce the regression once, watch red, revert.</li></ul></article><div class="aside"><h2>Install</h2><div class="code-block"><div class="cmd"><pre id="detail-install" tabindex="0"><code>npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install</code></pre><button class="copy-btn" type="button" data-copy="detail-install">Copy</button><span class="copy-status visually-hidden" role="status" aria-live="polite"></span></div></div><p class="fine">This installs every skill. See <a href="/architecture#roots">where each tool keeps them</a>.</p><dl class="meta-grid"><div><dt>Category</dt><dd>core</dd></div><div><dt>Version</dt><dd>0.1.0</dd></div><div><dt>License</dt><dd>MIT</dd></div><div><dt>Status</dt><dd>active</dd></div><div><dt>Length</dt><dd>109 lines</dd></div></dl><p><a href="https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/e2e-test-strategy/SKILL.md" rel="noopener">Source on GitHub</a></p></div></div>
 </main>
-<footer class="site-footer"><div class="wrap"><p>Youcisla Swarm is MIT-licensed, independent open-source work. Build revision <code>65e4e85a</code>.</p><p class="footer-links"><a href="/catalog">Skills</a> <a href="/map">Map</a> <a href="/docs">Docs</a> <a href="/architecture">Architecture</a> <a href="https://github.com/youcisla/Youcisla-Swarm" rel="noopener">GitHub</a> <a href="https://www.npmjs.com/package/@youcisla/youcisla-swarm" rel="noopener">npm</a> <a href="https://pypi.org/project/youcisla-swarm/" rel="noopener">PyPI</a></p></div></footer>
+<footer class="site-footer"><div class="wrap"><p>Youcisla Swarm is MIT-licensed, independent open-source work. Build revision <code>6670693c</code>.</p><p class="footer-links"><a href="/catalog">Skills</a> <a href="/docs">Docs</a> <a href="/architecture">Architecture</a> <a href="/why">Why</a> <a href="https://github.com/youcisla/Youcisla-Swarm" rel="noopener">GitHub</a> <a href="https://www.npmjs.com/package/@youcisla/youcisla-swarm" rel="noopener">npm</a> <a href="https://pypi.org/project/youcisla-swarm/" rel="noopener">PyPI</a></p></div></footer>
 </body>
 </html>

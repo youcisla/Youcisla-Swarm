@@ -49,7 +49,7 @@ code and splits what is missing into work areas. This section covers this plan's
 
 | Item | Status | Where, or what is missing |
 |---|---|---|
-| S2-01 Packaging | Partly | Installer and package tests for 14 targets. Loading in the real tools is not tested |
+| S2-01 Packaging | Partly | Installer and package tests for 14 targets. 10 list all skills in the real tool on Linux. Open: Cursor, Antigravity, JoyCode, Zed, Windows and macOS |
 | S2-02 Capabilities | Partly | `hosts` lists what is installed; MCP clients are read from their own `initialize` message. A per-version matrix needs the real tools |
 | S2-03 Skill layers | Done | `layers.py`: session, project, user, installed. A project cannot replace a protected skill |
 | S2-04 Activation | Blocked | A session-start text exists for the plugin and can be turned off. Whether skills fire more often needs live runs |
@@ -153,7 +153,7 @@ only the claims that depend on it.
 | Gate | Evidence |
 |---|---|
 | G0 Identity | Built packages install; versions match |
-| G1 Portability | Files for all targets. Open: loading in the real tools |
+| G1 Portability | Files for all targets, loading in 10 real tools on Linux. Open: the other 4, Windows and macOS |
 | G2 MCP | Protocol and error tests |
 | G3 Security | Hostile inputs refused, normal ones allowed |
 | G4 Recovery | Crash, repeated resume, unknown result |

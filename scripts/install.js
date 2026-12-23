@@ -231,6 +231,9 @@ const SHIPPED_BEFORE = new Set([
   'bbea09d7801cc0b2218f0c9cc5f8b55a0714e98da6e4d3bf412141075b735582',
   'f2e8894fdda4e31823a288a4b6e2dcf3b404f90b429edd63866b884c30b5ac46',
   '6f6dc91f9b8413d8a46175e4501a1273078cd2337dfa58260450aea7b6283b6d',
+  '7b74242ac66d505407c77746123cbcc183153cb6d6134398a5ad5e978ebb4008',
+  // .antigravity/rules/youcisla-swarm.md
+  '8fa15b2e99b909aceb5da6bb060ff132e287c2cd2530c8a4485ce4de81adde72',
 ]);
 
 function isUneditedOldCopy(path) {
@@ -252,9 +255,10 @@ function removeIfEmpty(dir) {
   try { rmdirSync(dir); } catch {}
 }
 
-// Remove a skills folder an earlier version managed under the old name.
-function retireOldSkills(target) {
-  if (!existsLstat(join(target, LEGACY_MARKER))) return true;
+// Remove the skills this installer put in a folder it no longer uses. By
+// default that is a folder managed under the old name.
+function retireOldSkills(target, marker = LEGACY_MARKER) {
+  if (!existsLstat(join(target, marker))) return true;
   let old;
   try {
     old = readManaged(target);
@@ -268,11 +272,32 @@ function retireOldSkills(target) {
     ok = removeOwnedEntry(target, name, old.entryMap.get(name)).removed && ok;
   }
   if (ok) {
-    rmIfExists(join(target, LEGACY_MARKER));
-    rmIfExists(join(target, `${LEGACY_MARKER}.sig`));
+    rmIfExists(join(target, marker));
+    rmIfExists(join(target, `${marker}.sig`));
     removeIfEmpty(target);
   }
   return ok;
+}
+
+// Gemini CLI writes this file into every extension it installs or links.
+const GEMINI_INSTALL_RECORD = '.gemini-extension-install.json';
+
+// Remove the extension that versions up to 0.8.0 wrote straight into the
+// Gemini folder. One that Gemini installed itself is left alone.
+function retireWrittenExtension(ext) {
+  if (!existsLstat(ext) || existsLstat(join(ext, GEMINI_INSTALL_RECORD))) return;
+  const skills = join(ext, 'skills');
+  const ours = [ext, skills].some((dir) => existsLstat(join(dir, MANAGED_MARKER)));
+  if (!ours) return;
+  retireOldSkills(ext, MANAGED_MARKER);
+  retireOldSkills(skills, MANAGED_MARKER);
+  if (existsLstat(skills)) {
+    log(`  ! kept ${ext}: it holds files this installer did not write`);
+    return;
+  }
+  rmIfExists(join(ext, 'gemini-extension.json'));
+  retireOldFile(join(ext, 'GEMINI.md'));
+  removeIfEmpty(ext);
 }
 
 function markerPath(target) {
@@ -719,6 +744,7 @@ const INDEX_SKILLS = () => {
   const current = join(config, 'youcisla-swarm');
   return join(existsSync(old) && !existsSync(current) ? old : current, 'skills');
 };
+const GEMINI_EXTENSION = () => join(dirname(INDEX_SKILLS()), 'gemini-extension');
 
 function pkgVersion() {
   try {
@@ -761,6 +787,9 @@ function copyFiles(srcDir, dstDir, dry, { ext = null, label = '' } = {}) {
   if (copied) log(`  ✓ copied ${copied} ${label || 'file(s)'} -> ${dstDir}`);
   return ok;
 }
+
+// Commands the user still has to run, printed after everything else.
+const nextSteps = [];
 
 // ---------- harness installers ----------
 // Status values:
@@ -833,35 +862,32 @@ const HARNESSES = {
       const gemini = join(home(), '.gemini');
       let ok = installSkills(join(gemini, 'skills'), dry, { label: 'Gemini CLI' });
 
-      // Also ship a real extension so commands/context/MCP travel together.
-      const ext = join(gemini, 'extensions', 'youcisla-swarm');
+      // Gemini CLI ignores an extension that another program wrote into its
+      // extensions folder. Prepare one for its own install command instead.
+      // It holds only the context file: the skills load from ~/.gemini/skills.
+      const source = GEMINI_EXTENSION();
       if (dry) {
-        log(`Would create Gemini extension: ${ext}`);
+        log(`Would prepare Gemini extension: ${source}`);
       } else {
-        ensureDir(ext);
-        // Migrate an early layout that put skills at the extension root.
-        try {
-          const legacy = readManaged(ext);
-          for (const stale of legacy.skills) {
-            removeOwnedEntry(ext, stale, legacy.entryMap.get(stale));
-          }
-          rmIfExists(join(ext, MANAGED_MARKER));
-        } catch (e) {
-          if (!(e instanceof MarkerError)) throw e;
-          markerGuidance(ext, e.message);
-          ok = false;
-        }
-        writeFileSync(join(ext, 'gemini-extension.json'), JSON.stringify({
+        ensureDir(source);
+        writeFileSync(join(source, 'gemini-extension.json'), JSON.stringify({
           name: 'youcisla-swarm',
           version: pkgVersion(),
-          description: 'Curated, harness-agnostic agent skills from Youcisla Swarm.',
+          description: 'Instructions for the Youcisla Swarm agent skills.',
           contextFileName: 'GEMINI.md',
         }, null, 2) + '\n');
-        copyFileSync(join(REPO, '.gemini', 'AGENTS.md'), join(ext, 'GEMINI.md'));
-        log(`  ✓ wrote ${join(ext, 'gemini-extension.json')}`);
+        copyFileSync(join(REPO, '.gemini', 'AGENTS.md'), join(source, 'GEMINI.md'));
+        const installed = join(gemini, 'extensions', 'youcisla-swarm');
+        retireWrittenExtension(installed);
+        log(`  ✓ prepared ${source}`);
+        if (existsLstat(join(installed, GEMINI_INSTALL_RECORD))) {
+          nextSteps.push('To update the instructions in Gemini CLI, run:',
+                         '  gemini extensions update youcisla-swarm');
+        } else {
+          nextSteps.push('To add the instructions to Gemini CLI too, run:',
+                         `  gemini extensions install "${source}"`);
+        }
       }
-      // The extension contract is extensions/<name>/skills/<skill>/SKILL.md.
-      ok = installSkills(join(ext, 'skills'), dry, { label: 'Gemini extension' }) && ok;
       const oldExt = join(gemini, 'extensions', LEGACY_NAME);
       if (!dry && existsSync(oldExt)) {
         ok = retireOldSkills(oldExt) && retireOldSkills(join(oldExt, 'skills')) && ok;
@@ -904,11 +930,10 @@ const HARNESSES = {
     label: 'Antigravity (App / IDE / CLI)',
     status: 'tested',
     install: (dry) => {
-      // Three products, three global roots. Workspace .agents/skills is
-      // intentionally not touched; the shared root covers it.
+      // The app, the IDE and the CLI all read ~/.gemini/config. Workspace
+      // .agents/skills is intentionally not touched.
       const roots = [
         join(home(), '.gemini', 'config', 'skills'),
-        join(home(), '.gemini', 'antigravity-cli', 'skills'),
         SHARED_SKILLS(),
       ];
       let ok = true;
@@ -918,13 +943,16 @@ const HARNESSES = {
       ok = copyFiles(join(REPO, '.antigravity', 'rules'),
                      join(home(), '.gemini', 'config', 'rules'), dry,
                      { ext: '.md', label: 'Antigravity rule(s)' }) && ok;
-      ok = copyFiles(join(REPO, '.antigravity', 'rules'),
-                     join(home(), '.gemini', 'antigravity-cli', 'rules'), dry,
-                     { ext: '.md', label: 'Antigravity CLI rule(s)' }) && ok;
       if (!dry) {
+        // Antigravity CLI moves its old folder to ~/.gemini/config and cannot
+        // when both exist, so take back what earlier versions put there.
+        const old = join(home(), '.gemini', 'antigravity-cli');
+        retireOldSkills(join(old, 'skills'), MANAGED_MARKER);
+        retireOldFile(join(old, 'rules', 'youcisla-swarm.md'));
         for (const product of ['config', 'antigravity-cli']) {
           retireOldFile(join(home(), '.gemini', product, 'rules', 'agent-foundry.md'));
         }
+        removeIfEmpty(join(old, 'rules'));
       }
       return ok;
     },
@@ -1101,6 +1129,7 @@ if (ok && !opts.dryRun) {
   ok = installSkills(INDEX_SKILLS(), false, { label: 'Youcisla Swarm CLI index' }) && ok;
   log('');
   log('Done. Restart your harness so it picks up the new skills.');
+  for (const line of nextSteps) log(line);
 }
 
 if (!ok) err('install incomplete; review the messages above and re-run.');

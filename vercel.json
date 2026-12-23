@@ -9,13 +9,23 @@
   "installCommand": "echo skipping npm install",
   "redirects": [
     {
+      "source": "/map",
+      "destination": "/catalog",
+      "permanent": true
+    },
+    {
+      "source": "/map.html",
+      "destination": "/catalog",
+      "permanent": true
+    },
+    {
       "source": "/graph",
-      "destination": "/map",
+      "destination": "/catalog",
       "permanent": true
     },
     {
       "source": "/graph.html",
-      "destination": "/map",
+      "destination": "/catalog",
       "permanent": true
     },
     {
@@ -47,10 +57,6 @@
     {
       "source": "/catalog",
       "destination": "/catalog.html"
-    },
-    {
-      "source": "/map",
-      "destination": "/map.html"
     },
     {
       "source": "/why",
@@ -97,7 +103,7 @@
       ]
     },
     {
-      "source": "/(styles.css|site.js|scene.js|metrics.js|data.json|site-manifest.json|favicon.svg|favicon.png|apple-touch-icon.png|social-preview.png)",
+      "source": "/(styles.css|site.js|finder.js|finder-data.js|metrics.js|data.json|site-manifest.json|favicon.svg|favicon.png|apple-touch-icon.png|social-preview.png)",
       "headers": [
         {
           "key": "Cache-Control",

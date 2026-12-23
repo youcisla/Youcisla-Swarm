@@ -10,6 +10,13 @@ All notable changes to Youcisla Swarm, called Agent Foundry until 0.8. Everythin
   them on with `mcp_project_tools = true` under `[core]`.
 - Changed: `repo-map` counts rare words more, reads the text at the top of a
   file, and puts tests after the code they test.
+- Fixed: Gemini CLI ignored the extension with our instructions, because it only
+  loads extensions that it installed itself. The installer now prepares the
+  extension, prints the `gemini extensions install` command, and removes the copy
+  that was ignored. The skills always loaded.
+- Fixed: the installer no longer fills `~/.gemini/antigravity-cli/`, which kept
+  Antigravity CLI from moving that folder to its new place. Skills and rules that
+  earlier versions put there are removed; your own files stay.
 - Added: a live work map for Claude Code. `/work-map` opens a pane beside the
   chat that shows what Claude is doing, which skills it used, what failed, and
   how many edits no check has covered yet. It draws nothing while idle or
@@ -27,13 +34,10 @@ All notable changes to Youcisla Swarm, called Agent Foundry until 0.8. Everythin
 - Changed: `semantic_enabled` compares your prompt with those examples by
   meaning, on your machine: 53 of 82. It stays off by default and needs the
   `semantic` extra.
-- Changed: a new website. The home page shows the skills for a job, one skill in
-  full, and the install command for your tool. The catalog is grouped by the
-  help you need.
-- Added: a 3D map of all skills at `/map`, with a line wherever one skill names
-  another, and the same information as text. `/graph` leads there.
-- Added: the home page flock is now 3D, shows real `repo-map` answers on a sample
-  project, and has a button that pauses all motion.
+- Changed: a new website. Describe a task on the home page and it shows the
+  skills that fit, with what each one does, avoids and checks. The matching runs
+  in the page and sends nothing. The catalog search works the same way and is
+  grouped by the help you need. The page also shows the plugin's work map.
 
 ## 0.8.0 - 2026-12-23
 
