@@ -1,11 +1,14 @@
 """Deciding on a release, and the list of its files."""
 
+import importlib.util
 import json
+import os
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import yaml
 
@@ -62,6 +65,23 @@ class PlanTests(unittest.TestCase):
     def test_notes_are_those_of_the_exact_version(self):
         text = "## 1.0.0-rc.1\n\n- no\n\n## 1.0.0 - today\n\n- yes\n\n## 0.9.0\n\n- no\n"
         self.assertEqual(release_notes.notes(text, "1.0.0"), "# Youcisla Swarm 1.0.0\n\n- yes\n")
+
+
+class ArchiveTests(unittest.TestCase):
+    def test_a_build_date_before_1980_still_makes_the_same_archive(self):
+        path = ROOT / "scripts" / "package-release.py"
+        spec = importlib.util.spec_from_file_location("package_release", path)
+        package = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(package)
+        with tempfile.TemporaryDirectory() as temp:
+            built = []
+            for name, date in (("a.zip", "0"), ("b.zip", "315532800")):
+                with mock.patch.dict(os.environ, {"SOURCE_DATE_EPOCH": date}):
+                    epoch = package._archive_epoch()
+                groups = {"one": [("one/SKILL.md", ROOT / "LICENSE")]}
+                package.write_zip(Path(temp) / name, groups, ROOT / "LICENSE", epoch)
+                built.append((Path(temp) / name).read_bytes())
+        self.assertEqual(built[0], built[1])
 
 
 class FileTests(unittest.TestCase):

@@ -103,6 +103,6 @@ window.AF_METRICS = {
       "scope": "release"
     }
   ],
-  "generated_at": "2026-12-23T23:15:11+00:00",
-  "revision": "b40deeb"
+  "generated_at": "2026-12-23T23:21:27+00:00",
+  "revision": "15ffb79"
 };

@@ -66,16 +66,20 @@ class ImportBudgetTests(unittest.TestCase):
         self.assertEqual(payload["imported"], [], "cli import pulled in heavy modules")
 
     def test_help_is_usable_and_reports_its_time(self):
-        # First run warms the OS caches; the second is the number to record.
+        # First run warms the OS caches. The best of three later runs is recorded,
+        # so one busy moment on the machine does not look like a heavy import.
         cold_start = time.perf_counter()
         first = _run(HELP_COMMAND)
         cold_ms = (time.perf_counter() - cold_start) * 1000.0
         self.assertEqual(first.returncode, 0, first.stderr)
-        start = time.perf_counter()
-        second = _run(HELP_COMMAND)
-        help_ms = (time.perf_counter() - start) * 1000.0
-        self.assertEqual(second.returncode, 0, second.stderr)
-        self.assertIn("Usage:", second.stdout)
+        warm = []
+        for _ in range(3):
+            start = time.perf_counter()
+            result = _run(HELP_COMMAND)
+            warm.append((time.perf_counter() - start) * 1000.0)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("Usage:", result.stdout)
+        help_ms = min(warm)
         # Generous ceiling: catches an accidental heavy import or a blocking
         # network call on startup, not normal machine noise.
         self.assertLess(
