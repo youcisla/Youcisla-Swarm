@@ -7,9 +7,11 @@ import json
 import re
 from collections.abc import Iterable
 from pathlib import Path
+from typing import Any
 
 from .config import PlannerConfig
 from .models import (
+    CallRecord,
     PlanRequest,
     PlanResponse,
     PlanResult,
@@ -186,9 +188,17 @@ def _semantic_scores(prompt: str, skills: list[SkillManifest], model_name: str) 
 
 
 def _llm_rerank(
-    prompt: str, results: list[tuple[float, PlanResult]], model: str, top_k: int
+    prompt: str,
+    results: list[tuple[float, PlanResult]],
+    model: str,
+    top_k: int,
+    calls: list[CallRecord] | None = None,
 ) -> list[tuple[float, PlanResult]]:
-    """Optional LLM ordering of the top candidates. Returns input on any failure."""
+    """Optional LLM ordering of the top candidates. Returns input on any failure.
+
+    The call is paid even when its answer is unusable, so it is recorded in
+    `calls` before the answer is parsed.
+    """
     try:
         import litellm
 
@@ -212,6 +222,8 @@ def _llm_rerank(
             timeout=30,
             response_format={"type": "json_object"},
         )
+        if calls is not None:
+            calls.append(_rerank_record(model, resp, litellm))
         data = json.loads(resp.choices[0].message.content or "{}")
         order = data.get("order") or []
         rank = {sid: i for i, sid in enumerate(order)}
@@ -219,6 +231,23 @@ def _llm_rerank(
         return head + results[top_k:]
     except Exception:
         return results
+
+
+def _rerank_record(model: str, resp: Any, litellm: Any) -> CallRecord:
+    usage = getattr(resp, "usage", None)
+    try:
+        cost = float(litellm.completion_cost(completion_response=resp) or 0.0)
+    except Exception:
+        cost = 0.0
+    return CallRecord(
+        role="rerank",
+        requested_model=model,
+        model=str(getattr(resp, "model", "") or model),
+        prompt_tokens=int(getattr(usage, "prompt_tokens", 0) or 0),
+        completion_tokens=int(getattr(usage, "completion_tokens", 0) or 0),
+        cost_usd=cost,
+        cost_status="reported" if usage else "estimated" if cost > 0 else "unknown",
+    )
 
 
 MAX_RESULTS_LIMIT = 1000
@@ -240,6 +269,7 @@ def rank_skills(
     weights: dict[str, float] | None = None,
     rerank_model: str | None = None,
     limit: int | None = None,
+    calls: list[CallRecord] | None = None,
 ) -> list[PlanResult]:
     """Return skills ranked by score (desc). Graph-aware: boosts skills related to the top match.
 
@@ -313,7 +343,7 @@ def rank_skills(
 
     results.sort(key=lambda x: x[0], reverse=True)
     if cfg.rerank_enabled and rerank_model and len(results) > 1:
-        results = _llm_rerank(prompt, results, rerank_model, cfg.rerank_top_k)
+        results = _llm_rerank(prompt, results, rerank_model, cfg.rerank_top_k, calls)
     max_results = cfg.max_results if limit is None else limit
     return [r for _, r in results[:max_results]]
 

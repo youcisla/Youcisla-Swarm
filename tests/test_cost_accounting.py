@@ -241,5 +241,47 @@ class LoopAccountingTests(unittest.TestCase):
             self.assertEqual(row[2], "estimated")
 
 
+class RerankAccountingTests(unittest.TestCase):
+    def test_rerank_is_recorded_even_when_its_answer_is_unusable(self):
+        import types
+
+        from agent_foundry.config import PlannerConfig
+        from agent_foundry.indexer import build_index
+        from agent_foundry.planner import rank_skills
+
+        response = types.SimpleNamespace(
+            choices=[types.SimpleNamespace(message=types.SimpleNamespace(content="not json"))],
+            usage=types.SimpleNamespace(prompt_tokens=11, completion_tokens=3),
+            model="stub",
+        )
+        stub = types.SimpleNamespace(
+            completion=lambda **_: response, completion_cost=lambda **_: 0.02
+        )
+        calls: list = []
+        index = build_index(Path(__file__).resolve().parent.parent / "skills")
+        with patch.dict("sys.modules", {"litellm": stub}):
+            ranked = rank_skills(
+                "design a REST api endpoint",
+                index,
+                PlannerConfig(rerank_enabled=True),
+                rerank_model="stub",
+                calls=calls,
+            )
+        self.assertTrue(ranked)
+        self.assertEqual(
+            [(c.role, c.cost_usd, c.prompt_tokens) for c in calls], [("rerank", 0.02, 11)]
+        )
+
+    def test_rerank_adds_to_the_execution_total(self):
+        from agent_foundry.executor import accounting_for
+        from agent_foundry.models import CallRecord
+
+        rerank = CallRecord(role="rerank", cost_usd=0.02, cost_status="reported")
+        primary = CallRecord(cost_usd=0.10, cost_status="reported")
+        usage = {"prompt_tokens": 1}
+        self.assertAlmostEqual(accounting_for([rerank, primary], 0.10, usage)[0], 0.12)
+        self.assertAlmostEqual(accounting_for([rerank], 0.10, usage)[0], 0.12)
+
+
 if __name__ == "__main__":
     unittest.main()
