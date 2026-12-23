@@ -28,10 +28,15 @@ opened the map there yourself.
 ## What it shows
 
 **The map.** Claude is in the middle, with the time since your message and, on the
-ring around it, how full the context is. Around it are twelve kinds of work, in
-four colors: guidance at the top (Plan, Skills, Memory), changes on the right
-(Edit, Shell, Apps, which are MCP servers), proof at the bottom (Checks, Safety,
-Hooks) and finding out on the left (Read, Web, Agents).
+ring around it, how full the context is. Around it are twelve kinds of work in four
+groups, each with its own color and its name on the edge:
+
+| Group | What it tells you | Kinds of work |
+|---|---|---|
+| Guidance, at the top | How Claude was told to work | Plan, Skills, Memory |
+| Changes, on the right | What Claude does to your files and apps | Edit, Shell, Apps (MCP servers) |
+| Proof, at the bottom | Whether the result is right and safe | Checks, Safety, Hooks |
+| Finding out, on the left | What Claude reads and looks up | Read, Web, Agents |
 
 | You see | It means |
 |---|---|

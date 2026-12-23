@@ -25,6 +25,8 @@ All notable changes to Youcisla Swarm, called Agent Foundry until 0.8. Everythin
 - Changed: the work map can no longer approve, refuse or change a tool call. It
   reads calls from the conversation, up to half a second later. Claude Code still
   shows its install warning, because it cannot check a plugin that contains code.
+- Added: the work map names its four groups, Guidance, Changes, Proof and Finding
+  out, and says what each one is for.
 - Added: click a result on the work map to see what ran and why it failed. The map
   also says when Claude repeats the same step and may be stuck, a replay has a Play
   button, and `/work-map share` makes a picture of the session without any names.

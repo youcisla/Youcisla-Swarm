@@ -5,14 +5,14 @@
 
 import { NAMES, cellsOf, duration, lanesOf } from './draw.js'
 
-export const WIDTH = 480
-const MIDDLE = { x: 240, y: 208 }
+export const WIDTH = 536
+const MIDDLE = { x: 268, y: 226 }
 const RING = { x: 184, y: 152 }
-const MAP_HEIGHT = 420
+const MAP_HEIGHT = 474
 // The height with eight lanes, to size the picture by, so that it keeps its size as lanes appear.
-export const USUAL_HEIGHT = 690
+export const USUAL_HEIGHT = 744
 const LANE = 21
-const BARS = { x: 88, width: 372 }
+const BARS = { x: 88, width: 428 }
 
 const INK = '#fff6ea'
 const PANEL = '#21102e'
@@ -21,12 +21,13 @@ const SUN = '#ffc21a'
 const CORAL = '#ff6a55'
 const PLUM = '#2b1237'
 
-// Areas that belong together sit together and share a color.
+// Areas that belong together sit together and share a color and a name.
+// `arc` is the line outside them: its two radii, and half its angle.
 const GROUPS = [
-  { color: '#c8a8ff', areas: ['plan', 'skills', 'memory'] }, // guidance, at the top
-  { color: '#ff9fd0', areas: ['edit', 'shell', 'apps'] }, // changes, on the right
-  { color: '#7be0b2', areas: ['checks', 'safety', 'hooks'] }, // proof, at the bottom
-  { color: '#8ecbff', areas: ['agents', 'web', 'read'] }, // finding out, on the left
+  { color: '#c8a8ff', areas: ['plan', 'skills', 'memory'], name: 'Guidance', about: 'how to work', arc: [260, 192, 27] },
+  { color: '#ff9fd0', areas: ['edit', 'shell', 'apps'], name: 'Changes', about: 'what it does', arc: [236, 260, 26] },
+  { color: '#7be0b2', areas: ['checks', 'safety', 'hooks'], name: 'Proof', about: 'is it right', arc: [320, 218, 25] },
+  { color: '#8ecbff', areas: ['agents', 'web', 'read'], name: 'Finding out', about: 'what it learns', arc: [236, 260, 26] },
 ]
 
 const SPOTS = Object.fromEntries(
@@ -65,6 +66,27 @@ export const text = (x, y, value, { size = 12, fill = INK, weight = 400, anchor 
 const circle = (x, y, r, more) => `<circle cx="${n(x)}" cy="${n(y)}" r="${n(r)}" ${more}/>`
 
 const sizeOf = (cell) => (cell.isActive ? 27 : cell.count === 0 ? 17 : 19 + cell.level * 2)
+
+/** The name of a group and what it is for, along an arc outside its areas. */
+function group({ name, about, color, areas, arc: [rx, ry, half] }, g, cells) {
+  const at = (degrees) => {
+    const angle = (degrees * Math.PI) / 180
+    return `${n(MIDDLE.x + rx * Math.cos(angle))} ${n(MIDDLE.y + ry * Math.sin(angle))}`
+  }
+  const middle = g * 90 - 90
+  // Top and bottom read across, the sides along the edge.
+  const [x, y, turn] = [
+    [MIDDLE.x, MIDDLE.y - ry - 9, 0], [MIDDLE.x + rx + 8, MIDDLE.y, 90],
+    [MIDDLE.x, MIDDLE.y + ry + 18, 0], [MIDDLE.x - rx - 8, MIDDLE.y, -90],
+  ][g]
+  const isUsed = areas.some((area) => cells[area].count > 0)
+  return (
+    `<path d="M${at(middle - half)}A${rx} ${ry} 0 0 1 ${at(middle + half)}" fill="none" stroke="${color}" stroke-width="3"` +
+    ` stroke-linecap="round" opacity="${isUsed ? 0.9 : 0.4}"/>` +
+    `<text transform="translate(${n(x)} ${n(y)}) rotate(${turn})" text-anchor="middle" font-size="14" font-weight="700" fill="${color}">` +
+    `${name}<tspan font-size="11.5" font-weight="400" fill="${FAINT}" dx="7">${about}</tspan></text>`
+  )
+}
 
 /** The last moves of the main conversation from one area to the next, oldest first. */
 function moves(steps) {
@@ -195,6 +217,7 @@ export function picture(map, now, { silent = [], isShort = false, title } = {}) 
   const longest = {}
   for (const { area, since } of map.running.values()) longest[area] = Math.max(longest[area] ?? 0, now - since)
   let body = `<ellipse cx="${MIDDLE.x}" cy="${MIDDLE.y}" rx="${RING.x}" ry="${RING.y}" fill="none" stroke="#38204a" stroke-width="2"/>`
+  GROUPS.forEach((one, g) => (body += group(one, g, cells)))
   for (const area of Object.keys(longest)) {
     if (SPOTS[area]) {
       body += `<path d="M${MIDDLE.x} ${MIDDLE.y}L${n(SPOTS[area].x)} ${n(SPOTS[area].y)}" stroke="${SUN}" stroke-width="8" opacity=".28"/>`

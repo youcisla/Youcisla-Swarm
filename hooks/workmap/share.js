@@ -2,7 +2,7 @@
 // never a file name, a command, a skill or a prompt.
 
 import { duration } from './draw.js'
-import { picture, text } from './picture.js'
+import { WIDTH as MAP_WIDTH, picture, text } from './picture.js'
 
 const WIDTH = 1200
 const HEIGHT = 675
@@ -21,7 +21,7 @@ export function sharePicture(map, now) {
   const cells = Object.fromEntries(Object.entries(map.cells).map(([area, cell]) => [area, { ...cell, running: 0, failed: 0 }]))
   const still = { ...map, cells, running: new Map(), thinkingSince: null, stuck: null, use: null, turn: { since: 0, until: worked } }
   const drawn = picture(still, worked, { isShort: true, title: 'Worked' })
-  const inner = drawn.source.replace(/^<svg [^>]*>/, `<svg x="24" y="50" width="657" height="575" viewBox="0 0 480 ${drawn.height}">`)
+  const inner = drawn.source.replace(/^<svg [^>]*>/, `<svg x="24" y="50" width="657" height="575" viewBox="0 0 ${MAP_WIDTH} ${drawn.height}">`)
   const left = { anchor: 'start' }
   let body = text(720, 130, 'What Claude did', { ...left, size: 40, weight: 700 })
   body += text(720, 168, `${messages} ${messages === 1 ? 'message' : 'messages'}, ${duration(worked)} of work`, { ...left, size: 22, fill: '#c8a8ff' })
