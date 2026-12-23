@@ -107,11 +107,10 @@ Every harness gets each skill as a direct child of its real discovery root.
 See [docs/harness-compatibility.md](docs/harness-compatibility.md) for the
 path matrix and the dos/don'ts.
 
-Then set an API key:
-
-```bash
-export ANTHROPIC_API_KEY=sk-...   # or OPENAI_API_KEY
-```
+Skills need no API key: they run on the model your harness uses. Runtime commands
+such as `run` and `eval` call a model themselves and work with Claude, DeepSeek,
+OpenRouter, OpenAI, Gemini, local servers and others. See
+[docs/models.md](docs/models.md) for the model name and key each one needs.
 
 ### 2. Use it
 

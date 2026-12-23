@@ -1,7 +1,7 @@
 ---
 name: af-critic
 description: "Score a completed task output on correctness, slop, and scope. The judge. Use after /af or any loop result completes."
-model: opus
+model: inherit
 tools: []
 version: 0.2.0
 author: Agent Foundry Contributors

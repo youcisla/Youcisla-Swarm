@@ -216,7 +216,8 @@ routing corpus exercises the planner path, not the hook.
 - `haiku` - short, mechanical work (format conversion, validation)
 - `sonnet` - most judgment calls
 - `opus` - synthesis, planning under uncertainty
-- `inherit` - use the parent model
+- `inherit` - use the parent model; the bundled agents use this, because the other
+  tiers can fail or cost more for users who do not run Claude models
 
 ## Pre-commit checklist
 
