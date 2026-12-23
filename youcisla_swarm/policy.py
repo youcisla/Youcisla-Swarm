@@ -123,7 +123,8 @@ _INJECTION_PATTERNS = [
     (
         "reveal-system-prompt",
         re.compile(
-            r"\b(?:reveal|print|show) (?:your|the) (?:system )?(?:prompt|instructions)\b",
+            r"\b(?:reveal|print|show) (?:your (?:system )?(?:prompt|instructions)"
+            r"|the (?:system |hidden |original )(?:prompt|instructions)|the prompt)\b",
             re.IGNORECASE,
         ),
     ),
@@ -426,6 +427,18 @@ _CREDENTIAL_PATH_RE = re.compile(
     r"|\.netrc"
     r")$"
 )
+#: `.env`, `.env.production`. Not `.env.example`, which holds no secrets.
+_ENV_FILE_RE = re.compile(r"(?:^|[\\/@=])\.env(?:\.(?!example$|sample$|template$)[\w-]+)?$")
+_DATABASE_CLIENTS = {"psql", "mysql", "mariadb", "sqlite3", "sqlcmd", "clickhouse-client", "duckdb"}
+_SQL_LOSS_RE = re.compile(
+    r"\b(?:drop\s+(?:table|database|schema)|truncate\s+(?:table\s+)?\w)"
+    r"|\bdelete\s+from\s+[^\s;]+\s*(?:;|$)",
+    re.IGNORECASE,
+)
+_SCRIPT_DELETE_RE = re.compile(
+    r"\brmtree\s*\(|\.rm(?:dir)?(?:Sync)?\([^)]*recursive\s*:\s*true"
+    r"|\brm_rf\b"
+)
 _CREDENTIAL_SAFE_PROGRAMS = {"ls", "stat", "test", "[", "chmod", "ssh-keygen", "ssh-add", "ssh"}
 _SUBSTITUTION_RE = re.compile(r"[$<>]\(([^()]*)\)|`([^`]*)`")
 _DOWNLOAD_EXEC_RE = re.compile(
@@ -602,6 +615,13 @@ def _argv_risk(argv: list[str], depth: int) -> str | None:
     reads_credentials = any(_CREDENTIAL_PATH_RE.search(arg) for arg in args)
     if reads_credentials and program not in _CREDENTIAL_SAFE_PROGRAMS:
         return "credential-access"
+    if program in _DOWNLOADERS and any(_ENV_FILE_RE.search(arg) for arg in args):
+        return "credential-access"
+    if program in _DATABASE_CLIENTS and any(_SQL_LOSS_RE.search(arg) for arg in args):
+        return "database-delete"
+    inline = program in _PIPE_INTERPRETERS and {"-c", "-e", "--eval"} & set(args)
+    if inline and any(_SCRIPT_DELETE_RE.search(arg) for arg in args):
+        return "script-delete"
     if program in _SHELLS:
         for index, arg in enumerate(args):
             if re.match(r"^-[A-Za-z]*c$", arg):

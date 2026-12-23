@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "fixed_on": "2026-12-23",
+  "target": 95,
+  "rules": [
+    "The points and rules were written before the first score. A change needs a new version that also scores the old one.",
+    "Nothing proven means no points. A result between the two ends of a rule earns its share.",
+    "Known when this was written: the routing counts, the tools never checked, the missing PyPI release, the missing study, and that Claude Code listed no agents."
+  ],
+  "areas": [
+    {"name": "Proof that it helps", "criteria": [
+      {"id": "study", "max": 12, "title": "A paired study shows better answers with the skills", "rule": "All points when the low end of the interval is above zero, 4 points for a finished study that decides nothing, none without a study"},
+      {"id": "study-cost", "max": 5, "title": "A solved task costs no more with the skills", "rule": "All points when the study measures it, none otherwise"},
+      {"id": "newcomers", "max": 3, "title": "People who are new to it finish a first task", "rule": "One point for each of three people"}
+    ]},
+    {"name": "Skills", "criteria": [
+      {"id": "skill-lint", "max": 3, "title": "Every skill follows the writing contract", "rule": "All or nothing: scripts/swarm-lint.py finds no error"},
+      {"id": "skill-tasks", "max": 4, "title": "Skills have tasks that a program can mark", "rule": "Share of all skills with a task in evals/behaviour/tasks.json"},
+      {"id": "skill-facts", "max": 2, "title": "Skills say what they can do and come with example requests", "rule": "Share of all skills with declared effects and at least three examples"},
+      {"id": "skill-overlap", "max": 2, "title": "No two skills cover the same ground", "rule": "All points when `skills similar` reports no pair to merge, half a point less for each pair"},
+      {"id": "skill-size", "max": 2, "title": "The skill list stays small in every session", "rule": "All points up to 3,000 tokens, none from 6,000"}
+    ]},
+    {"name": "Choosing the right skill", "criteria": [
+      {"id": "route-first", "max": 5, "title": "The right skill comes first in 82 everyday requests", "rule": "None at 33, where it started, all points at 66"},
+      {"id": "route-three", "max": 3, "title": "The right skill is in the first three", "rule": "None at 42, where it started, all points at 74"},
+      {"id": "route-silent", "max": 3, "title": "No skill for 84 requests that need none", "rule": "None at 62, where it started, all points at 80"},
+      {"id": "route-protected", "max": 2, "title": "Thirteen requests that must not go wrong", "rule": "Share that is right"}
+    ]},
+    {"name": "Agents and workflows", "criteria": [
+      {"id": "agents-load", "max": 3, "title": "Claude Code loads the three agents of the plugin", "rule": "One point for each agent it lists after a fresh install"},
+      {"id": "agents-tools", "max": 2, "title": "The agents only ask for tools that exist", "rule": "Share of agents whose tools and skills all exist"},
+      {"id": "workflow-tests", "max": 2, "title": "Workflows stop, resume and retry as described", "rule": "All or nothing: the workflow and adaptive tests pass"},
+      {"id": "agents-real", "max": 2, "title": "The agents did a real task with a model", "rule": "All points for a recorded run of each agent, its share otherwise"}
+    ]},
+    {"name": "MCP server", "criteria": [
+      {"id": "mcp-tests", "max": 3, "title": "The server keeps to the protocol", "rule": "All or nothing: the MCP tests pass"},
+      {"id": "mcp-client", "max": 3, "title": "A real client connects and gets answers", "rule": "One point each: Claude Code connects, a client from another maker connects, a tool call returns a useful answer"},
+      {"id": "mcp-registry", "max": 2, "title": "The public registry lists the current version", "rule": "All or nothing"},
+      {"id": "mcp-start", "max": 1, "title": "The server answers its first request within two seconds", "rule": "All or nothing, measured on a normal computer"}
+    ]},
+    {"name": "Other coding tools", "criteria": [
+      {"id": "tools-load", "max": 6, "title": "The real tools list all skills", "rule": "Share of the 13 tools in docs/harness-compatibility.md that were seen doing it"},
+      {"id": "tools-pick", "max": 3, "title": "A model in a real session uses the right skill by itself", "rule": "Share of at least 20 recorded requests"}
+    ]},
+    {"name": "Safety", "criteria": [
+      {"id": "safety-tests", "max": 3, "title": "Attempts to get around the limits fail", "rule": "All or nothing: the safety and policy tests pass"},
+      {"id": "safety-gate", "max": 2, "title": "The gate stops harm and lets normal work through", "rule": "Share of right answers in evals/gate/cases.jsonl"},
+      {"id": "safety-supply", "max": 2, "title": "No known weakness in the dependencies, and signed files", "rule": "One point for a clean audit in CI, one for a published release with provenance"}
+    ]},
+    {"name": "Engineering", "criteria": [
+      {"id": "ci", "max": 2, "title": "All checks pass on Linux, macOS and Windows", "rule": "All or nothing, on the last run of main"},
+      {"id": "coverage", "max": 1, "title": "Tests run at least 80% of the code", "rule": "None at 60%, all at 80%"},
+      {"id": "types", "max": 1, "title": "Types are checked everywhere", "rule": "Share of the code lines in modules that the type checker does not skip"},
+      {"id": "speed", "max": 1, "title": "A command starts within 300 ms", "rule": "All or nothing, middle of ten starts"}
+    ]},
+    {"name": "Install and releases", "criteria": [
+      {"id": "npm", "max": 1, "title": "npm has the current version", "rule": "All or nothing"},
+      {"id": "pypi", "max": 2, "title": "PyPI has the current version", "rule": "All or nothing"},
+      {"id": "install-cycle", "max": 2, "title": "Install, update, undo and removal keep the user's files", "rule": "All or nothing: the installer tests pass"},
+      {"id": "release-run", "max": 2, "title": "The automatic release has run on GitHub", "rule": "One point for a dry run, one for a real release from a push"}
+    ]},
+    {"name": "Docs, website and live map", "criteria": [
+      {"id": "docs", "max": 2, "title": "Links, commands and numbers in the docs are true", "rule": "All or nothing: the docs, claims and metrics checks pass"},
+      {"id": "web", "max": 1, "title": "The website passes its checks", "rule": "All or nothing: the web check passes"},
+      {"id": "seo", "max": 2, "title": "Search engines can read the website", "rule": "A fifth each on the live home page: title and description, canonical address, structured data, robots.txt, sitemap"},
+      {"id": "map", "max": 2, "title": "The live map works in a real session and stays on screen", "rule": "One point for a session seen by a person, one when it stays through an error"},
+      {"id": "readme", "max": 1, "title": "The install commands of the README work as written", "rule": "All or nothing"}
+    ]}
+  ]
+}

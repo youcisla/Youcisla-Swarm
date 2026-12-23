@@ -184,6 +184,47 @@ def cmd_similar(ctx, as_json):
     click.echo("This compares words, not meaning. Read both skills before you change one.")
 
 
+@skills_group.command("usage")
+@click.option("--days", default=30, show_default=True, type=click.IntRange(min=1))
+@click.option(
+    "--folder",
+    type=click.Path(exists=True, file_okay=False, path_type=Path),
+    help="Session files. Default: where Claude Code keeps them",
+)
+@json_option
+def cmd_usage(days, folder, as_json):
+    """Count how often Claude Code loaded a skill by itself, per model.
+
+    Reads the session files on this computer and sends nothing. The result holds
+    names of models and of our skills, and numbers. No prompt or file name.
+    """
+    from .skill_usage import MIN_STEPS, sessions_folder, usage
+
+    place = folder or sessions_folder()
+    if not place.is_dir():
+        raise fail(f"No Claude Code sessions in {place}", "not_found")
+    report = usage(place, days)
+    if as_json:
+        show(report)
+        return
+    if not report["models"]:
+        click.echo(f"No session of the last {days} days had the plugin and {MIN_STEPS} steps.")
+    for model, row in report["models"].items():
+        click.echo(
+            f"{model}: a skill was used in {row['with_a_skill']} of {row['sessions']} sessions "
+            f"({row['skills_loaded']} loaded, {row['steps']} steps)"
+        )
+    if report["skills"]:
+        used = ", ".join(f"{name} {count}" for name, count in report["skills"].items())
+        click.echo(f"Skills: {used}")
+    left = report["left_out"]
+    click.echo(
+        f"Left out: {left['without_the_plugin']} sessions without the plugin, "
+        f"{left['too_small']} with fewer than {MIN_STEPS} steps."
+    )
+    click.echo("A session without a skill is not always a miss: some work needs none.")
+
+
 def _installed(cfg: Config, name: str) -> tuple[str, Path, Path]:
     """The id, folder and version store of an installed skill."""
     from .indexer import read_index

@@ -1,0 +1,76 @@
+{
+  "history": [
+    {
+      "date": "2026-12-23",
+      "score": 51.4,
+      "note": "First score, at commit f8321f8"
+    },
+    {
+      "date": "2026-12-23",
+      "score": 59.3,
+      "note": "Agents repaired, more example requests for choosing a skill, all types checked, README commands tested. The gate was fixed on the four cases it had wrong, so its full score says less than new cases would"
+    }
+  ],
+  "results": {
+    "ci": {
+      "share": 1,
+      "seen": "Run 51456762001 of ci on main passed: three systems, two Python and two Node versions",
+      "date": "2026-12-23"
+    },
+    "coverage": {
+      "share": 1,
+      "seen": "87% of 12,286 lines, `pytest --cov=youcisla_swarm`, 776 tests passed",
+      "date": "2026-12-23"
+    },
+    "mcp-client": {
+      "share": 1,
+      "seen": "Claude Code 2.1.357 and the MCP Inspector connect. With the skills installed, `plan` puts cron-troubleshoot first for a cron job that stopped. Without them it answers with the install command",
+      "date": "2026-12-23"
+    },
+    "mcp-registry": {
+      "share": 0,
+      "seen": "The registry still lists the old name at 0.4.0. It needs the PyPI release first",
+      "date": "2026-12-23"
+    },
+    "agents-load": {
+      "share": 1,
+      "seen": "A Claude Code 2.1.357 session lists youcisla-swarm:af-critic, af-orchestrator and af-planner",
+      "date": "2026-12-23"
+    },
+    "npm": {
+      "share": 1,
+      "seen": "npm serves 0.8.0 as latest",
+      "date": "2026-12-23"
+    },
+    "pypi": {
+      "share": 0,
+      "seen": "PyPI answers 404 for youcisla-swarm",
+      "date": "2026-12-23"
+    },
+    "safety-supply": {
+      "share": 1,
+      "seen": "The audit job of CI passed, and npm serves an attestation for 0.8.0",
+      "date": "2026-12-23"
+    },
+    "tools-load": {
+      "share": 0.6923,
+      "seen": "9 of 13 tools. Not seen: Cursor, Antigravity, JoyCode, Zed",
+      "date": "2026-12-23"
+    },
+    "map": {
+      "share": 0.5,
+      "seen": "The maintainer used it in a real session. The cause of the flicker after errors is fixed, and nobody has confirmed that in a session yet",
+      "date": "2026-12-23"
+    },
+    "readme": {
+      "share": 1,
+      "seen": "In an empty home folder: the plugin, the installer, the uninstall and the MCP command all worked. The interactive /plugin lines were run as `claude plugin`",
+      "date": "2026-12-23"
+    },
+    "seo": {
+      "share": 1,
+      "seen": "The live home page has a title and description, a canonical address and structured data, and robots.txt and the sitemap answer",
+      "date": "2026-12-23"
+    }
+  }
+}

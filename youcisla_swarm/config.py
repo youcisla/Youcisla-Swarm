@@ -252,9 +252,9 @@ def _validated_override(
         if not low <= value <= high:
             return reject(f"out of range [{low}, {high}]")
     if key in _FLOAT_RANGES:
-        low, high = _FLOAT_RANGES[key]
-        if not low <= value <= high:
-            return reject(f"out of range [{low}, {high}]")
+        least, most = _FLOAT_RANGES[key]
+        if not least <= value <= most:
+            return reject(f"out of range [{least}, {most}]")
     if key == "policy_mode" and value not in _LEGAL_POLICY_MODES:
         return reject(f"expected one of {_LEGAL_POLICY_MODES}")
     if key in ("simple_effort", "complex_effort") and value not in EFFORTS:

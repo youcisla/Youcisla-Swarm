@@ -104,6 +104,12 @@ def main() -> int:
 
     for bucket in plugin.get("skills", []):
         check((ROOT / bucket.lstrip("./")).is_dir(), f"plugin bucket missing: {bucket}")
+    # An agent that is not listed gets a doubled name in Claude Code.
+    listed = {(ROOT / entry).resolve() for entry in plugin.get("agents", [])}
+    check(
+        listed == {(folder / "AGENT.md").resolve() for folder in agents},
+        "plugin.json must list every agents/*/AGENT.md, and nothing else",
+    )
 
     # Every catalog entry on disk must be linked from the README catalog.
     for skill_dir in core + optional:

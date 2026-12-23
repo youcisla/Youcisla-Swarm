@@ -73,10 +73,11 @@ def _ngram_hashes(prompt: str) -> tuple[str, str, str]:
         return ("", "", "")
     ngrams = [" ".join(tokens[i : i + ENGRAM_N]) for i in range(len(tokens) - ENGRAM_N + 1)]
     canonical = "\n".join(ngrams).encode("utf-8")
-    return tuple(
+    first, second, third = (
         hashlib.sha1(str(head).encode("ascii") + b"|" + canonical).hexdigest()[:16]
         for head in range(ENGRAM_HEADS)
     )
+    return first, second, third
 
 
 # Package-internal alias: learning uses this name so it never

@@ -68,6 +68,12 @@ AGENT_MODELS = frozenset({"opus", "sonnet", "haiku", "inherit", ""})
 BUILTIN_AGENT_NAMES = frozenset(
     {"default", "worker", "explorer", "general-purpose", "statusline-setup"}
 )
+#: Names from the Claude Code tools reference. An agent that lists only unknown
+#: names does not start there.
+AGENT_TOOLS = frozenset(
+    {"Read", "Grep", "Glob", "Bash", "Edit", "Write", "Agent", "Skill"}
+    | {"WebFetch", "WebSearch", "TodoWrite", "NotebookEdit"}
+)
 TOOL_VOCAB = ("Read", "Grep", "Edit", "Write", "TodoWrite", "Task")
 VERSION_RE = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+$")
 KEBAB_RE = re.compile(r"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$")
@@ -484,7 +490,7 @@ def check_agent(path: Path) -> list[str]:
     tools = fm.get("tools", [])
     if isinstance(tools, list):
         for tool in tools:
-            if not re.match(r"^[a-z][a-z0-9_]*$", str(tool)):
+            if str(tool) not in AGENT_TOOLS:
                 errors.append(f"invalid tool allowlist entry: {tool!r}")
         if len(set(map(str, tools))) != len(tools):
             errors.append("tool allowlist has duplicates")
@@ -600,8 +606,8 @@ def check_hook_indexes(skills: list[Path]) -> list[str]:
                 "session-start.sh still uses the '1% chance' loading bias; "
                 "use routing-first guidance"
             )
-        if "skill-index.txt" not in script:
-            errors.append("session-start.sh does not read hooks/skill-index.txt")
+        if "skill-index" in script:
+            errors.append("session-start.sh repeats the skill list that Claude Code already shows")
     expected: list[tuple[str, str]] = []
     for path in sorted(skills):
         fm, _ = catalog.parse_document(path.read_text(encoding="utf-8"))

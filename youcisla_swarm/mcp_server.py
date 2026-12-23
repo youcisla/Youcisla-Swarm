@@ -24,7 +24,7 @@ import sys
 import threading
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from . import __version__
 from .capabilities import describe_client
@@ -75,7 +75,7 @@ def _annotations(
     }
 
 
-TOOLS = [
+TOOLS: list[dict[str, Any]] = [
     {
         "name": "plan",
         "description": "Use when: you need ranked skill candidates for a prompt before execution. Do not use when: the skill id is already known. Returns: prompt, ranked results, and total_available.",
@@ -539,7 +539,7 @@ class McpServer:
             from .scope import gated
 
             action = PolicyAction(
-                kind=str(arguments["kind"]),
+                kind=cast(Any, arguments["kind"]),  # the input schema allows only valid kinds
                 value=str(arguments["value"]),
                 context=arguments.get("context") or {},
             )

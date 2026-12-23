@@ -30,6 +30,7 @@ from .judge import JudgeResult, judge_output, normalise_scores
 from .layers import load_index
 from .models import (
     CallRecord,
+    CostStatus,
     LoopRequest,
     LoopResponse,
     LoopResumeRequest,
@@ -170,7 +171,7 @@ def _log_loop(
     meta,
     config,
     cost_usd: float = 0.0,
-    cost_status: str = "unknown",
+    cost_status: CostStatus = "unknown",
     model: str = "",
     calls: list | None = None,
     persist_content: bool = True,
@@ -534,7 +535,7 @@ def _run_once(
     text = ""
     tokens_used = 0
     cost_usd = 0.0
-    cost_status = "unknown"
+    cost_status: CostStatus = "unknown"
     usage: dict = {}
     attempts = 1
     used_model = messages_chain[0]
@@ -1065,9 +1066,7 @@ def resume_loop(
 
     claim_id = uuid.uuid4().hex
     expected_revision = (
-        req.expected_revision
-        if getattr(req, "expected_revision", None) is not None
-        else session.get("revision", 0)
+        session.get("revision") or 0 if req.expected_revision is None else req.expected_revision
     )
     if not claim_loop_session(db_path, req.session_id, expected_revision, claim_id):
         fail_request("session conflict before dispatch")
@@ -1085,7 +1084,7 @@ def resume_loop(
     call_log: list[CallRecord] = []
     used_model = messages_chain[0]
     cost_usd = 0.0
-    cost_status = "unknown"
+    cost_status: CostStatus = "unknown"
     t0 = time.time()
     try:
         with timer.phase("execute"):

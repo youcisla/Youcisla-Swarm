@@ -7,7 +7,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
-from .connections import connect
+from .connections import connect, new_id
 from .migrations import init_db
 
 
@@ -30,7 +30,7 @@ def create_loop_session(
                 now,
             ),
         )
-        return int(cur.lastrowid)
+        return new_id(cur)
     finally:
         conn.close()
 

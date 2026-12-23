@@ -79,7 +79,8 @@ unless a path is given.
 | Done | Audit; description lint; front matter checks; loading on demand; progressive disclosure; extra files on demand; dependencies; exclusions between skills; load order; broken links; script checks; compatibility and conflicts; duplicate ids; version field; hashes and origin | `scripts/swarm-lint.py`, `gen-skill-evidence.py`, `composition.py`, `attest.py` |
 | Done | Effects per skill; prerequisites; maturity levels; replacement of a deprecated skill; similar-skill report; merge and split advice; rollback of a skill; drafts from approved notes | `skill_commands.py`, `skill_facts.py`, `similarity.py`, `skill_versions.py`, `memory draft-skill`. Effects are information and give no permission |
 | Partly | Token cost per skill; quality evidence; promotion on evidence; life cycle; provenance | Costs are estimates. No skill is `verified`, because no scored run exists |
-| Outside | Natural activation; proof that the text reaches the model; proof that a skill helps | Needs live runs. The study is ready and waits for the maintainer |
+| Partly | Natural activation | `skills usage` counts it in real sessions. No numbers from users yet |
+| Outside | Proof that the text reaches the model; proof that a skill helps | Needs live runs. The study is ready and waits for the maintainer |
 
 ## 4. Capability registry
 

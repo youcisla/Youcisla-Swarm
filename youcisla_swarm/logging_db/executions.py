@@ -12,7 +12,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from .connections import connect
+from .connections import connect, new_id
 from .migrations import init_db
 
 
@@ -96,7 +96,7 @@ def log_execution(
                 json.dumps(_jsonable(calls), sort_keys=True) if calls is not None else None,
             ),
         )
-        return int(cur.lastrowid)
+        return new_id(cur)
     finally:
         conn.close()
 
@@ -206,7 +206,7 @@ def log_observation(
                 int(latency_ms),
             ),
         )
-        return int(cur.lastrowid)
+        return new_id(cur)
     finally:
         conn.close()
 
@@ -239,7 +239,7 @@ def log_policy_decision(
                 json.dumps(binding_info, sort_keys=True) if binding_info is not None else None,
             ),
         )
-        return int(cur.lastrowid)
+        return new_id(cur)
     finally:
         conn.close()
 
@@ -365,7 +365,7 @@ def start_attempt(
                VALUES (?, ?, ?, ?, ?, ?, 'pending', ?, ?)""",
             (session_id, skill_id, model, dedupe_hash, parent_id, round_idx, now, now),
         )
-        return int(cur.lastrowid)
+        return new_id(cur)
     finally:
         conn.close()
 

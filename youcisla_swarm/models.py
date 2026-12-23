@@ -9,6 +9,20 @@ from typing import Any, Literal
 from pydantic import BaseModel, Field, model_validator
 
 CostStatus = Literal["reported", "estimated", "unknown"]
+SchemaStatus = Literal["pass", "fail", "not_requested"]
+VerifierVerdict = Literal["pass", "fail", "unknown"]
+VerifierStatus = Literal["pass", "fail", "unknown", "not_requested"]
+FailureKind = Literal[
+    "provider",
+    "schema",
+    "policy",
+    "attest",
+    "budget",
+    "internal",
+    "unknown_skill",
+    "request_conflict",
+    "request_incomplete",
+]
 
 
 @dataclass
@@ -174,9 +188,9 @@ class ExecuteResponse(BaseModel):
     served_model: str = ""  # name the provider reported; may differ from `model`
     structured_output: Any | None = None
     schema_valid: bool | None = None
-    schema_status: Literal["pass", "fail", "not_requested"] = "not_requested"
-    verifier_verdict: Literal["pass", "fail", "unknown"] | None = None
-    verifier_status: Literal["pass", "fail", "unknown", "not_requested"] = "not_requested"
+    schema_status: SchemaStatus = "not_requested"
+    verifier_verdict: VerifierVerdict | None = None
+    verifier_status: VerifierStatus = "not_requested"
     verifier_error: str | None = None
     trace_digest: str = ""
     phases: dict[str, float] | None = None
@@ -185,20 +199,7 @@ class ExecuteResponse(BaseModel):
     output_ref: str | None = None
     cost_status: CostStatus = "unknown"
     full_output_available: bool = True
-    failure_kind: (
-        Literal[
-            "provider",
-            "schema",
-            "policy",
-            "attest",
-            "budget",
-            "internal",
-            "unknown_skill",
-            "request_conflict",
-            "request_incomplete",
-        ]
-        | None
-    ) = None
+    failure_kind: FailureKind | None = None
 
 
 # ===== Loop =====

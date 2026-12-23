@@ -9,6 +9,7 @@ from collections import Counter, defaultdict
 from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
 
 from .connections import connect
 from .engram import ngram_hashes
@@ -100,7 +101,7 @@ def learn(db_path: Path) -> dict:
     Returns summary of what was learned.
     """
     init_db(db_path)
-    results = {
+    results: dict[str, Any] = {
         "new_instincts": 0,
         "updated_instincts": 0,
         "patterns_found": [],
@@ -271,7 +272,7 @@ def learn_scoped(db_path: Path, *, scope: str = "project", project_id: str | Non
         raise ValueError("scope must be 'project' or 'global'")
     init_db(db_path)
     pid = current_project_id(project_id) if scope == "project" else None
-    results = {
+    results: dict[str, Any] = {
         "new_instincts": 0,
         "updated_instincts": 0,
         "patterns_found": [],
