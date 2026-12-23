@@ -65,6 +65,12 @@ _ENV_PREFIXES = ("AGENT_FOUNDRY_", "AF_")
 _TEST_HOME = Path(_safe_mkdtemp(prefix="af-test-home-"))
 os.environ["HOME"] = str(_TEST_HOME)
 os.environ["USERPROFILE"] = str(_TEST_HOME)  # ntpath.expanduser ignores HOME
+# A contributor's own provider settings must not change results or be charged.
+for _key in list(os.environ):
+    if _key.startswith(("ANTHROPIC_", "CLAUDE_CODE_USE_")) or _key.endswith(
+        ("_API_KEY", "_API_BASE", "_BASE_URL")
+    ):
+        del os.environ[_key]
 os.environ["XDG_CONFIG_HOME"] = str(_TEST_HOME / ".config")
 
 

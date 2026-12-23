@@ -26,7 +26,7 @@ Runtime paths, provider defaults, daemon and executor limits.
 |---|---|---|---|---|
 | `skills_dir` | str | `~/.config/agent-foundry/skills` |  | Directory the indexer scans for each skill folder. |
 | `index_path` | str | `~/.config/agent-foundry/skills-index.json` |  | JSON index written by init/index. |
-| `default_llm` | str | `claude-sonnet-5-5` |  | LiteLLM model string used when no --model is given. |
+| `default_llm` | str | `claude-sonnet-5-5` |  | LiteLLM model used when no --model is given. While unchanged, the model Claude Code is set to use wins; see docs/models.md. |
 | `fallback_llms` | list[str] | (required) |  | Ordered fallbacks tried after a provider failure. |
 | `token_budget` | int | `100000` | 0..1000000000 | Prompt token ceiling enforced by the budget guard. |
 | `daemon_port` | int | `8765` | 1..65535 | Local HTTP port for the lazy-started daemon. |

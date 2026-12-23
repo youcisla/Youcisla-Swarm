@@ -163,7 +163,9 @@ def _llm_rerank(
     `calls` before the answer is parsed.
     """
     try:
-        import litellm
+        from .providers import load_litellm, provider_model
+
+        litellm = load_litellm()
 
         candidates = [
             {"id": r.skill_id, "description": (r.description or "")[:160]}
@@ -180,13 +182,13 @@ def _llm_rerank(
             },
         ]
         resp = litellm.completion(
-            model=model,
+            model=provider_model(model),
             messages=messages,
             timeout=30,
             response_format={"type": "json_object"},
         )
         if calls is not None:
-            calls.append(_rerank_record(model, resp, litellm))
+            calls.append(_rerank_record(model, resp))
         data = json.loads(resp.choices[0].message.content or "{}")
         order = data.get("order") or []
         rank = {sid: i for i, sid in enumerate(order)}
@@ -196,12 +198,11 @@ def _llm_rerank(
         return results
 
 
-def _rerank_record(model: str, resp: Any, litellm: Any) -> CallRecord:
+def _rerank_record(model: str, resp: Any) -> CallRecord:
+    from .providers import response_cost
+
     usage = getattr(resp, "usage", None)
-    try:
-        cost = float(litellm.completion_cost(completion_response=resp) or 0.0)
-    except Exception:
-        cost = 0.0
+    cost, priced = response_cost(resp, model)
     return CallRecord(
         role="rerank",
         requested_model=model,
@@ -209,7 +210,7 @@ def _rerank_record(model: str, resp: Any, litellm: Any) -> CallRecord:
         prompt_tokens=int(getattr(usage, "prompt_tokens", 0) or 0),
         completion_tokens=int(getattr(usage, "completion_tokens", 0) or 0),
         cost_usd=cost,
-        cost_status="reported" if usage else "estimated" if cost > 0 else "unknown",
+        cost_status="reported" if usage and priced else "estimated" if cost > 0 else "unknown",
     )
 
 

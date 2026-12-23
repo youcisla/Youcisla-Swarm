@@ -157,6 +157,7 @@ class ExecuteResponse(BaseModel):
     was_fallback: bool = False
     cost_usd: float = 0.0
     model: str = ""
+    served_model: str = ""  # name the provider reported; may differ from `model`
     structured_output: Any | None = None
     schema_valid: bool | None = None
     schema_status: Literal["pass", "fail", "not_requested"] = "not_requested"

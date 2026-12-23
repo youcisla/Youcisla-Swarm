@@ -65,6 +65,7 @@ from .indexer import (
 )
 from .invocation import build_invocation
 from .models import ExecuteRequest, SkillIndex
+from .providers import custom_endpoint, provider_model, token_cost
 
 SCHEMA_VERSION = 1
 DEFAULT_MIN_PAIRED_SAMPLE = 8
@@ -311,22 +312,7 @@ def estimate_run(
     prompt_tokens *= repeats
     limit = int(cfg.core.executor_max_tokens)
     output_tokens = calls * (limit if limit > 0 else ASSUMED_REPLY_TOKENS)
-    cost: float | None = None
-    try:
-        import litellm
-
-        cost = round(
-            sum(
-                litellm.cost_per_token(
-                    model=used_model,
-                    prompt_tokens=prompt_tokens,
-                    completion_tokens=output_tokens,
-                )
-            ),
-            4,
-        )
-    except Exception:
-        cost = None  # unknown model: no number is invented
+    cost = token_cost(used_model, prompt_tokens, output_tokens)
     return {
         "model": used_model,
         "tasks": len(tasks),
@@ -335,7 +321,7 @@ def estimate_run(
         "prompt_tokens": prompt_tokens,
         "output_tokens": output_tokens,
         "output_basis": "limit" if limit > 0 else f"assumed {ASSUMED_REPLY_TOKENS} per reply",
-        "cost_usd": cost,
+        "cost_usd": None if cost is None else round(cost, 4),
     }
 
 
@@ -371,6 +357,7 @@ def _evaluate_arm(
         "cost_usd": float(response.cost_usd),
         "cost_status": response.cost_status,
         "model": response.model,
+        "served_model": response.served_model,
         "failure_kind": response.failure_kind,
         "tokens_used": int(response.tokens_used),
     }
@@ -491,6 +478,13 @@ def _validate_tasks(raw: Any) -> list[dict]:
     return tasks
 
 
+def _uses_anthropic(cfg: Config, model: str | None) -> bool:
+    try:
+        return provider_model(model or cfg.core.default_llm).startswith(("anthropic/", "claude-"))
+    except ValueError:
+        return False
+
+
 def _settings(
     cfg: Config,
     *,
@@ -504,6 +498,7 @@ def _settings(
 ) -> dict[str, Any]:
     return {
         "model": model or cfg.core.default_llm,
+        "endpoint": custom_endpoint() if _uses_anthropic(cfg, model) else "",
         "seed": seed,
         "temperature": temperature,
         "policy_mode": str(cfg.core.policy_mode),
@@ -655,11 +650,7 @@ def run_eval(
         if (len(results) == 1 and all(failed)) or (max_cost_usd is not None and any(failed)):
             stop_reason = "stopped_after_provider_failure"
             break
-        # Usage without a price also reports 0, so a zero cost counts as unknown.
-        unpriced = any(
-            arm["cost_status"] == "unknown" or arm["cost_usd"] <= 0
-            for arm in (with_record, without_record)
-        )
+        unpriced = any(arm["cost_status"] == "unknown" for arm in (with_record, without_record))
         if max_cost_usd is not None and unpriced:
             stop_reason = "cost_unknown_under_cap"
             break

@@ -60,7 +60,7 @@ Print static skill cost estimates, or actual spend with --actual.
 
 ## `agent-foundry-runtime doctor`
 
-Health-check: config, content/index, API key, daemon. Exits nonzero on failure.
+Health-check: config, content/index, dependencies, provider, daemon. Exits nonzero on failure.
 
 | Option | Kind | Default | Help |
 |---|---|---|---|
@@ -84,6 +84,7 @@ Run a paired skill eval (with vs without skill) and report honest evidence.
 | `--no-artifact` | flag | `Sentinel.UNSET` | Do not write the generated evidence artifact |
 | `--repeats` | integer range | `1` | Run the task list this many times; tasks stay the statistical unit |
 | `--max-cost-usd` | float range |  | Stop before a pair that could exceed this spend; stops if cost is not reported |
+| `--price` | float range |  | USD per million input and output tokens, for a model without a known price |
 | `--skills-dir` | directory |  | Test the skills in this directory instead of the installed ones |
 | `--save-outputs` | flag | `Sentinel.UNSET` | Store model outputs in the artifact for audit |
 | `--estimate` | flag | `Sentinel.UNSET` | Print call count, tokens and estimated cost without calling a model |

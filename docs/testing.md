@@ -184,8 +184,9 @@ agent-foundry-runtime eval --tasks evals/behaviour/tasks.json --repeats 3 \
 
 - The cap stops the run before a pair that could exceed it, judged by the most
   expensive pair so far; one unusually long pair can still overshoot. A capped
-  run also stops when the provider reports no cost, so omit the cap for a free
-  local model. A stopped run reports no lift.
+  run also stops when no price is known; give one with `--price`. Local models
+  count as free. A stopped run reports no lift. See [models.md](models.md) for
+  the name and key each provider needs.
 - The unit is the task: repeats reduce noise but do not add sample. The verdict
   is an exact sign test at 5%, so eight tasks need at least six wins and no
   losses. Per-skill verdicts are exploratory; the overall one is primary.

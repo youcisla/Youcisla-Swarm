@@ -252,7 +252,7 @@ class RerankAccountingTests(unittest.TestCase):
         response = types.SimpleNamespace(
             choices=[types.SimpleNamespace(message=types.SimpleNamespace(content="not json"))],
             usage=types.SimpleNamespace(prompt_tokens=11, completion_tokens=3),
-            model="stub",
+            model="openai/stub",
         )
         stub = types.SimpleNamespace(
             completion=lambda **_: response, completion_cost=lambda **_: 0.02
@@ -264,7 +264,7 @@ class RerankAccountingTests(unittest.TestCase):
                 "design a REST api endpoint",
                 index,
                 PlannerConfig(rerank_enabled=True),
-                rerank_model="stub",
+                rerank_model="openai/stub",
                 calls=calls,
             )
         self.assertTrue(ranked)

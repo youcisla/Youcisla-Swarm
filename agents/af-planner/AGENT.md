@@ -1,7 +1,7 @@
 ---
 name: af-planner
 description: "Decompose a request into a skill/agent plan. Use when a request is multi-step, ambiguous, or has multiple reasonable approaches."
-model: opus
+model: inherit
 tools: []
 version: 0.1.0
 author: Agent Foundry Contributors

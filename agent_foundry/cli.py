@@ -719,10 +719,16 @@ def cmd_session(ctx, session_id, as_json):
 @click.option("--json", "as_json", is_flag=True, help="Machine-readable output")
 @click.pass_context
 def cmd_doctor(ctx, as_json):
-    """Health-check: config, content/index, API key, daemon. Exits nonzero on failure."""
+    """Health-check: config, content/index, dependencies, provider, daemon. Exits nonzero on failure."""
     from .config import LOG_DB_PATH
     from .config import Config as _Cfg
     from .logging_db import get_skill_weights
+    from .providers import (
+        custom_endpoint,
+        dependency_problems,
+        install_command,
+        missing_credentials,
+    )
 
     obj = ctx.obj or {}
     cfg = obj.get("cfg")
@@ -803,14 +809,28 @@ def cmd_doctor(ctx, as_json):
             warn=True,
         )
 
-    import os as _os
-
-    api_key = _os.environ.get("ANTHROPIC_API_KEY") or _os.environ.get("OPENAI_API_KEY")
+    problems = dependency_problems()
     add(
-        "api_key",
-        bool(api_key),
-        "set (value redacted)" if api_key else "no ANTHROPIC_API_KEY / OPENAI_API_KEY",
+        "dependencies",
+        not problems,
+        f"match, in {sys.executable}"
+        if not problems
+        else f"{'; '.join(problems)}. Run: {install_command()}",
     )
+
+    # Skills run inside the harness, so only runtime commands need a provider.
+    model = cfg.core.default_llm
+    host = custom_endpoint() if model.startswith(("anthropic/", "claude-")) else ""
+    try:
+        missing = missing_credentials(model)
+        detail = f"{model}{f' at {host}' if host else ''}: " + (
+            f"set {' or '.join(missing)} to use run, execute, loop and eval"
+            if missing
+            else "credentials found"
+        )
+        add("provider", not missing, detail, required=False, warn=True)
+    except ValueError as exc:
+        add("provider", False, str(exc), required=False, warn=True)
 
     ok = all(check["status"] == "pass" for check in checks if check["required"])
     content_ok = any(check["name"] == "content" and check["status"] == "pass" for check in checks)
@@ -1539,6 +1559,14 @@ def _eval_failure(exc: Exception) -> CliFailure:
     help="Stop before a pair that could exceed this spend; stops if cost is not reported",
 )
 @click.option(
+    "--price",
+    type=click.FloatRange(min=0),
+    nargs=2,
+    default=None,
+    metavar="INPUT OUTPUT",
+    help="USD per million input and output tokens, for a model without a known price",
+)
+@click.option(
     "--skills-dir",
     type=click.Path(exists=True, file_okay=False),
     default=None,
@@ -1570,6 +1598,7 @@ def cmd_eval(
     no_artifact,
     repeats,
     max_cost_usd,
+    price,
     skills_dir,
     save_outputs,
     estimate,
@@ -1578,11 +1607,16 @@ def cmd_eval(
     """Run a paired skill eval (with vs without skill) and report honest evidence."""
     from .config import LOG_DB_PATH
     from .eval import DEFAULT_MIN_PAIRED_SAMPLE, NoSkillIndex, estimate_run, run_eval
+    from .model_catalog import resolve_model
+    from .providers import PRICES, dependency_problems, install_command
 
     chosen_skills = Path(skills_dir) if skills_dir else None
     cfg = ctx.obj["cfg"]
     if policy_mode:
         cfg = dataclasses.replace(cfg, core=dataclasses.replace(cfg.core, policy_mode=policy_mode))
+    if price:
+        chosen_model = resolve_model(model or cfg.core.default_llm)
+        PRICES[chosen_model] = (price[0] / 1e6, price[1] / 1e6)
     if estimate:
         try:
             sized = estimate_run(
@@ -1593,13 +1627,22 @@ def cmd_eval(
         if as_json:
             click.echo(json.dumps(sized, indent=2))
             return
-        price = sized["cost_usd"]
         click.echo(f"model: {sized['model']}")
         click.echo(f"calls: {sized['calls']} ({sized['tasks']} tasks x 2 arms x {repeats})")
         click.echo(f"prompt tokens (estimated): {sized['prompt_tokens']}")
         click.echo(f"output tokens: {sized['output_tokens']} ({sized['output_basis']})")
-        click.echo("estimated cost: " + (f"${price:.2f}" if price else "unknown"))
+        cost = sized["cost_usd"]
+        click.echo(
+            "estimated cost: " + ("unknown (give --price)" if cost is None else f"${cost:.2f}")
+        )
         return
+    problems = dependency_problems()
+    if problems:
+        raise CliFailure(
+            f"{'; '.join(problems)}. Run: {install_command()}",
+            exit_code=errors.exit_code_for("invalid_request"),
+            failure_kind="invalid_request",
+        )
     try:
         result = run_eval(
             Path(tasks_path),

@@ -1,7 +1,5 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "model": "anthropic/claude-sonnet-4-5",
-  "small_model": "anthropic/claude-haiku-4-5",
   "default_agent": "build",
   "instructions": [
     "AGENTS.md",
@@ -26,7 +24,6 @@
     "build": {
       "description": "Primary coding agent for development work",
       "mode": "primary",
-      "model": "anthropic/claude-sonnet-4-5",
       "tools": {
         "write": true,
         "edit": true,
@@ -37,7 +34,6 @@
     "af-planner": {
       "description": "Decompose a request into a skill/agent plan",
       "mode": "subagent",
-      "model": "anthropic/claude-opus-4-5",
       "prompt": "{file:agents/af-planner/AGENT.md}",
       "tools": {
         "read": true,
@@ -49,7 +45,6 @@
     "af-critic": {
       "description": "Score completed output on correctness, slop, scope",
       "mode": "subagent",
-      "model": "anthropic/claude-opus-4-5",
       "prompt": "{file:agents/af-critic/AGENT.md}",
       "tools": {
         "read": true,

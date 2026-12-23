@@ -70,7 +70,7 @@ class JudgeContractTests(unittest.TestCase):
 
     def test_call_failure_is_visible(self):
         with self._fake_litellm(side_effect=RuntimeError("boom")):
-            result = judge_output("t", "o", model="m", retries=0)
+            result = judge_output("t", "o", model="openai/m", retries=0)
         self.assertEqual(result.status, "call_failed")
         self.assertIsNone(result.scores)
 
@@ -85,7 +85,7 @@ class JudgeContractTests(unittest.TestCase):
             choices = (Choice(),)
 
         with self._fake_litellm(return_value=Resp()):
-            result = judge_output("t", "o", model="m", retries=0)
+            result = judge_output("t", "o", model="openai/m", retries=0)
         self.assertEqual(result.status, "unparseable")
         self.assertIsNone(result.scores)
 

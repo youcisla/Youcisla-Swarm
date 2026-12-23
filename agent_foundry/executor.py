@@ -19,6 +19,7 @@ from .invocation import (
 )
 from .model_catalog import get_model_spec
 from .models import CallRecord, ExecuteRequest, ExecuteResponse
+from .providers import load_litellm, provider_model, response_cost
 from .replay import request_metadata, run_config, trace_digest
 from .timing import PhaseTimer
 
@@ -146,11 +147,15 @@ def complete(
     seed: int | None = None,
     temperature: float | None = None,
 ) -> tuple[str, int, float, dict]:
-    """Run one completion. Returns (full_text, tokens, cost_usd, usage)."""
-    import litellm
+    """Run one completion. Returns (full_text, tokens, cost_usd, usage).
+
+    `usage` also carries `served_model` and `priced`, because a gateway can
+    answer with another model and a zero cost can mean "no price known".
+    """
+    litellm = load_litellm()
 
     kwargs: dict[str, Any] = {
-        "model": model,
+        "model": provider_model(model),
         "messages": messages,
         "timeout": timeout_seconds,
         "num_retries": retries,
@@ -170,6 +175,11 @@ def complete(
         text = ""
     if not isinstance(text, str):
         text = str(text)
+    if not text.strip() and getattr(resp.choices[0], "finish_reason", "") == "length":
+        raise RuntimeError(
+            "the model used its whole output limit before answering; "
+            "raise executor_max_tokens in config.toml"
+        )
 
     usage: dict[str, Any] = {}
     try:
@@ -184,11 +194,9 @@ def complete(
         ct = int(usage.get("completion_tokens") or 0)
         tokens_used = pt + ct
 
-    cost_usd = 0.0
-    try:
-        cost_usd = float(litellm.completion_cost(completion_response=resp) or 0.0)
-    except Exception:
-        pass
+    cost_usd, priced = response_cost(resp, model)
+    if usage:
+        usage.update(served_model=str(getattr(resp, "model", "") or ""), priced=priced)
     return text, tokens_used, cost_usd, usage
 
 
@@ -358,8 +366,8 @@ def _unpack_chain_result(result, default_model: str):
 
 
 def _cost_status(usage: dict, cost_usd: float) -> str:
-    """litellm cost is provider-reported; absent usage is unknown, not free."""
-    if usage:
+    """Absent usage, or usage without a price, is unknown and not free."""
+    if usage and (cost_usd > 0 or usage.get("priced")):
         return "reported"
     return "estimated" if cost_usd > 0 else "unknown"
 
@@ -1308,6 +1316,7 @@ def execute(
         was_fallback=was_fallback,
         cost_usd=cost_usd,
         model=used_model,
+        served_model=str(usage.get("served_model") or ""),
         structured_output=structured_output,
         schema_valid=schema_valid,
         schema_status=schema_status,
