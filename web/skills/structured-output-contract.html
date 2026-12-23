@@ -3,23 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>structured-output-contract - Youcisla Swarm</title>
-<meta name="description" content="When output feeds a program, the schema is a contract: strict parsing, validated required fields and types, one repair attempt, and failing closed instead of guessing. Use when JSON, tool arguments, or any machine-read value is required.">
+<title>structured-output-contract skill for AI coding assistants</title>
+<meta name="description" content="When output feeds a program, the schema is a contract: strict parsing, validated required fields and types, one repair attempt, and failing closed instead of…">
+<meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://youcisla-agents.vercel.app/skills/structured-output-contract">
 <meta property="og:type" content="website">
-<meta property="og:title" content="structured-output-contract - Youcisla Swarm">
-<meta property="og:description" content="When output feeds a program, the schema is a contract: strict parsing, validated required fields and types, one repair attempt, and failing closed instead of guessing. Use when JSON, tool arguments, or any machine-read value is required.">
+<meta property="og:site_name" content="Youcisla Swarm">
+<meta property="og:title" content="structured-output-contract skill for AI coding assistants">
+<meta property="og:description" content="When output feeds a program, the schema is a contract: strict parsing, validated required fields and types, one repair attempt, and failing closed instead of…">
 <meta property="og:url" content="https://youcisla-agents.vercel.app/skills/structured-output-contract">
 <meta property="og:image" content="https://youcisla-agents.vercel.app/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Youcisla Swarm: working methods for your coding assistant">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#a9d3ff">
-<meta name="af-revision" content="6b506ba3">
+<meta name="af-revision" content="f8321f80">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css">
 <script src="/metrics.js" defer></script><script src="/site.js" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"structured-output-contract","description":"When output feeds a program, the schema is a contract: strict parsing, validated required fields and types, one repair attempt, and failing closed instead of…","url":"https://youcisla-agents.vercel.app/skills/structured-output-contract","image":"https://youcisla-agents.vercel.app/social-preview.png","inLanguage":"en","isPartOf":{"@id":"https://youcisla-agents.vercel.app/#website"},"author":{"@type":"Organization","name":"youcisla","url":"https://github.com/youcisla"},"license":"https://spdx.org/licenses/MIT.html"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Skills and agents","item":"https://youcisla-agents.vercel.app/catalog"},{"@type":"ListItem","position":2,"name":"structured-output-contract","item":"https://youcisla-agents.vercel.app/skills/structured-output-contract"}]}]}</script>
 </head>
 <body class="detail">
 <a class="skip-link" href="#main">Skip to main content</a>
@@ -57,8 +63,8 @@
 <h2 id="s-verification-checklist">Verification Checklist</h2>
 <ul><li class="check">Every field the consumer reads is in <code>required</code></li><li class="check">Invalid output produces an error, not a default value</li><li class="check">One repair attempt is enforced</li><li class="check">Validity is reported to the caller</li><li class="check">Tests cover missing field, wrong type, and fenced JSON</li></ul>
 <h2 id="s-constraint-precedence">Constraint Precedence</h2>
-<ul><li>Allow exactly one output constraint per request. Precedence: tool-call block, then JSON Schema, then regex.</li><li>Record whether the backend enforced the constraint or only the prompt did. <code>prompt_only</code> is weaker and must be visible in request metadata.</li><li>On parse failure, keep the raw output and report <code>failure_kind="schema"</code>. Never discard the text or return a silent default.</li><li>Parse balanced braces, not a <code>\{[^{}]*\}</code> regex; nested objects and arrays are normal.</li><li>When a response contains several sections, wrap the machine-readable block in explicit sentinels and parse only that block.</li></ul></article><div class="aside"><h2>Install</h2><div class="code-block"><div class="cmd"><pre id="detail-install" tabindex="0"><code>npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install</code></pre><button class="copy-btn" type="button" data-copy="detail-install">Copy</button><span class="copy-status visually-hidden" role="status" aria-live="polite"></span></div></div><p class="fine">This installs every skill. See <a href="/architecture#roots">where each tool keeps them</a>.</p><dl class="meta-grid"><div><dt>Category</dt><dd>core</dd></div><div><dt>Version</dt><dd>0.1.0</dd></div><div><dt>License</dt><dd>MIT</dd></div><div><dt>Status</dt><dd>active</dd></div><div><dt>Length</dt><dd>99 lines</dd></div></dl><p><a href="https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/structured-output-contract/SKILL.md" rel="noopener">Source on GitHub</a></p></div></div>
+<ul><li>Allow exactly one output constraint per request. Precedence: tool-call block, then JSON Schema, then regex.</li><li>Record whether the backend enforced the constraint or only the prompt did. <code>prompt_only</code> is weaker and must be visible in request metadata.</li><li>On parse failure, keep the raw output and report <code>failure_kind="schema"</code>. Never discard the text or return a silent default.</li><li>Parse balanced braces, not a <code>\{[^{}]*\}</code> regex; nested objects and arrays are normal.</li><li>When a response contains several sections, wrap the machine-readable block in explicit sentinels and parse only that block.</li></ul></article><div class="aside"><h2>Install</h2><div class="code-block"><div class="cmd"><pre id="detail-install" tabindex="0"><code>npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install</code></pre><button class="copy-btn" type="button" data-copy="detail-install">Copy</button><span class="copy-status visually-hidden" role="status" aria-live="polite"></span></div></div><p class="fine">This installs every skill. See <a href="/architecture#roots">where each tool keeps them</a>, or the steps for <a href="/guides/claude-code">Claude Code</a>, <a href="/guides/codex">Codex CLI</a>, <a href="/guides/cursor">Cursor</a>, <a href="/guides/gemini-cli">Gemini CLI</a>, <a href="/guides/opencode">OpenCode</a>.</p><dl class="meta-grid"><div><dt>Category</dt><dd>core</dd></div><div><dt>Version</dt><dd>0.1.0</dd></div><div><dt>License</dt><dd>MIT</dd></div><div><dt>Status</dt><dd>active</dd></div><div><dt>Length</dt><dd>99 lines</dd></div></dl><p><a href="https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/structured-output-contract/SKILL.md" rel="noopener">Source on GitHub</a></p></div></div>
 </main>
-<footer class="site-footer"><div class="wrap"><p>Youcisla Swarm is MIT-licensed, independent open-source work. Build revision <code>6b506ba3</code>.</p><p class="footer-links"><a href="/catalog">Skills</a> <a href="/docs">Docs</a> <a href="/architecture">Architecture</a> <a href="/why">Why</a> <a href="https://github.com/youcisla/Youcisla-Swarm" rel="noopener">GitHub</a> <a href="https://www.npmjs.com/package/@youcisla/youcisla-swarm" rel="noopener">npm</a> <a href="https://pypi.org/project/youcisla-swarm/" rel="noopener">PyPI</a></p></div></footer>
+<footer class="site-footer"><div class="wrap"><p>Youcisla Swarm is MIT-licensed, independent open-source work. Build revision <code>f8321f80</code>.</p><p class="footer-links"><a href="/catalog">Skills</a> <a href="/docs">Docs</a> <a href="/architecture">Architecture</a> <a href="/why">Why</a> <a href="https://github.com/youcisla/Youcisla-Swarm" rel="noopener">GitHub</a> <a href="https://www.npmjs.com/package/@youcisla/youcisla-swarm" rel="noopener">npm</a> <a href="https://pypi.org/project/youcisla-swarm/" rel="noopener">PyPI</a></p></div></footer>
 </body>
 </html>

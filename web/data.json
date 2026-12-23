@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "version": "0.8.0",
-  "revision": "6b506ba3",
+  "revision": "f8321f80",
   "generated": "2026-12-23",
   "counts": {
     "skills": 41,
@@ -129,7 +129,7 @@
     {
       "id": "cron-troubleshoot",
       "name": "cron-troubleshoot",
-      "description": "Debug a cron job that failed or didn''t run: timezone, drift, overlap, missing logs, dependency failure. Use when a scheduled job is missing, late, or producing wrong results.",
+      "description": "Debug a cron job that failed or didn't run: timezone, drift, overlap, missing logs, dependency failure. Use when a scheduled job is missing, late, or producing wrong results.",
       "category": "core",
       "version": "0.1.0",
       "license": "MIT",
