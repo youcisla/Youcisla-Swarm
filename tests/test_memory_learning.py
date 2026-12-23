@@ -11,6 +11,7 @@ from contextlib import closing
 from pathlib import Path
 
 from youcisla_swarm import lessons, memory, transcripts
+from youcisla_swarm.executor import estimate_prompt_tokens
 from youcisla_swarm.logging_db import (
     approve_instinct,
     init_db,
@@ -186,6 +187,19 @@ class UseTests(_Notes):
         self.add("The tests are run with pytest", approve=True)
         found = memory.relevant(self.db, "p", "run tests", max_tokens=400, min_confidence=0.1)
         self.assertEqual(len(found), 1)
+
+    def test_the_token_limit_covers_the_whole_line(self):
+        for number in range(40):
+            text = f"step {number} reads docs/part{number}.md"
+            memory.approve(self.db, self.add(text)["id"], keep_both=True)
+        for root in (None, self.root):
+            with self.subTest(root=root):
+                found = memory.relevant(
+                    self.db, "p", "step reads", max_tokens=100, min_confidence=0.1, root=root
+                )
+                self.assertTrue(found)
+                added = memory.as_context(found, root)
+                self.assertLessEqual(estimate_prompt_tokens(added), 100)
 
     def test_export_and_import(self):
         self.add("Tests run with pytest", approve=True)

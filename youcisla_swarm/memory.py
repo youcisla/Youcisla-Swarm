@@ -536,9 +536,18 @@ def missing_files(note: dict[str, Any], root: Path) -> list[str]:
 
 
 def relevant(
-    db_path: Path, project_id: str, prompt: str, *, max_tokens: int, min_confidence: float
+    db_path: Path,
+    project_id: str,
+    prompt: str,
+    *,
+    max_tokens: int,
+    min_confidence: float,
+    root: Path | None = None,
 ) -> list[dict[str, Any]]:
-    """Approved, current notes that share words with the prompt, best first."""
+    """Approved, current notes that share words with the prompt, best first.
+
+    The limit covers the lines that `as_context` writes with the same `root`.
+    """
     from .executor import estimate_prompt_tokens
 
     wanted = set(terms(prompt))
@@ -552,12 +561,13 @@ def relevant(
         if shared:
             scored.append((shared / len(found) * note["confidence"], -note["id"], note))
     chosen: list[dict[str, Any]] = []
-    left = max_tokens
+    written = ""
     for _, _, note in sorted(scored, key=lambda item: item[:2], reverse=True):
-        size = estimate_prompt_tokens(note["text"])
-        if size <= left and not any(compare(note["text"], c["text"]) == "same" for c in chosen):
+        longer = written + as_context([note], root) + "\n"
+        fits = estimate_prompt_tokens(longer) <= max_tokens
+        if fits and not any(compare(note["text"], c["text"]) == "same" for c in chosen):
             chosen.append(note)
-            left -= size
+            written = longer
     return chosen
 
 

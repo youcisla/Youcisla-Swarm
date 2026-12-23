@@ -58,6 +58,7 @@ def run_context(cfg: Config, prompt: str, with_map: bool) -> str | None:
             prompt,
             max_tokens=cfg.memory.max_tokens,
             min_confidence=cfg.memory.min_confidence,
+            root=Path.cwd(),
         )
         if notes:
             ids = ", ".join(str(note["id"]) for note in notes)
