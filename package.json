@@ -1,6 +1,6 @@
 {
   "name": "@youcisla/agent-foundry",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "mcpName": "io.github.youcisla/agent-foundry",
   "description": "Agent Foundry: skill orchestrator for AI coding assistants. MIT-licensed, 41 original skills, no third-party skill content, quality-gated on every commit.",
   "type": "module",

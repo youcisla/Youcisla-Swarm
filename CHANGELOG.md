@@ -2,7 +2,7 @@
 
 All notable changes to Agent Foundry. Everything here is original work by the Agent Foundry contributors, released under MIT.
 
-## Unreleased
+## 0.7.1 - 2026-12-23
 
 - Fixed: failed model calls are retried. The library that does this needs
   `tenacity`, which was never installed, so one temporary provider error failed

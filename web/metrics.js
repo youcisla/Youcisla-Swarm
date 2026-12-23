@@ -3,7 +3,7 @@
 // Verify:     python scripts/gen-metrics.py --check
 window.AF_METRICS = {
   "schema_version": 1,
-  "version": "0.7.0",
+  "version": "0.7.1",
   "skills": 41,
   "core": 31,
   "optional": 10,
@@ -99,6 +99,6 @@ window.AF_METRICS = {
       "scope": "release"
     }
   ],
-  "generated_at": "2026-12-23T17:27:48+00:00",
-  "revision": "390b5cd"
+  "generated_at": "2026-12-23T17:54:44+00:00",
+  "revision": "9e72ebc"
 };
