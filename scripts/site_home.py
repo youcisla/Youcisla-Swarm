@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import html
 import json
+import math
 import re
 from collections.abc import Callable
 from pathlib import Path
@@ -141,6 +142,7 @@ RUNTIME: tuple[tuple[str, str], ...] = (
 MAP_DEMO = Path(__file__).resolve().parent.parent / "data" / "map-demo.json"
 #: The plugin's own drawing of made-up activity, by scripts/gen-work-map-demo.mjs.
 WORK_MAP_DEMO = MAP_DEMO.with_name("work-map-demo.json")
+WORK_MAP_PICTURE = MAP_DEMO.parent.parent / "hooks" / "workmap" / "picture.js"
 
 
 def first_sentence(text: str) -> str:
@@ -270,7 +272,9 @@ def _finder(skills: list[dict], inline: Callable[[str], str]) -> str:
     )
 
 
-def _install(adapters: tuple[tuple[str, str, str], ...], command: str, targets: str) -> str:
+def _install(
+    adapters: tuple[tuple[str, str, str], ...], command: str, targets: str, guides: str
+) -> str:
     choices = '<option value="" data-root="each tool it finds">Every tool it finds</option>'
     choices += "".join(
         f'<option value="{key}" data-root="{html.escape(root)}">{html.escape(name)}</option>'
@@ -285,6 +289,7 @@ def _install(adapters: tuple[tuple[str, str, str], ...], command: str, targets: 
         '<p class="fine">Skills go to <code id="tool-root">each tool it finds</code>. Restart the '
         "tool, then work as usual: it picks up a skill when your request fits. Add "
         "<code>--dry-run</code> to see the changes first. To remove a skill, delete its folder.</p>"
+        f'<p class="fine">Step by step: {guides}</p>'
         "</div></div></section>"
     )
 
@@ -293,21 +298,139 @@ def work_map_svg() -> str:
     return json.loads(WORK_MAP_DEMO.read_text(encoding="utf-8"))["svg"] + "\n"
 
 
+def _map_look() -> tuple[list[tuple[str, list[str]]], dict[str, str]]:
+    """Colors, order and icons of the plugin's map, read from its own source."""
+    source = WORK_MAP_PICTURE.read_text(encoding="utf-8")
+    groups = [
+        (color, re.findall(r"'(\w+)'", areas))
+        for color, areas in re.findall(r"\{ color: '(#\w+)', areas: \[(.*?)\] \}", source)
+    ]
+    icons = dict(re.findall(r"^  (\w+): '(M[^']+)',$", source, re.M))
+    if [len(areas) for _, areas in groups] != [3, 3, 3, 3] or {
+        area for _, areas in groups for area in areas
+    } != set(icons):
+        raise SystemExit(
+            f"publication aborted: {WORK_MAP_PICTURE.name} no longer reads as expected"
+        )
+    return groups, icons
+
+
+#: Words on the rim of the 3D map, in the order of the plugin's groups.
+_RIM = ("Guidance", "Changes", "Proof", "Finding out")
+_WING = "M14 0C11-2 7-2.4 5-2.6C3-9-4-15-13-18C-8-13-4-8-3.500-2.200C-7-2-11-1.500-17-4L-13 0Z"
+
+
+def _scene() -> str:
+    """The 3D map at rest. web/scene.js moves it, and 1em is 1/640 of its width."""
+    groups, icons = _map_look()
+    spots = []
+    for g, (color, areas) in enumerate(groups):
+        for i, area in enumerate(areas):
+            angle = math.radians(g * 90 - 120 + i * 30)
+            x, y = round(196 * math.cos(angle), 1), round(196 * math.sin(angle), 1)
+            icon = (
+                f'<svg viewBox="0 0 24 24"><path d="{icons[area]}" fill="none" stroke="#2b1237" '
+                'stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+            )
+            spots.append(
+                f'<div class="spot" data-area="{area}" data-x="{x}" data-y="{y}" '
+                f'style="--c:{color};transform:translate3d({x}em,{y}em,0)">'
+                '<i class="foot"><i class="glow"></i></i><i class="side"><i class="glow"></i></i>'
+                f'<div class="lift"><i class="top"><i class="glow"></i><i class="bad"></i>{icon}</i>'
+                f"<b><u>{area.capitalize()}</u></b></div></div>"
+            )
+    wing = f'<svg viewBox="-20 -20 40 20"><path fill="currentColor" d="{_WING}"/></svg>'
+    birds = "".join(
+        f'<div class="bird{"" if n == 0 else " helper"}"><div class="body">'
+        f'<i class="wing">{wing}</i><i class="wing right">{wing}</i></div></div>'
+        '<div class="shade"><i></i></div>'
+        for n in range(4)
+    )
+    arcs = "".join(
+        f'<path d="M0-232A232 232 0 0 1 232 0" transform="rotate({g * 90 - 45})" fill="none" '
+        f'stroke="{color}" stroke-width="5" stroke-dasharray="300 400" stroke-dashoffset="-32" '
+        'stroke-linecap="round"/>'
+        for g, (color, _) in enumerate(groups)
+    )
+    words = "".join(
+        f'<text fill="{color}"><textPath href="#rim-{"b" if g == 2 else "a"}" '
+        f'startOffset="{(50, 75, 50, 25)[g]}%">{word}</textPath></text>'
+        for g, ((color, _), word) in enumerate(zip(groups, _RIM, strict=True))
+    )
+    floor = (
+        '<svg class="floor" viewBox="-270 -270 540 540"><defs>'
+        '<path id="rim-a" d="M0 246A246 246 0 1 1 .1 246"/>'
+        '<path id="rim-b" d="M-259 0A259 259 0 0 0 259 0"/></defs>'
+        '<circle r="270" fill="#2b1237"/><circle r="196" fill="none" stroke="#4a3060" stroke-width="2"/>'
+        f'<circle r="54" fill="#3b2150" stroke="#c8a8ff" stroke-width="3"/>{arcs}{words}'
+        '<text y="8" class="middle">Claude</text></svg>'
+    )
+    return (
+        '<div class="scene"><div class="stage" aria-hidden="true"><div class="tilt"><div class="cam">'
+        f'<i class="under"></i><i class="edge"></i>{floor}{"".join(spots)}{birds}</div></div></div>'
+        '<p class="hud"><span class="hud-line">Three agents compare three libraries</span>'
+        '<button type="button" class="play" hidden>Pause</button></p>'
+        '<p class="visually-hidden">A 3D picture of the work map: Claude in the middle and twelve '
+        "kinds of work around it. Birds, one for each agent, fly to the work they do, and a column "
+        "grows with each step. The steps are a made-up example.</p></div>"
+    )
+
+
+#: Sample sessions in web/session.js: id and name.
+SESSIONS = (
+    ("bug", "Fix a bug"),
+    ("agents", "Research with agents"),
+    ("safety", "Refuse a command"),
+    ("loop", "Notice a loop"),
+)
+
+
 def _work_map(repo_url: str, command: str) -> str:
     demo = json.loads(WORK_MAP_DEMO.read_text(encoding="utf-8"))
     lines = "".join(f'<li class="{tone}">{html.escape(text)}</li>' for text, tone in demo["lines"])
+    tabs = "".join(
+        f'<button type="button" data-session="{ident}" aria-pressed="{str(n == 0).lower()}">{name}</button>'
+        for n, (ident, name) in enumerate(SESSIONS)
+    )
     return (
-        '<section class="band work-map"><div class="wrap install"><div>'
-        "<h2>See what Claude is doing</h2>"
-        "<p>In Claude Code, a live map opens beside the chat. It shows the work happening now, "
-        "the path Claude took, how long each step ran, what failed, and the edits that no "
-        "check has covered yet. <code>/work-map auto off</code> keeps it closed.</p>"
-        "<p>It draws nothing while it is closed or idle, and it makes no network request.</p>"
-        f'<p><a href="{repo_url}/blob/main/docs/work-map.md">How to read the map</a></p></div>'
-        '<div><figure><div class="pane"><img src="/work-map.svg" width="480" height="543" '
-        f'loading="lazy" alt="{html.escape(demo["alt"])}"><ul>{lines}</ul></div>'
-        "<figcaption class=fine>Drawn by the plugin from made-up activity.</figcaption></figure>"
-        f"{command}</div></div></section>"
+        '<section class="band work-map" id="work-map"><div class="wrap">'
+        '<div class="top"><h2>Watch Claude work, step by step</h2>'
+        "<p>In Claude Code, a live map opens beside the chat. You see what runs now, what failed, "
+        "and which edits no check has covered yet.</p></div>"
+        f'<div class="map-demo" id="map-demo"><div class="tabs" role="group" aria-label="Sample session">{tabs}'
+        "<span>Sample sessions, drawn by the plugin's own code</span></div>"
+        '<div class="window"><div class="chat"><div class="chat-log">'
+        '<p class="said in">The discount is missing from the cart total. Fix it.</p></div></div>'
+        '<div class="map-pane"><div class="map-picture" role="img" '
+        f'aria-label="{html.escape(demo["alt"])}"><img src="/work-map.svg" width="480" '
+        f'height="{demo["height"]}" loading="lazy" alt=""></div><ul class="map-lines">{lines}</ul></div></div>'
+        '<div class="controls"><button type="button" class="play">Play</button>'
+        '<input type="range" class="seek" min="0" max="20" step="0.1" value="0" aria-label="Time"></div></div>'
+        '<div class="map-facts"><div><h3>Follow the path</h3><p>Arrows show the last five moves. '
+        "Bars under the map show how long each step took and what ran at the same time.</p></div>"
+        "<div><h3>See trouble early</h3><p>The map says when Claude repeats a step that keeps failing. "
+        "Click a result to read what ran and why it failed.</p></div>"
+        "<div><h3>Keep it out of the way</h3><p>It draws nothing while idle, makes no network request, "
+        "and cannot approve or change what Claude does. <code>/work-map auto off</code> keeps it "
+        "closed.</p></div>"
+        "<div><h3>Use it elsewhere</h3><p>The map also runs in a second terminal for Codex, Cursor and "
+        f'Gemini CLI. <a href="{repo_url}/blob/main/docs/work-map.md">Read how it works</a></p></div></div>'
+        f"{command}</div></section>"
+    )
+
+
+def _film() -> str:
+    return (
+        '<section class="band" id="film"><div class="wrap film">'
+        '<video controls playsinline preload="none" width="1280" height="720" poster="/film.jpg" '
+        'aria-describedby="film-text"><source src="/film.mp4" type="video/mp4"></video>'
+        "<div><h2>From request to proof</h2><p>One request, the skills that fit it, three agents at work, "
+        "and a map that shows what failed. 28 seconds, no sound.</p>"
+        '<details id="film-text"><summary>What the film shows</summary><ol>'
+        "<li>Someone asks to compare date libraries, and the finder lists the skills that fit.</li>"
+        "<li>On the 3D map, one bird loads a skill and three more birds search, test and read.</li>"
+        "<li>The work map shows a test that fails, then the fix, then the test passing.</li>"
+        "<li>The last frame shows the install command.</li></ol></details></div></div></section>"
     )
 
 
@@ -386,23 +509,23 @@ def render_home(
     targets: str,
     commands: dict[str, str],
     inline: Callable[[str], str],
-    bird: str,
     repo_url: str,
+    guides: str,
 ) -> str:
-    """`bird` is the logo as SVG. `commands` holds rendered copy blocks: tools, runtime, plugin."""
+    """`commands` holds rendered copy blocks: hero, tools, runtime, plugin."""
     return (
-        '<section class="hero"><div class="birds" aria-hidden="true">'
-        + bird * 6
-        + '</div><div class="wrap"><h1>Working methods for your coding assistant</h1>'
-        f'<p class="lead">Youcisla Swarm adds {count} short instruction files, called skills, to '
-        "Claude Code, Codex, Cursor and more. Each one tells the assistant what to do, what to "
-        "avoid and how to show the work is finished.</p>"
-        '<p class="actions"><a class="button" href="#install">Install</a> '
-        '<a class="button quiet" href="/catalog">Browse the skills</a></p>'
-        f"{_finder(skills, inline)}</div></section>"
-        + _install(adapters, commands["tools"], targets)
+        '<section class="hero"><div class="wrap"><div class="hero-text">'
+        "<h1>Working methods for your coding assistant</h1>"
+        f'<p class="lead">{count} short instruction files, called agent skills, for Claude Code, Codex, '
+        "Cursor and more. Each one tells the assistant what to do, what to avoid and how to show "
+        f"the work is finished.</p>{commands['hero']}"
+        '<p class="actions"><a class="button" href="/catalog">Browse the skills</a> '
+        f'<a class="button quiet" href="#film">Watch the film</a></p></div>{_scene()}</div></section>'
+        f'<section class="band find"><div class="wrap">{_finder(skills, inline)}</div></section>'
         + _work_map(repo_url, commands["plugin"])
+        + _film()
         + _groups(grouped(skills), count, summary)
+        + _install(adapters, commands["tools"], targets, guides)
         + _runtime(commands["runtime"])
         + _LIMITS
     )

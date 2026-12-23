@@ -1,0 +1,42 @@
+/* The film reuses the site's styles; this file only places things on the frame. */
+:root { color-scheme: only light; }
+*, *::before, *::after { animation: none !important; transition: none !important; }
+html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; }
+#film { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: linear-gradient(#a9d3ff, #d9ecff); color: #10151f; font-family: var(--body); }
+#all, #all > * { position: absolute; margin: 0; }
+#all { inset: 0; }
+.ask { left: 260px; top: 300px; width: 1400px; transform-origin: 0 0; }
+.bubble { margin: 0; padding: 40px 56px; border-radius: 60px 60px 12px; background: #fff; font-size: 48px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.25; }
+#caret { display: inline-block; width: 5px; height: 58px; margin: 0 -5px -10px 6px; background: var(--blue); }
+.fits { left: 260px; top: 500px; width: 1400px; }
+.fits p { margin: 0 0 14px 24px; font-size: 32px; color: #34445a; }
+.fits a { padding: 22px 32px; border-radius: 20px; background: #fff; margin-bottom: 12px; }
+.fits [aria-current] { background: #ffc21a; }
+.fits b { font-size: 40px; }
+.fits span { font-size: 30px; -webkit-line-clamp: 1; color: #34445a; }
+.fits [aria-current] span { color: #2b1237; }
+.says { left: 110px; top: 330px; width: 620px; font-size: 84px; font-weight: 650; line-height: 1.04; letter-spacing: -0.04em; }
+.says p { position: absolute; margin: 0; }
+.world { left: 690px; top: 60px; width: 1180px; height: 922px; transform-origin: 50% 49%; }
+.world .stage { font-size: 1.844px; }
+.line { left: 110px; top: 830px; padding: 20px 34px; border-radius: 40px; background: #21102e; color: #fff6ea; font: 32px var(--mono); white-space: nowrap; }
+.dark { inset: 0; background: #2b1237; color: #fff6ea; }
+.dark h2 { position: absolute; left: 110px; top: 300px; margin: 0; width: 640px; font-size: 76px; line-height: 1.06; letter-spacing: -0.04em; }
+#step { position: absolute; left: 110px; top: 590px; margin: 0; width: 560px; font-size: 38px; line-height: 1.35; color: #ffd35a; }
+#step.bad { color: #ff8f7a; }
+#step.good { color: #7be0b2; }
+.dark .window { position: absolute; left: 730px; top: 80px; width: 1130px; height: 920px; border-radius: 28px; background: #21102e; grid-template-columns: 430px 1fr; }
+.dark .chat { contain: size; }
+.dark .chat-log { padding: 34px 28px; font-size: 26px; line-height: 1.4; }
+.dark .chat .did, .dark .chat .note { font-size: 25px; }
+.dark .chat .did { padding: 8px 0; }
+.dark .chat .did b { min-width: 96px; }
+.dark .chat .note { padding-left: 0; }
+.dark .map-pane { align-self: center; padding: 0 14px; }
+.end { inset: 0; background: linear-gradient(#a9d3ff, #d9ecff); text-align: center; }
+.logo { width: 230px; height: 230px; margin: 170px auto 0; color: var(--blue); }
+.logo svg { width: 100%; height: 100%; }
+.end h1 { margin: 30px 0 14px; font-size: 128px; letter-spacing: -0.045em; line-height: 1; }
+.end p { margin: 0; font-size: 46px; color: #34445a; }
+.end pre { display: inline-block; margin: 62px 0 0; padding: 30px 48px; border-radius: 20px; background: #10151f; color: #fff; font: 34px var(--mono); }
+.sample { right: 40px; bottom: 28px; font-size: 26px; color: #34445a; }

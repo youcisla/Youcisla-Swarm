@@ -128,6 +128,12 @@ STATIC_FILES = (
     "styles.css",
     "site.js",
     "finder.js",
+    "home.js",
+    "session.js",
+    "scene.js",
+    "demo.js",
+    "film.mp4",
+    "film.jpg",
     "robots.txt",
     "fonts/instrument-sans.woff2",
     "fonts/OFL.txt",
@@ -886,12 +892,14 @@ def render_index(skills: list[dict], metrics: dict, metrics_present: bool, revis
     core = sum(s["category"] == "core" for s in skills)
     main = render_home(
         skills=skills,
+        guides=_guide_links(),
         adapters=ADAPTERS,
         count=metric_span(metrics, "skills", str(len(skills))),
         summary=f"{len(skills)} original skills ({core} core + {len(skills) - core} optional) and "
         f"{metrics.get('agents', 0)} agents, with no third-party skill content.",
         targets=metric_span(metrics, "adapters", str(len(ADAPTERS))),
         commands={
+            "hero": code_block(INSTALL_COMMANDS["skills"], "hero-install"),
             "tools": code_block(INSTALL_COMMANDS["skills"], "tool-install"),
             "runtime": code_block(INSTALL_COMMANDS["pip"], "runtime-install"),
             "plugin": code_block(
@@ -901,7 +909,6 @@ def render_index(skills: list[dict], metrics: dict, metrics_present: bool, revis
             ),
         },
         inline=render_inline,
-        bird=MARK,
         repo_url=REPO_URL,
     )
     description = (
@@ -923,7 +930,7 @@ def render_index(skills: list[dict], metrics: dict, metrics_present: bool, revis
         metrics_present=metrics_present,
         revision=revision,
         body_class="home",
-        head_extra=FINDER,
+        head_extra=FINDER + '<script src="/home.js" type="module"></script>\n',
     )
 
 
@@ -1590,6 +1597,11 @@ def render_site(
         "docs.html": render_docs(metrics, metrics_present, revision),
         "finder-data.js": finder_data(skills, render_inline),
         "work-map.svg": work_map_svg(),
+        # The demo runs the plugin's own drawing code.
+        **{
+            f"workmap/{name}": (REPO / "hooks" / "workmap" / name).read_text(encoding="utf-8")
+            for name in ("state.js", "draw.js", "picture.js")
+        },
         "404.html": render_404(metrics_present, revision),
     }
     files.update(render_guides(skills, metrics_present, revision))

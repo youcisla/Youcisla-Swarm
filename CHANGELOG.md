@@ -4,6 +4,9 @@ All notable changes to Youcisla Swarm, called Agent Foundry until 0.8. Everythin
 
 ## Unreleased
 
+- Changed: the website has a new home page. A 3D map shows one bird per agent, a
+  demo plays four sample sessions through the plugin's own work map, and a short
+  film, made with HyperFrames, shows a request from start to finish.
 - Added: install guides for Claude Code, Codex, Cursor, Gemini CLI and OpenCode on
   the website.
 - Changed: website titles, descriptions, structured data, the sitemap and
