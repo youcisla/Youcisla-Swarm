@@ -1,4 +1,4 @@
-/* Agent Foundry - small progressive-enhancement script.
+/* Youcisla Swarm - small progressive-enhancement script.
    No network requests, no polling, no third-party code. */
 (function () {
   "use strict";

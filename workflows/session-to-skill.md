@@ -1,6 +1,6 @@
 # Workflow: Session → Skill Extraction
 
-A reusable runbook for turning a work session into a reusable skill (using the agent-foundry `knowledge-extract` and `session-distill` skills).
+A reusable runbook for turning a work session into a reusable skill (using the youcisla-swarm `knowledge-extract` and `session-distill` skills).
 
 ## When to Use
 

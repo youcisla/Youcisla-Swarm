@@ -1,8 +1,8 @@
-# Agent Foundry
+# Youcisla Swarm
 
-> Agent Foundry is an MIT-licensed, local-first skill runtime for AI coding assistants. It installs original, reviewable skills and agents into an existing harness and offers an optional local daemon and MCP server for planning, execution, logging, and verification. No cloud, no telemetry, no third-party skill content.
+> Youcisla Swarm is an MIT-licensed, local-first skill runtime for AI coding assistants. It installs original, reviewable skills and agents into an existing harness and offers an optional local daemon and MCP server for planning, execution, logging, and verification. No cloud, no telemetry, no third-party skill content.
 
-Agent Foundry is an independent open-source project maintained by youcisla on GitHub. It is not affiliated with Microsoft Foundry, Manhattan Agent Foundry, or Infosys Agentic AI Foundry.
+Youcisla Swarm is an independent open-source project maintained by youcisla on GitHub. It was called Agent Foundry until version 0.8.
 
 ## Key facts
 
@@ -11,7 +11,7 @@ Agent Foundry is an independent open-source project maintained by youcisla on Gi
 - MCP server: io.github.youcisla/agent-foundry
 - License: MIT
 - Runtime: local only; Python 3.10-3.14 and Node.js 22.14+
-- Install: npx --yes --package @youcisla/agent-foundry agent-foundry-install
+- Install: npx --yes --package @youcisla/agent-foundry youcisla-swarm-install
 - MCP: uvx agent-foundry-runtime mcp
 - Source: https://github.com/youcisla/Youcisla-Swarm
 - Website: https://youcisla-agents.vercel.app/
@@ -22,7 +22,7 @@ Agent Foundry is an independent open-source project maintained by youcisla on Gi
 - [Skills and agents](https://youcisla-agents.vercel.app/catalog): every skill and agent, with a detail page per record
 - [Docs](https://youcisla-agents.vercel.app/docs): install, verify, MCP, daemon, configuration, troubleshooting
 - [Architecture](https://youcisla-agents.vercel.app/architecture): channels, components, harness roots, trust boundary
-- [Why Agent Foundry](https://youcisla-agents.vercel.app/why): rationale, repository gates, explicit limits
+- [Why Youcisla Swarm](https://youcisla-agents.vercel.app/why): rationale, repository gates, explicit limits
 
 ## Machine-readable
 
