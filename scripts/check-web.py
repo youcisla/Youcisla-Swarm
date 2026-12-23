@@ -34,6 +34,7 @@ BUDGETS = {"home": 60 * 1024, "list": 60 * 1024, "detail": 30 * 1024, "other": 6
 PAGE_ROUTES = {
     "index.html": "/",
     "catalog.html": "/catalog",
+    "map.html": "/map",
     "why.html": "/why",
     "architecture.html": "/architecture",
     "docs.html": "/docs",
@@ -341,7 +342,7 @@ def check_metadata(root: Path) -> list[str]:
     if "Sitemap:" not in robots:
         problems.append("robots.txt does not reference the sitemap")
     llms = (root / "llms.txt").read_text(encoding="utf-8") if (root / "llms.txt").is_file() else ""
-    for route in ("/catalog", "/docs", "/architecture", "/why"):
+    for route in ("/catalog", "/map", "/docs", "/architecture", "/why"):
         if BASE_URL + route not in llms:
             problems.append(f"llms.txt does not list {route}")
     return problems

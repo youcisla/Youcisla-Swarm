@@ -7,6 +7,10 @@ All notable changes to Youcisla Swarm, called Agent Foundry until 0.8. Everythin
 - Changed: a new website. The home page shows the skills for a job, one skill in
   full, and the install command for your tool. The catalog is grouped by the
   help you need.
+- Added: a 3D map of all skills at `/map`, with a line wherever one skill names
+  another, and the same information as text. `/graph` leads there.
+- Added: the home page flock is now 3D, shows real `repo-map` answers on a sample
+  project, and has a button that pauses all motion.
 
 ## 0.8.0 - 2026-12-23
 

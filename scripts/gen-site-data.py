@@ -41,7 +41,7 @@ TICK = chr(96)
 
 sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(REPO / "scripts"))
-from site_home import first_sentence, grouped, render_home
+from site_home import first_sentence, grouped, map_list, map_stage, render_home
 
 from youcisla_swarm.catalog import build_manifest, parse_document
 
@@ -126,6 +126,7 @@ REQUIRED_ROOTS = ("skills", "agents", "scripts", "web")
 STATIC_FILES = (
     "styles.css",
     "site.js",
+    "scene.js",
     "robots.txt",
     "llms.txt",
     "fonts/familjen-grotesk.woff2",
@@ -705,6 +706,7 @@ def diagram_architecture() -> str:
 # ---------------------------------------------------------------------------
 NAV = (
     ("/catalog", "Skills"),
+    ("/map", "Map"),
     ("/docs", "Docs"),
     ("/architecture", "Architecture"),
     ("/why", "Why"),
@@ -718,6 +720,10 @@ MARK = (
     "C-7-2-11-1.500-17-4L-13 0L-17 4C-11 1.500-7 2-3.500 2.200C-4 8-8 13-13 18C-4 15 3 9 5 2.600"
     'C7 2.400 11 2 14 0Z"/></svg>'
 )
+
+
+#: Draws the flock and the skill map. Only the pages that show them load it.
+SCENE = '<script src="/scene.js" defer></script>\n'
 
 
 def _nav(current: str) -> str:
@@ -745,7 +751,7 @@ def _footer(revision: str) -> str:
         '<footer class="site-footer"><div class="wrap">'
         "<p>Youcisla Swarm is MIT-licensed, independent open-source work. "
         "Build revision <code>" + html.escape(revision) + "</code>.</p>"
-        '<p class="footer-links"><a href="/catalog">Skills</a> '
+        '<p class="footer-links"><a href="/catalog">Skills</a> <a href="/map">Map</a> '
         '<a href="/docs">Docs</a> <a href="/architecture">Architecture</a> '
         '<a href="' + REPO_URL + '" rel="noopener">GitHub</a> '
         '<a href="' + NPM_URL + '" rel="noopener">npm</a> '
@@ -887,6 +893,7 @@ def render_index(skills: list[dict], metrics: dict, metrics_present: bool, revis
             "runtime": code_block(INSTALL_COMMANDS["pip"], "runtime-install"),
         },
         inline=render_inline,
+        mark=MARK,
     )
     return page(
         title="Youcisla Swarm - skills for AI coding assistants",
@@ -897,6 +904,7 @@ def render_index(skills: list[dict], metrics: dict, metrics_present: bool, revis
         metrics_present=metrics_present,
         revision=revision,
         body_class="home",
+        head_extra=SCENE,
     )
 
 
@@ -975,6 +983,33 @@ def render_catalog(
     )
 
 
+def render_map(skills: list[dict], metrics_present: bool, revision: str) -> str:
+    links = sum(len(skill["deps"]) for skill in skills)
+    main = (
+        page_head(
+            "Skill map",
+            f"{len(skills)} skills and the {links} places where one names another. Drag to turn the "
+            "map, choose a group to come closer, and choose a bird to read about its skill.",
+        )
+        + '<div class="wrap"><div class="map-page">'
+        + map_stage(skills)
+        + "</div>"
+        + map_list(skills)
+        + "</div>"
+    )
+    return page(
+        title="Skill map - Youcisla Swarm",
+        description="A 3D map of every Youcisla Swarm skill, grouped by the help you need, with a line "
+        "wherever one skill names another. Also available as text.",
+        path="/map",
+        main=main,
+        metrics_present=metrics_present,
+        revision=revision,
+        head_extra=SCENE,
+        body_class="map",
+    )
+
+
 def render_body(markdown: str) -> str:
     """A skill or agent file under a page that already shows its title."""
     text = render_markdown(re.sub(r"\A\s*# [^\n]*\n", "", markdown))
@@ -1046,6 +1081,7 @@ def render_skill_detail(
         deps_html = '<p class="deps">Composes with ' + links + "</p>"
     else:
         deps_html = ""
+    deps_html += '<p><a href="/map#' + skill["id"] + '">See it on the map</a></p>'
     return _detail_shell(
         name=skill["name"],
         description=skill["description"],
@@ -1200,7 +1236,7 @@ def render_architecture(metrics: dict, metrics_present: bool, revision: str) -> 
                     ],
                 )
                 + "<p>The site itself is generated from the same records: a Python build script renders static "
-                "HTML, CSS, one small JavaScript file, inline SVG diagrams, a catalog manifest, and a sitemap.</p>"
+                "HTML, CSS, two small JavaScript files, inline SVG diagrams, a catalog manifest, and a sitemap.</p>"
             ),
         )
         + section(
@@ -1227,7 +1263,7 @@ def render_architecture(metrics: dict, metrics_present: bool, revision: str) -> 
                 "log, a deterministic indexer, and an MCP server. The daemon is started lazily by CLI commands.</p></div>"
                 "<div><h3>Site build</h3><p>One generator reads the tracked corpus and a metrics file, renders safe "
                 "Markdown and static pages, and publishes a manifest of hashed output files. Runtime JavaScript on "
-                "the site is limited to navigation, filtering, copying commands, and the home page animation.</p>"
+                "the site is limited to navigation, filtering, copying commands, and the 3D scenes.</p>"
                 "<h3>Trust boundary</h3><p>Execution content, provider keys, and local paths stay outside the site. "
                 "The published directory is allowlisted and checked for personal paths and receipt-like files.</p></div>"
                 "</div>"
@@ -1464,6 +1500,7 @@ def render_site(
     files: dict[str, str] = {
         "index.html": render_index(skills, metrics, metrics_present, revision),
         "catalog.html": render_catalog(skills, agents, metrics, metrics_present, revision),
+        "map.html": render_map(skills, metrics_present, revision),
         "why.html": render_why(metrics, metrics_present, revision),
         "architecture.html": render_architecture(metrics, metrics_present, revision),
         "docs.html": render_docs(metrics, metrics_present, revision),
@@ -1522,7 +1559,7 @@ def render_site(
     }
     files["data.json"] = json.dumps(catalog_records, indent=2, ensure_ascii=False) + "\n"
 
-    routes = ["/", "/catalog", "/why", "/architecture", "/docs"]
+    routes = ["/", "/catalog", "/map", "/why", "/architecture", "/docs"]
     routes += ["/skills/" + s["id"] for s in skills]
     routes += ["/agents/" + a["id"] for a in agents]
     lastmod = ("\n    <lastmod>" + generated + "</lastmod>") if generated else ""

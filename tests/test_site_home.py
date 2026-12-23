@@ -4,6 +4,7 @@ These tests compare each claim with the real thing."""
 from __future__ import annotations
 
 import importlib.util
+import json
 import re
 import subprocess
 import sys
@@ -28,6 +29,7 @@ def _load(name: str, path: str):
 
 home = _load("site_home", "scripts/site_home.py")
 site = _load("gen_site_data", "scripts/gen-site-data.py")
+demo = _load("gen_map_demo", "scripts/gen-map-demo.py")
 SKILLS = [
     {"id": path.parent.name, "body": parse_document(path.read_text(encoding="utf-8"))[1]}
     for path in sorted((ROOT / "skills").glob("*/*/SKILL.md"))
@@ -76,6 +78,30 @@ def test_tool_choices_are_installer_targets():
     ).stdout
     targets = set(re.findall(r"^  ([a-z-]+) +\u2713", listing, re.M))
     assert {key for key, _, _ in site.ADAPTERS} == targets
+
+
+def test_shown_repo_map_answers_are_current():
+    stored = json.loads(home.MAP_DEMO.read_text(encoding="utf-8"))
+    assert stored == demo.record(), "run python scripts/gen-map-demo.py"
+    css = (ROOT / "web/styles.css").read_text(encoding="utf-8")
+    for number in range(1, len(stored["answers"]) + 1):
+        assert f'[value="{number}"]:checked) [data-query="{number}"]' in css
+        assert f'[value="{number}"]:checked) .hit{number} ' in css
+
+
+def test_the_map_shows_every_skill_and_every_link():
+    skills, _ = site.load_records()
+    stage = home.map_stage(skills)
+    data = json.loads(re.search(r'id="map-data">(.*?)</script>', stage, re.S)[1])
+    assert {row["id"]: row["links"] for row in data} == {s["id"]: s["deps"] for s in skills}
+    assert home.MAP_START in {row["id"] for row in data}
+    text = home.map_list(skills)
+    for skill in skills:
+        assert text.count(f'"/skills/{skill["id"]}"') == 1 + sum(
+            skill["id"] in other["deps"] for other in skills
+        )
+    islands = re.search(r"var ISLANDS = \[(.*)\];", (ROOT / "web/scene.js").read_text("utf-8"))[1]
+    assert len(re.findall(r"\[[^\[\]]+\]", islands)) == len(home.GROUPS)
 
 
 def test_first_sentence():
