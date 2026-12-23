@@ -48,7 +48,7 @@ granular access token:
 https://www.npmjs.com/settings/youraccount → "Tokens" → "Generate New Token"
 
 - Type: **Granular Access Token**
-- Name: anything (e.g. "agent-foundry-publish")
+- Name: anything (e.g. "youcisla-swarm-publish")
 - Scope: **Publish** (or "Read and Publish")
 - Expiry: 90 days (or your preference)
 
@@ -82,7 +82,7 @@ As of npm's 2024 security update:
 If you see this error:
 ```
 npm error code E403
-npm error 403 403 Forbidden - PUT https://registry.npmjs.org/agent-foundry
+npm error 403 403 Forbidden - PUT https://registry.npmjs.org/youcisla-swarm
   - Two-factor authentication or granular access token with bypass 2fa
     enabled is required to publish packages.
 ```

@@ -1,73 +1,61 @@
-# Repository identity migration
+# From Agent Foundry to Youcisla Swarm
 
-The repository slug was renamed from `youcisla/Agent-Foundry` to
-`youcisla/Youcisla-Swarm`. Only the repository slug changed.
+The product was called Agent Foundry until version 0.8. The repository moved from
+`youcisla/Agent-Foundry` to `youcisla/Youcisla-Swarm` first; since 0.8 the
+product, commands, Python package and settings use the new name too.
 
-## Recorded decision
+## What changed
 
-- **Product display name unchanged:** the display name remains "Agent Foundry"
-  (and "Youcisla-Swarm" remains the repository name). No display text, skill
-  bodies, or product branding was renamed.
-- **Repository slug only:** live repository URLs, install URLs, badges, plugin
-  manifests, and release documentation now point at
-  `https://github.com/youcisla/Youcisla-Swarm`.
+| Part | Old | New | Old name still works |
+| --- | --- | --- | --- |
+| Runtime command | `agent-foundry-runtime`, `agent-foundry` | `youcisla-swarm` | until at least 2027-06-30 |
+| Installer command | `agent-foundry-install` | `youcisla-swarm-install` | until at least 2027-06-30 |
+| Python import | `agent_foundry` | `youcisla_swarm` | until at least 2027-06-30 |
+| Settings folder | `~/.config/agent-foundry` | `~/.config/youcisla-swarm` | yes, until you run `migrate` |
+| Environment variables | `AGENT_FOUNDRY_*` | `YOUCISLA_SWARM_*` | yes, when the new one is not set |
+| Installer record | `.agent-foundry-installed.json` | `.youcisla-swarm-installed.json` | read once, then replaced |
+| Claude Code plugin | `agent-foundry` | `youcisla-swarm` | renamed through the marketplace file |
 
-## Consequences
+## What did not change yet
 
-- **MCP registry name unchanged:** `io.github.youcisla/agent-foundry` stays the
-  registered MCP server name in `server.json` and the package manifest. Only the
-  `repository.url` in `server.json` moved to the new repository slug. Existing
-  registry consumers continue to resolve the same name; the MCP publisher login
-  still targets the `io.github.youcisla` namespace.
-- **Skills independent of repository slug:** skill names, descriptions, and
-  bodies do not depend on the repository slug; the AF-008 migration itself
-  rewrote nothing under `skills/`. Later AF-002 trigger-description rewrites
-  are tracked separately.
-- **Package names unchanged:** `@youcisla/agent-foundry` on npm and
-  `agent-foundry-runtime` on PyPI keep their names. Their trusted publishers
-  still need the repository-level rebind tracked separately by the release
-  runbook; PyPI matches the literal `owner/repo`.
-- **npm provenance:** npm compares `package.json` `repository.url` with the
-  repository the release workflow runs in. A mismatch fails publishing with
-  E422. `repository.url` and `bugs.url` must keep pointing at
-  `youcisla/Youcisla-Swarm`, the repository GitHub Actions checks out.
+A registry cannot rename a package in place, so these keep their old names until
+the new ones are registered:
 
-## Allowlist
+- npm: `@youcisla/agent-foundry`
+- PyPI: `agent-foundry-runtime`
+- MCP registry: `io.github.youcisla/agent-foundry`
+- Claude Code marketplace id: `agent-foundry`
 
-Allowlist entries are **path plus reason only**; there are no pattern or line
-allowlists. Every allowlisted file is historical documentation, the migration
-record, an intentional test fixture, or the scanner itself. Live operational
-paths (manifests, README/INSTALL/SECURITY, installers, workflow files, plugin
-manifests, generated `web/` output, and live docs) may never be allowlisted; the
-scanner rejects such an allowlist entry. The scanner also fails when an
-allowlisted file no longer contains the legacy slug, so stale entries are
-removed rather than left behind.
+Before switching, a maintainer has to register the new names and set up trusted
+publishing for each of them. The old packages should then get one last version
+that points to the new ones.
 
-| Path | Reason | Why it is historical |
-| --- | --- | --- |
-| `docs/identity-migration.md` | Migration record: documents the legacy repository slug and its allowlist. | This document intentionally records the old slug and the migration decision. |
-| `docs/plans/MASTER_IMPLEMENTATION_PLAN.md` | Historical plan: records the legacy repository slug in the rename context. | The plan records the rename as background; it is not an operational URL source. |
-| `scripts/check-identity.py` | Scanner source: contains the legacy slug literal and regex patterns it detects. | The scanner must name the legacy slug and patterns it matches. |
-| `tests/test_identity_migration.py` | Identity scanner tests: fixtures intentionally contain the legacy repository slug. | Test fixtures exercise legacy URL variants and allowlist behavior. |
+npm compares `repository.url` in `package.json` with the repository that the
+release workflow runs in, and a mismatch fails with E422. `repository.url` and
+`bugs.url` must keep pointing at `youcisla/Youcisla-Swarm`.
 
-## Migration scope and maintenance
+## Moving your settings
 
-- Live URL references were migrated in `package.json`, `pyproject.toml`,
-  `server.json`, `README.md`, `INSTALL.md`, `SECURITY.md`, release/launch/publish
-  documentation, plugin manifests, the dot-directory skill entrypoints, and the
-  static-site generator. Generated `web/` outputs are rebuilt from the generator
-  rather than hand-edited.
-- `scripts/check-identity.py` derives the current slug from
-  `git remote get-url origin` (accepting `https://`, `git+https://`,
-  `git@github.com:`, and `ssh://` forms), scans tracked files offline for all
-  legacy URL variants (including case-insensitive, `raw.githubusercontent.com`,
-  `api.github.com`, `codeload.github.com`, and bare `owner/repo` forms), and
-  reports the file, line, variant, URL host, and path for every hit. It does not
-  match the unchanged package name `@youcisla/agent-foundry` or MCP registry name
-  `io.github.youcisla/agent-foundry`.
-- To fix a new hit, update the operational file to `youcisla/Youcisla-Swarm`
-  instead of allowlisting it. Add an allowlist entry only for genuinely
-  historical records, tests, or the scanner, with a non-empty reason; remove the
-  entry when the legacy slug disappears from that file.
-- Run `python scripts/check-identity.py` (add `--json` for machine-readable output) from any directory; it is also part
-  of the fast gate set in `scripts/check.py`.
+```bash
+youcisla-swarm migrate --dry-run
+youcisla-swarm migrate
+```
+
+The command moves the folder, updates the paths in `config.toml` and in the
+history database, and rebuilds the skill index. It stops without changing
+anything when both folders exist or when an old daemon may still be running. Run
+`youcisla-swarm-install` again to update the installed skills. It replaces only
+files that it wrote itself and keeps the ones you edited.
+
+## The check
+
+`scripts/check-identity.py` is part of `scripts/check.py`. It fails when
+
+- a tracked file links to the old repository, or
+- the old product name appears in a file that is not on its list. The registry
+  names above are always allowed.
+
+A file may be on a list only with a reason, and an entry that is no longer needed
+fails too. Links to the old repository are never allowed in manifests, installers,
+workflows, `README.md`, `INSTALL.md`, `SECURITY.md` or `web/`. Fix a new hit by
+using the new name, not by adding an entry.

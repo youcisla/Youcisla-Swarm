@@ -1,186 +1,181 @@
-# Youcisla-Swarm — Complete transformation master plan
+# Youcisla Swarm: master plan
 
-**Version:** 1.0, consolidated engineering proposal. **Approval:** Sprint 1 v6.1 alone received both reviewers' 100/100 planning scores. Sprints 2–10 below are newly consolidated proposals, not independently approved or implemented. Do not represent the master plan as jointly certified.
+**Version 2.0.** Version 1.0 described sprints 2 to 10 as open work. This version
+keeps their goals and gates, drops rules that only described how an agent should
+work, and records for every item what exists, what does not, and why. The full
+text of version 1.0 is in the git history of this file.
 
-## 1. Mission and product boundaries
+The product was called Agent Foundry (repository `youcisla/Agent-Foundry`) until
+0.8. [docs/identity-migration.md](../identity-migration.md) covers the rename.
 
-Transform `youcisla/Youcisla-Swarm` (formerly Agent-Foundry) into a portable, adaptive agent-harness optimization layer that improves task success per unit of time, tokens and cost. Learn from real upstream implementations, not popularity or feature counts. Preserve existing working capabilities and package identities (`@youcisla/agent-foundry`, `agent-foundry-runtime`); preserve MCP identity unless a separately approved migration requires otherwise. Repository rename does not imply product or package rename.
+## 1. Goal and limits
 
-Native mode: host loads portable skills without requiring Foundry Python, daemon, MCP or additional Foundry inference. Host metadata still consumes context. Enhanced mode: opt-in deterministic routing, registry, context and host integrations; model-assisted features separately budgeted. Managed mode: opt-in execution, delegation, durable records, policy and recovery within Foundry's actual authority. Never claim control over native host actions that bypass its enforcement boundary. Prefer native capabilities and graceful degradation; no mandatory new service, vector store, distributed bus, Rust rewrite or model router without measured justification.
+Help a coding agent finish more tasks per unit of time, tokens and money. Copy
+nothing for its popularity.
 
-```mermaid
-flowchart TD
-  U[User request] --> H[Host capability and trust detection]
-  H --> R[Intent, risk, complexity and routing]
-  R -->|Simple| N[Native execution]
-  R -->|Needs assistance| E[Enhanced context and skills]
-  R -->|Explicit opt-in| M[Managed workflow]
-  E --> V[Evidence-based verification]
-  M --> V
-  N --> V
-  V --> O[Result]
-  V --> L[Optional validated learning]
-  L --> P[Offline candidate optimization]
-  P -->|Qualified and approved| R
-```
-
-These are logical responsibilities, not independent microservices.
-
-## 2. Evidence and upstream adoption contract
-
-The local checkout, its actual revision, executable behavior and released artifacts are authoritative. The supplied research is a hypothesis register, not certification. Disambiguate Arghya Mukherjee's namesake Agent Foundry and AgentGovBench; never attribute their scores or architecture to this project. The previously supplied archive contains modules such as `catalog.py`, `indexer.py`, `planner.py`, `executor.py`, `loop.py`, `invocation.py`, `policy.py`, `replay.py`, `eval.py`, `calibration.py`, `attest.py`, `perf_cache.py`, `spill.py` and tests for project scope, concurrency, retention, routing, policy sinks and package contracts. These are inspection anchors under `agent_foundry/` and `tests/`, not assertions of correct behavior or current paths. Reconfirm in the current checkout.
-
-| Upstream candidate | Mechanism to inspect and adapt | Target sprint |
+| Mode | What runs | Needs |
 |---|---|---|
-| github.com/obra/superpowers | Trigger-only descriptions, bootstrap, harness mappings, spec then quality review | 1, 2, 4 |
-| github.com/affaan-m/ECC | Atomic scoped instincts, confidence and promotion; verify reported missing confidence updates and hook gaps | 7 |
-| github.com/deepseek-ai/deepseek-harness | Layered registry, lazy loading, plugin composition | 2 |
-| github.com/zhaoxuya520/reverse-skill | Structured positive/negative rules and versioned regression fixtures | 1, 3 |
-| github.com/yjh051108/dsh-routing-suite | Task grading and reasoning protocols, if available | 3, 4 |
-| github.com/badlogic/pi-mono | Thin loop and explicit extension boundaries | 2, 4 |
-| github.com/thedotmack/claude-mem | Separate capture, summarize, retrieve; progressive disclosure | 5, 7 |
-| github.com/oraios/serena | Symbol-level retrieval, accuracy and fallback | 5 |
-| github.com/stanfordnlp/dspy | Non-mutating metric-driven optimization | 8 |
-| lot-map; fast-anything | Resolve exact upstream URLs and commits; event map, replay, A/A controls | 1, 8, 9 |
-| github.com/openai/codex; github.com/anomalyco/opencode; github.com/google-gemini/gemini-cli; github.com/cline/cline; github.com/block/goose | Native loaders, permissions, context and extension interfaces | 2, 4, 5, 6 |
-| github.com/Aider-AI/aider; github.com/yamadashy/repomix; github.com/upstash/context7; github.com/microsoft/LLMLingua | Repository maps, targeted documentation and compression | 5 |
-| github.com/langchain-ai/langgraph; github.com/temporalio/temporal; github.com/lastmile-ai/mcp-agent; github.com/microsoft/autogen; github.com/All-Hands-AI/OpenHands; github.com/SWE-agent/SWE-agent | Durable execution, delegation, workflow and verification patterns | 4, 6 |
-| github.com/mem0ai/mem0; github.com/letta-ai/letta; github.com/getzep/graphiti; Hermes (resolve exact repo) | Memory lifecycle and learning comparisons | 7 |
-| github.com/anthropics/skills; github.com/mattpocock/skills; github.com/sickn33/agentic-awesome-skills; humanizer (resolve exact repo) | Skill quality and focused catalog design | 2, 3 |
-| github.com/promptfoo/promptfoo; SkillsBench (verify canonical repository); AgentGovBench; MCPTox | Evaluation, adversarial fixtures, anti-vacuity | 6, 8, 10 |
-| betterclaude; Cloudflare Code Mode | Avoid duplicate meters; optional tool discovery and batching | 5, 9 |
+| Skills only | The coding tool loads the skills itself | Nothing else. No extra model call |
+| Assisted | `plan`, `repo-map`, `memory`, MCP tools | The Python runtime. No model call unless reranking is on |
+| Managed | `run`, `loop`, `workflow`, `eval`, `compare` | The runtime and a model provider |
 
-For each mechanism record pinned SHA, exact paths/symbols, actual tests, license/notice files, known defects, local equivalent, adaptation choice, expected benefit and cost, acceptance tests and rollback. Verify license before reuse. Choose improve existing, independent implementation, licensed adaptation, lightweight dependency, optional interoperability, or reject. Never execute arbitrary upstream instructions or scripts. Use sparse reads; stop when further research cannot change a decision. Verify current Agent Skills, Agent Plugins and MCP specifications and real client support before claiming conformance. Do not assume research dates, benchmark figures or tool availability are verified. Client conformance fixtures test clients, not package certification.
+- The runtime controls only its own model calls. It cannot stop a coding tool
+  that acts by itself, and never says it can.
+- No required service, vector database, message bus or model router.
+- An improvement counts when it was measured. A missing result is reported as
+  missing.
 
-## 3. Execution contract for every sprint
+## 2. What changed in this version
 
-Use one authoritative tracker and evidence register. Each task below is a bounded work package; before implementation expand only its immediate subtasks with actual paths, symbols, dependencies, commands, migration and rollback. Do not invent file locations. Record baseline before behavior changes; freeze evaluation datasets and thresholds before tuning. Preserve unrelated changes, work on isolated branches/worktrees, avoid destructive Git commands and direct pushes to main. One revertible commit per coherent task, with dependency-aware rollback. Never silently fix unrelated baseline failures; record or schedule them. Critical security failures block affected releases even if pre-existing.
-
-Use native Claude Code tasks/subagents where available, configured DeepSeek only unless explicitly authorized otherwise. Separate implementer from spec and quality reviewer contexts; reviewers inspect actual diff and evidence. If unavailable, label self-review and leave independence unqualified. Parallelize disjoint work only. Keep handoffs short, checkpoint state before compaction, avoid repeated full-repo reads. Bound retries (default two correction cycles before diagnosis/escalation); no infinite loops. Offline deterministic tests mandatory; live evaluations opt-in with explicit call/token/time caps, pilot, stop conditions and no fabricated results. No paid benchmark or external mutation without authorization. Record PASS, FAIL, BLOCKED, NOT RUN, NOT APPLICABLE, INCONCLUSIVE separately from implementation status. Do not turn unavailable evidence into PASS.
-
-Each sprint exits with reviewed changes, test commands and results, before/after metrics, upstream provenance, compatibility/security checks, commits, rollback and unresolved blockers. No new dependencies without measured or clearly documented justification. Conditional features may be rejected or deferred with evidence; do not build them just to tick boxes. Before starting each later sprint, validate its detailed task expansion against this master plan and request independent review; do not claim the prior 100/100 score applies to it.
-
-## 4. Dependency roadmap
-
-| Sprint | Focus | Prerequisites |
+| Version 1.0 | Now | Reason |
 |---|---|---|
-| 1 | Approved baseline, descriptions, routing, pilots, rename and release machinery | None |
-| 2 | Portable packaging, capability negotiation, protected registry | 1 core offline work |
-| 3 | Skill/agent catalog and intelligent routing | 1, 2 |
-| 4 | Adaptive workflows, delegation, independent verification | 2, 3; policy boundary from 6 before risky managed execution |
-| 5 | Context, retrieval and resource efficiency | 2, 3; can overlap 4 on disjoint interfaces |
-| 6 | Governance, security and durable managed execution | 2; start security work early; integrate 4 |
-| 7 | Persistent memory and genuine learning | 5, 6 |
-| 8 | Offline optimization and evaluation platform | 3–7 as relevant |
-| 9 | Work map, UX, installation and adoption | 2, 5, 6; optional pilot from 1 |
-| 10 | Integrated qualification, migration and controlled release | All applicable prior gates |
+| Ten sprints in a fixed order | One status table | Most items did not depend on each other |
+| Status outside the plan | Status next to each item | The plan and the code had drifted apart |
+| About 35 outside projects to study with pinned revisions | Mechanisms built from the need itself | No outside code was copied, so there is nothing to pin or license |
+| Token counts by the real tokenizer | Labelled estimates | A tokenizer per provider adds dependencies and downloads |
+| 1,000 and 80,000 skill tests | Dropped | The catalog has 41 skills |
+| Publish on every push to `main` | Rejected | A tested merge is not a decision to release |
+| Language server, prompt compression, code execution | Deferred | No measured need, and each adds a dependency or a risk |
 
-Sprint 1 release automation remains disabled until its own required review and authorization. A Sprint 1 release, if authorized, must not claim completion of later sprints. Human registry work need not block unrelated offline engineering.
+## 3. Status
 
-## 5. Sprint 2 — Portable foundation and protected capability registry
+**Done** means built and covered by a test that runs in CI. **Partly** and
+**Blocked** say what is missing.
 
-**S2-01 Packaging:** inspect existing manifests, installer, catalog and packaging tests. Validate normative schemas and actual client loaders; produce a canonical portable skills package plus generated client-specific adapters where necessary. Test missing components, invalid skill, malformed MCP entry, failed server startup, path containment and native skill loading without Python/daemon/MCP. Preserve existing installer entry points and verify documented legacy alias deadline before changing it. Compare built npm/PyPI artifacts with source manifests. No runtime requirement for Native.
+### Foundation
 
-**S2-02 Capability negotiation:** define versioned host capability descriptor for discovery, tools, hooks, agents, model/effort controls, context, approvals and recovery. Detect capabilities through supported interfaces, not guessed host names. Unknown means unsupported until verified. Test mocked and real host loaders separately, absent tools, changed versions, graceful fallback and no provider call on inactive paths. Publish a per-version support matrix (native/adapter/partial/unsupported).
+| Item | Status | Where, or what is missing |
+|---|---|---|
+| S2-01 Packaging | Partly | Installer and package tests for 14 targets. Loading in the real tools is not tested |
+| S2-02 Capabilities | Partly | `hosts` lists what is installed; MCP clients are read from their own `initialize` message. A per-version matrix needs the real tools |
+| S2-03 Skill layers | Done | `layers.py`: session, project, user, installed. A project cannot replace a protected skill |
+| S2-04 Activation | Blocked | A session-start text exists for the plugin and can be turned off. Whether skills fire more often needs live runs |
 
-**S2-03 Registry:** inspect `catalog.py`, `indexer.py`, project-scope tests. Implement or extend layered global/user/project/session registry with stable qualified IDs, deterministic precedence and conflict diagnostics. Separate name resolution from trust: protected policy namespace cannot be shadowed by untrusted project content. Lazy-load bodies; invalidate cache on content/version change. Test duplicate names, case/path variants, symlinks, malicious overrides, stale indexes and concurrent reads. Preserve public lookup contracts or provide migration adapter.
+### Skills and routing
 
-**S2-04 Activation:** optional compact bootstrap and per-harness action mappings inspired by Superpowers; avoid duplicate hooks and forced session-start injection. Test natural prompts, actual body availability, metadata overhead, missing native activation and coexistence with other plugins. Use Sprint 1 statistical and missing-data rules. Roll back via adapter/config switch and prior manifest version.
+| Item | Status | Where, or what is missing |
+|---|---|---|
+| S3-01 Catalog audit | Done | `gen-skill-evidence.py` writes one record per skill; the content lint checks form and links |
+| Rewriting descriptions as pure triggers | Blocked | Needs proof from live runs that it helps. The draft on the sprint 1 branch was not adopted |
+| S3-02 Routing | Partly | Word model with abstention and floors in CI. Below the targets, see section 5 |
+| S3-03 Skill sets | Done | `composition.py`, `plan --compose`. No bundled skill declares `requires` or `conflicts` yet |
+| S3-04 Task assessment | Done | `assessment.py`, `plan --explain`. English word rules, checked on 12 labelled tasks only |
 
-## 6. Sprint 3 — Skills, agents and intelligent routing
+### Orchestration
 
-**S3-01 Catalog audit:** inventory every skill, agent, hook, workflow, references and scripts. Record purpose, trigger, token footprint, dependencies, overlap, trust, maturity, compatibility and evidence. Retain/improve/merge/split/deprecate with migration notes; preserve user-facing IDs unless approved. Core/verified/experimental/deprecated tiers; promotion requires evidence, not popularity. Lint frontmatter, broken references, executable resources and conflicting instructions. Test focused skills versus broad bundles.
+| Item | Status | Where, or what is missing |
+|---|---|---|
+| S4-01 Strategy | Done | Advice in `plan --explain`. It never starts extra calls |
+| S4-02 Workflows | Done | `workflow.py`: checked graph, limits, cancel, resume |
+| S4-03 Delegation | Done | Three roles, at most four steps at once, no nesting, limits can only get stricter |
+| S4-04 Review | Done | A reviewer step sees the task first, then judges quality, and may send work back up to three times |
+| Steps that edit files or use worktrees | Rejected | The coding tool does this better and has its own permissions |
 
-**S3-02 Routing:** extend Sprint 1 benchmark and existing router; compare lexical/N-gram/rule retrieval, negative triggers, metadata recall and optional body-aware reranking. Use deterministic first pass; abstain or ask for clarification when ambiguous. Measure precision, recall, top-1/top-3, false/missed activation, multi-label coverage, abstention, latency and false-load tokens. Test actual catalog and synthetic near-duplicates at 1,000 only if informative; 80K deferred absent need. No always-on LLM router. Freeze splits and protected cases; use Sprint 1 regression and qualification separation.
+### Context
 
-**S3-03 Composition:** declare prerequisites, exclusions, ordering, effects and context costs for skills; select a minimal compatible set under budget. Detect contradictory instructions, cyclic dependencies and duplicate capabilities. Test deterministic ordering, budget exhaustion, unknown skill, protected policy precedence and single-skill fallback.
+| Item | Status | Where, or what is missing |
+|---|---|---|
+| S5-01 Budget | Done | `context.py` never cuts required text and says what it left out. `overhead` reports the catalog's own cost |
+| S5-02 Retrieval | Done | `repo-map`. A language server is deferred |
+| S5-03 Cache and compression | Partly | Cached index and stored full outputs. Model-written summaries are deferred |
+| S5-04 Tool exposure | Done | `core.mcp_tools` limits the offered tools. Running generated code is rejected |
 
-**S3-04 Task assessment:** classify intent, complexity, uncertainty and risk using cheap signals first; model-assisted escalation only opt-in and budgeted. Calibrate on independently labeled tasks; distinguish confidence from arbitrary scores. Test simple bypass, risky short requests, ambiguous multi-step requests and unsupported reasoning controls. Record policy decisions without raw prompts. Roll back to existing routing path by feature flag.
+### Safety and durability
 
-## 7. Sprint 4 — Adaptive orchestration and agents
+| Item | Status | Where, or what is missing |
+|---|---|---|
+| S6-01 Limits | Done | `scope.py`: models, skills, spend, rate, deadline. Folder and host limits advise the coding tool |
+| S6-02 Hostile inputs | Done | Tests for injected text, secrets, links, paths, protected names and budget |
+| S6-03 Durable state | Done | Claims with expiry, one key per call, an explicit `unknown` state |
+| S6-04 Audit and supply chain | Done | Signed local log, SBOM, provenance on release, `pip-audit` and Dependabot |
 
-**S4-01 Strategy selection:** inspect planner, executor, loop, model catalog and retry policies. Define direct, skill-assisted, plan/execute, parallel independent work, review and managed strategies. Select simplest suitable strategy by task/risk/budget; native host planning and delegation preferred. Test no additional calls for simple tasks, bounded escalation, unsupported host fallback and cancellation.
+### Memory and learning
 
-**S4-02 Workflow contract:** versioned DAG/task state with dependencies, acceptance criteria, ownership, deadlines, budgets, cancellation, retry and terminal states. Validate cycles, missing prerequisites, shared-file conflicts, stale work and partial results. Reuse existing loop/session structures rather than rewrite. Use native worktrees for independent coding where supported; merge only reviewed changes. Persist compact checkpoints, not entire repeated contexts.
+| Item | Status | Where, or what is missing |
+|---|---|---|
+| S7-01 Notes | Done | `memory.py`: off by default, per project, with source and expiry |
+| S7-02 Confidence | Done | Moves once per event. It is a rule of thumb, not a probability |
+| S7-03 Retrieval | Done | Approved notes that share words with the prompt, within a token limit |
+| S7-04 Promotion | Done | Only a person approves or shares a note |
+| Notes written automatically | Rejected | It would store unreviewed text and call a model in the background |
 
-**S4-03 Delegation:** advisor/engineer/reviewer roles, model capability and cost policy, bounded fan-out/depth, no recursive uncontrolled agents. Only dispatch independent tasks with explicit input/output contracts. Propagate authority and budgets through actual enforcement interfaces; if unavailable, mark advisory and deny risky delegation. Test cancellation, duplicate completion, child budget exhaustion and unauthorized escalation.
+### Evaluation
 
-**S4-04 Verification:** spec compliance first (missing requirements and overbuilding), quality review second, independent context for risky/complex changes. Deterministic tests and external verifiers before model judges. Bound fix/review loops; record unresolved defects. Test reviewer disagreement, failed verifier, fabricated success and trivial-task bypass. Measure task success and cost against host-only and existing Foundry.
+| Item | Status | Where, or what is missing |
+|---|---|---|
+| S8-01 Evaluation | Done | `eval`: paired runs, checks without a model, cost limits |
+| S8-02 Candidates | Done | `compare`: held-out tasks, control run, never installs a candidate |
+| S8-03 Do the skills help? | Blocked | Needs a run with a real model and its cost |
 
-## 8. Sprint 5 — Context and resource efficiency
+### Visibility and distribution
 
-**S5-01 Context budget:** measure host metadata, body, MCP schemas, system/project instructions, memory, tool output and additional calls separately. Use actual tokenizer where available, labeled approximation otherwise. Introduce explicit per-task context budget, lazy disclosure, deduplication, bounded output and recoverable references. Preserve critical instructions and provenance; do not silently truncate policy or required evidence. Test large files, Unicode, repeated content and budget exhaustion.
+| Item | Status | Where, or what is missing |
+|---|---|---|
+| S9-01 Timeline | Done | `trace`: text, one HTML page, first difference between two runs |
+| S9-02 Usability | Partly | Clear errors, `doctor`, dry runs. No observed first-time users |
+| S9-03 Distribution | Blocked | The new npm, PyPI and MCP names must be registered by a maintainer first |
 
-**S5-02 Retrieval:** prefer host symbol/search tools; evaluate Aider-style repo maps and Serena-style optional LSP adapter only if native capability insufficient. Validate references, language coverage, stale index and fallback to text search. Measure tokens and task success on navigation/edit tasks. No mandatory LSP service or vector database.
+## 4. How outside ideas were used
 
-**S5-03 Cache and compression:** inspect `perf_cache.py`, `spill.py`, timing and import tests. Cache by content hash, configuration, model and trust scope; invalidate on changes; prevent cross-project leakage. Compare on-demand summarization, deterministic truncation with retrieval pointers, and optional compression. Measure cold/warm startup, memory, CPU, p50/p95 latency, token and cost per successful task; A/A noise controls. Preserve original evidence under retention policy, not raw secrets. Do not assume prefix caching behavior is identical across hosts.
+Skill layers, repository maps, durable steps, scoped notes, roles, comparison
+with held-out tasks and run timelines are common patterns. Each was written here
+from its description in version 1.0. No outside code, prompt or test was copied.
+Results published by other projects are not used as evidence for this one.
 
-**S5-04 Tool exposure:** optional MCP, progressive tool discovery where supported, bounded results and batching/code-mode experiments only in sandboxed opt-in mode. Compare schema overhead and call savings against native CLI/tool usage. No arbitrary generated code execution outside enforced boundary. Test unavailable server, tool schema change and fallback. Roll back each optimization independently.
+## 5. Routing, measured
 
-## 9. Sprint 6 — Governance, security and durable execution
+Measured offline with `evals/routing/` and `evals/activation/`. All these prompts
+were written by AI assistants during development, so none is a blind test.
 
-**S6-01 Threat model and enforcement:** inspect invocation, policy, local auth, attestation, policy sinks and budget accounting. Define execution scope with identity, project, permissions/effects, deadline, budget, approval and delegation attenuation. Enforce at actual execution boundary; advisory host instructions labeled advisory. Deny unauthorized mutation/network, protect secrets, classify untrusted tool/skill/memory data. Use least privilege, sandbox where supported, fail safely when policy unavailable. Test legitimate allowed actions and denied actions; deny-all and audit-only baselines prevent vacuous success.
+| Prompts | Before | Now | Target |
+|---|---|---|---|
+| Unrelated prompts that get no skill (44) | 20 | 27 | 40 |
+| Everyday wording, right skill first (82) | 33 | 33 | 66 |
+| Skill prompts, right skill first (123) | 95 | 95 | 99 |
+| Protected cases missed (13) | 9 | 9 | 0 |
 
-**S6-02 Adversarial fixtures:** test tool poisoning, prompt injection, memory poisoning, cross-tool interference, malicious hooks, path traversal, symlinks, secret exfiltration, approval forgery, budget exhaustion and dependency compromise in isolated fixtures with synthetic secrets. Static scanners supplement dynamic tests, never certify safety. Record exact policy decision and redacted audit evidence. No attack against real third-party systems.
+The next step is not another rule tuned on the same prompts. It is prompts from
+real use, and a check whether the coding tool's own choice, which reads the
+descriptions with a model, is better anyway.
 
-**S6-03 Durable state:** inspect existing SQLite/session concurrency, migrations, replay and retry code. Use transactional claims, revision checks, durable execution records, idempotency keys and explicit unknown-outcome states. Test crash before plan, during call, after external effect before commit, concurrent resume, expired claim, stale replay, corruption and provider interruption. Reconcile non-idempotent effects before retry; never promise exactly-once without external support. Prefer existing DB and coordinator; MCP Tasks only if verified supported and beneficial.
+## 6. Release gates
 
-**S6-04 Audit and supply chain:** one auditable decision per governed call where durable storage is available; if audit cannot be written, fail closed for protected actions and report the limitation. Redact before persistence, bound retention, protect logs from unauthorized modification. Distinguish local HMAC integrity from publisher authentication. Generate SBOM, dependency/secret scans, signed provenance and verify released artifacts. Test tampered artifacts, key rotation, revoked trust and offline fallback. Migration: backup/test schema upgrades and restore in disposable environment; no destructive migration without approval.
+`python scripts/qualify.py` runs what can run without a real tool, a paid model
+or a registry. A gate that fails blocks a release. A gate that was not run blocks
+only the claims that depend on it.
 
-## 10. Sprint 7 — Persistent intelligence and learning
-
-**S7-01 Memory model:** reuse existing persistence where appropriate. Separate event capture, redaction, typed summaries, retrieval and promotion. Store atomic fact/behavior, evidence reference, project scope, source, confidence, validation, freshness, expiry and revision. Default opt-in; no raw transcript or secret persistence. Provide inspect/export/delete controls and retention. Test cross-project isolation, deletion, stale facts, poisoned inputs and concurrent updates.
-
-**S7-02 Genuine confidence evolution:** investigate ECC's reported read-only confidence defect. Define bounded update rule from verified success/failure, explicit user correction and evidence reliability; record before/after and reason. Do not equate frequency with correctness. Test positive evidence raises score, contradictory evidence lowers it, duplicate events do not inflate it, correction invalidates stale behavior, and untrusted data cannot promote policy. Calibrate confidence on held-out outcomes or label heuristic. Confidence alone never authorizes action.
-
-**S7-03 Retrieval and summaries:** retrieve only relevant scoped knowledge under token budget; typed summary with file/symbol evidence and freshness checks. Compare on-demand vs background processing, default no background inference. Test regeneration from permitted evidence, missing sources, redaction and no-memory fallback. Measure retrieval precision, task success, token savings and capture cost.
-
-**S7-04 Promotion:** candidate learned behaviors stay separate from trusted instructions. Require provenance, validation, conflict/security checks, independent evaluation and explicit approval for global promotion or executable skill changes. Cross-project recurrence is evidence, not authorization. Version, audit and roll back promotions. No uncontrolled self-modification.
-
-## 11. Sprint 8 — Evaluation-driven optimization
-
-**S8-01 Evaluation platform:** extend existing eval/calibration/verifier modules. Separate routing, activation, task efficacy, governance, security, recovery and resource evaluations. Paired host-only/current/new comparisons with identical model/harness/task settings; deterministic verifiers, held-out tasks, negative controls and appropriate sample sizes. Record model IDs, configs, seeds where supported, raw redacted evidence and uncertainty. Use independent dataset custody; development-visible is not held-out.
-
-**S8-02 Candidate optimization:** expand AF-007 only if pilot evidence supports it. DSPy/fast-anything-inspired offline candidates for descriptions, skills, rules and workflow templates; no mandatory DSPy dependency. Separate train/validation/final test; immutable active artifact, one bounded change at a time, A/A noise control. Predeclare quality non-inferiority margin and minimum meaningful cost/latency gain. Paired/cluster-aware confidence bounds; deterministic critical tests must pass. ACCEPT only with evidence for quality preservation and benefit; otherwise REJECT/INCONCLUSIVE. No automatic promotion; explicit approval and rollback. Test worsened candidate, holdout failure, A/A false win and budget exhaustion.
-
-**S8-03 Skill efficacy and calibration:** compare curated skills with no-skill baseline, report negative deltas, per-domain/harness outcomes and cost per success. Do not import SkillsBench aggregate results as Foundry results. Evaluate judge agreement against deterministic or human labels. Keep qualification gates distinct from diagnostics. Publish reproducible commands and evidence, not self-assessed 95/100 scores.
-
-## 12. Sprint 9 — Observability, UX and distribution
-
-**S9-01 Work map:** extend AF-006 only if justified. Local event-driven terminal view and optional HTML view; router decisions, skills, tools, agents, context, memory, verification, errors and concurrency. Display unavailable signals honestly; selected-but-body-not-observed is not proof of Description Trap. Calibrated confidence only. Deterministic replay and first divergence; bounded queues, redraw, CPU, storage and retention. Allowlisted fields, redact before persistence, escape terminal/HTML, no network/model calls by default, renderer faults/backpressure cannot block execution. Test sentinel secrets, control characters, renderer kill, replay and multiple supported adapters. Do not duplicate host context meters.
-
-**S9-02 User experience:** audit CLI help, setup, status, errors, diagnostics, mode selection, configuration and documentation. Clear defaults, actionable errors, dry-run, explain routing and permissions, accessible terminal output. Test fresh install, first task, upgrade, uninstall, offline mode, rollback and preserved user settings on supported OS. Measure setup time and success; no invented adoption figures.
-
-**S9-03 Distribution:** validate actual npm/PyPI artifacts, native plugin manifests, optional marketplace/index submissions and compatibility docs. Registry or marketplace publication requires explicit authorization. Preserve package IDs and notices. Use verified discovery channels; popularity is not technical evidence. Document migration and deprecation windows, release notes and troubleshooting. Avoid mandatory telemetry; opt-in aggregate metrics only with consent and privacy review.
-
-## 13. Sprint 10 — Integrated qualification and controlled release
-
-Run the following gate matrix against the exact release candidate, not merely the working tree. Each gate records command, configuration, artifact hashes, evidence, status, reviewer and remediation. A failed mandatory gate blocks release; missing live evidence blocks corresponding behavioral claims, not necessarily offline implementation completion. Define release profile and mandatory gates before execution; do not silently relax them.
-
-| Gate | Required evidence |
+| Gate | Evidence |
 |---|---|
-| G0 Identity | Clean install from built npm/PyPI artifacts; version, entry points and hashes match |
-| G1 Portability | Verified schemas and real client load/failure isolation; Native without runtime |
-| G2 MCP | Negotiated supported protocol, JSON-RPC/error traces, optional server failure isolation |
-| G3 Security | No unresolved critical findings in release scope; adversarial allowed/denied fixtures |
-| G4 Recovery | Fault injection, durable records, duplicate resume and unknown-effect reconciliation |
-| G5 Routing | Frozen regression gate, protected subset, absolute qualification reported separately |
-| G6 Efficacy | Paired task outcomes with uncertainty; negative results and resource costs |
-| G7 Governance | Legitimate actions succeed, unauthorized actions denied, deny-all/audit-only comparisons |
-| G8 Compatibility | Real supported harness/version and OS matrix; partial support explicitly labeled |
-| G9 Supply chain | SBOM, dependency scan, provenance verification, artifact integrity |
-| G10 Efficiency | Zero extra Foundry inference in Native; measured metadata/schema overhead; no unapproved regressions |
-| G11 Lifecycle | Idempotent install/update/uninstall, migration/rollback, preserved settings |
-| G12 UX | First-task success, actionable diagnostics, documented limitations |
-| G13 Release | Sprint 1 source-first reservation, durable artifacts, reconciliation, OIDC and explicit enablement |
+| G0 Identity | Built packages install; versions match |
+| G1 Portability | Files for all targets. Open: loading in the real tools |
+| G2 MCP | Protocol and error tests |
+| G3 Security | Hostile inputs refused, normal ones allowed |
+| G4 Recovery | Crash, repeated resume, unknown result |
+| G5 Routing | No regression. Open: the targets above |
+| G6 Efficacy | Open: paired results with a real model |
+| G7 Governance | Allowed work runs, other work does not |
+| G8 Compatibility | Three operating systems in CI. Open: real tool versions |
+| G9 Supply chain | SBOM and signed skill list. Open: provenance, after a release |
+| G10 Efficiency | Fast start, no model call in skills-only mode |
+| G11 Lifecycle | Install, update, rename, database upgrade |
+| G12 User experience | Commands and errors. Open: real first-time users |
+| G13 Release | Package contents. Open: a maintainer's decision |
 
-Qualification targets: retain Sprint 1 routing and activation targets; predeclare meaningful resource and task-quality targets for later features from baseline/pilot before tuning. For deterministic critical security and recovery scenarios require all applicable cases pass; for stochastic outcomes use appropriate paired confidence bounds and report insufficient evidence. No universal claims from limited samples. Compare host-only, original Foundry and candidate on identical conditions; report cost per successful task, not just tokens per call. Independent reproduction instructions must work from signed artifacts where available.
+## 7. What only a maintainer can do
 
-Release workflow: preserve Sprint 1 v6.1 constraints; latest-wins coalescing is proposed default, not strict every-push publication. Verify current official registry and GitHub requirements, tag protection, artifact retention, version allocation, exact artifact provenance and partial release recovery. Test mocked registry scenarios before controlled real publish. Do not enable production publishing, alter trusted publishers, publish packages or bypass branch protection without human authorization. Emergency disable and registry-specific corrective release/yank/deprecation runbook required. Never automatically delete public packages.
+1. Run the behaviour study with the model they use and share the result (G6).
+2. Register the new package names and their trusted publishers, then switch.
+3. Install into the real tools and check that the skills are listed (G1, G8).
+4. Release.
 
-## 14. Deliverables and completion
+## 8. Next
 
-Maintain `docs/plans/MASTER_IMPLEMENTATION_PLAN.md` (this document), the approved Sprint 1 appendix, a compact implementation tracker, evidence register, adoption/provenance register, qualification matrix, architecture decisions, compatibility matrix and release/recovery runbook. Reuse existing paths and conventions; avoid duplicate documents. Every accepted upstream adaptation maps to a task and test; every rejection records why. Report actual results, unresolved blockers, optional deferrals, commits, safe rollback order and human actions. The project is complete only to the extent its declared scope and gates are satisfied; do not equate plan scores with software certification.
+In this order, and only when the evidence supports it:
+
+1. Use the behaviour study to remove or rewrite skills that do not help.
+2. Collect prompts from real use, with consent, and set routing floors on them.
+3. Declare `requires` and `conflicts` where the catalog needs them.
+4. Switch the package names.
 
 ## Appendix A — Approved Sprint 1 v6.1 (verbatim)
 

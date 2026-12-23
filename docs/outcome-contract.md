@@ -1,8 +1,8 @@
 # Outcome contract
 
-Agent Foundry reports what happened with stable machine-readable fields, mapped
+Youcisla Swarm reports what happened with stable machine-readable fields, mapped
 HTTP status codes in the daemon, and stable process exit codes in the CLI. The
-tables below are generated from `agent_foundry/errors.py`; a table test
+tables below are generated from `youcisla_swarm/errors.py`; a table test
 (`tests/test_outcome_contract.py`) fails when the module and this document
 drift apart.
 
@@ -72,19 +72,19 @@ key) and `0` when all required checks pass; unreachable daemon is a warning.
 `instincts`, `verify`, `gate`, `eval`, and `cost-report`. The daemon
 equivalent is the same body with the failure-envelope fields above.
 `cost-report --actual --json` prints a versioned spend report (see
-`agent_foundry/reporting.py`).
+`youcisla_swarm/reporting.py`).
 
 ## Spend report schema
 
-`agent-foundry cost-report --actual --json` prints a read-only report built
-from the local execution log by `agent_foundry/reporting.py`. The shape is
+`youcisla-swarm cost-report --actual --json` prints a read-only report built
+from the local execution log by `youcisla_swarm/reporting.py`. The shape is
 versioned (`report_version`) and additive; it never contains prompts or
 outputs.
 
 ```json
 {
   "report_version": 1,
-  "db": "C:/Users/me/.config/agent-foundry/executions.db",
+  "db": "C:/Users/me/.config/youcisla-swarm/executions.db",
   "db_exists": true,
   "db_readable": true,
   "since": "2026-10-01T00:00:00+00:00",
@@ -127,7 +127,7 @@ Rules that tests pin:
 - A missing database is reported (`db_exists: false`) rather than created;
   the command works without an index and without network access.
 
-`agent-foundry status --json` exposes the same distributions compactly under
+`youcisla-swarm status --json` exposes the same distributions compactly under
 `distributions` (`failure_kind`, `cost_status`, `judge_status`,
 `attempts`, `successes`, `failures`, `unknown_cost_executions`,
 `known_cost_usd`) plus `stats` and `content`.
@@ -138,7 +138,7 @@ Rules that tests pin:
   `--older-than-days` uses it, and a value of 0 means "no default: pass the
   flag explicitly". `prune` still defaults to dry-run only when `--dry-run`
   is passed; it never deletes without either `--dry-run` or `--yes`.
-- `AGENT_FOUNDRY_STRICT_CONFIG=1` (also `true`/`yes`/`on`) makes config
+- `YOUCISLA_SWARM_STRICT_CONFIG=1` (also `true`/`yes`/`on`) makes config
   loading fail closed: malformed TOML, unknown keys, invalid values, and
   schema-version mismatches raise instead of warning. Without it the same
   problems print a warning and keep defaults.

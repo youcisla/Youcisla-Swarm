@@ -1,6 +1,6 @@
 # Philosophy
 
-Agent Foundry is a curated, original set of agent-skill *disciplines*: small,
+Youcisla Swarm is a curated, original set of agent-skill *disciplines*: small,
 reusable rules that teach a model **how to think**, wrapped in a local
 orchestrator that plans, dispatches, and measures. This document is the "why."
 
@@ -23,7 +23,7 @@ A skills repo about token efficiency that bloats context is self-refuting.
 
 ## Original authorship and licenses
 
-Every skill, agent, hook, and script here is original work by the Agent Foundry
+Every skill, agent, hook, and script here is original work by the Youcisla Swarm
 contributors unless its body says otherwise. The default license is MIT; the
 per-skill `license` field is authoritative. Two optional skills record
 Apache-2.0 for their text and for the upstream project they describe. We do not
@@ -53,7 +53,7 @@ New idea, then draft, verify, ship.
    `knowledge-extract`.
 2. Write it small: one `Use when ...` trigger, within the house target, action
    verbs rather than tool names.
-3. Run `scripts/foundry-eval.py` and `scripts/validate.sh`; both must pass.
+3. Run `scripts/swarm-lint.py` and `scripts/validate.sh`; both must pass.
 4. Add a `CHANGELOG.md` entry and bump the version from `package.json`.
 5. Self-test in a scratch harness and confirm the trigger fires.
 
@@ -66,7 +66,7 @@ evaluations; the repository does not publish a certified accuracy number.
 
 ## Original-work statement and good-faith review
 
-Everything in this repository is authored by the Agent Foundry contributors
+Everything in this repository is authored by the Youcisla Swarm contributors
 unless a skill states an upstream source. If you believe any material is
 genuinely derived from your work, open an issue titled `AUTHORS REVIEW`; we
 will review in good faith and revise or remove what is warranted.

@@ -1,6 +1,6 @@
 # Models and providers
 
-Agent Foundry has two parts, and only one of them calls a model.
+Youcisla Swarm has two parts, and only one of them calls a model.
 
 - **Skills** are text that your harness loads. They run on whatever model the
   harness uses, need no API key here, and contain nothing specific to Claude.
@@ -14,7 +14,7 @@ model with every provider.
 ## Which model the runtime uses
 
 1. `--model`, or `model` in a request.
-2. `default_llm` in `~/.config/agent-foundry/config.toml`, when you changed it.
+2. `default_llm` in `~/.config/youcisla-swarm/config.toml`, when you changed it.
 3. The model Claude Code is set to use, from its environment variables:
    `ANTHROPIC_MODEL`, `ANTHROPIC_DEFAULT_*_MODEL`, `ANTHROPIC_BASE_URL`,
    `CLAUDE_CODE_USE_BEDROCK` and `CLAUDE_CODE_USE_VERTEX`.
@@ -26,7 +26,7 @@ a separate terminal. Set them there too, or pass `--model`.
 
 ## Set up your provider
 
-Write models as `provider/model`. `agent-foundry-runtime doctor` shows the
+Write models as `provider/model`. `youcisla-swarm doctor` shows the
 chosen model and which variable is missing.
 
 | You use | Model | Set |
@@ -57,7 +57,7 @@ off-peak rates. When no price is known the cost is `unknown`, never zero, and an
 input and output tokens:
 
 ```bash
-agent-foundry-runtime eval --tasks evals/behaviour/tasks.json --skills-dir skills \
+youcisla-swarm eval --tasks evals/behaviour/tasks.json --skills-dir skills \
   --model openai/my-model --price 0.30 1.20 --max-cost-usd 5
 ```
 

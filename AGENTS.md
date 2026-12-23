@@ -1,4 +1,4 @@
-# Agent Foundry — agent instructions
+# Youcisla Swarm — agent instructions
 
 Canonical instructions for agents working in this repository. Harness-specific
 files (`.codex/AGENTS.md`, `.gemini/AGENTS.md`, `.cursor/rules/`) are thin
@@ -24,8 +24,7 @@ node scripts/install.js --harness=codex --dry-run
 ```
 
 `scripts/check.py` is the only gate entry point. Individual script invocations
-such as `scripts/foundry-eval.py`, `scripts/foundry-lint.py` and
-`scripts/validate.sh` remain available as compatibility shims but CI, release
+such as `scripts/swarm-lint.py` and `scripts/validate.sh` remain available but CI, release
 and contribution checks all go through `check.py`.
 
 ## Rules
@@ -33,7 +32,7 @@ and contribution checks all go through `check.py`.
 1. **Skills are installed as direct children by default.** Harnesses scan
    `<root>/<skill>/SKILL.md`, so the default layout is one flat folder per skill.
    Two harnesses define category folders themselves (Hermes and OpenClaw group
-   under `agent-foundry/`); those documented exceptions live in
+   under `youcisla-swarm/`); those documented exceptions live in
    `docs/harness-compatibility.md`. Never invent a grouped parent folder for a
    harness that expects direct children.
 2. **Privacy.** `docs/research/` and `plans/` are private, gitignored, and

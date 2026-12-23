@@ -1,4 +1,4 @@
-# Agent Foundry – Public Launch Plan (Option C)
+# Youcisla Swarm – Public Launch Plan (Option C)
 
 > Superseded 2026-10-17 by the 0.4.0 evidence/distribution plan. Kept for history.
 > Spec-only document. No executable code. Use as input to the implementation harness.
@@ -10,7 +10,7 @@
 
 ## 1. Project Context
 
-Agent Foundry is a skill orchestrator for Claude Code. The current state is a curated folder of 30+ `SKILL.md` files with frontmatter metadata (name, description, trigger patterns, cost estimates). The goal is to turn this knowledge base into a working plugin that:
+Youcisla Swarm is a skill orchestrator for Claude Code. The current state is a curated folder of 30+ `SKILL.md` files with frontmatter metadata (name, description, trigger patterns, cost estimates). The goal is to turn this knowledge base into a working plugin that:
 
 - Runs as a local daemon (HTTP API).
 - Integrates with Claude Code via a thin plugin that registers `/plan` and `/af` commands.
@@ -63,7 +63,7 @@ We are shipping a working orchestrator that does **plan → execute the top-rank
 - **[UPDATED] Change detection — keep it simple for 30 skills.** Do **not** compute a SHA-256 hash of each `SKILL.md`. For a corpus of ~30 skills the hashing is over-engineering. Instead, do one of the following (in order of preference):
   1. Record the file `mtime` (modification timestamp) and size for each skill in `index.json`, and re-index a skill only if either changed; or
   2. Simply re-index on demand — the full scan of 30 files takes milliseconds — and cache the parsed index in memory in the daemon with a short TTL (default 60 s, configurable via `index_cache_ttl_seconds`).
-  The default implementation is the in-memory cache with a TTL plus an explicit `POST /index` / `agent-foundry index` to force a rebuild. This keeps the indexer trivial and avoids any hashing dependency.
+  The default implementation is the in-memory cache with a TTL plus an explicit `POST /index` / `youcisla-swarm index` to force a rebuild. This keeps the indexer trivial and avoids any hashing dependency.
 - **[UPDATED] Register the virtual fallback skill.** The `generic-reasoning` skill (see Step 6) is a **virtual skill**: it has no `SKILL.md` file on disk. The indexer must inject it into `index.json` as a synthetic manifest so it appears in the skill list and cost report. Its manifest fields are fixed:
   - `id`: `generic-reasoning`
   - `name`: `Generic Reasoning`
@@ -75,7 +75,7 @@ We are shipping a working orchestrator that does **plan → execute the top-rank
 
 ### Step 3: Configuration Management
 
-- Config file at `~/.config/agent-foundry/config.toml`.
+- Config file at `~/.config/youcisla-swarm/config.toml`.
 - Fields: `skills_dir`, `index_path`, `default_llm`, `token_budget`, `daemon_port`, `harness_type`.
 - **[UPDATED]** Add an `index_cache_ttl_seconds` field (default `60`) used by the daemon's in-memory index cache (Step 2).
 - **[UPDATED] Configurable planner scoring weights.** Add a `[planner]` section so the scoring formula can be tuned post-launch without code changes:
@@ -87,7 +87,7 @@ We are shipping a working orchestrator that does **plan → execute the top-rank
   max_results = 5                # default number of ranked skills returned by /plan
   ```
   The planner (Step 4) must read these values from config and fall back to the documented defaults if the section is absent.
-- Provide a default config that points to `~/.claude/plugins/agent-foundry/skills`.
+- Provide a default config that points to `~/.claude/plugins/youcisla-swarm/skills`.
 - `init` command creates the config (including the `[planner]` section with defaults) and runs the indexer.
 
 ### Step 4: Planner (Recommendation Engine) [UPDATED]
@@ -150,32 +150,32 @@ We are shipping a working orchestrator that does **plan → execute the top-rank
 
 ### Step 8: CLI Commands (Click) [UPDATED]
 
-- `agent-foundry init` — create config, run index.
-- `agent-foundry index` — rebuild index from scratch.
-- `agent-foundry cost-report` — print table of all skills with input/output tokens and time (includes the virtual `generic-reasoning` skill).
-- `agent-foundry plan "prompt" [--max N]` — call the planner (either directly or via daemon) and print ranked skills.
-- `agent-foundry execute skill_id "prompt" [--model] [--force]` — call executor and print output.
-- **[UPDATED]** `agent-foundry run "prompt" [--model] [--budget] [--force]` — call the `/loop` endpoint and print plan + execution result. **Confirmation flow:** if the daemon responds with `requires_confirmation = true`, the CLI prints the estimated cost and the chosen skill, then prompts:
+- `youcisla-swarm init` — create config, run index.
+- `youcisla-swarm index` — rebuild index from scratch.
+- `youcisla-swarm cost-report` — print table of all skills with input/output tokens and time (includes the virtual `generic-reasoning` skill).
+- `youcisla-swarm plan "prompt" [--max N]` — call the planner (either directly or via daemon) and print ranked skills.
+- `youcisla-swarm execute skill_id "prompt" [--model] [--force]` — call executor and print output.
+- **[UPDATED]** `youcisla-swarm run "prompt" [--model] [--budget] [--force]` — call the `/loop` endpoint and print plan + execution result. **Confirmation flow:** if the daemon responds with `requires_confirmation = true`, the CLI prints the estimated cost and the chosen skill, then prompts:
   ```
   Estimated cost: 2,734 tokens (budget: 1,000). Proceed? [y/N]
   ```
   On `y` it re-sends the same request with `force = true` and prints the result; on `n` (or empty/EOF) it prints `Aborted — no tokens spent.` and exits. `--force` skips the prompt and sends `force = true` on the first request. When stdin is not a TTY (e.g. piped/CI), the CLI treats the absence of `--force` as a decline and aborts rather than hanging.
-- `agent-foundry serve [--port]` — start the daemon (foreground).
+- `youcisla-swarm serve [--port]` — start the daemon (foreground).
 
 ### Step 9: Daemon Lazy-Start
 
-- When a user runs `/plan` or `/af` in Claude Code, the plugin invokes `agent-foundry plan` or `agent-foundry run`.
+- When a user runs `/plan` or `/af` in Claude Code, the plugin invokes `youcisla-swarm plan` or `youcisla-swarm run`.
 - These CLI commands should first check if the daemon is alive (e.g., via `curl http://127.0.0.1:8765/health`).
-- If not, they start the daemon in the background using `agent-foundry serve --port 8765 &` and wait a short moment.
-- The daemon's PID should be stored in `~/.config/agent-foundry/daemon.pid` to avoid duplicate processes.
+- If not, they start the daemon in the background using `youcisla-swarm serve --port 8765 &` and wait a short moment.
+- The daemon's PID should be stored in `~/.config/youcisla-swarm/daemon.pid` to avoid duplicate processes.
 - **[UPDATED] Note on the confirmation flow:** because the confirmation is a second HTTP request from the same short-lived CLI process, the lazy-started daemon must remain alive between the two requests (it does — it is a persistent background process). The CLI holds the `y/n` prompt in the foreground while the daemon idles.
 
 ### Step 10: Claude Code Plugin
 
-- Manifest file: `claude_code_plugin.json` (placed inside the repo root, symlinked to `~/.claude/plugins/agent-foundry`).
+- Manifest file: `claude_code_plugin.json` (placed inside the repo root, symlinked to `~/.claude/plugins/youcisla-swarm`).
 - Commands:
-  - `/plan "args"` → runs `agent-foundry plan "$ARGS"`.
-  - `/af "args"` → runs `agent-foundry run "$ARGS"`.
+  - `/plan "args"` → runs `youcisla-swarm plan "$ARGS"`.
+  - `/af "args"` → runs `youcisla-swarm run "$ARGS"`.
 - The plugin does not contain any logic; it just passes the prompt to the CLI. The `y/n` confirmation surfaces through the CLI's normal stdout/stdin, which Claude Code relays to the user.
 
 ### Step 11: Installer Script (`install.sh`)
@@ -183,10 +183,10 @@ We are shipping a working orchestrator that does **plan → execute the top-rank
 - Steps:
   1. Detect OS (macOS/Linux — others not supported yet).
   2. Ensure Python 3.10+ is installed.
-  3. Clone or pull the repo into `~/.agent-foundry`.
+  3. Clone or pull the repo into `~/.youcisla-swarm`.
   4. Create a virtual environment and run `pip install -e .` (editable install).
-  5. Run `agent-foundry init --force` to create config and index.
-  6. Symlink the repo into `~/.claude/plugins/agent-foundry` (create parent if needed).
+  5. Run `youcisla-swarm init --force` to create config and index.
+  6. Symlink the repo into `~/.claude/plugins/youcisla-swarm` (create parent if needed).
   7. Make `scripts/daemon.sh` (if any) executable — but we rely on the CLI to start the daemon.
 - The script should be idempotent (can be re-run to update the tool).
 
@@ -215,7 +215,7 @@ We are shipping a working orchestrator that does **plan → execute the top-rank
   - `error` TEXT
   - **[UPDATED]** `planner_score` REAL — the final score of the chosen skill (NULL for direct `execute` calls). Enables measuring planner accuracy from real usage (Section 5).
   - **[UPDATED]** `was_fallback` INTEGER (0/1) — `1` when the `generic-reasoning` fallback was selected, so no-match frequency can be tracked.
-- The log file is stored at `~/.config/agent-foundry/executions.db`.
+- The log file is stored at `~/.config/youcisla-swarm/executions.db`.
 
 ## 4. Non-Goals for v0.1 (Explicitly Excluded) [UPDATED]
 
@@ -234,15 +234,15 @@ We are shipping a working orchestrator that does **plan → execute the top-rank
 ## 5. Testing and Validation Criteria [UPDATED]
 
 - **Installation test**: run `install.sh` on a fresh macOS VM and a fresh Ubuntu VM — both succeed without manual intervention.
-- **Indexer test**: `agent-foundry index` correctly parses all existing `SKILL.md` files and generates the index without errors, **and** the virtual `generic-reasoning` skill appears in the index and cost report.
-- **Cost report test**: `agent-foundry cost-report` prints a table with all skills (including `generic-reasoning`) and their cost estimates.
-- **[UPDATED] Planner accuracy — measure, don't gate.** Run `agent-foundry plan` on a set of ~20 representative prompts (mix of coding, writing, analysis) and record whether the top-ranked skill is what a human considers most relevant. **Do not gate the release on a fixed threshold (the previous "80%" rule is removed).** Instead:
+- **Indexer test**: `youcisla-swarm index` correctly parses all existing `SKILL.md` files and generates the index without errors, **and** the virtual `generic-reasoning` skill appears in the index and cost report.
+- **Cost report test**: `youcisla-swarm cost-report` prints a table with all skills (including `generic-reasoning`) and their cost estimates.
+- **[UPDATED] Planner accuracy — measure, don't gate.** Run `youcisla-swarm plan` on a set of ~20 representative prompts (mix of coding, writing, analysis) and record whether the top-ranked skill is what a human considers most relevant. **Do not gate the release on a fixed threshold (the previous "80%" rule is removed).** Instead:
   - Confirm that scores are logged (`planner_score`, `was_fallback` in the `executions` table) so accuracy can be computed from **real usage** once the tool is in users' hands.
   - Confirm the scoring weights are read from `config.toml` and that changing `pattern_match_weight`, `name_in_prompt_boost`, or `cost_penalty_divisor` changes rankings without a code change.
   - Use the collected accuracy data to tune the planner in **v0.2**. v0.1 ships with sensible default weights; it does not block launch on hitting a target number.
-- **Fallback test [UPDATED]**: run `agent-foundry run "asdfghjkl nonsense prompt that matches nothing"` — confirm the `generic-reasoning` skill is selected, the response is produced, and the log record has `was_fallback = 1`.
-- **Executor test**: `agent-foundry execute anti-slop "Write a clean README"` returns a useful output and logs the execution.
-- **Loop test**: `agent-foundry run "Write a test for a sorting function"` — it picks a skill, executes, and returns output. Check that total tokens and time are reported.
+- **Fallback test [UPDATED]**: run `youcisla-swarm run "asdfghjkl nonsense prompt that matches nothing"` — confirm the `generic-reasoning` skill is selected, the response is produced, and the log record has `was_fallback = 1`.
+- **Executor test**: `youcisla-swarm execute anti-slop "Write a clean README"` returns a useful output and logs the execution.
+- **Loop test**: `youcisla-swarm run "Write a test for a sorting function"` — it picks a skill, executes, and returns output. Check that total tokens and time are reported.
 - **[UPDATED] Token guard confirmation test**: temporarily lower `token_budget` to 1,000, then run a task that exceeds it. Verify the full flow end-to-end:
   1. The daemon returns `requires_confirmation = true` with a populated `estimated_cost` and **no** execution/log record.
   2. The CLI prints the estimate and prompts `y/n`.
@@ -306,7 +306,7 @@ After implementing the above, the repository should contain:
      If a task exceeds your token budget, you'll be asked to confirm before anything runs
      (add `--force` to skip the prompt). If nothing matches, a general-purpose fallback answers.
 
-Run `agent-foundry --help` for more CLI commands.
+Run `youcisla-swarm --help` for more CLI commands.
 ```
 
 ## 9. Next Steps [UPDATED]
@@ -328,8 +328,8 @@ But that is **not** part of this plan. The current plan is scoped to deliver a w
 - LiteLLM as the unified LLM client.
 - Skill index as a single JSON file; change detection via mtime/size or an in-memory TTL cache — **no SHA-256 hashing**.
 - Planner scoring weights are read from the `[planner]` section of `config.toml`.
-- User-level config: `~/.config/agent-foundry/`.
-- Logs: `~/.config/agent-foundry/executions.db` (SQLite), including `planner_score` and `was_fallback`.
+- User-level config: `~/.config/youcisla-swarm/`.
+- Logs: `~/.config/youcisla-swarm/executions.db` (SQLite), including `planner_score` and `was_fallback`.
 - Daemon is stateless (except for the log) — reads index per request or caches in-memory with a TTL. It must stay alive between the two requests of a budget confirmation.
 - The `generic-reasoning` fallback is a virtual (fileless) skill injected by the indexer; its system prompt lives in code with an optional `config.toml` override.
 - Installer must be idempotent (re-runnable to update).
