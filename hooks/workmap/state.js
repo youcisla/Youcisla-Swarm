@@ -10,6 +10,7 @@ export const AREAS = [
 const RECENT = 5
 const TRAIL = 3
 const MAX_SKILLS = 50
+const MAX_NOTICES = 10
 
 const TOOL_AREA = {
   Read: 'read', Glob: 'read', Grep: 'read', LS: 'read', LSP: 'read', NotebookRead: 'read',
@@ -59,18 +60,23 @@ function host(url) {
 
 export const skillName = (name) => clean(String(name ?? '').split(':').pop())
 
-/** Which area a tool call belongs to and the short name to show for it. */
+/**
+ * Which area a tool call belongs to and the short name to show for it.
+ * `kept` replaces the name in a recording when the name is free text, and
+ * `isFile` marks a skill loaded by reading its file.
+ */
 export function classify(e) {
   const tool = String(e.tool ?? '')
   if (tool === 'Bash' || tool === 'PowerShell') {
     const check = CHECK.exec(String(e.command ?? ''))
     if (check) return { area: 'checks', label: clean(check[1]) }
-    return { area: 'shell', label: clean(e.description || program(e.command)) }
+    const name = clean(program(e.command))
+    return e.description ? { area: 'shell', label: clean(e.description), kept: name } : { area: 'shell', label: name }
   }
   if (tool === 'Read') {
     const path = parts(e.file_path)
     // Reading a skill's file is how a skill is loaded without the Skill tool.
-    if (path.at(-1) === 'SKILL.md') return { area: 'skills', label: clean(path.at(-2) ?? 'skill') }
+    if (path.at(-1) === 'SKILL.md') return { area: 'skills', label: clean(path.at(-2) ?? 'skill'), isFile: true }
   }
   if (tool.startsWith('mcp__')) {
     const [, server = '', ...name] = tool.split('__')
@@ -85,7 +91,8 @@ export function classify(e) {
   return { area: 'plan', label: clean(tool) }
 }
 
-export function createMap() {
+/** `journal` hears every change as plain data, enough to build the map again. */
+export function createMap(journal = () => {}) {
   let nextId = 1
   let map
   const reset = () => {
@@ -94,14 +101,24 @@ export function createMap() {
       running: new Map(),
       recent: [],
       trail: [],
-      skills: [],
+      skills: [], // names whose text was seen loading
+      unseen: new Map(), // skill name -> why its text was not seen loading
+      shared: new Map(), // skill name -> where the skills of that name come from
       edits: 0,
       thinkingSince: null,
     }
   }
   reset()
 
+  // Sets a value and drops the oldest ones past the limit.
+  const limited = (kept, key, value) => {
+    kept.delete(key)
+    kept.set(key, value)
+    if (kept.size > MAX_NOTICES) kept.delete(kept.keys().next().value)
+  }
+
   const rememberSkill = (name) => {
+    map.unseen.delete(name)
     if (name && !map.skills.includes(name)) map.skills = [...map.skills, name].slice(-MAX_SKILLS)
   }
 
@@ -115,21 +132,31 @@ export function createMap() {
       for (const cell of Object.values(map.cells)) cell.failed = 0
       map.cells.think.count += 1
       map.thinkingSince = now
+      journal(now, 'turn')
     },
-    turnEnded() {
+    turnEnded(now) {
       map.thinkingSince = null
+      journal(now, 'done')
     },
 
-    begin({ area, label }, now, isMain = true) {
+    begin({ area, label, kept, isFile = false }, now, isMain = true) {
       const id = nextId++
       map.cells[area].count += 1
       map.cells[area].running += 1
-      map.running.set(id, { area, label, since: now })
+      map.running.set(id, { area, label, isFile, since: now })
       if (isMain && map.trail[0] !== area) {
         map.trail = [area, ...map.trail.filter((other) => other !== area)].slice(0, TRAIL)
       }
-      if (area === 'skills') rememberSkill(label)
+      journal(now, 'begin', id, area, kept ?? label, isMain, isFile)
       return id
+    },
+
+    /** A better name for something already running. */
+    rename(id, label, kept, now) {
+      const item = map.running.get(id)
+      if (!item) return
+      item.label = label
+      journal(now, 'name', id, kept)
     },
 
     /** Ends a call once. An id from before a reset is ignored. */
@@ -142,17 +169,25 @@ export function createMap() {
       if (!isOk) cell.failed += 1
       else if (item.area === 'edit') map.edits += 1
       else if (item.area === 'checks') map.edits = 0
+      else if (item.isFile) rememberSkill(item.label)
+      if (item.area === 'skills' && !map.skills.includes(item.label)) {
+        limited(map.unseen, item.label, isOk ? 'Claude Code did not report it' : 'the call failed or was refused')
+      }
       const done = { area: item.area, label: item.label, isOk, ms: Math.max(0, now - item.since) }
       map.recent = [done, ...map.recent].slice(0, RECENT)
+      journal(now, 'end', id, isOk)
     },
 
-    /** A skill loaded by its slash command, with no tool call to follow. */
-    skillLoaded(name) {
-      for (const item of map.running.values()) {
-        if (item.area === 'skills' && item.label === name) return
-      }
-      map.cells.skills.count += 1
+    /** Claude Code handed a skill's text to Claude. A slash command has no call of its own to count. */
+    skillLoaded(name, now) {
+      const isCalled = [...map.running.values()].some((item) => item.area === 'skills' && item.label === name)
+      if (!isCalled) map.cells.skills.count += 1
       rememberSkill(name)
+      journal(now, 'skill', name)
+    },
+
+    sharedName(name, places) {
+      limited(map.shared, name, places)
     },
   }
 }
