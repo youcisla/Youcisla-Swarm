@@ -228,6 +228,43 @@ Analyze execution log and generate trigger-pattern instincts.
 
 Run the MCP stdio server (ten tools; see `youcisla_swarm.mcp_server`).
 
+## `youcisla-swarm measure`
+
+Times, cost per result and study reports from your own runs.
+
+## `youcisla-swarm measure report`
+
+Turn a result file of eval or compare into a readable page.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `RESULT` | file |  |  |
+| `--out` | file | `Sentinel.UNSET` | Write the page here, not to the screen |
+| `--svg` | file | `Sentinel.UNSET` | Also write a chart here |
+
+## `youcisla-swarm measure runs`
+
+Show how long your runs took and what one successful run costs.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `--since` | text |  | Only runs from this date on (YYYY-MM-DD) |
+| `--skill` | text |  | Only runs of one skill |
+| `--include-studies` | flag | `Sentinel.UNSET` | Count calls made by eval and compare too |
+| `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
+
+## `youcisla-swarm measure sample-size`
+
+Say how many tasks a study needs before you pay for it.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `--better` | float range | `Sentinel.UNSET` | Share of tasks you expect to improve |
+| `--worse` | float range | `0.0` | Share you expect to get worse |
+| `--pilot` | file | `Sentinel.UNSET` | Take both from a result file |
+| `--power` | float range | `0.8` |  |
+| `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
+
 ## `youcisla-swarm memory`
 
 Short project notes that you approve before they are used.
@@ -298,6 +335,77 @@ Move settings and history from the old Agent Foundry folder.
 | Option | Kind | Default | Help |
 |---|---|---|---|
 | `--dry-run` | flag | `Sentinel.UNSET` | Show the steps without changing anything |
+
+## `youcisla-swarm optimize`
+
+Make changed copies of a skill, test them, and use or undo one.
+
+## `youcisla-swarm optimize adopt`
+
+Use the tested text of SKILL. VERDICT must be an ACCEPT for both exact texts.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `SKILL` | text |  |  |
+| `VERDICT` | file |  |  |
+| `--yes` | flag | `Sentinel.UNSET` | Skip the question |
+| `--skills-dir` | directory | `Sentinel.UNSET` | The current skills, if not the installed ones |
+
+## `youcisla-swarm optimize history`
+
+List every verdict, the rejected ones too, and every change made.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `--artifact-dir` | directory | `'data/evals'` |  |
+| `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
+
+## `youcisla-swarm optimize propose`
+
+Write copies of SKILL with one change each. Calls no model.
+
+Text about safety, secrets or approval is never left out.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `SKILL` | text |  |  |
+| `--workflow` | file | `Sentinel.UNSET` | Change this workflow instead |
+| `--out` | directory | `Sentinel.UNSET` | A new folder |
+| `--part` | choice | `Sentinel.UNSET` | What to change. Repeat for several; the default is all |
+| `--limit` | integer range | `5` | Per part |
+| `--skills-dir` | directory | `Sentinel.UNSET` | The current skills, if not the installed ones |
+| `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
+
+## `youcisla-swarm optimize restore`
+
+Put back the text that SKILL had before the last change.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `SKILL` | text |  |  |
+| `--version` | text |  | Start of a hash from `optimize history` |
+| `--skills-dir` | directory | `Sentinel.UNSET` | The current skills, if not the installed ones |
+
+## `youcisla-swarm optimize routes`
+
+Check which prompts find the right skill before and after. Calls no model.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `CANDIDATE` | directory |  |  |
+| `--prompts` | file | `Sentinel.UNSET` | JSON lines with id, prompt and acceptable (a list, empty for no skill) |
+| `--skills-dir` | directory | `Sentinel.UNSET` | The current skills, if not the installed ones |
+| `--json` | flag | `Sentinel.UNSET` | Machine-readable output |
+
+## `youcisla-swarm optimize tasks`
+
+Copy your own prompts into a task file, with secrets and contacts removed.
+
+| Option | Kind | Default | Help |
+|---|---|---|---|
+| `--out` | file | `Sentinel.UNSET` | A new file |
+| `--skill` | text |  | Only runs of one skill |
+| `--limit` | integer range | `50` |  |
 
 ## `youcisla-swarm overhead`
 

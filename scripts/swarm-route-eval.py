@@ -833,6 +833,7 @@ def main(argv: list[str] | None = None) -> int:
         metavar="N",
         help="also route with N made-up skills added, for example 60 160 460",
     )
+    parser.add_argument("--timing", action="store_true", help="add times to the --json output")
     parser.add_argument("--self-test", action="store_true", help="run offline self-checks")
     parser.add_argument("--strict-corpus", action="store_true", help="exit 2 on any index warning")
     args = parser.parse_args(argv)
@@ -878,6 +879,11 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.json:
         payload = dict(result)
+        if not args.timing:
+            # Without times, two runs print the same bytes.
+            payload.pop("latency")
+            for row in payload.get("scale", []):
+                row.pop("latency")
         if gate_ran:
             payload["gate"] = {
                 "passed": not gate_failures,

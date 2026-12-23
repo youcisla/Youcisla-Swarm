@@ -2,10 +2,12 @@
 # Regenerate with: python scripts/check_artifacts.py --write-manifest
 youcisla_swarm/__init__.py
 youcisla_swarm/__main__.py
+youcisla_swarm/adoption.py
 youcisla_swarm/assessment.py
 youcisla_swarm/attest.py
 youcisla_swarm/audit_log.py
 youcisla_swarm/calibration.py
+youcisla_swarm/candidates.py
 youcisla_swarm/capabilities.py
 youcisla_swarm/catalog.py
 youcisla_swarm/cli.py
@@ -37,6 +39,7 @@ youcisla_swarm/logging_db/schema.py
 youcisla_swarm/logging_db/sessions.py
 youcisla_swarm/loop.py
 youcisla_swarm/mcp_server.py
+youcisla_swarm/measure_commands.py
 youcisla_swarm/memory.py
 youcisla_swarm/model_catalog.py
 youcisla_swarm/models.py
@@ -53,6 +56,7 @@ youcisla_swarm/retry_policy.py
 youcisla_swarm/routing_examples.jsonl
 youcisla_swarm/scope.py
 youcisla_swarm/spill.py
+youcisla_swarm/studies.py
 youcisla_swarm/timing.py
 youcisla_swarm/verifiers.py
 youcisla_swarm/workflow.py

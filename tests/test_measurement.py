@@ -433,6 +433,65 @@ class AdoptionTests(TempCase):
         self.assertEqual(found, ["UNREADABLE", "REJECT"])
 
 
+class OptimizeCommandTests(TempCase):
+    def run_cli(self, *arguments, code=0):
+        result = CliRunner().invoke(cli, ["--config", str(self.root / "config.toml"), *arguments])
+        self.assertEqual(result.exit_code, code, result.output)
+        return result.output
+
+    def test_propose_check_adopt_and_restore(self):
+        target = write_skill(self.root / "skills")
+        original = target.read_text("utf-8")
+        skills, index = (self.root / "skills").as_posix(), (self.root / "index.json").as_posix()
+        (self.root / "config.toml").write_text(
+            f'[core]\nskills_dir = "{skills}"\nindex_path = "{index}"\n', "utf-8"
+        )
+        out = self.root / "drafts"
+        shown = self.run_cli("optimize", "propose", "greet", "--out", str(out))
+        self.assertIn("description-when-only", shown)
+        candidate = out / "description-when-only"
+        prompts = self.root / "p.jsonl"
+        prompts.write_text(
+            json.dumps({"id": "a", "prompt": "greeting a customer", "acceptable": ["greet"]}),
+            "utf-8",
+        )
+        routes = self.run_cli("optimize", "routes", str(candidate), "--prompts", str(prompts))
+        self.assertIn("Right for 1 of 1 prompts before, 1 after", routes)
+        tested = {
+            "candidate": file_sha256(candidate / "greet" / "SKILL.md"),
+            "current": file_sha256(target),
+        }
+        verdict = self.root / "x.verdict.json"
+        data = {
+            "verdict": "ACCEPT",
+            "candidate_dir": str(candidate),
+            "skills": {"greet": tested},
+        }
+        verdict.write_text(json.dumps(data), "utf-8")
+        with patch("youcisla_swarm.paths.config_dir", return_value=self.root / "home"):
+            self.run_cli("optimize", "adopt", "greet", str(verdict), "--yes")
+            self.assertNotIn("tone and length", (self.root / "index.json").read_text("utf-8"))
+            history = self.run_cli("optimize", "history", "--artifact-dir", str(self.root))
+            self.assertIn("ACCEPT", history)
+            self.run_cli("optimize", "restore", "greet")
+        self.assertEqual(target.read_text("utf-8"), original)
+        self.assertIn("tone and length", (self.root / "index.json").read_text("utf-8"))
+
+    def test_tasks_are_never_written_over_a_file(self):
+        self.log()
+        out = self.root / "tasks.json"
+        with patch("youcisla_swarm.config.LOG_DB_PATH", self.db):
+            self.run_cli("optimize", "tasks", "--out", str(out))
+            self.assertEqual(json.loads(out.read_text("utf-8"))[0]["skill"], "greet")
+            self.assertNotEqual(
+                CliRunner().invoke(cli, ["optimize", "tasks", "--out", str(out)]).exit_code, 0
+            )
+
+    def test_sample_size_needs_one_source(self):
+        self.assertIn("tasks, if 30%", self.run_cli("measure", "sample-size", "--better", "0.3"))
+        self.assertNotEqual(CliRunner().invoke(cli, ["measure", "sample-size"]).exit_code, 0)
+
+
 class EvalRecordTests(TempCase):
     def test_a_stopped_run_counts_the_pairs_it_never_started(self):
         write_skill(self.root / "skills")
