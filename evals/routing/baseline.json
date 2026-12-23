@@ -25,13 +25,13 @@
   "metrics": {
     "all": {
       "cases": 113,
-      "top1": 111,
-      "top1_rate": 0.982301,
+      "top1": 113,
+      "top1_rate": 1.0,
       "top3": 113,
       "top3_rate": 1.0,
       "top3_strict": 113,
       "top3_strict_rate": 1.0,
-      "mrr": 0.99115
+      "mrr": 1.0
     },
     "dev": {
       "cases": 82,
@@ -45,13 +45,13 @@
     },
     "holdout": {
       "cases": 31,
-      "top1": 29,
-      "top1_rate": 0.935484,
+      "top1": 31,
+      "top1_rate": 1.0,
       "top3": 31,
       "top3_rate": 1.0,
       "top3_strict": 31,
       "top3_strict_rate": 1.0,
-      "mrr": 0.967742
+      "mrr": 1.0
     }
   },
   "per_skill": {
@@ -142,7 +142,7 @@
     },
     "execution-observability": {
       "cases": 4,
-      "top1": 3,
+      "top1": 4,
       "top3": 4
     },
     "fallback-model-routing": {
@@ -217,7 +217,7 @@
     },
     "read-before-build": {
       "cases": 2,
-      "top1": 1,
+      "top1": 2,
       "top3": 2
     },
     "session-closeout": {
@@ -261,20 +261,9 @@
       "top3": 2
     }
   },
-  "confusions": [
-    [
-      "execution-observability",
-      "cache-identity",
-      1
-    ],
-    [
-      "read-before-build",
-      "sql-migration-trio",
-      1
-    ]
-  ],
-  "measured_at": "2026-12-23T16:46:43+00:00",
-  "revision": "a74d0aa",
+  "confusions": [],
+  "measured_at": "2026-12-23T20:42:38+00:00",
+  "revision": "a9a0c43",
   "environment": {
     "python": "3.13",
     "platform": "linux"

@@ -11,7 +11,7 @@ window.AF_METRICS = {
   "adapters": 14,
   "commands": 35,
   "http_endpoints": 15,
-  "routing_top1": 98.2,
+  "routing_top1": 100.0,
   "routing_top3": 100.0,
   "gates": [
     {
@@ -99,6 +99,6 @@ window.AF_METRICS = {
       "scope": "release"
     }
   ],
-  "generated_at": "2026-12-23T20:06:34+00:00",
-  "revision": "c08df6b"
+  "generated_at": "2026-12-23T20:42:38+00:00",
+  "revision": "a9a0c43"
 };

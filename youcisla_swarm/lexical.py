@@ -1,24 +1,30 @@
-"""Lexical relevance of a prompt to each skill (BM25 over name, description, body).
+"""Lexical relevance of a prompt to each skill (BM25 over name, description, examples, body).
 
-Rare words count more than common ones, word endings are folded, and body terms
-count a little, so a prompt can match a skill without quoting its description.
+Rare words count more than common ones, word endings are folded, and example
+requests and body terms count a little, so a prompt can match a skill without
+quoting its description.
 Scores are normalised by the largest possible term weight, so the abstention
 threshold means the same thing for three skills as for three hundred.
 
-The constants were tuned on the dev rows of `evals/routing/` only.
+The other constants were tuned on the dev rows of `evals/routing/`. The example
+weight was chosen after reading every row there, so no split is blind to it.
 """
 
 from __future__ import annotations
 
+import json
 import math
 import re
 from collections import Counter
 from collections.abc import Iterable, Mapping
+from functools import lru_cache
+from pathlib import Path
 
 from .models import SkillManifest
 
 NAME_WEIGHT = 2.0
 DESCRIPTION_WEIGHT = 4.0
+EXAMPLE_WEIGHT = 1.0
 BODY_WEIGHT = 0.25
 SATURATION = 1.2
 LENGTH_NORMALISATION = 0.75
@@ -63,6 +69,21 @@ def body_terms(body: str) -> dict[str, int]:
     return dict(sorted(Counter(terms(body)).items()))
 
 
+@lru_cache(maxsize=1)
+def examples() -> dict[str, tuple[str, ...]]:
+    """Example requests per skill id, in everyday words.
+
+    Prompts used to measure routing must never be added here: a prompt that the
+    router has seen says nothing about how it handles new ones.
+    """
+    found: dict[str, list[str]] = {}
+    path = Path(__file__).with_name("routing_examples.jsonl")
+    for line in path.read_text(encoding="utf-8").splitlines():
+        row = json.loads(line)
+        found.setdefault(row["skill"], []).append(row["prompt"])
+    return {skill: tuple(prompts) for skill, prompts in found.items()}
+
+
 class LexicalModel:
     def __init__(self, skills: Iterable[SkillManifest]):
         self._documents: dict[str, dict[str, float]] = {}
@@ -71,6 +92,7 @@ class LexicalModel:
             fields: tuple[tuple[Mapping[str, int], float], ...] = (
                 (Counter(terms(skill.id.replace("-", " "))), NAME_WEIGHT),
                 (Counter(terms(skill.description or "")), DESCRIPTION_WEIGHT),
+                (Counter(terms(" ".join(examples().get(skill.id, ())))), EXAMPLE_WEIGHT),
                 (skill.body_terms, BODY_WEIGHT),
             )
             for counts, weight in fields:

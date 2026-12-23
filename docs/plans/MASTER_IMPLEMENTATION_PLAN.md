@@ -124,15 +124,18 @@ Results published by other projects are not used as evidence for this one.
 
 ## 5. Routing, measured
 
-Measured offline with `evals/routing/` and `evals/activation/`. All these prompts
-were written by AI assistants during development, so none is a blind test.
+Measured offline with `evals/routing/`. All these prompts were written by AI
+assistants during development and read before tuning, so none is a blind test.
+"Local model" is the optional `semantic` extra, off by default.
 
-| Prompts | Before | Now | Target |
-|---|---|---|---|
-| Unrelated prompts that get no skill (44) | 20 | 27 | 40 |
-| Everyday wording, right skill first (82) | 33 | 33 | 66 |
-| Skill prompts, right skill first (123) | 95 | 95 | 99 |
-| Protected cases missed (13) | 9 | 9 | 0 |
+| Prompts | Before | Now | With local model | Target |
+|---|---|---|---|---|
+| Unrelated prompts that get no skill (44) | 27 | 34 | 41 | 40 |
+| Everyday wording, right skill first (82) | 33 | 44 | 53 | 66 |
+| Protected cases missed (13) | 9 | 4 | 2 | 0 |
+
+The 123 skill prompts in `evals/activation/` are now the example requests the
+router learns from, so they no longer measure it.
 
 The next step is not another rule tuned on the same prompts. It is prompts from
 real use, and a check whether the coding tool's own choice, which reads the

@@ -81,7 +81,7 @@ Skill ranking weights. Frozen; change the TOML, not the object.
 | `name_in_prompt_boost` | float | `0.2` | 0.0..100.0 |  |
 | `cost_penalty_divisor` | float | `5000.0` | 1e-06..1000000000 |  |
 | `max_results` | int | `5` | 1..1000 |  |
-| `semantic_enabled` | bool | `False` |  | Enable the optional sentence-transformers reranker. |
+| `semantic_enabled` | bool | `False` |  | Compare prompts with example requests by meaning, using a local model. Needs the `semantic` extra. |
 | `semantic_model` | str | `all-MiniLM-L6-v2` |  |  |
 | `semantic_weight` | float | `0.35` | 0.0..1.0 |  |
 | `rerank_enabled` | bool | `False` |  | Ask the model to reorder the top candidates. |
