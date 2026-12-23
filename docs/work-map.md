@@ -11,6 +11,10 @@ in Claude Code:
 /plugin install youcisla-swarm
 ```
 
+While it installs, Claude Code says that a hook may approve or rewrite tool calls.
+It says so because it cannot check a plugin that contains code, and the map is
+code. The map has [no such hook](#privacy).
+
 The map opens by itself when a session starts, in the desktop app, VS Code and
 the terminal. A terminal needs at least 144 columns for that, or 110 once you
 opened the map there yourself.
@@ -18,6 +22,7 @@ opened the map there yourself.
 | Command | What it does |
 |---|---|
 | `/work-map` | Close the map for this session, or open it |
+| `/work-map share` | Save a [picture of the session](#share-a-picture) to post |
 | `/work-map auto off` | Do not open it by itself any more. It is remembered, and `auto on` brings it back |
 
 ## What it shows
@@ -33,7 +38,7 @@ Hooks) and finding out on the left (Read, Web, Agents).
 | Yellow | This work is happening now, with how long it has been running. `×3` means three at once |
 | A filled circle and a number | How often it happened in this conversation. Larger means more often |
 | A dark, small circle | Not used yet |
-| "not reported", or `?` in a terminal | Claude Code tells the map nothing about this here. It does not mean that nothing happened |
+| `?` | Claude Code tells the map nothing about this here. It does not mean that nothing happened |
 | Arrows | The last five moves from one kind of work to the next. The yellow one is the latest |
 | A red number | How many failed or were refused since your last message |
 
@@ -45,10 +50,18 @@ A terminal draws the map as tiles, and the timeline with text when it is at leas
 34 rows high.
 
 The lines below name what is running and for how long, the skills used, and the
-last eight results. A step can appear half a second late, because the map reads the
+last eight results, with what failed since your last message first. A step can appear half a second late, because the map reads the
 conversation instead of standing between Claude and its tools. Steps that ran while
 the map was closed show no duration. Time spent waiting for your permission counts
 as running.
+
+**Click a result** to see what ran and, if it failed, the answer. Click it again to
+close it. This works for the last results of a live session, not in a replay.
+
+**Claude may be stuck** appears when the same call failed three times in a row, or
+gave the same answer six times in a row, with no other call in between. A short
+message says so once. Waiting for something to finish can look the same, so it is a
+hint and stops nothing.
 
 **Edits since the last passing check** counts file edits that no test, linter or
 type checker has covered yet. Common check commands are recognised by name, so
@@ -73,8 +86,8 @@ already hidden by another may not be found.
 | Last turn | Tokens added to the context and the estimated cost. How full the context is, Claude Code shows itself |
 
 `/work-map sources` lists what this app has reported so far. An organization can
-keep hooks, memory notes and skill text from plugins, and the map then says "not
-reported" after the first turn instead of showing zero.
+keep hooks, memory notes and skill text from plugins, and the map then shows
+`?` after the first turn instead of nothing.
 
 ## Record, replay and compare
 
@@ -85,7 +98,7 @@ you turn it off. The pane shows "● Recording" meanwhile.
 |---|---|
 | `/work-map record on` | Start recording, `record off` stops it |
 | `/work-map list` | List recordings, newest first |
-| `/work-map replay 1` | Open recording 1 in the pane and step through it |
+| `/work-map replay 1` | Open recording 1 in the pane. Play runs through it in about 20 seconds, or step through it |
 | `/work-map compare 2 1` | Find the first step where two recordings differ, and compare counts |
 | `/work-map export 1` | Save recording 1 as a web page in the current folder. It has no scripts and loads nothing |
 | `/work-map delete 1` | Delete one recording, `delete all` deletes them all |
@@ -96,6 +109,13 @@ keeps 2,000 events and says so when it was cut. The ten newest are kept.
 
 Comparing ignores times. It follows the main conversation, because steps inside
 agents that run side by side finish in a different order each time.
+
+## Share a picture
+
+`/work-map share` saves a web page in the current folder. Open it and press **Save
+picture** to get a PNG that fits X and LinkedIn. `/work-map share 1` does the same
+for recording 1. The picture holds counts, times and the kinds of work, and never a
+file name, a command, a skill or a prompt. The page loads nothing and sends nothing.
 
 ## Speed
 
@@ -111,9 +131,11 @@ agents that run side by side finish in a different order each time.
 ## Privacy
 
 The map runs on your computer. It makes no network request, reads no file and
-calls no model. It writes a file only when you use `/work-map export`. It keeps names in memory until the conversation ends: a file's
+calls no model. It writes a file only when you use `/work-map export` or `/work-map share`. It keeps names in memory until the conversation ends: a file's
 name without its folder, a website's host, a program's name, a skill's name, and
-the short description Claude writes for a command or an agent.
+the short description Claude writes for a command or an agent. For the last 300
+steps it also keeps what ran and why it failed, so that you can click them. That is
+shown after Claude Code's masking of secrets, and is never recorded.
 
 It cannot approve, refuse or change a tool call: it has no hook on tool calls or
 permission decisions, and reads calls from the conversation after Claude Code has

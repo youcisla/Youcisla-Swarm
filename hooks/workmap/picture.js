@@ -10,7 +10,7 @@ const MIDDLE = { x: 240, y: 208 }
 const RING = { x: 184, y: 152 }
 const MAP_HEIGHT = 420
 // The height with eight lanes, to size the picture by, so that it keeps its size as lanes appear.
-export const USUAL_HEIGHT = 650
+export const USUAL_HEIGHT = 690
 const LANE = 21
 const BARS = { x: 88, width: 372 }
 
@@ -54,10 +54,13 @@ const ICONS = {
   read: 'M12 6C9.5 4 6 4 3 5v14c3-1 6.5-1 9 1 2.5-2 6-2 9-1V5c-3-1-6.5-1-9 1zM12 6v14',
 }
 
+// Even a "<1s" must be escaped: one stray "<" and the app draws nothing at all.
+export const escape = (value) => String(value).replace(/[&<>"']/g, (c) => `&#${c.codePointAt(0)};`)
+
 const n = (value) => String(Math.round(value * 10) / 10)
 
-const text = (x, y, value, { size = 12, fill = INK, weight = 400, anchor = 'middle' } = {}) =>
-  `<text x="${n(x)}" y="${n(y)}" font-size="${size}" fill="${fill}" font-weight="${weight}" text-anchor="${anchor}">${value}</text>`
+export const text = (x, y, value, { size = 12, fill = INK, weight = 400, anchor = 'middle' } = {}) =>
+  `<text x="${n(x)}" y="${n(y)}" font-size="${size}" fill="${fill}" font-weight="${weight}" text-anchor="${anchor}">${escape(value)}</text>`
 
 const circle = (x, y, r, more) => `<circle cx="${n(x)}" cy="${n(y)}" r="${n(r)}" ${more}/>`
 
@@ -109,17 +112,18 @@ function spot(area, cell, longest) {
     out += text(x + r * 0.8, y - r * 0.8 + 4, cell.failed > 99 ? '99' : cell.failed, { size: 11, fill: PLUM, weight: 700 })
   }
   const extra = cell.running > 1 ? `×${cell.running}` : longest !== undefined ? duration(longest) : cell.count || ''
-  const label = cell.note === 'not reported' ? `${NAMES[area]}: not reported` : `${NAMES[area]}${extra === '' ? '' : ` ${extra}`}`
+  const label = cell.note === 'not reported' ? `${NAMES[area]} ?` : `${NAMES[area]}${extra === '' ? '' : ` ${extra}`}`
   const look = cell.isActive ? { fill: SUN, weight: 700 } : isUsed ? { weight: 600 } : { fill: FAINT }
-  return out + text(x, y + r + (cell.isActive ? 19 : 15), label, look)
+  // The dark edge keeps the name readable where an arrow passes behind it.
+  return `${out}<g paint-order="stroke" stroke="${PANEL}" stroke-width="4">${text(x, y + r + (cell.isActive ? 19 : 15), label, look)}</g>`
 }
 
-function center(map, now) {
+function center(map, now, title) {
   const { x, y } = MIDDLE
   const { since, until } = map.turn
   const isThinking = map.thinkingSince !== null && map.running.size === 0
   const isBusy = map.thinkingSince !== null || map.running.size > 0
-  const state = isThinking ? 'Thinking' : isBusy ? 'Working' : since === null ? 'Ready' : 'Your turn'
+  const state = title ?? (isBusy && map.stuck ? 'Stuck?' : isThinking ? 'Thinking' : isBusy ? 'Working' : since === null ? 'Ready' : 'Your turn')
   const ink = isThinking ? PLUM : INK
   let out = circle(x, y, 60, `fill="${PANEL}" stroke="#4a3060" stroke-width="7"`)
   const percent = map.use?.percent
@@ -147,7 +151,9 @@ function ticks(length) {
 function timeline(map, now) {
   const { lanes, from, to } = lanesOf(map, now)
   const top = MAP_HEIGHT + 34
-  const height = lanes.length * LANE
+  // Steps side by side need more room than one row gives.
+  const tallness = ({ rows }) => LANE + (rows - 1) * 5
+  const height = lanes.reduce((sum, lane) => sum + tallness(lane), 0)
   const length = Math.max(1, to - from)
   const at = (time) => BARS.x + ((time - from) / length) * BARS.width
   const count = map.steps.filter((step) => !step.isPoint).length
@@ -160,24 +166,30 @@ function timeline(map, now) {
     out += `<path d="M${n(at(from + tick))} ${top - 6}v${height + 8}" stroke="#4a3060"/>`
     out += text(at(from + tick), top + height + 15, duration(tick), { size: 10.5, fill: FAINT })
   }
-  lanes.forEach(({ area, bars, rows }, i) => {
-    const y = top + i * LANE
-    out += text(BARS.x - 10, y + 12, NAMES[area], { anchor: 'end', size: 12 })
-    out += `<path d="M${BARS.x} ${y + 8}h${BARS.width}" stroke="#38204a"/>`
-    const tall = 14 / rows
-    for (const bar of bars) {
-      const x = Math.min(at(bar.from), BARS.x + BARS.width - 3)
-      const color = bar.isOk === false ? CORAL : bar.to === null ? SUN : area === 'think' ? '#75588a' : SPOTS[area].color
+  let y = top
+  for (const lane of lanes) {
+    const { area, bars, rows } = lane
+    const inside = tallness(lane) - 7
+    out += text(BARS.x - 10, y + inside / 2 + 5, NAMES[area], { anchor: 'end', size: 12 })
+    out += `<path d="M${BARS.x} ${n(y + 1 + inside / 2)}h${BARS.width}" stroke="#38204a"/>`
+    const tall = inside / rows
+    // Failures come last and fill the lane, so that a short one is not lost among the others.
+    for (const bar of [...bars].sort((a, b) => (a.isOk === false) - (b.isOk === false))) {
+      const isFailed = bar.isOk === false
+      const least = isFailed ? 6 : 3
+      const x = Math.min(at(bar.from), BARS.x + BARS.width - least)
+      const color = isFailed ? CORAL : bar.to === null ? SUN : area === 'think' ? '#75588a' : SPOTS[area].color
       out +=
-        `<rect x="${n(x)}" y="${n(y + 1 + bar.row * tall)}" width="${n(Math.max(3, at(bar.to ?? now) - x))}"` +
-        ` height="${n(tall - (rows > 1 ? 1 : 0))}" rx="${rows > 2 ? 1 : 2.5}" fill="${color}"/>`
+        `<rect x="${n(x)}" y="${n(y + 1 + (isFailed ? 0 : bar.row * tall))}" width="${n(Math.max(least, at(bar.to ?? now) - x))}"` +
+        ` height="${n(isFailed ? inside : tall - (rows > 1 ? 1 : 0))}" rx="${rows > 2 ? 1.5 : 2.5}" fill="${color}"/>`
     }
-  })
+    y += tallness(lane)
+  }
   return { body: out, height: 34 + height + 26 }
 }
 
-/** The whole picture. `isShort` leaves the timeline out. */
-export function picture(map, now, { silent = [], isShort = false } = {}) {
+/** The whole picture. `isShort` leaves the timeline out, `title` replaces the word in the middle. */
+export function picture(map, now, { silent = [], isShort = false, title } = {}) {
   const cells = cellsOf(map, silent)
   const path = moves(map.steps)
   const longest = {}
@@ -190,7 +202,7 @@ export function picture(map, now, { silent = [], isShort = false } = {}) {
   }
   path.forEach((one, i) => (body += move(one, path.length - 1 - i, cells)))
   for (const area of Object.keys(SPOTS)) body += spot(area, cells[area], longest[area])
-  body += center(map, now)
+  body += center(map, now, title)
   let height = MAP_HEIGHT
   if (!isShort && map.turn.since !== null) {
     const under = timeline(map, now)
