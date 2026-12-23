@@ -65,23 +65,45 @@ test('/work-map opens the pane, then closes it', async ($, on) => {
   })
 
   await $.command.run({ command: 'work-map', args: '' })
-  expect(saved.get('isOpen')).toBe(true)
   await $.command.run({ command: 'work-map', args: '' })
-  expect(saved.get('isOpen')).toBe(false)
   expect(calls).toEqual(['open work-map', 'close work-map'])
 })
 
-test('the session start registers the command', async ($, on) => {
+test('the session start registers the command and opens the map', async ($, on) => {
   mock.clock(on)
   mock.store(on, {})
   const names: string[] = []
   on('session.start', () => ({ cwd: '/w' }))
+  on('session.surfaces', () => ({ value: ['terminal'] }))
+  const opened: string[] = []
+  on('ui.open', ($, e) => {
+    opened.push(e.id)
+    return { value: { isPlaced: true } }
+  })
   on('command.register', ($, e) => {
     names.push(e.name)
     return { value: undefined }
   })
   await $.session.start({ surface: 'terminal', isInteractive: true, cwd: '/w' })
   expect(names).toEqual(['work-map'])
+  expect(opened).toEqual(['work-map'])
+})
+
+test('the map opens when the desktop app connects, unless that is off', async ($, on) => {
+  mock.clock(on)
+  const store = new Map<string, unknown>([['isAutoOff', true]])
+  on('store.get', ($, e) => ({ value: store.get(e.key) }))
+  on('session.attach', ($, e) => ({ clientId: e.clientId }))
+  const opened: string[] = []
+  on('ui.open', ($, e) => {
+    opened.push(e.id)
+    return { value: { isPlaced: true } }
+  })
+  await $.session.attach({ surface: 'desktop', clientId: 'a' })
+  expect(opened).toEqual([])
+  store.set('isAutoOff', false)
+  await $.session.attach({ surface: 'desktop', clientId: 'b' })
+  expect(opened).toEqual(['work-map'])
 })
 
 test('a turn is recorded, listed, replayed and deleted', async ($, on) => {

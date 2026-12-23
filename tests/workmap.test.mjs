@@ -2,8 +2,9 @@
 // hooks/workmap/workmap.test.ts runs the same module inside Claude Code's own kit.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { describe, honeycomb, lines, pane } from '../hooks/workmap/draw.js'
+import { bars, describe, lanesOf, lines, pane } from '../hooks/workmap/draw.js'
 import { MAX_EVENTS, append, compare, createRecording, mask, redactNames, replay } from '../hooks/workmap/recording.js'
+import { picture } from '../hooks/workmap/picture.js'
 import { page } from '../hooks/workmap/page.js'
 import { createProgress } from '../hooks/workmap/signals.js'
 import { AREAS, classify, clean, createMap } from '../hooks/workmap/state.js'
@@ -83,21 +84,23 @@ test('memory and drawing size stay flat in a long session', () => {
     map.sharedName(`skill ${i}`, ['a', 'b'])
   }
   const { recent, trail, skills, running, unseen, shared } = map.get()
-  assert.deepEqual([recent.length, trail.length, skills.length, running.size, unseen.size, shared.size], [5, 3, 50, 0, 10, 10])
-  assert.ok(honeycomb(map.get()).length < 8_000)
+  assert.deepEqual([recent.length, trail.length, skills.length, running.size, unseen.size, shared.size], [8, 3, 50, 0, 10, 10])
+  assert.equal(map.get().steps.length, 300)
+  // Claude Code takes at most 131,072 characters.
+  assert.ok(picture(map.get(), 20_000).source.length < 60_000)
 })
 
 test('the picture holds no text from a call', () => {
   const map = createMap()
   map.begin({ area: 'shell', label: '<script>alert(1)</script>' }, 0)
-  assert.ok(!honeycomb(map.get()).includes('script'))
+  assert.ok(!picture(map.get(), 1).source.includes('script'))
   assert.equal(describe(map.get()), 'Work map: Shell 1 (now)')
 })
 
 // A stand-in for Claude Code: records hooks and calls, and moves time by hand.
-async function start(saved = {}, commands = []) {
+async function start(saved = {}, commands = [], surfaces = []) {
   const hooks = {}
-  const calls = { redraws: 0, open: 0, close: 0, reads: 0 }
+  const calls = { redraws: 0, open: 0, close: 0, reads: 0, toasts: 0 }
   const transcripts = new Map() // agent id, or undefined for Claude -> rows
   let timers = []
   let now = 0
@@ -108,6 +111,7 @@ async function start(saved = {}, commands = []) {
     fs: { write: async (path, text) => void (calls.file = { path, text }) },
     agent: { list: async () => saved.agents ?? [] },
     session: {
+      surfaces: async () => surfaces,
       redact: async (text) => text.replaceAll('hunter2', '[REDACTED]'),
       messages: async ({ agentId, last }) => {
         calls.reads++
@@ -122,6 +126,7 @@ async function start(saved = {}, commands = []) {
       open: async () => void calls.open++,
       close: async () => void calls.close++,
       invalidate: () => void calls.redraws++,
+      toast: () => void calls.toasts++,
       log: (text) => assert.fail(text),
       resolve: ({ surface }) => ({
         Box: element('Box'), Text: element('Text'), Button: element('Button'), ...(surface === 'terminal' ? {} : { Svg: element('Svg') }),
@@ -181,7 +186,7 @@ test('a closed map draws nothing, starts no timer and reads once a turn', async 
   await app.advance(60_000)
   assert.equal(app.pending(), 0)
   await app.fire('turn.complete', { reason: 'answer' })
-  assert.deepEqual({ ...app.calls, reads: app.calls.reads - before }, { redraws: 0, open: 0, close: 0, reads: 1 })
+  assert.deepEqual({ ...app.calls, reads: app.calls.reads - before }, { redraws: 0, open: 0, close: 0, reads: 1, toasts: 0 })
   assert.match(await app.view(), /✓ Read: a"/, 'how long it took is not known, so not claimed')
 })
 
@@ -242,14 +247,24 @@ test('a conversation that cannot be read stops nothing', async () => {
   assert.deepEqual(await app.fire('turn.complete', { reason: 'answer' }), {})
 })
 
-test('the map comes back only for someone who left it open', async () => {
+test('the map opens by itself once a session, until the person turns that off', async () => {
+  assert.equal((await start({}, [], ['terminal'])).calls.open, 1, 'a terminal is there from the start')
   const app = await start()
-  await app.fire('command.run', { args: '' })
-  assert.equal(app.saved.isOpen, true)
-  assert.equal((await start({ ...app.saved })).calls.open, 1)
-  await app.fire('ui.close', { id: 'work-map', origin: { kind: 'person' } })
-  assert.equal(app.saved.isOpen, false)
-  assert.equal((await start({ ...app.saved })).calls.open, 0)
+  assert.equal(app.calls.open, 0, 'nothing can draw it yet, and nothing ever will in a run without a screen')
+  await app.fire('session.attach', { surface: 'mobile' })
+  assert.equal(app.calls.open, 0)
+  await app.fire('session.attach', { surface: 'desktop' })
+  assert.equal(app.calls.open, 1)
+  for (let i = 0; i < 2; i++) await app.fire('ui.close', { id: 'work-map', origin: { kind: 'person' } })
+  assert.equal(app.calls.toasts, 1, 'how to turn it off is said once')
+  await app.fire('session.attach', { surface: 'desktop' })
+  assert.equal(app.calls.open, 1, 'closed stays closed in this session')
+
+  assert.match(await app.run('auto'), /opens by itself/)
+  assert.match(await app.run('auto off'), /stays closed/)
+  assert.equal((await start({ ...app.saved }, [], ['terminal'])).calls.open, 0)
+  assert.match(await app.run('auto on'), /opens by itself/)
+  assert.equal((await start({ ...app.saved }, [], ['terminal'])).calls.open, 1)
 })
 
 test('an agent shows its task while it works', async () => {
@@ -264,6 +279,36 @@ test('an agent shows its task while it works', async () => {
   await app.fire('turn.complete', { agentId: 'a1', reason: 'answer' })
   assert.match(await text(), /✓ Read: cart\.py/)
   assert.match(await text(), /✓ Agents: Review the cart/)
+})
+
+test('the timeline tells side by side, failed, running and unknown times apart', () => {
+  const map = createMap()
+  map.turnStarted(1000)
+  const [a, b] = [map.begin({ area: 'agents', label: 'a' }, 2000), map.begin({ area: 'agents', label: 'b' }, 3000)]
+  map.end(a, true, 6000)
+  map.end(map.begin({ area: 'checks', label: 'pytest' }, 7000), false, 9000)
+  map.end(map.begin({ area: 'web', label: 'x' }, 9000), true, 9000, false)
+  const { lanes, from, to } = lanesOf(map.get(), 11_000)
+  assert.deepEqual([from, to], [1000, 11_000])
+  assert.deepEqual(lanes.map((lane) => [lane.area, lane.rows]), [['think', 1], ['checks', 1], ['agents', 2]])
+  assert.deepEqual(lanes[0].bars, [{ from: 1000, to: 2000, row: 0 }])
+  const { source } = picture(map.get(), 11_000)
+  assert.match(source, /4 steps, 1 failed/)
+  assert.match(source, />Working</)
+  assert.match(bars(map.get(), 11_000, 26)[1][0], /^Checks ······✗✗·· 2s$/)
+  map.end(b, true, 11_000)
+  map.turnEnded(12_000)
+  assert.match(picture(map.get(), 99_000).source, />Your turn<[^]*>Last message</)
+  map.turnStarted(100_000)
+  assert.equal(map.get().steps.length, 0, 'a new message starts a new timeline')
+})
+
+test('context use is a share of the window, only when known', () => {
+  const map = createMap()
+  map.turnStarted(0)
+  assert.doesNotMatch(picture(map.get(), 1).source, /context/)
+  map.measured(82_000, 1, 1, 41)
+  assert.match(picture(map.get(), 1).source, /context 41%/)
 })
 
 test('each seat gets a drawing that fits it', () => {

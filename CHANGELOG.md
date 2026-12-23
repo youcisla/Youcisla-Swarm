@@ -4,6 +4,11 @@ All notable changes to Youcisla Swarm, called Agent Foundry until 0.8. Everythin
 
 ## Unreleased
 
+- Changed: the work map is a new drawing. Claude sits in the middle with the time
+  and context use, the arrows show the path between kinds of work, and a timeline
+  shows how long each step took, what ran side by side and what failed.
+- Changed: the work map opens by itself when a session starts. `/work-map auto off`
+  keeps it closed, and is remembered.
 - Changed: the work map can no longer approve, refuse or change a tool call. It
   reads calls from the conversation, up to half a second later. Before, Claude Code
   warned at install that a hook might approve or rewrite every call.

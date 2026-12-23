@@ -299,12 +299,12 @@ def _work_map(repo_url: str, command: str) -> str:
     return (
         '<section class="band work-map"><div class="wrap install"><div>'
         "<h2>See what Claude is doing</h2>"
-        "<p>In Claude Code, <code>/work-map</code> opens a live map beside the chat. It shows "
-        "the work happening now, the skills used, what failed, and the edits that no check "
-        "has covered yet.</p>"
+        "<p>In Claude Code, a live map opens beside the chat. It shows the work happening now, "
+        "the path Claude took, how long each step ran, what failed, and the edits that no "
+        "check has covered yet. <code>/work-map auto off</code> keeps it closed.</p>"
         "<p>It draws nothing while it is closed or idle, and it makes no network request.</p>"
         f'<p><a href="{repo_url}/blob/main/docs/work-map.md">How to read the map</a></p></div>'
-        '<div><figure><div class="pane"><img src="/work-map.svg" width="416" height="248" '
+        '<div><figure><div class="pane"><img src="/work-map.svg" width="480" height="543" '
         f'loading="lazy" alt="{html.escape(demo["alt"])}"><ul>{lines}</ul></div>'
         "<figcaption class=fine>Drawn by the plugin from made-up activity.</figcaption></figure>"
         f"{command}</div></div></section>"

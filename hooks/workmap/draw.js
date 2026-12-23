@@ -1,6 +1,7 @@
-// Draws the work map: a honeycomb of thirteen cells and a few lines under it.
-// Pure functions. Nothing here moves by itself, so an idle map costs nothing.
+// Lays out the pane: the picture or, in a terminal, tiles and bars made of text,
+// and a few lines under it. Pure functions that never start a timer.
 
+import { USUAL_HEIGHT, WIDTH, picture } from './picture.js'
 import { UNHEARD } from './state.js'
 
 export const NAMES = {
@@ -18,15 +19,8 @@ export const ROWS = [
 
 const SUN = '#ffc21a'
 const PLUM = '#2b1237'
-const CORAL = '#ff4f38'
-// Unused, then used a little, more, most. White text is readable on each.
-const FILLS = ['#4a2a5e', '#5b3473', '#6f3f8a', '#8449a2']
-
-const WIDTH = 416
-const HEIGHT = 248
-const SIDE = 45
-const STEP_X = 82
-const STEP_Y = 72
+// A cell of the app's pane in pixels, about.
+const CELL = { width: 7.5, height: 18 }
 
 export function duration(ms) {
   if (ms < 1000) return '<1s'
@@ -57,10 +51,60 @@ export function cellsOf(map, silent = []) {
   )
 }
 
-function hexagon(x, y) {
-  const half = (SIDE * Math.sqrt(3)) / 2
-  const points = [[0, -SIDE], [half, -SIDE / 2], [half, SIDE / 2], [0, SIDE], [-half, SIDE / 2], [-half, -SIDE / 2]]
-  return points.map(([dx, dy]) => `${(x + dx).toFixed(1)},${(y + dy).toFixed(1)}`).join(' ')
+/**
+ * What happened when since the last message, one lane for each area used.
+ * Steps that overlap get a row of their own, up to three. A step nobody timed
+ * is left out.
+ */
+export function lanesOf(map, now) {
+  const from = map.turn.since ?? now
+  const steps = map.steps.filter((step) => step.isTimed !== false)
+  const isBusy = map.thinkingSince !== null || map.running.size > 0
+  const to = isBusy ? now : Math.max(from, map.turn.until ?? now, ...steps.map((step) => step.to ?? now))
+  const lanes = []
+  const thinking = gaps(steps.filter((step) => step.isMain && !step.isPoint), from, map.turn.until ?? now, (to - from) / 100)
+  if (thinking.length > 0) lanes.push({ area: 'think', rows: 1, bars: thinking })
+  for (const area of ROWS.flat()) {
+    const ends = []
+    const bars = steps.filter((step) => step.area === area).map((step) => {
+      const start = Math.max(from, step.from)
+      let row = ends.findIndex((end) => end <= start)
+      if (row < 0) row = ends.length < 3 ? ends.length : 2
+      ends[row] = step.to ?? Infinity
+      return { from: start, to: step.to, isOk: step.isOk, row }
+    })
+    if (bars.length > 0) lanes.push({ area, rows: ends.length, bars })
+  }
+  return { lanes, from, to }
+}
+
+/** The times when no tool was at work: Claude was thinking or writing. */
+function gaps(steps, from, to, shortest) {
+  const out = []
+  let end = from
+  for (const step of [...steps, { from: to, to }]) {
+    if (step.from - end > shortest) out.push({ from: end, to: step.from, row: 0 })
+    end = Math.max(end, step.to ?? to)
+  }
+  return out
+}
+
+/** The same lanes as text, for a terminal: [text, tone] pairs. */
+export function bars(map, now, columns = 45) {
+  if (map.turn.since === null) return []
+  const { lanes, from, to } = lanesOf(map, now)
+  const width = Math.max(10, columns - 16)
+  const at = (time) => Math.min(width - 1, Math.floor(((time - from) / Math.max(1, to - from)) * width))
+  return lanes.map(({ area, bars: list }) => {
+    const row = Array(width).fill('·')
+    let busy = 0
+    for (const bar of list) {
+      const end = bar.to ?? now
+      busy += end - bar.from
+      row.fill(bar.isOk === false ? '✗' : '█', at(bar.from), Math.max(at(bar.from), at(end) - 1) + 1)
+    }
+    return [`${NAMES[area].padEnd(7)}${row.join('')} ${duration(busy)}`, list.some((bar) => bar.to === null) ? 'now' : 'dim']
+  })
 }
 
 export function describe(map) {
@@ -68,35 +112,6 @@ export function describe(map) {
   const used = Object.entries(cells).filter(([, cell]) => cell.count > 0)
   if (used.length === 0) return 'Work map: nothing yet'
   return 'Work map: ' + used.map(([area, cell]) => `${NAMES[area]} ${cell.count}${cell.note ? ` (${cell.note})` : ''}`).join(', ')
-}
-
-/** The honeycomb as one SVG. It holds numbers and fixed names only. */
-export function honeycomb(map, silent) {
-  const cells = cellsOf(map, silent)
-  let body = ''
-  ROWS.forEach((row, r) => {
-    row.forEach((area, c) => {
-      const cell = cells[area]
-      const x = WIDTH / 2 + (c - (row.length - 1) / 2) * STEP_X
-      const y = HEIGHT / 2 + (r - 1) * STEP_Y
-      const ink = cell.isActive ? PLUM : '#ffffff'
-      const stroke =
-        cell.failed > 0 ? CORAL : cell.isActive || cell.step >= 0 ? SUN : '#8b6a9c'
-      const thickness = cell.failed > 0 ? 4 : cell.step >= 0 ? 4 - cell.step : 1
-      body +=
-        `<polygon points="${hexagon(x, y)}" fill="${cell.isActive ? SUN : FILLS[cell.level]}"` +
-        ` stroke="${stroke}" stroke-width="${thickness}" stroke-linejoin="round"/>` +
-        `<text x="${x}" y="${y - 11}" fill="${ink}" font-size="13" font-weight="600">${NAMES[area]}</text>`
-      if (cell.count > 0) {
-        body += `<text x="${x}" y="${y + 11}" fill="${ink}" font-size="19" font-weight="700">${cell.count}</text>`
-      }
-      if (cell.note) body += `<text x="${x}" y="${y + 26}" fill="${ink}" font-size="10.5">${cell.note}</text>`
-    })
-  })
-  return (
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}"` +
-    ` font-family="system-ui, sans-serif" text-anchor="middle">${body}</svg>`
-  )
 }
 
 /** The lines under the map, as [text, tone] pairs. */
@@ -107,7 +122,8 @@ export function lines(map, now, limit = 4) {
     out.push([`▸ ${NAMES[item.area]}: ${item.label}  ${duration(now - item.since)}`, 'now'])
   }
   if (running.length > limit) out.push([`  and ${running.length - limit} more`, 'dim'])
-  if (running.length === 0) {
+  if (map.turn.since === null && running.length === 0) out.push(['Steps appear here as Claude works', 'dim'])
+  else if (running.length === 0) {
     out.push(map.thinkingSince === null ? ['Waiting for you', 'dim'] : [`▸ Thinking  ${duration(now - map.thinkingSince)}`, 'now'])
   }
   if (map.route) {
@@ -164,7 +180,7 @@ const TONES = {
 /** The whole pane, for the app and the room in `e`. `top` goes above the map. */
 export function pane(elements, e, map, now, top = [], silent = []) {
   const { Box, Text, Svg } = elements
-  const { bodyColumns = 40, placement, scroll } = e.props
+  const { bodyColumns = 64, placement, scroll } = e.props
   const line = ([text, tone]) => Text({ wrap: 'truncate', ...TONES[tone], children: [text] })
   const column = (children) => Box({ flexDirection: 'column', children: [...top, ...children] })
   const now_ = lines(map, now).map(line)
@@ -176,16 +192,24 @@ export function pane(elements, e, map, now, top = [], silent = []) {
   if (map.skills.length > 0) below.push(line([`Skills: ${map.skills.slice(-6).join(', ')}`, 'dim']))
   below.push(...notices(map).map(line))
   // A short pane keeps what is happening and leaves the past out.
-  if (!isTerminal || rows >= 24) below.push(...history(map).map(line))
+  if (!isTerminal || rows >= 24) below.push(...history(map).slice(0, isTerminal ? 5 : 8).map(line))
 
   if (!isTerminal && Svg) {
-    return column([Svg({ source: honeycomb(map, silent), alt: describe(map), width: placement === 'inline' ? 300 : WIDTH }), ...below])
+    const isShort = placement === 'inline'
+    const { source } = picture(map, now, { silent, isShort })
+    // As wide as the pane, and never so tall that the lines under it are lost.
+    const tallest = rows > 0 ? Math.max(300, rows * CELL.height * 0.85) : Infinity
+    const width = isShort ? 300 : Math.round(Math.min(760, Math.max(300, bodyColumns * CELL.width), (tallest / USUAL_HEIGHT) * WIDTH))
+    return column([Svg({ source, alt: describe(map), width }), ...below])
   }
-  if (bodyColumns >= 45 && rows >= 17) return column([tiles(elements, map, silent), ...below])
+  if (bodyColumns >= 45 && rows >= 17) {
+    const times = rows >= 34 ? bars(map, now).map(line) : []
+    return column([tiles(elements, map, silent), ...times, ...below])
+  }
   return column([line([describe(map).replace('Work map: ', ''), 'dim']), ...below])
 }
 
-/** The same honeycomb for a terminal, in bordered tiles: 45 columns, 12 rows. */
+/** The map for a terminal, in bordered tiles: 45 columns, 12 rows. */
 function tiles({ Box, Text }, map, silent) {
   const cells = cellsOf(map, silent)
   const tile = (area) => {
