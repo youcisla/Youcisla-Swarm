@@ -43,14 +43,16 @@ npm can only trust a workflow for a package that exists, so the first version is
 published by hand. Use a pre-release, and restore `package.json` afterwards:
 
 ```bash
+git switch main && git pull
+npm pkg get name        # must print "@youcisla/youcisla-swarm"
 npm login
 npm version 0.8.0-rc.0 --no-git-tag-version
 npm publish --access public --ignore-scripts --tag next
 git checkout -- package.json
-npm trust github @youcisla/youcisla-swarm --repo youcisla/Youcisla-Swarm --file release.yml --allow-publish
+npm trust github "@youcisla/youcisla-swarm" --repo youcisla/Youcisla-Swarm --file release.yml --allow-publish
 ```
 
-`npm trust` needs npm 11.15 or later and two-factor authentication. The trusted
+The quotes around package names are needed in PowerShell. `npm trust` needs npm 11.15 or later and two-factor authentication. The trusted
 publisher expires when it is not used within 2 days, so run the release soon.
 Every field is case-sensitive, and `repository.url` in `package.json` must match
 the repository exactly, or npm rejects the publish. A dry run cannot verify
@@ -59,7 +61,7 @@ either registry's publisher settings: only a real publish does.
 After the first release, point users of the old package to the new one:
 
 ```bash
-npm deprecate @youcisla/agent-foundry "Renamed to @youcisla/youcisla-swarm"
+npm deprecate "@youcisla/agent-foundry" "Renamed to @youcisla/youcisla-swarm"
 ```
 
 Do not create an `NPM_TOKEN` secret. The workflow uses OIDC. GitHub Packages is

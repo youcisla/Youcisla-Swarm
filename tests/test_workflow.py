@@ -234,20 +234,30 @@ class RunTests(unittest.TestCase):
         raw = spec(step("a", accept={"kind": "contains", "value": "yes"}, retries=3))
         run_id = create(self.db, parse(raw))
 
+        # Checked after the run: an error raised inside a call counts as the
+        # provider's, and the run would handle it.
+        renewals, refused = set(), []
+
         def cancel_then_wait(messages, **kwargs):
             self.prompts.append("")
             workflow.request_cancel(self.db, run_id)
-            time.sleep(0.2)
-            with self.assertRaisesRegex(WorkflowError, "another process"):
+            # Wait for renewals after the cancel, however slow this machine is.
+            limit = time.monotonic() + 30
+            while len(renewals) < 4 and time.monotonic() < limit:
+                with closing(workflow.connect(self.db)) as conn:
+                    renewals.add(conn.execute("SELECT claim_expires FROM workflow_runs").fetchone())
+                time.sleep(0.01)
+            try:
                 Runner(run_id, cfg=self.cfg, db_path=self.db, index=INDEX)._take_claim()
+            except WorkflowError as exc:
+                refused.append(str(exc))
             return ("no", *OK[1:])
 
         self._complete = cancel_then_wait
-        with (
-            patch.object(workflow, "TICK_SECONDS", 0.02),
-            patch.object(workflow, "LEASE_SECONDS", 0.15),
-        ):
+        with patch.object(workflow, "TICK_SECONDS", 0.02):
             run = self._run(run_id=run_id)
+        self.assertEqual(len(renewals), 4)
+        self.assertIn("another process", refused[0])
         self.assertEqual((run["state"], len(self.prompts)), ("cancelled", 1))
 
     def test_steps_after_a_failure_are_skipped_in_any_file_order(self):
