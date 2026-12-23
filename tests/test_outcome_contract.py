@@ -170,6 +170,36 @@ class DaemonContractTests(unittest.TestCase):
         self.assertEqual(body["failure_kind"], "unauthorized")
         self.assertIn("X-Request-Id", response.headers)
 
+    def test_loop_resume_counts_against_max_concurrency(self):
+        from fastapi.testclient import TestClient
+
+        entered = threading.Event()
+        release = threading.Event()
+
+        def blocking(*_args, **_kwargs):
+            entered.set()
+            self.assertTrue(release.wait(10))
+            raise ValueError("done")
+
+        client, _cfg = _setup_daemon(self, daemon_max_concurrency=1)
+        other = TestClient(client.app)
+        body = {"session_id": 1, "prompt": "x"}
+        with patch("agent_foundry.daemon.resume_loop", side_effect=blocking):
+            worker = threading.Thread(
+                target=lambda: client.post("/loop/resume", json=body, headers=AUTH)
+            )
+            worker.start()
+            try:
+                self.assertTrue(entered.wait(10))
+                second = other.post("/loop/resume", json=body, headers=AUTH)
+            finally:
+                release.set()
+                worker.join(10)
+            self.assertEqual(second.status_code, 503)
+            self.assertEqual(second.json()["failure_kind"], "overloaded")
+            # The slot is released after an error.
+            self.assertEqual(client.post("/loop/resume", json=body, headers=AUTH).status_code, 422)
+
     def test_max_concurrency_returns_503_with_retry_after(self):
         from agent_foundry.models import ExecuteResponse
 
