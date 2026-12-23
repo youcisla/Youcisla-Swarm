@@ -9,6 +9,11 @@ All notable changes to Youcisla Swarm, called Agent Foundry until 0.8. Everythin
 - Fixed: an updated skill with the same size and file time as the old one was not
   noticed, so routing kept using the old text. npm gives all files the same time.
 - Fixed: building the release archives with `SOURCE_DATE_EPOCH=0` failed.
+- Added: install guides for Claude Code, Codex, Cursor, Gemini CLI and OpenCode on
+  the website.
+- Changed: website titles, descriptions, structured data, the sitemap and
+  `llms.txt` now say what each page holds, so search engines and assistants can
+  find it. Package descriptions and keywords name the tools we support.
 - Changed: the work map is a new drawing. Claude sits in the middle with the time
   and context use, the arrows show the path between kinds of work, and a timeline
   shows how long each step took, what ran side by side and what failed.

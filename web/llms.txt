@@ -35,3 +35,57 @@ Youcisla Swarm is an independent open-source project maintained by youcisla on G
 ## Optional
 
 - [GitHub repository](https://github.com/youcisla/Youcisla-Swarm): source, issues, contributing
+
+<!-- generated: guides and skills -->
+
+## Install guides
+
+- [Install in Claude Code](https://youcisla-agents.vercel.app/guides/claude-code): folders, command, check, removal
+- [Install in Codex CLI](https://youcisla-agents.vercel.app/guides/codex): folders, command, check, removal
+- [Install in Cursor](https://youcisla-agents.vercel.app/guides/cursor): folders, command, check, removal
+- [Install in Gemini CLI](https://youcisla-agents.vercel.app/guides/gemini-cli): folders, command, check, removal
+- [Install in OpenCode](https://youcisla-agents.vercel.app/guides/opencode): folders, command, check, removal
+
+## Skills
+
+- [anti-slop](https://youcisla-agents.vercel.app/skills/anti-slop): Kill generic AI patterns before they ship — filler prose, over-commenting, defensive over-engineering, unnecessary abstractions, emoji headers.
+- [api-design](https://youcisla-agents.vercel.app/skills/api-design): Design REST or GraphQL APIs: resource modeling, URL conventions, error contracts, versioning, pagination, idempotency keys, rate-limit headers.
+- [automation-pick](https://youcisla-agents.vercel.app/skills/automation-pick): Before automating a task, decide whether to automate.
+- [bottleneck-gating](https://youcisla-agents.vercel.app/skills/bottleneck-gating): Phase plans by measured bottleneck, not by requested order.
+- [budget-guard](https://youcisla-agents.vercel.app/skills/budget-guard): Set a hard spend ceiling before a paid loop starts, measure each call, and stop at the limit with a report.
+- [cache-identity](https://youcisla-agents.vercel.app/skills/cache-identity): Build a versioned key, bound the store, publish atomically, and never trust an unvalidated cache path.
+- [constraint-then-solve](https://youcisla-agents.vercel.app/skills/constraint-then-solve): Before solving, restate the problem, list unknowns, and catalog every constraint.
+- [context-optimization](https://youcisla-agents.vercel.app/skills/context-optimization): Keep tool outputs small, sandbox large files, reference not repeat.
+- [cron-troubleshoot](https://youcisla-agents.vercel.app/skills/cron-troubleshoot): Debug a cron job that failed or didn't run: timezone, drift, overlap, missing logs, dependency failure.
+- [e2e-test-strategy](https://youcisla-agents.vercel.app/skills/e2e-test-strategy): Plan an end-to-end test pyramid: which flows to E2E, which to integration, which to unit.
+- [engram-routing](https://youcisla-agents.vercel.app/skills/engram-routing): Use an approved, hash-keyed routing instinct to annotate a repeated prompt before the planner ranks skills.
+- [execution-observability](https://youcisla-agents.vercel.app/skills/execution-observability): Log what ran, on which model, with which skill, at what cost, and whether it succeeded, without storing prompts or secrets.
+- [fallback-model-routing](https://youcisla-agents.vercel.app/skills/fallback-model-routing): Route around provider overload, rate limits, and timeouts without hiding the switch.
+- [feedback-loop](https://youcisla-agents.vercel.app/skills/feedback-loop): A weekly loop after launch that turns measured numbers into adjustments, with instruments set up before shipping.
+- [judge-integrity](https://youcisla-agents.vercel.app/skills/judge-integrity): Separate judge failure from a low score, run deterministic checks first, gate escalation, and keep scoring separate from generation.
+- [knowledge-extract](https://youcisla-agents.vercel.app/skills/knowledge-extract): Turn a repeatedly observed behavior into a skill draft with a trigger, procedure, anti-patterns, and checks.
+- [landscape-first](https://youcisla-agents.vercel.app/skills/landscape-first): Before building anything in a competitive space, research 5-10 competitors: pricing, UX patterns, positioning, weaknesses.
+- [measure-first](https://youcisla-agents.vercel.app/skills/measure-first): Before planning any change, query live data (DB, API, analytics, logs) to find the actual bottleneck.
+- [plan-before-code](https://youcisla-agents.vercel.app/skills/plan-before-code): No implementation without an agreed spec for non-trivial work: brainstorm, spec and confirmation come ahead of code.
+- [plan-then-act](https://youcisla-agents.vercel.app/skills/plan-then-act): Execution cadence for work with a plan: the plan stated in one sentence ahead of the first tool call, and every step bounded.
+- [prompt-discipline](https://youcisla-agents.vercel.app/skills/prompt-discipline): Enforce the four coding rules — think before acting, minimum viable change, surgical edits, stay on the stated goal.
+- [pushback-when-wrong](https://youcisla-agents.vercel.app/skills/pushback-when-wrong): When the brief contradicts verified reality, push back with evidence.
+- [quality-protocol](https://youcisla-agents.vercel.app/skills/quality-protocol): The routing protocol for non-trivial work: restate, catalog constraints, choose one discipline, execute in verified increments.
+- [re-verify-findings](https://youcisla-agents.vercel.app/skills/re-verify-findings): Before executing any audit finding, claimed bug, or reported issue, re-verify it against LIVE sources (repo, DB, API, browser).
+- [read-before-build](https://youcisla-agents.vercel.app/skills/read-before-build): A plan or design document is an aspiration, not a specification.
+- [session-closeout](https://youcisla-agents.vercel.app/skills/session-closeout): Before ending a session: reconcile changed files, update docs and changelog, list loose ends, write a handoff note.
+- [session-distill](https://youcisla-agents.vercel.app/skills/session-distill): Turn a working session into a structured artifact covering changes, decisions, open questions, and reusable patterns.
+- [show-your-work](https://youcisla-agents.vercel.app/skills/show-your-work): Publish the evidence, rejected alternatives, and open uncertainties behind a non-obvious decision without exposing private reasoning.
+- [structured-output-contract](https://youcisla-agents.vercel.app/skills/structured-output-contract): When output feeds a program, the schema is a contract: strict parsing, validated required fields and types, one repair attempt, and failing closed instead of guessing.
+- [verify-first](https://youcisla-agents.vercel.app/skills/verify-first): Every assertion about the codebase, product, or market is a hypothesis.
+- [workflow-decompose](https://youcisla-agents.vercel.app/skills/workflow-decompose): Decompose any workflow into a DAG of trigger, conditions, actions, retries and observability.
+- [agent-memory-vault](https://youcisla-agents.vercel.app/skills/agent-memory-vault): Structured, file-backed memory for autonomous agents that must recall decisions and preferences across runs.
+- [agent-team-standards](https://youcisla-agents.vercel.app/skills/agent-team-standards): Lock a project's agent skill names and versions in a manifest and report drift against that manifest.
+- [autonomous-briefing](https://youcisla-agents.vercel.app/skills/autonomous-briefing): Assemble a dated briefing from external research and dataset scripts, labeling unavailable sections instead of inventing content.
+- [book-to-skill](https://youcisla-agents.vercel.app/skills/book-to-skill): Turn a book, PDF, or long article into a skill draft with reference chapters and a glossary.
+- [chrome-devtools-mcp-bridge](https://youcisla-agents.vercel.app/skills/chrome-devtools-mcp-bridge): Drive a Chrome DevTools MCP server for browser automation, network traces, console capture, and performance audits.
+- [design-language](https://youcisla-agents.vercel.app/skills/design-language): Apply Apple-grade UI polish principles — restraint, coherence, intention, hierarchy through scale, negative space, motion that means.
+- [funnel-pr-guard](https://youcisla-agents.vercel.app/skills/funnel-pr-guard): Every PR that touches the front door must state which funnel step it changes and by how much.
+- [persistent-memory](https://youcisla-agents.vercel.app/skills/persistent-memory): Decide whether a cross-session memory backend is worth adopting, and which capture, retention, redaction, and injection limits it needs.
+- [sql-migration-trio](https://youcisla-agents.vercel.app/skills/sql-migration-trio): Every SQL migration = three files: up (forward DDL), down (reverse DDL), and schema.sql sync.
+- [token-compression](https://youcisla-agents.vercel.app/skills/token-compression): Compress large tool outputs, logs, and retrieved chunks before they crowd out context, while preserving the lines that carry decisions.

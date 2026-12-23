@@ -3,23 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>verify-first - Youcisla Swarm</title>
-<meta name="description" content="Every assertion about the codebase, product, or market is a hypothesis. Verify it against live sources before committing to action. The master discipline: verify first, act second. Apply before committing to any claim.">
+<title>verify-first skill for Claude Code, Codex and Cursor</title>
+<meta name="description" content="Every assertion about the codebase, product, or market is a hypothesis. Verify it against live sources before committing to action.">
+<meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://youcisla-agents.vercel.app/skills/verify-first">
 <meta property="og:type" content="website">
-<meta property="og:title" content="verify-first - Youcisla Swarm">
-<meta property="og:description" content="Every assertion about the codebase, product, or market is a hypothesis. Verify it against live sources before committing to action. The master discipline: verify first, act second. Apply before committing to any claim.">
+<meta property="og:site_name" content="Youcisla Swarm">
+<meta property="og:title" content="verify-first skill for Claude Code, Codex and Cursor">
+<meta property="og:description" content="Every assertion about the codebase, product, or market is a hypothesis. Verify it against live sources before committing to action.">
 <meta property="og:url" content="https://youcisla-agents.vercel.app/skills/verify-first">
 <meta property="og:image" content="https://youcisla-agents.vercel.app/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Youcisla Swarm: working methods for your coding assistant">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#a9d3ff">
-<meta name="af-revision" content="8ff977a8">
+<meta name="af-revision" content="e463f22f">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css">
 <script src="/metrics.js" defer></script><script src="/site.js" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"verify-first","description":"Every assertion about the codebase, product, or market is a hypothesis. Verify it against live sources before committing to action.","url":"https://youcisla-agents.vercel.app/skills/verify-first","image":"https://youcisla-agents.vercel.app/social-preview.png","inLanguage":"en","isPartOf":{"@id":"https://youcisla-agents.vercel.app/#website"},"author":{"@type":"Organization","name":"youcisla","url":"https://github.com/youcisla"},"license":"https://spdx.org/licenses/MIT.html"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Skills and agents","item":"https://youcisla-agents.vercel.app/catalog"},{"@type":"ListItem","position":2,"name":"verify-first","item":"https://youcisla-agents.vercel.app/skills/verify-first"}]}]}</script>
 </head>
 <body class="detail">
 <a class="skip-link" href="#main">Skip to main content</a>
@@ -52,8 +58,8 @@
 <h2 id="s-verify-the-artifact">Verify the Artifact</h2>
 <ul><li>Verify the world, not the self-report: re-read the stored row, artifact, or response. An agent's claim that it wrote something is not evidence.</li><li>Assert untouched files are byte-identical, not merely present.</li><li>A guard only guards if the intended regression fails it. Introduce the regression once, watch the test go red, then revert.</li><li>Preserve exact failure status: timeout, unparseable, call failure, and low score are four different facts.</li><li>When two runs are compared, prove the confounders match: same config except the tested flag, same provider stub, no retries or preemption.</li></ul>
 <h2 id="s-evidence-requirement">Evidence Requirement</h2>
-<p>A verification claim needs a reference: a file path with line range, a command output chunk, or a stored execution id. A prose assertion is not evidence. If the reference cannot be produced, report the claim as unverified.</p></article><div class="aside"><h2>Install</h2><div class="code-block"><div class="cmd"><pre id="detail-install" tabindex="0"><code>npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install</code></pre><button class="copy-btn" type="button" data-copy="detail-install">Copy</button><span class="copy-status visually-hidden" role="status" aria-live="polite"></span></div></div><p class="fine">This installs every skill. See <a href="/architecture#roots">where each tool keeps them</a>.</p><h2>Works with</h2><p class="deps"><a href="/skills/measure-first">measure-first</a> <a href="/skills/re-verify-findings">re-verify-findings</a> <a href="/skills/read-before-build">read-before-build</a> </p><dl class="meta-grid"><div><dt>Category</dt><dd>core</dd></div><div><dt>Version</dt><dd>0.1.0</dd></div><div><dt>License</dt><dd>MIT</dd></div><div><dt>Status</dt><dd>active</dd></div><div><dt>Length</dt><dd>91 lines</dd></div></dl><p><a href="https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/verify-first/SKILL.md" rel="noopener">Source on GitHub</a></p></div></div>
+<p>A verification claim needs a reference: a file path with line range, a command output chunk, or a stored execution id. A prose assertion is not evidence. If the reference cannot be produced, report the claim as unverified.</p></article><div class="aside"><h2>Install</h2><div class="code-block"><div class="cmd"><pre id="detail-install" tabindex="0"><code>npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install</code></pre><button class="copy-btn" type="button" data-copy="detail-install">Copy</button><span class="copy-status visually-hidden" role="status" aria-live="polite"></span></div></div><p class="fine">This installs every skill. See <a href="/architecture#roots">where each tool keeps them</a>, or the steps for <a href="/guides/claude-code">Claude Code</a>, <a href="/guides/codex">Codex CLI</a>, <a href="/guides/cursor">Cursor</a>, <a href="/guides/gemini-cli">Gemini CLI</a>, <a href="/guides/opencode">OpenCode</a>.</p><h2>Works with</h2><p class="deps"><a href="/skills/measure-first">measure-first</a> <a href="/skills/re-verify-findings">re-verify-findings</a> <a href="/skills/read-before-build">read-before-build</a> </p><dl class="meta-grid"><div><dt>Category</dt><dd>core</dd></div><div><dt>Version</dt><dd>0.1.0</dd></div><div><dt>License</dt><dd>MIT</dd></div><div><dt>Status</dt><dd>active</dd></div><div><dt>Length</dt><dd>91 lines</dd></div></dl><p><a href="https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/verify-first/SKILL.md" rel="noopener">Source on GitHub</a></p></div></div>
 </main>
-<footer class="site-footer"><div class="wrap"><p>Youcisla Swarm is MIT-licensed, independent open-source work. Build revision <code>8ff977a8</code>.</p><p class="footer-links"><a href="/catalog">Skills</a> <a href="/docs">Docs</a> <a href="/architecture">Architecture</a> <a href="/why">Why</a> <a href="https://github.com/youcisla/Youcisla-Swarm" rel="noopener">GitHub</a> <a href="https://www.npmjs.com/package/@youcisla/youcisla-swarm" rel="noopener">npm</a> <a href="https://pypi.org/project/youcisla-swarm/" rel="noopener">PyPI</a></p></div></footer>
+<footer class="site-footer"><div class="wrap"><p>Youcisla Swarm is MIT-licensed, independent open-source work. Build revision <code>e463f22f</code>.</p><p class="footer-links"><a href="/catalog">Skills</a> <a href="/docs">Docs</a> <a href="/architecture">Architecture</a> <a href="/why">Why</a> <a href="https://github.com/youcisla/Youcisla-Swarm" rel="noopener">GitHub</a> <a href="https://www.npmjs.com/package/@youcisla/youcisla-swarm" rel="noopener">npm</a> <a href="https://pypi.org/project/youcisla-swarm/" rel="noopener">PyPI</a></p></div></footer>
 </body>
 </html>
