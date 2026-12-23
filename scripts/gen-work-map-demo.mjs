@@ -3,13 +3,14 @@
 //   node scripts/gen-work-map-demo.mjs
 // and rebuild the site. tests/test_site_home.py compares the two.
 import { writeFileSync } from 'node:fs'
-import { describe, history, honeycomb, lines } from '../hooks/workmap/draw.js'
+import { pane } from '../hooks/workmap/draw.js'
 import { createMap } from '../hooks/workmap/state.js'
 
 const map = createMap()
 let now = 0
 const run = (area, label, seconds, isOk = true) => {
   const id = map.begin({ area, label }, now)
+  if (area === 'skills') map.skillLoaded(label, now)
   now += seconds * 1000
   map.end(id, isOk, now)
 }
@@ -29,12 +30,14 @@ run('edit', 'prices.py', 2)
 map.begin({ area: 'checks', label: 'pytest' }, now)
 now += 4000
 
-const state = map.get()
-const demo = {
-  alt: describe(state),
-  svg: honeycomb(state),
-  lines: [...lines(state, now), [`Skills: ${state.skills.join(', ')}`, 'dim'], ...history(state)],
+// Stand-ins for the elements Claude Code hands to the pane, to read back what it draws.
+const elements = {
+  Box: ({ children }) => children.flat(),
+  Text: ({ children, color, dimColor, weight }) => [[children.join(''), color ?? (dimColor ? 'dim' : weight ? 'now' : '')]],
+  Svg: ({ source, alt }) => ({ svg: source, alt }),
 }
+const [picture, ...lines] = pane(elements, { props: {}, surface: 'gui' }, map.get(), now)
+const demo = { ...picture, lines }
 const text = JSON.stringify(demo, null, 2) + '\n'
 if (process.argv.includes('--print')) process.stdout.write(text)
 else writeFileSync(new URL('../data/work-map-demo.json', import.meta.url), text)

@@ -302,7 +302,7 @@ def _work_map(repo_url: str, command: str) -> str:
         "<p>In Claude Code, <code>/work-map</code> opens a live map beside the chat. It shows "
         "the work happening now, the skills used, what failed, and the edits that no check "
         "has covered yet.</p>"
-        "<p>It draws nothing while it is closed or idle, and it sends nothing.</p>"
+        "<p>It draws nothing while it is closed or idle, and it makes no network request.</p>"
         f'<p><a href="{repo_url}/blob/main/docs/work-map.md">How to read the map</a></p></div>'
         '<div><figure><div class="pane"><img src="/work-map.svg" width="416" height="300" '
         f'loading="lazy" alt="{html.escape(demo["alt"])}"><ul>{lines}</ul></div>'
