@@ -14,6 +14,7 @@ import pytest
 from youcisla_swarm import planner
 from youcisla_swarm.config import PlannerConfig
 from youcisla_swarm.indexer import (
+    _upgraded,
     build_index,
     get_index_cached,
     invalidate_cache,
@@ -185,13 +186,21 @@ class IndexUpgradeTests(unittest.TestCase):
         index = build_index(ROOT / "skills")
         old = [s.model_copy(update={"body_terms": {}}) for s in index.skills]
         old[0] = old[0].model_copy(update={"sha256": "0" * 64})
+        # Not through get_index_cached: Windows reads every file there, so it rejects
+        # the wrong hash before the upgrade.
+        loaded = _upgraded(index.model_copy(update={"version": "1", "skills": old}))
+        self.assertEqual(loaded.skills[1].body_terms, index.skills[1].body_terms)
+        self.assertEqual((loaded.skills[0].sha256, loaded.skills[0].body_terms), ("0" * 64, {}))
+
+    def test_an_older_index_file_gains_terms_when_it_is_read(self):
+        index = build_index(ROOT / "skills")
+        old = [s.model_copy(update={"body_terms": {}}) for s in index.skills]
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "index.json"
             write_index(index.model_copy(update={"version": "1", "skills": old}), path)
             invalidate_cache(path)
             loaded = get_index_cached(path)
-        self.assertEqual(loaded.skills[1].body_terms, index.skills[1].body_terms)
-        self.assertEqual((loaded.skills[0].sha256, loaded.skills[0].body_terms), ("0" * 64, {}))
+        self.assertEqual(loaded.skills[0].body_terms, index.skills[0].body_terms)
 
 
 class LexicalModelTests(unittest.TestCase):
