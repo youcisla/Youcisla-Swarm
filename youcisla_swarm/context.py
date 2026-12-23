@@ -57,7 +57,7 @@ class Symbol:
 
 
 def repository_files(root: Path) -> list[Path]:
-    """Tracked files, or a plain walk outside git. Secret-like names are left out."""
+    """Files git knows about, or a plain walk where it knows none. Secret-like names are left out."""
     try:
         listed = subprocess.run(
             [
@@ -76,6 +76,8 @@ def repository_files(root: Path) -> list[Path]:
         ).stdout.decode("utf-8", "replace")
         names = [Path(name) for name in listed.split("\0") if name]
     except (OSError, subprocess.SubprocessError):
+        names = []
+    if not names:  # not a repository, or a folder that git ignores
         names = [path.relative_to(root) for path in root.rglob("*") if path.is_file()]
     kept = []
     for name in sorted(set(names)):
