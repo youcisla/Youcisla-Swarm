@@ -47,7 +47,7 @@ unless a path is given.
 | AF-003 Routing regression | Partly | `scripts/swarm-route-eval.py` with a tested gate. Missing: tokens lost to wrong skills, latency in the report. *Measurement* |
 | AF-004 Provenance register | Rejected | See the contradictions above |
 | AF-005 Separate final review | Outside | A working method, not a feature |
-| AF-006 Live work map | Partly | `/work-map` and `trace`. Recording, replay and the missing signals are in progress. *Work map* |
+| AF-006 Live work map | Partly | `/work-map` and `trace`, with recording, replay and comparison. Live router, memory and gate signals are missing. *Work map* |
 | AF-007 Tested optimization | Partly | `optimize.py`, `compare`. Missing: candidates, reports. *Measurement* |
 | AF-008 New repository identity | Done | `scripts/check-identity.py`, `tests/test_identity_migration.py` |
 | AF-009 Trusted publishers | Outside | npm published 0.8.0. PyPI waits for the maintainer |
@@ -154,7 +154,7 @@ unless a path is given.
 Owned by the work map thread. Live tools, skills, agents, durations and errors are done in
 `/work-map`. Router decisions, first difference and a static page are done in `trace` for runs
 started here. Recording, replay, comparison, the "text was not seen loading" message and shared
-names are in progress. Live routing, memory, hook, security and workflow signals come next, and
+names were added after this check (`hooks/workmap/recording.js`). Live routing, memory, hook, security and workflow signals come next, and
 support for other tools last. A radial drawing was replaced by a honeycomb.
 
 ## 13. Safety
