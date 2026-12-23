@@ -1316,14 +1316,19 @@ def cmd_instincts(ctx, approved, explain_id, proposals, as_json):
 
 @cli.command("instinct-approve")
 @click.argument("instinct_id", type=int)
+@click.option("--revoke", is_flag=True, help="Stop using it")
 @click.pass_context
-def cmd_instinct_approve(ctx, instinct_id):
-    """Approve a suggested instinct."""
+def cmd_instinct_approve(ctx, instinct_id, revoke):
+    """Approve a suggested instinct, or take the approval back."""
     from .config import LOG_DB_PATH
     from .logging_db import approve_instinct
+    from .logging_db.instincts import conflicting_instincts
 
-    ok = approve_instinct(LOG_DB_PATH, instinct_id)
-    click.echo("✓ Approved" if ok else "✗ Not found")
+    ok = approve_instinct(LOG_DB_PATH, instinct_id, approved=not revoke)
+    click.echo(("✓ Revoked" if revoke else "✓ Approved") if ok else "✗ Not found")
+    if ok and not revoke:
+        for other in conflicting_instincts(LOG_DB_PATH, instinct_id):
+            click.echo(f"  #{other['id']} sends similar prompts to {other['skill']}")
 
 
 @cli.command("attest")

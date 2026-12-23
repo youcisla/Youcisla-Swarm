@@ -1,5 +1,8 @@
 # Auto-Learning System
 
+These scripts are for work on this repository. To collect notes in your own
+project, use the `memory` commands in [Memory and learning](memory.md).
+
 Youcisla Swarm ships two manual tools for turning session work into reusable
 material. Neither tool is wired into a harness automatically:
 

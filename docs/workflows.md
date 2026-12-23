@@ -97,6 +97,9 @@ Only notes you approved are used, only in the same project, and only by `run` fo
 prompts that share words with them. `run` prints which notes it added. Text that
 looks like a secret or like an instruction to the model is refused.
 
+[Memory and learning](memory.md) describes how to let the runtime propose notes,
+settle contradictions, undo a change, and move notes to another computer.
+
 ## Your own skills
 
 ```toml

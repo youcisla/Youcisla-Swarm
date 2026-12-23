@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import hashlib
 import re
+import sqlite3
 from collections import Counter, defaultdict
 from contextlib import closing
 from datetime import datetime, timezone
@@ -230,11 +232,40 @@ def learn(db_path: Path) -> dict:
     return results
 
 
+#: A reply that nobody checked says little, so it counts half.
+UNCHECKED_WEIGHT = 0.5
+
+
+def _feedback(conn: sqlite3.Connection) -> dict[tuple[str, str], list[int]]:
+    """Scores a person gave, by skill and prompt hash, latest first."""
+    rows = conn.execute(
+        """SELECT skill_id, prompt, feedback FROM executions
+           WHERE feedback IS NOT NULL AND prompt != '' ORDER BY id DESC LIMIT 1000"""
+    ).fetchall()
+    found: dict[tuple[str, str], list[int]] = {}
+    for skill_id, prompt, score in rows:
+        key = (skill_id, hashlib.sha256(prompt.encode("utf-8")).hexdigest())
+        found.setdefault(key, []).append(int(score))
+    return found
+
+
+def _weigh(outcome: str, verdict: str | None, score: int | None) -> tuple[bool, float]:
+    """(was it good, how much it counts). A person outranks the judge."""
+    if score in (1, -1):
+        return score == 1, 1.0
+    if outcome != "success":
+        return False, 1.0
+    if verdict in ("pass", "reject"):
+        return verdict == "pass", 1.0
+    return True, UNCHECKED_WEIGHT
+
+
 def learn_scoped(db_path: Path, *, scope: str = "project", project_id: str | None = None) -> dict:
     """Derive evidence-weighted instincts from the observation ledger.
 
-    Confidence is the Beta(1,1) posterior mean:
-    (successes + 1) / (successes + failures + 2).
+    Confidence is the Beta(1,1) posterior mean of weighted evidence:
+    (good + 1) / (good + bad + 2). A person's score, a judge's pass or reject
+    and an error count 1. A reply that nobody checked counts half.
     """
     if scope not in ("project", "global"):
         raise ValueError("scope must be 'project' or 'global'")
@@ -252,16 +283,17 @@ def learn_scoped(db_path: Path, *, scope: str = "project", project_id: str | Non
     try:
         if scope == "project":
             rows = conn.execute(
-                """SELECT skill_id, prompt_excerpt, outcome, judge_verdict
+                """SELECT skill_id, prompt_excerpt, outcome, judge_verdict, prompt_hash
                    FROM observations WHERE project_id = ?
                    ORDER BY id DESC LIMIT 500""",
                 (pid,),
             ).fetchall()
         else:
             rows = conn.execute(
-                """SELECT skill_id, prompt_excerpt, outcome, judge_verdict
+                """SELECT skill_id, prompt_excerpt, outcome, judge_verdict, prompt_hash
                    FROM observations ORDER BY id DESC LIMIT 500"""
             ).fetchall()
+        scores = _feedback(conn)
     finally:
         conn.close()
 
@@ -269,17 +301,16 @@ def learn_scoped(db_path: Path, *, scope: str = "project", project_id: str | Non
         return results
 
     stats: dict[str, dict] = defaultdict(
-        lambda: {"successes": 0, "failures": 0, "prompts": [], "verdicts": []}
+        lambda: {"successes": 0, "failures": 0, "good": 0.0, "bad": 0.0, "prompts": []}
     )
-    for skill_id, excerpt, outcome, verdict in rows:
+    for skill_id, excerpt, outcome, verdict, prompt_hash in rows:
         bucket = stats[skill_id]
-        if outcome == "success":
-            bucket["successes"] += 1
-        else:
-            bucket["failures"] += 1
+        # Each score counts for one run, even when the same prompt ran more often.
+        given = scores.get((skill_id, prompt_hash))
+        good, weight = _weigh(outcome, verdict, given.pop(0) if given else None)
+        bucket["successes" if good else "failures"] += 1
+        bucket["good" if good else "bad"] += weight
         bucket["prompts"].append(excerpt or "")
-        if verdict:
-            bucket["verdicts"].append(verdict)
 
     now = datetime.now(timezone.utc).isoformat()
     stop = {
@@ -324,7 +355,7 @@ def learn_scoped(db_path: Path, *, scope: str = "project", project_id: str | Non
                 break
         successes = bucket["successes"]
         failures = bucket["failures"]
-        confidence = (successes + 1.0) / (successes + failures + 2.0)
+        confidence = (bucket["good"] + 1.0) / (bucket["good"] + bucket["bad"] + 2.0)
         evidence = max(1, successes + failures)
 
         conn = connect(db_path, isolation_level=None)

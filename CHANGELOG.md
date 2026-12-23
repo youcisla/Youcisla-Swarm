@@ -39,6 +39,28 @@ All notable changes to Youcisla Swarm, called Agent Foundry until 0.8. Everythin
   in the page and sends nothing. The catalog search works the same way and is
   grouped by the help you need. The page also shows the plugin's work map.
 
+- Added: `memory propose` suggests notes from recorded runs, or from a session
+  file of your coding tool: rules and corrections you wrote, requests you
+  repeated, commands that needed another form. It calls no model, and nothing is
+  used before you approve it. See `docs/memory.md`.
+- Added: `memory summary` lists what a session asked for, changed and left
+  failing, without a model.
+- Added: `memory approve` stops when a note seems to contradict one in use. You
+  choose `--replace` or `--keep-both`. `memory check` lists contradictions,
+  near copies and notes that name missing files.
+- Added: `memory edit`, `merge`, `reject` and `undo`. The old text of a changed
+  note is kept until you delete the note.
+- Added: `memory export` and `import`. Imported notes need your approval again.
+- Added: `memory draft-skill` starts a skill from approved notes. It is written
+  to a separate folder and never installed.
+- Added: `memory outcome --basis` counts a model's opinion less than a check that
+  ran or a person.
+- Changed: `learn --scope` uses your feedback and the judge's verdict. A reply
+  that nobody checked counts half, so confidence built only on such replies is
+  lower than before.
+- Added: `instinct-approve --revoke`, and a message when two approved patterns
+  send similar prompts to different skills.
+
 ## 0.8.0 - 2026-12-23
 
 - Changed: Agent Foundry is now called Youcisla Swarm everywhere: commands,

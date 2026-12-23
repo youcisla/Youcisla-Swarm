@@ -129,7 +129,8 @@ youcisla-swarm doctor
 ```
 
 Jobs with several steps, spending limits, project memory and your own skills are
-described in [docs/workflows.md](docs/workflows.md).
+described in [docs/workflows.md](docs/workflows.md). The runtime can also propose
+notes from your sessions, see [docs/memory.md](docs/memory.md).
 
 **See the work as it happens** (Claude Code plugin):
 
@@ -317,7 +318,9 @@ their own frontmatter. Each skill:
 | `youcisla-swarm prune --older-than-days N [--dry-run]` | Delete old executions, observations, policy decisions, and perf stats |
 | `youcisla-swarm learn [--scope project\|global]` | Learn trigger weights from judged executions |
 | `youcisla-swarm instincts [--explain <id>] [--proposals]` | List instincts, explain evidence, or write review-only proposals |
-| `youcisla-swarm instinct-approve <id>` | Approve an instinct and persist it |
+| `youcisla-swarm instinct-approve <id> [--revoke]` | Approve an instinct and persist it, or take the approval back |
+| `youcisla-swarm memory propose [--from <file>] [--save]` | Suggest project notes from recorded runs or session files |
+| `youcisla-swarm memory summary [--from <file>]` | Summarise recorded runs or a session, without a model |
 | `youcisla-swarm attest` | Sign a manifest of skill file hashes and frontmatter digests |
 | `youcisla-swarm verify [--strict]` | Verify the installed manifest and signature |
 | `youcisla-swarm gate --kind <kind> --value <value>` | Classify an action as allow, confirm, or deny |

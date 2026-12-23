@@ -589,7 +589,8 @@ class InstinctV2Tests(unittest.TestCase):
             self.assertEqual(instinct["scope"], "project")
             self.assertEqual(instinct["successes"], 3)
             self.assertEqual(instinct["failures"], 1)
-            self.assertAlmostEqual(instinct["confidence"], 4 / 6, places=4)
+            # Three replies that nobody checked count half each, the error counts fully.
+            self.assertAlmostEqual(instinct["confidence"], 2.5 / 4.5, places=4)
 
     def test_project_scope_outranks_global(self):
         with tempfile.TemporaryDirectory() as d:

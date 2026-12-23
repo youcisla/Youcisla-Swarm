@@ -45,7 +45,7 @@ class CommandTests(unittest.TestCase):
     def run_cli(self, *args, code=0):
         path = self.root / "config.toml"
         self.cfg.save(path)
-        result = CliRunner().invoke(cli, ["--config", str(path), *args])
+        result = CliRunner().invoke(cli, ["--config", str(path), *map(str, args)])
         self.assertEqual(result.exit_code, code, result.output + repr(result.exception))
         return result.output
 
@@ -68,6 +68,40 @@ class CommandTests(unittest.TestCase):
         self.assertIn("approved", self.run_cli("audit", "export"))
         self.assertIn("Deleted 1", self.run_cli("memory", "forget", "1"))
         self.run_cli("memory", "show", "1", code=4)
+
+    def test_memory_from_session_file_to_skill_draft(self):
+        session = self.root / "s.jsonl"
+        said = {"role": "user", "content": "Always tag a release"}
+        session.write_text(json.dumps({"type": "user", "message": said}), encoding="utf-8")
+        self.assertIn("Nothing new", self.run_cli("memory", "propose"))
+        self.assertIn("Nothing was stored", self.run_cli("memory", "propose", "--from", session))
+        self.assertIn("No notes", self.run_cli("memory", "list"))
+        self.run_cli("memory", "propose", "--from", session, "--save")
+        self.assertIn("Nothing new", self.run_cli("memory", "propose", "--from", session))
+        self.assertIn("Always tag", self.run_cli("memory", "summary", "--from", session))
+        self.assertIn("Nothing was recorded", self.run_cli("memory", "summary"))
+        self.run_cli("memory", "approve", "1")
+        self.assertIn(
+            "contradict", self.run_cli("memory", "add", "Never tag a release", "--source", "x")
+        )
+        self.run_cli("memory", "approve", "2", code=6)
+        self.run_cli("memory", "approve", "2", "--replace", "1")
+        self.assertIn("Undone: approve", self.run_cli("memory", "undo", "2"))
+        self.assertIn("contradict", self.run_cli("memory", "check"))
+        self.assertIn("rejected", self.run_cli("memory", "reject", "2"))
+        self.run_cli("memory", "add", "Always tag each release", "--source", "x")
+        self.assertIn("active", self.run_cli("memory", "merge", "1", "3"))
+        self.assertIn("candidate", self.run_cli("memory", "edit", "1", "Tag every release"))
+        self.run_cli("memory", "approve", "1")
+        exported = self.root / "notes.json"
+        self.run_cli("memory", "export", "--out", exported)
+        self.run_cli("memory", "export", "--out", exported, code=5)
+        self.assertIn("Added 0", self.run_cli("memory", "import", exported))
+        draft = ("memory", "draft-skill", "tag-it", "--when", "releasing", "--out")
+        self.assertIn("draft", self.run_cli(*draft, self.root / "drafts"))
+        self.run_cli(*draft, ROOT / "skills", code=6)
+        self.assertFalse((ROOT / "skills" / "tag-it").exists())
+        self.assertIn("ok", self.run_cli("audit", "verify", "--json"))
 
     def test_a_workflow_from_file_to_trace(self):
         path = self.root / "job.json"
