@@ -2,7 +2,7 @@
 
 All notable changes to Youcisla Swarm, called Agent Foundry until 0.8. Everything here is original work by the Youcisla Swarm contributors, released under MIT.
 
-## Unreleased
+## 0.8.0 - 2026-12-23
 
 - Changed: Agent Foundry is now called Youcisla Swarm everywhere: commands,
   Python package, settings folder, environment variables, plugin and docs. The

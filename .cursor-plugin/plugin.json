@@ -1,7 +1,7 @@
 {
   "name": "youcisla-swarm",
   "displayName": "Youcisla Swarm",
-  "version": "0.7.1",
+  "version": "0.8.0",
   "description": "Curated agent skills and a local orchestrator for AI coding assistants.",
   "category": "Developer Tools",
   "keywords": ["skills", "agents", "orchestrator", "discipline", "token-efficiency"],
