@@ -253,7 +253,7 @@ investigate instead of accepting the pass count.
 - `package`: Ubuntu and Windows, builds the wheel/sdist with the pinned backend
   and runs `check_artifacts.py`.
 
-Tag pushes do not run CI: `push.tags-ignore` excludes `v*`, so a release does not
+Tag pushes do not run CI: `push.branches` lists branches only, so a release does not
 start a second 12-job matrix.
 
 ## Tooling pins

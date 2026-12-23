@@ -18,7 +18,7 @@ Last verified: 2026-10-25 against `scripts/check.py`, `scripts/check_artifacts.p
   pushed with the workflow `GITHUB_TOKEN` does not trigger another workflow, so
   splitting creation and publishing would create a tag with no publish.
 - There is no publish on every push to `main`.
-- The CI matrix does not run on tag pushes (`tags-ignore: v*`), so a tag starts
+- The CI matrix does not run on tag pushes (`push` lists branches only), so a tag starts
   only `release.yml`; run `python scripts/check.py --all` before tagging.
 
 ## Prerequisites
