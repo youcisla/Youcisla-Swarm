@@ -1,6 +1,6 @@
 # Scorecard
 
-**57.3 of 100.** The target before we announce the project is 95.
+**59.3 of 100.** The target before we announce the project is 95.
 
 Written by `python scripts/scorecard.py --write`. The rules are in
 `evals/scorecard/criteria.json`; what a program cannot measure is in
@@ -21,14 +21,14 @@ Written by `python scripts/scorecard.py --write`. The rules are in
 | Safety | 7 | 7 |
 | Engineering | 5 | 5 |
 | Install and releases | 3 | 7 |
-| Docs, website and live map | 5 | 8 |
+| Docs, website and live map | 7 | 8 |
 
 ## Earlier scores
 
 | Date | Score | What changed |
 | --- | --- | --- |
 | 2026-12-23 | 51.4 | First score, at commit f8321f8 |
-| 2026-12-23 | 57.3 | Agents repaired, more example requests for choosing a skill, all types checked, README commands tested. The gate was fixed on the four cases it had wrong, so its full score says less than new cases would |
+| 2026-12-23 | 59.3 | Agents repaired, more example requests for choosing a skill, all types checked, README commands tested. The gate was fixed on the four cases it had wrong, so its full score says less than new cases would |
 
 ## Proof that it helps
 
@@ -73,7 +73,7 @@ Written by `python scripts/scorecard.py --write`. The rules are in
 | The server keeps to the protocol | 3 of 3 | All or nothing: the MCP tests pass | 25 passed: mcp_contract, mcp_operability |
 | A real client connects and gets answers | 3 of 3 | One point each: Claude Code connects, a client from another maker connects, a tool call returns a useful answer | Claude Code 2.1.357 and the MCP Inspector connect. With the skills installed, `plan` puts cron-troubleshoot first for a cron job that stopped. Without them it answers with the install command (2026-12-23) |
 | The public registry lists the current version | 0 of 2 | All or nothing | The registry still lists the old name at 0.4.0. It needs the PyPI release first (2026-12-23) |
-| The server answers its first request within two seconds | 1 of 1 | All or nothing, measured on a normal computer | 237 ms |
+| The server answers its first request within two seconds | 1 of 1 | All or nothing, measured on a normal computer | 185 ms |
 
 ## Other coding tools
 
@@ -97,7 +97,7 @@ Written by `python scripts/scorecard.py --write`. The rules are in
 | All checks pass on Linux, macOS and Windows | 2 of 2 | All or nothing, on the last run of main | Run 51456762001 of ci on main passed: three systems, two Python and two Node versions (2026-12-23) |
 | Tests run at least 80% of the code | 1 of 1 | None at 60%, all at 80% | 87% of 12,286 lines, `pytest --cov=youcisla_swarm`, 776 tests passed (2026-12-23) |
 | Types are checked everywhere | 1 of 1 | Share of the code lines in modules that the type checker does not skip | 25153 of 25153 lines are checked |
-| A command starts within 300 ms | 1 of 1 | All or nothing, middle of ten starts | 82 ms, middle of ten |
+| A command starts within 300 ms | 1 of 1 | All or nothing, middle of ten starts | 64 ms, middle of ten |
 
 ## Install and releases
 
@@ -114,6 +114,6 @@ Written by `python scripts/scorecard.py --write`. The rules are in
 | --- | --- | --- | --- |
 | Links, commands and numbers in the docs are true | 2 of 2 | All or nothing: the docs, claims and metrics checks pass | `check-docs.py`: docs check: 0 problem(s); 31 core + 10 optional skills, 3 agents, version 0.8.0; `check-claims.py`: claim check passed: 26 entries, 5 surfaces; `gen-metrics.py --check`: metrics check passed: web/metrics.js and README block are current |
 | The website passes its checks | 1 of 1 | All or nothing: the web check passes | `check-web.py`: web gate passed: payload, links, metadata, claims, and manifest are current |
-| Search engines can read the website | 0 of 2 | A fifth each on the live home page: title and description, canonical address, structured data, robots.txt, sitemap | Not proven yet |
+| Search engines can read the website | 2 of 2 | A fifth each on the live home page: title and description, canonical address, structured data, robots.txt, sitemap | The live home page has a title and description, a canonical address and structured data, and robots.txt and the sitemap answer (2026-12-23) |
 | The live map works in a real session and stays on screen | 1 of 2 | One point for a session seen by a person, one when it stays through an error | The maintainer used it in a real session. The cause of the flicker after errors is fixed, and nobody has confirmed that in a session yet (2026-12-23) |
 | The install commands of the README work as written | 1 of 1 | All or nothing | In an empty home folder: the plugin, the installer, the uninstall and the MCP command all worked. The interactive /plugin lines were run as `claude plugin` (2026-12-23) |

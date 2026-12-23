@@ -20,6 +20,9 @@ All notable changes to Youcisla Swarm, called Agent Foundry until 0.8. Everythin
 - Changed: the right skill comes first in 58 of 82 everyday requests, up from 44.
 - Fixed: the gate now stops lost database tables, folders deleted from inside a
   script and uploads of `.env` files, and no longer stops "show the instructions".
+- Changed: the website has a new home page. A 3D map shows one bird per agent, a
+  demo plays four sample sessions through the plugin's own work map, and a short
+  film, made with HyperFrames, shows a request from start to finish.
 - Added: install guides for Claude Code, Codex, Cursor, Gemini CLI and OpenCode on
   the website.
 - Changed: website titles, descriptions, structured data, the sitemap and

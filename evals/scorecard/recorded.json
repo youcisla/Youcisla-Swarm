@@ -7,7 +7,7 @@
     },
     {
       "date": "2026-12-23",
-      "score": 57.3,
+      "score": 59.3,
       "note": "Agents repaired, more example requests for choosing a skill, all types checked, README commands tested. The gate was fixed on the four cases it had wrong, so its full score says less than new cases would"
     }
   ],
@@ -65,6 +65,11 @@
     "readme": {
       "share": 1,
       "seen": "In an empty home folder: the plugin, the installer, the uninstall and the MCP command all worked. The interactive /plugin lines were run as `claude plugin`",
+      "date": "2026-12-23"
+    },
+    "seo": {
+      "share": 1,
+      "seen": "The live home page has a title and description, a canonical address and structured data, and robots.txt and the sitemap answer",
       "date": "2026-12-23"
     }
   }
