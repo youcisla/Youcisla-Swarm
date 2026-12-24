@@ -8,7 +8,7 @@
 import { clean, createMap, skillName } from './state.js'
 import { pane } from './draw.js'
 import { page } from './page.js'
-import { agentPane, crew } from './agents.js'
+import { agentLines, agentPane, crew } from './agents.js'
 import { recapMarkdown, recapText } from './recap.js'
 import { gifName, gifPage } from './replay-gif.js'
 import { sample } from './sample.js'
@@ -61,6 +61,9 @@ const SOURCES = {
   usage: 'Context and cost of each turn',
 }
 
+// The first release checked with a list that scrolls alone. An older one may refuse the whole pane.
+const SCROLLS_PART = [2, 1, 357]
+
 const heard = new Set() // the SOURCES that reported something
 let hasFinishedTurn = false
 const agents = new Map() // agent id -> { label, kept, item }
@@ -72,6 +75,9 @@ let recording = null // what is being recorded: { key, data, saved, isCutSaved }
 let listed = [] // the keys behind the numbers `/work-map list` last showed
 let playing = null // the recording in the pane: { data, title, at, isRunning }
 let opened = null // the result whose details are shown: { id, rows }
+let picked = null // the kind of work whose steps are listed
+let listPage = 0 // which part of that list is shown
+let canScrollPart = false // whether this Claude Code can scroll the list alone
 let lastDrawn = null // shown again if a drawing ever fails
 let warned = null // the loop the person was told about
 let isOpen = false
@@ -194,6 +200,7 @@ function startOver($) {
   session = remembered()
   reader.reset()
   opened = null
+  picked = null
   if (recording) startRecording()
   draw($)
 }
@@ -414,6 +421,19 @@ async function checkSharedName($, name) {
   }
 }
 
+/** Is `version` this release or a later one? */
+function isSince(version, [major, minor, patch]) {
+  const [a, b, c] = version.split(/[.-]/).map(Number)
+  return a !== major ? a > major : b !== minor ? b > minor : c >= patch
+}
+
+/** What each agent did, for the list under the map. */
+function agentRows(replayed, now) {
+  const data = replayed ? { ...replayed.data, events: replayed.data.events.slice(0, replayed.at) } : session
+  const at = replayed ? now : Date.now() - session.startedAt
+  return agentLines(crew(data, at, replayed ?? { asked, answered }), at)
+}
+
 function controls($, { Box, Text, Button }) {
   const isUsed = isAgentView || (playing ? playing.data.events.some((event) => event[3] === 'agents') : map.get().cells.agents.count > 0)
   const other = isUsed
@@ -474,6 +494,7 @@ function controls($, { Box, Text, Button }) {
 export function register(on) {
   on('session.start', async ($, e, next) => {
     const started = await next(e)
+    canScrollPart = await $.session.version().then(({ version }) => isSince(version, SCROLLS_PART), () => false)
     try {
       await $.command.register({
         name: 'work-map',
@@ -553,6 +574,7 @@ export function register(on) {
       isOpen = false
       playing = null
       isAgentView = false
+      picked = null
       // Said once, to the person who closes the map for the first time.
       if (e.origin.kind === 'person' && (await $.store.get('isHintShown')) !== true) {
         await $.store.set('isHintShown', true)
@@ -574,7 +596,24 @@ export function register(on) {
         const data = playing ? { ...playing.data, events: playing.data.events.slice(0, playing.at) } : session
         const now = playing ? shown.now : Date.now() - session.startedAt
         lastDrawn = agentPane(elements, e, crew(data, now, playing ?? { asked, answered }), now, controls($, elements))
-      } else lastDrawn = pane(elements, e, shown.map, shown.now, controls($, elements), playing ? [] : silent(), details)
+      } else {
+        const picker = {
+          choice: picked, page: listPage, canScrollPart,
+          pick: (choice) => {
+            picked = picked === choice ? null : choice
+            listPage = 0
+            opened = null
+            $.ui.invalidate('ui.render')
+          },
+          turn: (to) => {
+            listPage = to
+            $.ui.invalidate('ui.render')
+          },
+          // The agents have more to tell than their steps on the map.
+          extra: picked === 'agents' ? agentRows(playing, shown.now) : [],
+        }
+        lastDrawn = pane(elements, e, shown.map, shown.now, controls($, elements), playing ? [] : silent(), details, picker)
+      }
     } catch (error) {
       // An empty pane would look as if the map went away.
       $.ui.log(`work map: ${error.message}`, { to: 'debug' })
