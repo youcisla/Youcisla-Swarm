@@ -32,24 +32,24 @@ opened the map there yourself.
 ## What it shows
 
 **The map.** Claude is in the middle, with the time since your message and, on the
-ring around it, how full the context is. Around it are four cards with three kinds of
-work each:
+ring around it, how full the context is. Around it is a disc in four quarters, with
+three kinds of work standing on each:
 
-| Card | What it tells you | Kinds of work |
+| Quarter | What it tells you | Kinds of work |
 |---|---|---|
 | Guidance | How Claude should work | Plan, Skills, Memory |
 | Finding out | What Claude looks up | Read, Web, Agents |
 | Changes | What Claude does | Edit, Shell, Apps (MCP servers) |
 | Proof | Whether it is right | Checks, Safety, Hooks |
 
-In a wide panel the timeline stands beside the map. In a narrow one the cards stand
-one under the other, without arrows.
+In a wide panel the timeline stands beside the map. In a narrow one the disc is rounder
+and has no arrows.
 
 | You see | It means |
 |---|---|
 | Yellow | This work is happening now, with how long it has been running. `×3` means three at once |
-| A filled circle and a number | How often it happened in this conversation. Larger means more often |
-| A dark, small circle | Not used yet |
+| A colored pillar and a number | How often it happened in this conversation. Wider and taller means more often |
+| A small, dark pillar | Not used yet |
 | `?` | Claude Code tells the map nothing about this here. It does not mean that nothing happened |
 | Arrows | The last four moves from one kind of work to the next. The yellow one is the latest |
 | A red number | How many failed or were refused since your last message |

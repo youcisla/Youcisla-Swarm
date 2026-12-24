@@ -142,6 +142,26 @@ test('the map names its four groups', () => {
   for (const name of ['Guidance', 'Changes', 'Proof', 'Finding out']) assert.ok(source.includes(`>${name}<`), name)
 })
 
+test('the areas stand apart and their names stay inside, whatever the width', () => {
+  const map = createMap()
+  map.turnStarted(0)
+  for (const area of AREAS.slice(1)) for (let i = 0; i < 99; i++) map.end(map.begin({ area, label: 'x' }, 0), true, 1)
+  for (const width of [300, 340, 459, 460, 580, 760, 1200]) {
+    const drawn = picture(map.get(), 2, { width, isShort: true })
+    const tops = [...drawn.source.matchAll(/<ellipse cx="([\d.]+)" cy="([\d.]+)" rx="([\d.]+)" ry="[\d.]+" fill="#(?:c8a8ff|ff9fd0|7be0b2|8ecbff)"/g)].map((m) => m.slice(1).map(Number))
+    assert.equal(tops.length, 12)
+    tops.forEach(([x, y, r], i) => {
+      for (const [x2, y2, r2] of tops.slice(i + 1)) assert.ok(Math.hypot(x - x2, y - y2) > r + r2, `two areas meet at ${width}`)
+    })
+    // About 0.6 of the size for each letter.
+    for (const [, x, y, size, anchor, value] of drawn.source.matchAll(/<text x="([\d.]+)" y="([\d.]+)" font-size="([\d.]+)"[^>]* text-anchor="(\w+)">([^<]*)</g)) {
+      const long = value.length * size * 0.6
+      const from = x - { start: 0, middle: long / 2, end: long }[anchor]
+      assert.ok(from >= 0 && from + long <= drawn.width && Number(y) > Number(size) && y < drawn.height, `${value} at ${width}`)
+    }
+  }
+})
+
 test('no arrow crosses the middle, whatever the move and the width', () => {
   const areas = AREAS.slice(1)
   for (const width of [460, 580, 760]) {
