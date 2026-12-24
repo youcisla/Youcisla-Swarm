@@ -51,6 +51,8 @@ and contribution checks all go through `check.py`.
    pages, `web/data.json` and `web/metrics.js`. Vercel, CI, the tests and
    `scripts/check.py` run it. Fix the generator, not the output. Only
    `web/work-map.svg` is committed, because the README shows it.
+   Vercel deploys `main` only, to stay under its daily limit, so check a branch
+   on a local build.
 6. **Original work only.** Do not add external project names, copied prose, or
    unlicensed assets. `scripts/nox.sh` enforces this.
 7. **Small diffs.** Follow `skills/core/plan-before-code` and

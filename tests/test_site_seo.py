@@ -78,3 +78,12 @@ def test_the_described_film_is_on_the_home_page():
     assert 'id="film"' in home
     for key in ("contentUrl", "thumbnailUrl"):
         assert (ROOT / "web" / film[key].lstrip("/")).is_file()
+
+
+def test_only_main_is_deployed():
+    """Branch previews used up Vercel's daily limit and blocked the live site.
+
+    ``*`` would miss branches with a slash, so the pattern has to be ``**``.
+    """
+    config = json.loads((ROOT / "vercel.json").read_text(encoding="utf-8"))
+    assert config["git"]["deploymentEnabled"] == {"**": False, "main": True}
