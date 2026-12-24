@@ -1,10 +1,15 @@
 # Work map
 
 A pane beside the Claude Code chat that shows what Claude is doing right now.
-It is part of the Claude Code plugin, and the npm installer copies only the
-skills. For Codex, Cursor and Gemini CLI the same map runs
-[in a second terminal](#codex-cursor-and-gemini-cli). To install the plugin, type
-in Claude Code:
+It is part of the Claude Code plugin. For Codex, Cursor and Gemini CLI the same map runs
+[in a second terminal](#codex-cursor-and-gemini-cli). To install the plugin, run this
+in a terminal and restart Claude Code:
+
+```text
+npx --yes --package @youcisla/youcisla-swarm@latest youcisla-swarm-install --harness=claude-code
+```
+
+Or type in Claude Code:
 
 ```text
 /plugin marketplace add youcisla/Youcisla-Swarm

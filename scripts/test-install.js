@@ -4,7 +4,7 @@
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, renameSync,
          symlinkSync, writeFileSync, cpSync, chmodSync, copyFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { tmpdir } from 'node:os';
+import { platform, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 
@@ -13,6 +13,10 @@ const INSTALLER = join(REPO, 'scripts', 'install.js');
 const home = mkdtempSync(join(tmpdir(), 'af-installer-'));
 const project = join(home, 'project');
 mkdirSync(project, { recursive: true });
+// The skills alone, in every test but checkClaudePlugin, which has a stand-in for
+// Claude Code. So no test reaches the real one or the network.
+process.env.YOUCISLA_SWARM_CLAUDE = '';
+process.env.CLAUDE_CONFIG_DIR = '';
 const env = {
   ...process.env,
   HOME: home,
@@ -109,7 +113,7 @@ function runArgs(args, cwd, extraEnv = {}) {
 }
 
 function fixtureEnv(h) {
-  return { HOME: h, USERPROFILE: h, APPDATA: join(h, 'AppData', 'Roaming') };
+  return { HOME: h, USERPROFILE: h, APPDATA: join(h, 'AppData', 'Roaming'), YOUCISLA_SWARM_CLAUDE: '' };
 }
 
 function sha256(path) {
@@ -315,6 +319,98 @@ function checkV2Upgrade() {
     if (!existsSync(legacy)) failures.push('v2 upgrade: unrecorded legacy directory was deleted');
   } finally {
     rmFixture(h);
+  }
+}
+
+// The very first installer wrote a record without a version, and made links only.
+function checkFirstRecord() {
+  lifecycle('first record', ({ h, call, expect }) => {
+    const root = join(h, '.claude', 'skills');
+    const source = join(h, 'old-clone', 'verify-first');
+    for (const dir of [source, join(root, 'plan-before-code')]) {
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(join(dir, 'SKILL.md'), 'old\n');
+    }
+    symlinkSync(source, join(root, 'verify-first'), 'junction');
+    writeFileSync(join(root, '.agent-foundry-installed.json'), JSON.stringify({
+      package: '@youcisla/agent-foundry', repo: join(h, 'old-clone'), mode: 'link',
+      skills: ['plan-before-code', 'verify-first'],
+    }));
+    const text = (...parts) => readFileSync(join(root, ...parts, 'SKILL.md'), 'utf8');
+    call('--harness=claude-code', '--copy');
+    expect(text('verify-first') !== 'old\n', 'an old link was not updated');
+    expect(text('plan-before-code') === 'old\n', 'a real folder was replaced');
+    expect(readFileSync(join(source, 'SKILL.md'), 'utf8') === 'old\n', 'the old clone was changed');
+  });
+}
+
+// A stand-in for `claude plugin`. It keeps its state in a file and logs its calls.
+const FAKE_CLAUDE = `
+import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
+const file = process.env.FAKE_CLAUDE_STATE;
+const state = JSON.parse(readFileSync(file, 'utf8'));
+const [, ...words] = process.argv.slice(2);
+const line = words.join(' ');
+if (line === 'list --json') console.log(JSON.stringify(state.plugins));
+else if (line === 'marketplace list --json') console.log(JSON.stringify(state.markets));
+else {
+  appendFileSync(file + '.log', line + '\\n');
+  if (state.fails && line.startsWith(state.fails)) { console.error('no network'); process.exit(1); }
+  const [action, id] = words;
+  const at = state.plugins.findIndex((one) => one.id === id);
+  if (action === 'install') state.plugins.push({ id, version: '9.9.9', scope: 'user', enabled: true });
+  if (action === 'update') state.plugins[at].version = '9.9.9';
+  if (action === 'enable') state.plugins[at].enabled = true;
+  if (action === 'uninstall') state.plugins.splice(at, 1);
+  writeFileSync(file, JSON.stringify(state));
+}
+`;
+
+// One command, whatever is there before: the plugin is in and nothing shows twice.
+function checkClaudePlugin() {
+  const NEW = 'youcisla-swarm@agent-foundry';
+  const OLD = 'agent-foundry@agent-foundry';
+  const plugin = (id, enabled = true) => ({ id, version: '0.7.1', scope: 'user', enabled });
+  const github = (repo) => ({ name: 'agent-foundry', source: 'github', repo });
+  const oldAddress = { name: 'agent-foundry', source: 'git', url: `https://github.com/youcisla/${OLD.split('@')[0]}.git` };
+  const add = 'marketplace add youcisla/Youcisla-Swarm';
+  const refresh = 'marketplace update agent-foundry';
+  const cases = [
+    ['nothing', {}, [add, `install ${NEW}`]],
+    ['older version', { markets: [github('youcisla/Youcisla-Swarm')], plugins: [plugin(NEW)] }, [refresh, `update ${NEW}`]],
+    ['turned off', { markets: [oldAddress], plugins: [plugin(NEW, false)] }, [refresh, `update ${NEW}`, `enable ${NEW}`]],
+    ['old name', { markets: [oldAddress], plugins: [plugin(OLD)] }, [refresh, `install ${NEW}`, `uninstall ${OLD} --keep-data`]],
+    ['own marketplace', { markets: [{ name: 'agent-foundry', source: 'directory', path: '/my/clone' }] }, [`install ${NEW}`]],
+    ['a failure', { plugins: [plugin(OLD)], markets: [oldAddress], fails: 'install' }, [refresh, `install ${NEW}`], 1],
+  ];
+  for (const [label, state, wanted, status = 0] of cases) {
+    lifecycle(`plugin, ${label}`, ({ h, expect }) => {
+      const script = join(h, 'claude.mjs');
+      const program = join(h, platform() === 'win32' ? 'claude.cmd' : 'claude');
+      const file = join(h, 'state.json');
+      writeFileSync(script, FAKE_CLAUDE);
+      writeFileSync(program, platform() === 'win32'
+        ? `@"${process.execPath}" "${script}" %*\r\n` : `#!/bin/sh\nexec "${process.execPath}" "${script}" "$@"\n`);
+      chmodSync(program, 0o755);
+      writeFileSync(file, JSON.stringify({ plugins: [], markets: [], ...state }));
+      const run = (...args) => runArgs(args, h, { ...fixtureEnv(h), YOUCISLA_SWARM_CLAUDE: program, FAKE_CLAUDE_STATE: file });
+      const calls = () => (existsSync(`${file}.log`) ? readFileSync(`${file}.log`, 'utf8').trim().split('\n') : []);
+      const skills = join(h, '.claude', 'skills');
+
+      run('--harness=claude-code', '--copy', '--skills-only');
+      expect(calls().length === 0, 'the skills alone still touched the plugin');
+      expect(countSkills(skills) === expected, 'no skills were copied');
+      writeFileSync(join(skills, 'verify-first', 'SKILL.md'), 'mine\n');
+      run('--harness=claude-code', '--copy', '--dry-run');
+      expect(calls().length === 0, 'a dry run changed something');
+
+      const r = run('--harness=claude-code', '--copy');
+      expect(r.status === status, `exit ${r.status}\n${r.stdout}${r.stderr}`);
+      expect(calls().join('|') === wanted.join('|'), `ran ${calls().join('|')}`);
+      const left = status ? expected : 1; // the edited copy
+      expect(countSkills(skills) === left, `${countSkills(skills)} copied skills are left, not ${left}`);
+      expect(readFileSync(join(skills, 'verify-first', 'SKILL.md'), 'utf8') === 'mine\n', 'an edited skill was lost');
+    });
   }
 }
 
@@ -909,6 +1005,8 @@ try {
   checkLinkedHome();
   checkAllAndStatus();
   checkRollback();
+  checkFirstRecord();
+  checkClaudePlugin();
 } finally {
   rmSync(home, { recursive: true, force: true });
 }

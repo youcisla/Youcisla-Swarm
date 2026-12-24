@@ -11,7 +11,7 @@ Youcisla Swarm is an independent open-source project maintained by youcisla on G
 - MCP server: io.github.youcisla/youcisla-swarm
 - License: MIT
 - Runtime: local only; Python 3.10-3.14 and Node.js 22.14+
-- Install: npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install
+- Install or update, in Claude Code as a plugin with agents and a live work map, in other tools as skills: npx --yes --package @youcisla/youcisla-swarm@latest youcisla-swarm-install
 - MCP: uvx youcisla-swarm mcp
 - Source: https://github.com/youcisla/Youcisla-Swarm
 - Website: https://youcisla-agents.vercel.app/

@@ -197,7 +197,7 @@ ADAPTERS = (
 )
 
 INSTALL_COMMANDS = {
-    "skills": "npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install",
+    "skills": seo.NPX,
     "npm": "npm install -g @youcisla/youcisla-swarm",
     "git": (
         "git clone https://github.com/youcisla/Youcisla-Swarm.git && cd "
