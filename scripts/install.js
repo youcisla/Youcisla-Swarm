@@ -36,6 +36,7 @@ import { createHash } from 'node:crypto';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { homedir, platform, arch } from 'node:os';
 import { fileURLToPath } from 'node:url';
+import { spawnSync } from 'node:child_process';
 
 // ---------- paths ----------
 const __filename = fileURLToPath(import.meta.url);
@@ -197,6 +198,11 @@ const MANAGED_MARKER = '.youcisla-swarm-installed.json';
 // Names from before the product was renamed from Agent Foundry. They are read
 // so an upgrade replaces the old install instead of adding a second one.
 const LEGACY_NAME = 'agent-foundry';
+// The marketplace keeps the project's old name, so that old installs find updates.
+const MARKETPLACE = LEGACY_NAME;
+const PLUGIN = `youcisla-swarm@${MARKETPLACE}`;
+const OLD_PLUGIN = `${LEGACY_NAME}@${MARKETPLACE}`;
+const PLUGIN_SOURCE = 'youcisla/Youcisla-Swarm';
 const LEGACY_MARKER = '.agent-foundry-installed.json';
 
 // Every version of the user-side files this installer has shipped before. A
@@ -390,7 +396,10 @@ function readManaged(target) {
   if (!data || typeof data !== 'object' || Array.isArray(data)) {
     throw new MarkerError(`${marker} is not a marker object`);
   }
-  if (data.manifest_version !== 2 && data.manifest_version !== MANIFEST_VERSION) {
+  // The first installer wrote no version. It made links only, and those are safe to
+  // replace. A real folder in its list has no recorded files, so it always stays.
+  const isFirst = data.manifest_version === undefined && data.mode === 'link' && data.package === '@youcisla/agent-foundry';
+  if (!isFirst && data.manifest_version !== 2 && data.manifest_version !== MANIFEST_VERSION) {
     throw new MarkerError(
       `${marker} has unsupported manifest_version ${JSON.stringify(data.manifest_version)}`);
   }
@@ -795,6 +804,119 @@ function copyFiles(srcDir, dstDir, dry, { ext = null, label = '' } = {}) {
 // Commands the user still has to run, printed after everything else.
 const nextSteps = [];
 
+// ---------- the Claude Code plugin ----------
+/**
+ * Run Claude Code's own command. Its arguments are fixed words from this file.
+ * YOUCISLA_SWARM_CLAUDE names another program, and an empty value means none.
+ */
+function claude(...words) {
+  const program = process.env.YOUCISLA_SWARM_CLAUDE ?? 'claude';
+  if (!program) return null;
+  // A shell, because npm installs `claude` as a script on Windows.
+  const r = spawnSync(`"${program}" ${words.join(' ')}`, {
+    shell: true, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 300_000, windowsHide: true,
+  });
+  return { ok: r.status === 0, text: `${r.stdout ?? ''}${r.stderr ?? ''}`.trim(), out: r.stdout ?? '' };
+}
+
+/** A list that Claude Code prints as JSON, or null when it cannot. */
+function claudeList(...words) {
+  const r = claude('plugin', ...words, 'list', '--json');
+  try {
+    const list = r?.ok ? JSON.parse(r.out.slice(r.out.indexOf('['))) : null;
+    return Array.isArray(list) ? list : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The installed plugin's version, read from Claude Code's record, or null. */
+function pluginVersion() {
+  try {
+    const folder = process.env.CLAUDE_CONFIG_DIR || join(home(), '.claude');
+    const { plugins } = JSON.parse(readFileSync(join(folder, 'plugins', 'installed_plugins.json'), 'utf8'));
+    return plugins[PLUGIN]?.[0]?.version ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** Is this the project's own address, under its new or its old name? */
+function isOurSource(market) {
+  return /(^|[/:])youcisla\/(youcisla-swarm|agent-foundry)(\.git)?\/?$/i.test(market.repo ?? market.url ?? '');
+}
+
+/**
+ * Install the plugin, or update it, whatever is there: nothing, an older version,
+ * the plugin under its old name, or only the copied skills. Null without a Claude
+ * Code command that knows plugins.
+ */
+function installPlugin(dry) {
+  const plugins = claudeList();
+  const markets = plugins && claudeList('marketplace');
+  if (!markets) return null;
+  const mine = (id) => plugins.find((one) => one.id === id && one.scope === 'user');
+  const market = markets.find((one) => one.name === MARKETPLACE);
+  const [current, old] = [mine(PLUGIN), mine(OLD_PLUGIN)];
+  const steps = [];
+  if (!market) steps.push(['marketplace', 'add', PLUGIN_SOURCE]);
+  else if (isOurSource(market)) steps.push(['marketplace', 'update', MARKETPLACE]);
+  else log(`  the marketplace ${MARKETPLACE} comes from ${market.path ?? market.url ?? market.repo ?? 'another place'}, and stays so`);
+  steps.push([current ? 'update' : 'install', PLUGIN]);
+  if (current && !current.enabled) steps.push(['enable', PLUGIN]);
+  for (const step of steps) {
+    if (dry) {
+      log(`Would run: claude plugin ${step.join(' ')}`);
+      continue;
+    }
+    vlog(`claude plugin ${step.join(' ')}`);
+    const r = claude('plugin', ...step);
+    if (!r.ok) {
+      err(`claude plugin ${step.join(' ')} failed:`);
+      err(`  ${r.text.split('\n').at(-1)}`);
+      err('  To copy only the skills instead, add --skills-only.');
+      return false;
+    }
+  }
+  const skills = join(home(), '.claude', 'skills');
+  if (dry) {
+    if (old) log(`Would remove the plugin under its old name, ${OLD_PLUGIN}`);
+    if (hasMarker(skills)) log(`Would remove the copied skills from ${skills}, because the plugin has them`);
+    return true;
+  }
+  const after = claudeList() ?? [];
+  const now = after.find((one) => one.id === PLUGIN && one.scope === 'user');
+  if (!now?.enabled) {
+    err('Claude Code does not list the plugin as enabled. Look at: claude plugin list');
+    return false;
+  }
+  const change = !current ? 'installed' : current.version === now.version ? 'already up to date' : `updated from ${current.version}`;
+  log(`  ✓ plugin ${change}: version ${now.version}, with the skills, the agents and the work map`);
+  // Last, so that a failed install leaves the old plugin in place. Claude Code may
+  // have replaced it by itself when the marketplace was updated.
+  if (old) {
+    const isLeft = after.some((one) => one.id === OLD_PLUGIN && one.scope === 'user');
+    const isGone = !isLeft || claude('plugin', 'uninstall', OLD_PLUGIN, '--keep-data').ok;
+    log(isGone ? '  ✓ removed the plugin under its old name' : `  ! the old plugin is still there. To remove it: claude plugin uninstall ${OLD_PLUGIN}`);
+  }
+  // With both, Claude Code would list every skill twice. Edited copies stay.
+  if (hasMarker(skills)) removeSkills(skills, false);
+  nextSteps.push('In Claude Code, start a new session. The work map opens by itself when there is room,',
+    'and /work-map opens or closes it.');
+  return true;
+}
+
+/** Said when Claude Code gets only the skills. */
+function mentionPlugin(ok, dry) {
+  if (ok && !dry && !collecting) {
+    nextSteps.push('These are only the skills. The plugin also has the agents and the live work map.',
+      'To get it, type in Claude Code, one at a time:',
+      `  /plugin marketplace add ${PLUGIN_SOURCE}`, `  /plugin install ${PLUGIN}`,
+      'Then remove these skills again with --harness=claude-code --uninstall.');
+  }
+  return ok;
+}
+
 // ---------- harness installers ----------
 // Status values:
 //   'tested'      — scripts/test-install.js installs 41 skills at the documented
@@ -809,7 +931,9 @@ const HARNESSES = {
     install: (dry) => {
       // Claude Code scans only direct children of ~/.claude/skills.
       const root = join(home(), '.claude', 'skills');
-      return installSkills(root, dry, { label: 'Claude Code' });
+      const done = collecting || opts.skillsOnly ? null : installPlugin(dry);
+      if (done !== null) return done;
+      return mentionPlugin(installSkills(root, dry, { label: 'Claude Code' }), dry);
     },
   },
   'claude-project': {
@@ -1429,6 +1553,7 @@ function statusRows() {
       version: null,
       skills: 0,
       can_roll_back: false,
+      plugin: name === 'claude-code' ? pluginVersion() : null,
     };
     if (!row.installed) return row;
     try {
@@ -1454,8 +1579,9 @@ function printStatus() {
     log(`${row.label}: ${row.problem || `${row.skills} skills, ${version}`}`);
     log(`  ${row.roots.join(', ')}${row.can_roll_back ? '\n  --rollback can put the previous version back' : ''}`);
   }
-  if (!rows.some((r) => r.installed)) log('Nothing is installed.');
-  const waiting = rows.filter((r) => r.detected && !r.installed).map((r) => r.harness);
+  for (const row of rows.filter((r) => r.plugin)) log(`${row.label}: plugin, version ${row.plugin}`);
+  if (!rows.some((r) => r.installed || r.plugin)) log('Nothing is installed.');
+  const waiting = rows.filter((r) => r.detected && !r.installed && !r.plugin).map((r) => r.harness);
   if (waiting.length) log(`Found on this computer, not set up: ${waiting.join(', ')}`);
   log(`This package is version ${pkgVersion()}.`);
 }
@@ -1474,6 +1600,7 @@ const opts = {
   verbose: false,
   force: false,
   copy: false,
+  skillsOnly: false,
 };
 for (const a of args) {
   if (a === '--dry-run')           opts.dryRun = true;
@@ -1486,6 +1613,7 @@ for (const a of args) {
   }
   else if (a === '--json')          opts.json = true;
   else if (a === '--copy')          opts.copy = true;
+  else if (a === '--skills-only')   opts.skillsOnly = true;
   else if (a === '--verbose' || a === '-v') opts.verbose = true;
   else if (a === '--force' || a === '-f') opts.force = true;
   else if (a.startsWith('--harness=')) opts.harness = a.slice('--harness='.length);
@@ -1527,6 +1655,8 @@ Options:
   --list              List supported targets
   --copy              Copy skills instead of linking (portable, no live updates);
                       always on when run through npx or another package cache
+  --skills-only       For Claude Code, install the skills without the plugin, so
+                      without the agents and the work map
   --force, -f         Legacy; managed entries are always refreshed
   --verbose, -v       Verbose output
   --help, -h          Show this help
@@ -1577,7 +1707,7 @@ function chooseHarnesses() {
   }
   const installed = installedHarnesses();
   if (!installed.length) {
-    log('Nothing is installed.');
+    log(pluginVersion() ? `Only the Claude Code plugin is installed. To remove it: claude plugin uninstall ${PLUGIN}` : 'Nothing is installed.');
     process.exit(0);
   }
   if (installed.length > 1 && !opts.all) {

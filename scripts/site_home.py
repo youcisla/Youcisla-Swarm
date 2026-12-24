@@ -286,13 +286,16 @@ def _install(
     )
     return (
         '<section class="band" id="install"><div class="wrap install">'
-        f"<div><h2>Install in one command</h2><p>It works with {targets} tools and needs Node.js "
-        "22.14 or newer. No account and no API key.</p></div>"
+        f"<div><h2>Install or update in one command</h2><p>It works with "
+        f"{targets} tools and needs Node.js 22.14 or newer. No account and no API key.</p></div>"
         '<div><p class="pick"><label for="tool">Install for</label>'
         f'<select id="tool">{choices}</select></p>{command}'
-        '<p class="fine">Skills go to <code id="tool-root">each tool it finds</code>. Restart the '
+        '<p class="fine">Claude Code gets the whole plugin: skills, agents and the live work map. Run '
+        "the same command again to update it, also from an older version or the project's old "
+        "name.</p>"
+        '<p class="fine">In other tools, skills go to <code id="tool-root">each tool it finds</code>. Restart the '
         "tool, then work as usual: it picks up a skill when your request fits. Add "
-        "<code>--dry-run</code> to see the changes first. To remove a skill, delete its folder.</p>"
+        "<code>--dry-run</code> to see the changes first.</p>"
         f'<p class="fine">Step by step: {guides}</p>'
         "</div></div></section>"
     )

@@ -74,6 +74,7 @@ def check(npm_spec: str, pip_spec: str, work: Path) -> None:
         "npm_config_cache": str(cache),
         "npm_config_update_notifier": "false",
         "PYTHONIOENCODING": "utf-8",
+        "YOUCISLA_SWARM_CLAUDE": "",
         "PATH": str(bin_dir) + os.pathsep + os.environ["PATH"],
     }
     env.pop("PYTHONPATH", None)

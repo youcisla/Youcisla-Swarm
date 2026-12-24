@@ -20,7 +20,8 @@ TITLE_MAX = 65
 DESCRIPTION_MAX = 160
 #: The first release whose installer knows --uninstall and --rollback.
 UNDO_SINCE = (0, 8, 1)
-NPX = "npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install"
+#: Installs and updates. `@latest`, because npx may run an older copy that it kept.
+NPX = "npx --yes --package @youcisla/youcisla-swarm@latest youcisla-swarm-install"
 
 #: Tools with a guide: installer target, name, address, name in the compatibility
 #: tables, own check command, and what is particular about the tool (trusted HTML).
@@ -32,11 +33,10 @@ GUIDES: tuple[dict[str, str], ...] = (
         "loaded": "Claude Code (user and project)",
         "check": "",
         "note": (
-            "<h2>Plugin or skill folders</h2>"
-            "<p>Claude Code can also install the skills as a plugin. The plugin adds a live "
-            "work map that shows what Claude is doing. Type these in Claude Code, one at a "
-            "time:</p>{plugin}"
-            "<p>Choose one of the two ways. With both, Claude Code finds every skill twice.</p>"
+            "<h2>Only the skills</h2>"
+            "<p>This copies the skills without the plugin, so there are no agents and no work "
+            "map.</p>{skills}"
+            "<p>To get the plugin later, run the first command again. It replaces the copies.</p>"
             "<h2>Only for one project</h2>"
             "<p>Run this in the project folder. The skills go into <code>.claude/skills/</code>, "
             "so you can commit them for your team.</p>{project}"
@@ -323,8 +323,9 @@ def guide_main(
     by_id = {skill["id"]: skill for skill in skills}
     install = f"{NPX} --harness={target}"
     note = guide["note"]
-    if "{plugin}" in note:
-        note = note.replace("{plugin}", code(plugin, "guide-plugin")).replace(
+    is_plugin = "{skills}" in note
+    if is_plugin:
+        note = note.replace("{skills}", code(f"{install} --skills-only", "guide-skills")).replace(
             "{project}", code(f"{NPX} --harness=claude-project", "guide-project")
         )
     check = (
@@ -360,21 +361,45 @@ def guide_main(
         for other in GUIDES
         if other is not guide
     )
-    return (
-        "<h2>Install</h2><p>You need Node.js 22.14 or newer. Run this in a terminal:</p>"
-        + code(install, "guide-install")
-        + "<p>To see what it would write without changing anything, add <code>--dry-run</code>. "
-        f"Restart {name} afterwards.</p>"
+    folders = (
         "<h2>Where the skills go</h2><p>Each skill is a folder with a <code>SKILL.md</code> file."
         f'</p><table class="data-table"><tbody><tr><th scope="row">All projects</th><td>'
         f'{inline(fact["global"])}</td></tr><tr><th scope="row">One project</th><td>'
         f'{inline(fact["project"])}</td></tr><tr><th scope="row">Instruction files</th><td>'
         f"{inline(fact['instructions'])}</td></tr></tbody></table>"
-        "<h2>Check that they loaded</h2>"
-        + check
-        + f"<p>{html.escape(proof)}</p>"
-        + note
-        + "<h2>Skills to try first</h2>"
+    )
+    loaded = f"<h2>Check that they loaded</h2>{check}<p>{html.escape(proof)}</p>"
+    if is_plugin:
+        steps = (
+            "<h2>Install or update</h2><p>This installs the plugin with everything: the skills, the "
+            "agents and the live work map. It also updates an older version, replaces the plugin "
+            "under its old name, and removes copied skills. You need Node.js 22.14 or newer. Run "
+            "it in a terminal:</p>"
+            + code(install, "guide-install")
+            + "<p>Without a terminal, type these in Claude Code, one at a time:</p>"
+            + code(plugin, "guide-plugin")
+            + f"<p>Restart {name} and start a new session. The map opens by itself when there is "
+            "room, and <code>/work-map</code> opens or closes it.</p>"
+            "<h2>Check that it loaded</h2><p>The list must show <code>youcisla-swarm</code> as "
+            "enabled:</p>"
+            + code("claude plugin list", "guide-check")
+            + f"<p>{html.escape(proof)}</p>"
+            + note
+            + folders
+        )
+        undo = (
+            "<p>To update, run the install command again and restart Claude Code. To remove it:</p>"
+            + code("claude plugin uninstall youcisla-swarm", "guide-remove")
+        )
+    else:
+        steps = (
+            "<h2>Install</h2><p>You need Node.js 22.14 or newer. Run this in a terminal:</p>"
+            + code(install, "guide-install")
+            + "<p>To see what it would write without changing anything, add <code>--dry-run</code>. "
+            f"Restart {name} afterwards.</p>" + folders + loaded + note
+        )
+    return (
+        steps + "<h2>Skills to try first</h2>"
         f'<ul>{starters}</ul><p><a href="/catalog">See all skills</a>.</p>'
         "<h2>Update or remove</h2>"
         + undo

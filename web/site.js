@@ -153,7 +153,8 @@
     var select = document.getElementById("tool");
     function apply() {
       var picked = select.options[select.selectedIndex];
-      code.textContent = base + (picked.value ? " --harness=" + picked.value : "");
+      // --all, because without it the installer sets up only the first tool it finds.
+      code.textContent = base + (picked.value ? " --harness=" + picked.value : " --all");
       root.textContent = picked.getAttribute("data-root");
     }
     select.addEventListener("change", apply);

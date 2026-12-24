@@ -47,7 +47,16 @@ turn them on.
 
 ### Claude Code: the plugin, with skills and work map
 
-Type these in Claude Code:
+You need Node 22.14+. Run this in a terminal, then restart Claude Code:
+
+```bash
+npx --yes --package @youcisla/youcisla-swarm@latest youcisla-swarm-install --harness=claude-code
+```
+
+It installs the skills, the agents and the map. Run it again to update. It also replaces the
+plugin under the project's old name, and skills that were copied without the plugin.
+
+Or type these in Claude Code:
 
 ```text
 /plugin marketplace add youcisla/Youcisla-Swarm
@@ -64,10 +73,10 @@ so because it cannot check a plugin that contains code. The map
 
 ### Codex, Cursor, Gemini CLI and other tools: the skills
 
-You need Node 22.14+. This finds your tool and copies the skills into its folder:
+You need Node 22.14+. This finds your tool and copies the skills into its folder.
 
 ```bash
-npx --yes --package @youcisla/youcisla-swarm youcisla-swarm-install
+npx --yes --package @youcisla/youcisla-swarm@latest youcisla-swarm-install
 ```
 
 Choose a tool yourself with `--harness=codex`, or see all of them with `--list`. Your own
