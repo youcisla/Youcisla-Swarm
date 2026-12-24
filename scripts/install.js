@@ -37,6 +37,7 @@ import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { homedir, platform, arch } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import { TOOLS } from '../hooks/workmap/adapters.js';
 
 // ---------- paths ----------
 const __filename = fileURLToPath(import.meta.url);
@@ -804,6 +805,203 @@ function copyFiles(srcDir, dstDir, dry, { ext = null, label = '' } = {}) {
 // Commands the user still has to run, printed after everything else.
 const nextSteps = [];
 
+// ---------- agents and work map for tools without a plugin system ----------
+/** The agents of this repository: name, description, prompt, and if they only look. */
+function agentSources() {
+  const root = join(REPO, 'agents');
+  return readdirSync(root).filter((name) => existsSync(join(root, name, 'AGENT.md'))).map((name) => {
+    const [, head, body] = readFileSync(join(root, name, 'AGENT.md'), 'utf8').replace(/\r\n/g, '\n')
+      .match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
+    return {
+      name,
+      description: JSON.parse(head.match(/^description: (".*")$/m)[1]),
+      onlyLooks: !/^tools: .*\b(Bash|Edit|Write)\b/m.test(head),
+      prompt: body.trim(),
+    };
+  });
+}
+
+const page = (fields, prompt) => `---\n${fields.filter(Boolean).join('\n')}\n---\n\n${prompt}\n`;
+
+// How each tool wants an agent written. JSON strings are valid in YAML and TOML.
+const AGENT_FORMATS = {
+  codex: {
+    folder: () => join(home(), '.codex', 'agents'),
+    ext: '.toml',
+    write: (a) => [
+      `name = ${JSON.stringify(a.name)}`,
+      `description = ${JSON.stringify(a.description)}`,
+      ...(a.onlyLooks ? ['sandbox_mode = "read-only"'] : []),
+      `developer_instructions = ${JSON.stringify(a.prompt)}`,
+      '',
+    ].join('\n'),
+  },
+  cursor: {
+    folder: () => join(home(), '.cursor', 'agents'),
+    ext: '.md',
+    write: (a) => page([`name: ${a.name}`, `description: ${JSON.stringify(a.description)}`, 'model: inherit',
+      a.onlyLooks && 'readonly: true'], a.prompt),
+  },
+  'gemini-cli': {
+    folder: () => join(home(), '.gemini', 'agents'),
+    ext: '.md',
+    write: (a) => page([`name: ${a.name}`, `description: ${JSON.stringify(a.description)}`, 'kind: local',
+      a.onlyLooks && 'tools: [read_file, grep_search, glob, list_directory]'], a.prompt),
+  },
+  opencode: {
+    folder: () => join(home(), '.config', 'opencode', 'agents'),
+    ext: '.md',
+    write: (a) => page([`description: ${JSON.stringify(a.description)}`, 'mode: subagent',
+      a.onlyLooks && ['permissions:', ...['edit', 'shell'].flatMap((action) => [
+        `  - action: ${action}`, '    resource: "*"', '    effect: deny'])].join('\n')], a.prompt),
+  },
+};
+
+const sha256Text = (text) => createHash('sha256').update(text).digest('hex');
+
+/** Write files that this installer makes. A file that the user made or edited stays. */
+function writeOwnFiles(files, dry, label) {
+  if (collecting) {
+    collecting.files.push(...files.map((file) => ({ src: null, ...file })));
+    return;
+  }
+  if (!files.length) return;
+  const folder = dirname(files[0].dst);
+  if (dry) {
+    log(`Would write: ${files.length} ${label} -> ${folder}`);
+    return;
+  }
+  ensureDir(folder);
+  let written = 0;
+  for (const { dst, content } of files) {
+    if (existsLstat(dst)) {
+      if (sha256File(dst) === sha256Text(content)) continue;
+      if (!isUneditedOldCopy(dst)) {
+        log(`  ! kept ${dst}: it is not the file we wrote`);
+        continue;
+      }
+    }
+    writeFileSync(dst, content);
+    written++;
+  }
+  log(`  ✓ ${files.length} ${label} -> ${folder}${written ? '' : ' (unchanged)'}`);
+}
+
+const MAP_HINT = `The map draws in a terminal of its own. Open a second terminal and run:
+  npx --yes --package @youcisla/youcisla-swarm@latest youcisla-swarm-map
+  It keeps the names, times and results of steps from the last 10 sessions on this computer.`;
+const MAP_TOOLS = { codex: 'codex', cursor: 'cursor', 'gemini-cli': 'gemini' };
+const inHome = (path) => join(home(), ...path.replace(/^~\//, '').split('/'));
+
+/** Is this hook one that starts our map for `tool`? Also one that was added by hand. */
+const isMapHook = (entry, tool) =>
+  new RegExp(`workmap[\\\\/]+(?:[^"]*[\\\\/])?cli\\.js[\\\\"]* hook ${tool}\\b`).test(JSON.stringify(entry));
+
+/**
+ * The tool's settings with our hooks in them, or without them. Everything else
+ * stays. Null when the file is not plain JSON, so it is never damaged.
+ */
+function withMapHooks(file, tool, ours) {
+  let data = {};
+  let text = '';
+  // An earlier version put a file of its own here, which did nothing.
+  if (existsSync(file) && !isUneditedOldCopy(file)) {
+    try {
+      text = readFileSync(file, 'utf8');
+      data = text.trim() ? JSON.parse(text) : {};
+    } catch { return null; }
+  }
+  const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+  if (!isObject(data) || !isObject(data.hooks ?? {})) return null;
+  const hooks = { ...data.hooks };
+  for (const [event, list] of Object.entries(hooks)) {
+    if (!Array.isArray(list)) continue;
+    const others = list.filter((entry) => !isMapHook(entry, tool));
+    if (others.length === list.length) continue;
+    if (others.length) hooks[event] = others;
+    else delete hooks[event];
+  }
+  for (const [event, list] of Object.entries(ours?.hooks ?? {})) {
+    if (hooks[event] !== undefined && !Array.isArray(hooks[event])) return null;
+    hooks[event] = [...(hooks[event] ?? []), ...list];
+  }
+  const next = { ...(ours && 'version' in ours && { version: ours.version }), ...data, hooks };
+  if (!Object.keys(hooks).length) delete next.hooks;
+  const isEmpty = !ours && Object.keys(next).every((key) => key === 'version');
+  const indent = text.match(/^([ \t]+)"/m)?.[1] ?? '  ';
+  return { text: isEmpty ? '' : `${JSON.stringify(next, null, indent)}\n`, before: text };
+}
+
+/** Put the map in a folder that stays, and let the tool report its steps to it. */
+function installMap(name, dry) {
+  const tool = MAP_TOOLS[name];
+  const from = join(REPO, 'hooks', 'workmap');
+  const folder = join(configDir(), 'workmap', tool);
+  const files = readdirSync(from).filter((file) => file.endsWith('.js'))
+    .map((file) => ({ dst: join(folder, file), content: readFileSync(join(from, file), 'utf8') }));
+  files.push({ dst: join(folder, 'package.json'), content: '{ "type": "module" }\n' });
+  writeOwnFiles(files, dry, 'files of the work map');
+
+  const file = inHome(TOOLS[tool].file);
+  if (collecting) {
+    collecting.hooks.push({ file, tool });
+    return;
+  }
+  const next = withMapHooks(file, tool, TOOLS[tool].config(`"${process.execPath}" "${join(folder, 'cli.js')}" hook ${tool}`));
+  if (dry) {
+    log(next ? `Would add: the hooks of the work map -> ${file}` : `Would leave ${file} alone: it is not plain JSON`);
+    return;
+  }
+  if (!next) {
+    log(`  ! left ${file} alone: it is not plain JSON`);
+    nextSteps.push(`To add the work map to ${TOOLS[tool].name} yourself, see what to add:`,
+      `  "${process.execPath}" "${join(folder, 'cli.js')}" setup ${tool}`);
+    return;
+  }
+  if (next.text !== next.before) {
+    ensureDir(dirname(file));
+    writeFileSync(file, next.text);
+  }
+  log(`  ✓ work map -> ${file}`);
+  const other = nextSteps.indexOf(MAP_HINT);
+  if (other >= 0) nextSteps.splice(other, 1); // once, after the last tool
+  nextSteps.push(`Work map for ${TOOLS[tool].name}: ${TOOLS[tool].after}`, MAP_HINT);
+}
+
+function removeMapHooks({ file, tool }, dry) {
+  if (!existsSync(file)) return;
+  if (isUneditedOldCopy(file)) { // from an earlier version
+    if (dry) log(`Would remove: ${file}`);
+    else rmSync(file);
+    return;
+  }
+  const next = withMapHooks(file, tool, null);
+  if (!next) {
+    log(`  ! kept ${file}: it is not plain JSON. Remove the lines with "workmap" yourself`);
+    return;
+  }
+  if (!isMapHook(next.before, tool)) return;
+  if (dry) {
+    log(`Would remove: the hooks of the work map from ${file}`);
+    return;
+  }
+  if (next.text) writeFileSync(file, next.text);
+  else rmSync(file);
+  log(`  removed the hooks of the work map from ${file}`);
+}
+
+/** Everything besides the skills that a tool can use: the agents and the work map. */
+function installExtras(name, dry) {
+  if (opts.skillsOnly && !collecting) return;
+  const format = AGENT_FORMATS[name];
+  if (format) {
+    writeOwnFiles(agentSources().map((agent) => ({
+      dst: join(format.folder(), agent.name + format.ext), content: format.write(agent),
+    })), dry, 'agents');
+  }
+  if (MAP_TOOLS[name]) installMap(name, dry);
+}
+
 // ---------- the Claude Code plugin ----------
 /**
  * Run Claude Code's own command. Its arguments are fixed words from this file.
@@ -963,8 +1161,6 @@ const HARNESSES = {
       let ok = installSkills(root, dry, { label: 'Cursor' });
       ok = copyFiles(join(REPO, '.cursor', 'rules'), join(home(), '.cursor', 'rules'),
                      dry, { ext: '.mdc', label: 'Cursor rule(s)' }) && ok;
-      ok = copyFileIfMissing(join(REPO, '.cursor', 'hooks.json'),
-                             join(home(), '.cursor', 'hooks.json'), dry) && ok;
       if (!dry) {
         retireOldFile(join(home(), '.cursor', 'rules', 'agent-foundry-orchestrator.mdc'));
         retireOldFile(join(home(), '.cursor', 'rules', 'agent-foundry-skills.mdc'));
@@ -1182,9 +1378,10 @@ function updateState(change) {
 
 /** The folders and files that one harness installer uses. */
 function pathsOf(name) {
-  collecting = { roots: [], files: [] };
+  collecting = { roots: [], files: [], hooks: [] };
   try {
     HARNESSES[name].install(true);
+    installExtras(name, true);
     return collecting;
   } finally {
     collecting = null;
@@ -1215,8 +1412,10 @@ function recordInstall(name) {
       const users = Array.isArray(state.roots[root]) ? state.roots[root] : [];
       state.roots[root] = [...new Set([...users, userKey(name)])];
     }
-    for (const { src, dst } of files) {
-      if (src && sameFileContent(src, dst)) state.files[dst] = sha256File(dst);
+    for (const { src, dst, content } of files) {
+      const isOurs = src ? sameFileContent(src, dst)
+        : content !== undefined && existsSync(dst) && sha256File(dst) === sha256Text(content);
+      if (isOurs) state.files[dst] = sha256File(dst);
     }
   });
 }
@@ -1333,9 +1532,10 @@ function removeSkills(target, dry) {
   return ok;
 }
 
-function isOurFile({ src, dst }) {
+function isOurFile({ src, dst, content }) {
   if (!lstatOrNull(dst)?.isFile()) return false;
   if ((src && sameFileContent(src, dst)) || isUneditedOldCopy(dst)) return true;
+  if (content !== undefined) return sha256File(dst) === sha256Text(content);
   if (src) return false;
   // The Gemini extension file is written, not copied, and holds the version.
   try {
@@ -1352,7 +1552,8 @@ function uninstall(names, dry) {
   let ok = true;
   for (const name of names) {
     log(`${HARNESSES[name].label}:`);
-    const { roots, files } = pathsOf(name);
+    const { roots, files, hooks } = pathsOf(name);
+    for (const hook of hooks) removeMapHooks(hook, dry);
     for (const root of roots) {
       if (removed.has(root)) continue;
       const others = otherUsers(root, leaving);
@@ -1376,7 +1577,7 @@ function uninstall(names, dry) {
         rmSync(file.dst);
         log(`  removed ${file.dst}`);
         removeIfEmpty(dirname(file.dst));
-        if (basename(dirname(dirname(file.dst))) === 'youcisla-swarm') {
+        if (['youcisla-swarm', 'workmap'].includes(basename(dirname(dirname(file.dst))))) {
           removeIfEmpty(dirname(dirname(file.dst)));
         }
       }
@@ -1655,8 +1856,7 @@ Options:
   --list              List supported targets
   --copy              Copy skills instead of linking (portable, no live updates);
                       always on when run through npx or another package cache
-  --skills-only       For Claude Code, install the skills without the plugin, so
-                      without the agents and the work map
+  --skills-only       Install the skills only, without the agents and the work map
   --force, -f         Legacy; managed entries are always refreshed
   --verbose, -v       Verbose output
   --help, -h          Show this help
@@ -1722,6 +1922,7 @@ function install(names, dry) {
   for (const name of names) {
     if (names.length > 1) log(`${HARNESSES[name].label}:`);
     done = HARNESSES[name].install(dry) && done;
+    installExtras(name, dry);
     if (!dry) done = recordInstall(name) && done;
   }
   if (done && dry) {

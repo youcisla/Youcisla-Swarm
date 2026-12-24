@@ -230,13 +230,15 @@ These tools report their work through hooks. The map reads those hooks and draws
 in a terminal of its own. The command is new after version 0.8.0.
 
 ```bash
-npm install -g @youcisla/youcisla-swarm
-youcisla-swarm-map setup codex     # or cursor, or gemini
-youcisla-swarm-map                 # in a second terminal
+npx --yes --package @youcisla/youcisla-swarm@latest youcisla-swarm-install --harness=codex   # or cursor, or gemini-cli
+npx --yes --package @youcisla/youcisla-swarm@latest youcisla-swarm-map                       # in a second terminal
 ```
 
-`setup` prints the lines to add to the tool's settings and changes nothing
-itself. Recording starts when you add them and stops when you remove them.
+The installer copies the map to `~/.config/youcisla-swarm/workmap` and adds its hooks to
+the tool's settings, next to your own. Recording starts then. Codex first asks you to trust
+the hooks: type `/hooks`. A settings file that is not plain JSON, for example one with
+comments, is left alone. `--uninstall` takes the hooks out, and `--skills-only` never adds
+them. To add them by hand, `youcisla-swarm-map setup codex` prints the lines.
 `list`, `show`, `compare`, `export`, `recap`, `agents`, `gif` and `delete` work as they do
 in Claude Code. `youcisla-swarm-map demo` plays a made-up session and needs no setup.
 

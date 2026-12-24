@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
          symlinkSync, writeFileSync, cpSync, chmodSync, copyFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { platform, tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 
 const REPO = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
@@ -414,6 +414,73 @@ function checkClaudePlugin() {
   }
 }
 
+// Tools without a plugin system get the agents and the work map as files of their own.
+function checkAgentsAndMap() {
+  const tools = [
+    ['codex', '.codex/agents', '.toml', '.codex/hooks.json', 'codex'],
+    ['cursor', '.cursor/agents', '.md', '.cursor/hooks.json', 'cursor'],
+    ['gemini-cli', '.gemini/agents', '.md', '.gemini/settings.json', 'gemini'],
+    ['opencode', '.config/opencode/agents', '.md', null, null],
+  ];
+  for (const [harness, folder, ext, hooksFile, tool] of tools) {
+    lifecycle(`everything for ${harness}`, ({ h, call, expect }) => {
+      const at = (path) => join(h, ...path.split('/'));
+      const agents = () => (existsSync(at(folder)) ? readdirSync(at(folder)).sort().join() : '');
+      const wanted = ['af-critic', 'af-orchestrator', 'af-planner'].map((name) => name + ext).join();
+      const own = { theme: 'dark', hooks: { Stop: [{ command: 'my own hook' }] } };
+      if (hooksFile) {
+        mkdirSync(dirname(at(hooksFile)), { recursive: true });
+        writeFileSync(at(hooksFile), `${JSON.stringify(own, null, 2)}\n`);
+      }
+      const settings = () => readFileSync(at(hooksFile), 'utf8');
+      const ours = () => settings().split(`hook ${tool}`).length - 1;
+
+      call(`--harness=${harness}`, '--copy', '--dry-run');
+      expect(agents() === '', 'a dry run wrote agents');
+      call(`--harness=${harness}`, '--copy', '--skills-only');
+      expect(agents() === '', '--skills-only wrote agents');
+
+      const r = call(`--harness=${harness}`, '--copy');
+      expect(r.status === 0, `exit ${r.status}\n${r.text}`);
+      expect(agents() === wanted, `the agents are ${agents()}`);
+      if (hooksFile) {
+        const count = ours();
+        expect(count > 0, 'the map has no hooks');
+        expect(settings().includes('my own hook') && settings().includes('"dark"'), 'own settings were lost');
+        // The hook must run from the folder that stays, and answer nothing that decides.
+        const script = join(h, '.config', 'youcisla-swarm', 'workmap', tool, 'cli.js');
+        const hook = spawnSync(process.execPath, [script, 'hook', tool], { input: '{}', env: { ...env, ...fixtureEnv(h) }, encoding: 'utf8' });
+        expect(hook.status === 0 && hook.stdout === '{}\n', `the hook said ${hook.stdout}${hook.stderr}`);
+        call(`--harness=${harness}`, '--copy');
+        expect(ours() === count, 'a second run added the hooks again');
+      }
+
+      // An update replaces what we wrote, and keeps what the user edited.
+      const [mine, theirs] = ['af-critic', 'af-planner'].map((name) => join(at(folder), name + ext));
+      writeFileSync(theirs, 'edited\n');
+      rmSync(mine);
+      call(`--harness=${harness}`, '--copy');
+      expect(existsSync(mine), 'a missing agent was not written again');
+      expect(readFileSync(theirs, 'utf8') === 'edited\n', 'an edited agent was lost');
+
+      const gone = call('--uninstall');
+      expect(gone.status === 0, `uninstall: exit ${gone.status}\n${gone.text}`);
+      expect(agents() === `af-planner${ext}`, `after uninstall the agents are ${agents()}`);
+      if (hooksFile) expect(settings() === `${JSON.stringify(own, null, 2)}\n`, `uninstall changed the settings:\n${settings()}`);
+    });
+  }
+  lifecycle('settings that are not plain JSON', ({ h, call, expect }) => {
+    const file = join(h, '.gemini', 'settings.json');
+    mkdirSync(dirname(file), { recursive: true });
+    const text = '{\n  // my comment\n  "theme": "dark"\n}\n';
+    writeFileSync(file, text);
+    const r = call('--harness=gemini-cli', '--copy');
+    expect(r.status === 0 && /not plain JSON/.test(r.text), `said\n${r.text}`);
+    call('--uninstall');
+    expect(readFileSync(file, 'utf8') === text, 'the file was changed');
+  });
+}
+
 // An installation made under the old product name is taken over, not duplicated.
 // Versions up to 0.8.0 also filled two folders that are no longer used. An
 // upgrade empties them, but keeps user files and what Gemini CLI installed.
@@ -680,6 +747,7 @@ function checkPackageCacheInstall() {
     copyFileSync(INSTALLER, join(pkg, 'scripts', 'install.js'));
     cpSync(join(REPO, 'skills'), join(pkg, 'skills'), { recursive: true });
     cpSync(join(REPO, 'agents'), join(pkg, 'agents'), { recursive: true });
+    cpSync(join(REPO, 'hooks', 'workmap'), join(pkg, 'hooks', 'workmap'), { recursive: true });
     const r = spawnSync(process.execPath, [join(pkg, 'scripts', 'install.js'), '--harness=claude-code'], {
       cwd: h, env: fixtureEnv(h), encoding: 'utf8',
     });
@@ -1007,6 +1075,7 @@ try {
   checkRollback();
   checkFirstRecord();
   checkClaudePlugin();
+  checkAgentsAndMap();
 } finally {
   rmSync(home, { recursive: true, force: true });
 }

@@ -43,9 +43,10 @@ MAX_FILES = 127
 # uninstall, rollback and status in the installer (about 24 KB). Raised from 400 KiB for
 # the work map's loop warning, list of failures and changelog (about 4 KB). Raised from
 # 416 KiB for the map's recap, agents view, GIF and sample session (about 32 KB). Raised
-# from 448 KiB for eleven more skills (about 30 KB).
+# from 448 KiB for eleven more skills (about 30 KB), and from 468 KiB for installing agents and
+# the map in more tools and the map's lists (about 20 KB).
 # The changelog stays out: it grows with every release, so any budget would be hit again.
-MAX_BYTES = 468 * 1024
+MAX_BYTES = 492 * 1024
 
 REQUIRED_EXACT = (
     "package.json",

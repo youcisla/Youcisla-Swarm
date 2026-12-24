@@ -71,16 +71,24 @@ While it installs, Claude Code warns that a hook may approve or rewrite tool cal
 so because it cannot check a plugin that contains code. The map
 [has no such hook](https://github.com/youcisla/Youcisla-Swarm/blob/main/docs/work-map.md#privacy).
 
-### Codex, Cursor, Gemini CLI and other tools: the skills
+### Every tool on your computer
 
-You need Node 22.14+. This finds your tool and copies the skills into its folder.
+You need Node 22.14+. This finds your tools and gives each one all it can use:
 
 ```bash
-npx --yes --package @youcisla/youcisla-swarm@latest youcisla-swarm-install
+npx --yes --package @youcisla/youcisla-swarm@latest youcisla-swarm-install --all
 ```
 
-Choose a tool yourself with `--harness=codex`, or see all of them with `--list`. Your own
-skills and settings are left alone.
+| Tool | Skills | 3 agents | Work map |
+|---|---|---|---|
+| Claude Code | ✓ | ✓ | ✓ in the app |
+| Codex, Cursor, Gemini CLI | ✓ | ✓ | ✓ in a second terminal |
+| OpenCode | ✓ | ✓ | |
+| The other tools | ✓ | | |
+
+Choose one tool with `--harness=codex`, or see all of them with `--list`. For the map, the
+installer adds hooks next to your own settings. `--skills-only` leaves out the agents and
+the map, and `--uninstall` takes out only what was added.
 
 <details>
 <summary>All supported tools, and how to uninstall</summary>
