@@ -475,7 +475,7 @@ Start a skill from approved notes. You finish and install it yourself.
 | `NAME` | text |  |  |
 | `--when` | text | `Sentinel.UNSET` | Completes the sentence: Use when ... |
 | `--note` | integer | `Sentinel.UNSET` | Only this note. Repeatable |
-| `--out` | directory | `PosixPath('.youcisla-swarm-drafts')` |  |
+| `--out` | directory | `'.youcisla-swarm-drafts'` |  |
 
 ## `youcisla-swarm memory edit`
 

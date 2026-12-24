@@ -86,7 +86,11 @@ def type_name(annotation: object) -> str:
 
 
 def default_repr(value: object) -> str:
+    from youcisla_swarm.paths import DIR_NAME, LEGACY_DIR_NAME
+
     if isinstance(value, str):
+        # A computer that still has the old folder must not write its name in the docs.
+        value = value.replace(f"~/.config/{LEGACY_DIR_NAME}/", f"~/.config/{DIR_NAME}/")
         return code(value) if value else '"" (empty)'
     return code(repr(value))
 
@@ -191,6 +195,13 @@ def configuration_doc() -> str:
     return "\n".join(lines)
 
 
+def same_everywhere(default: object) -> object:
+    """A folder in a default, written the same way on every system."""
+    if isinstance(default, Path):
+        return default.as_posix()
+    return default.replace("\\", "/") if isinstance(default, str) else default
+
+
 def param_rows(params: list) -> list[str]:
     import click
 
@@ -199,7 +210,7 @@ def param_rows(params: list) -> list[str]:
         if isinstance(param, click.Option):
             names = ", ".join(code(opt) for opt in (*param.opts, *param.secondary_opts))
             kind = "flag" if param.is_flag else getattr(param.type, "name", "text")
-            default = "" if param.default is None else code(repr(param.default))
+            default = "" if param.default is None else code(repr(same_everywhere(param.default)))
         elif isinstance(param, click.Argument):
             names = code(param.name.upper())
             kind = getattr(param.type, "name", "text")
