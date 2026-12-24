@@ -2,6 +2,11 @@
 
 All notable changes to Youcisla Swarm, called Agent Foundry until 0.8. Everything here is original work by the Youcisla Swarm contributors, released under MIT.
 
+## 0.9.1 - 2026-12-24
+
+- Fixed: `prompt-discipline` credits the MIT project its four rules come from, and the
+  license page no longer says that no skill text was copied.
+
 ## 0.9.0 - 2026-12-24
 
 - Changed: the router finds the right skill more often for short, everyday requests:
