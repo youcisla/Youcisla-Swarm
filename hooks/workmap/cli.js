@@ -7,7 +7,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { TOOLS } from './adapters.js'
 import { agentBars, agentLines, crew } from './agents.js'
-import { NAMES, ROWS, bars, cellsOf, history, lines, notices } from './draw.js'
+import { COLUMNS, bars, circle, history, lines, notices, trailOf } from './draw.js'
 import { files, folder, read, remove, write } from './journal.js'
 import { page } from './page.js'
 import { recapMarkdown, recapText } from './recap.js'
@@ -39,30 +39,24 @@ const STYLES = { now: '1', warn: '33', note: '33', bad: '31', dim: '2' }
 // The made-up session comes from no tool.
 const SAMPLE = { name: 'Sample', silent: [], missing: [] }
 
+/** The codes for one piece of the circle. */
+function styleOf({ color, isBold, isDim, isLit, isBad }) {
+  if (isLit) return '1;30;43'
+  if (isBad) return '1;31'
+  if (isDim) return '2'
+  const rgb = color ? `38;2;${[1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16)).join(';')}` : ''
+  return [isBold ? '1' : '', rgb].filter(Boolean).join(';')
+}
+
 function draw(recording, now, { isColor, columns }) {
   const tool = TOOLS[recording.tool] ?? SAMPLE
   const { map } = replay(recording)
-  const cells = cellsOf(map, tool.silent)
   const paint = (style, text) => (isColor && style ? `\x1b[${style}m${text}\x1b[0m` : text)
   const cut = (text) => (Array.from(text).length > columns ? Array.from(text).slice(0, columns - 1).join('') + '…' : text)
-  const middle = (text) => {
-    const left = Math.floor((9 - text.length) / 2)
-    return ' '.repeat(left) + text + ' '.repeat(9 - text.length - left)
-  }
   const out = [paint('1', cut(`${tool.name} work map`)), '']
-  for (const row of ROWS) {
-    const indent = ' '.repeat(((5 - row.length) * 9) / 2)
-    const line = (text) => indent + row.map((area) => {
-      const cell = cells[area]
-      const style = cell.failed > 0 ? '1;31' : cell.isActive ? '30;43' : cell.count === 0 ? '2' : cell.step >= 0 ? '1;33' : ''
-      return paint(style, middle(text(cell, area)))
-    }).join('')
-    out.push(
-      line((cell, area) => (cell.isActive ? `▸${NAMES[area]}` : NAMES[area])),
-      line((cell) => (cell.failed > 0 ? `✗ ${cell.failed}` : cell.running > 1 ? `×${cell.running}` : String(cell.count || (cell.note ? '?' : '·')))),
-      '',
-    )
-  }
+  if (columns >= COLUMNS) out.push(...circle(map, now, tool.silent).map((row) => row.map((piece) => paint(styleOf(piece), piece.text)).join('')), '')
+  const moves = trailOf(map)
+  if (moves) out.push(paint('2', cut(moves)))
   const below = [
     ...bars(map, now, Math.min(columns, 80)), ...lines(map, now), ...notices(map), ...history(map),
   ]

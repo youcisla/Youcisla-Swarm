@@ -1,7 +1,7 @@
-// Lays out the pane: the picture or, in a terminal, tiles and bars made of text,
+// Lays out the pane: the picture or, in a terminal, a circle and bars made of text,
 // and a few lines under it. Pure functions that never start a timer.
 
-import { WIDTH, picture, usualHeight } from './picture.js'
+import { GROUPS, WIDTH, picture, usualHeight } from './picture.js'
 import { UNHEARD } from './state.js'
 
 export const NAMES = {
@@ -10,11 +10,9 @@ export const NAMES = {
   agents: 'Agents', web: 'Web', apps: 'Apps', hooks: 'Hooks',
 }
 
-// Claude's thinking sits in the middle and the work lies around it.
-export const ROWS = [
-  ['plan', 'skills', 'memory', 'safety'],
-  ['read', 'edit', 'think', 'shell', 'checks'],
-  ['agents', 'web', 'apps', 'hooks'],
+// The order of the lanes, from what guides the work to what checks it.
+const ORDER = [
+  'plan', 'skills', 'memory', 'safety', 'read', 'edit', 'think', 'shell', 'checks', 'agents', 'web', 'apps', 'hooks',
 ]
 
 const SUN = '#ffc21a'
@@ -64,7 +62,7 @@ export function lanesOf(map, now) {
   const lanes = []
   const thinking = gaps(steps.filter((step) => step.isMain && !step.isPoint), from, map.turn.until ?? now, (to - from) / 100)
   if (thinking.length > 0) lanes.push({ area: 'think', rows: 1, bars: thinking })
-  for (const area of ROWS.flat()) {
+  for (const area of ORDER) {
     const ends = []
     const bars = steps.filter((step) => step.area === area).map((step) => {
       const start = Math.max(from, step.from)
@@ -87,6 +85,78 @@ function gaps(steps, from, to, shortest) {
     end = Math.max(end, step.to ?? to)
   }
   return out
+}
+
+/** The last moves of the main conversation from one area to the next, oldest first. */
+export function movesOf(steps) {
+  const path = steps.filter((step) => step.isMain).map((step) => step.area).filter((area, i, all) => area !== all[i - 1])
+  return path.slice(-5).flatMap((area, i, all) => (i === 0 ? [] : [[all[i - 1], area]]))
+}
+
+/** What Claude is doing in a word, and for how long. */
+export function stateOf(map, now, title) {
+  const { since, until } = map.turn
+  const isThinking = map.thinkingSince !== null && map.running.size === 0
+  const isBusy = map.thinkingSince !== null || map.running.size > 0
+  const state = title ?? (isBusy && map.stuck ? 'Stuck?' : isThinking ? 'Thinking' : isBusy ? 'Working' : since === null ? 'Ready' : 'Your turn')
+  return { state, isThinking, isBusy, time: since === null ? '' : duration((isBusy ? now : (until ?? now)) - since) }
+}
+
+// The circle in a terminal: which areas share a row, and the columns they start at.
+export const COLUMNS = 45
+const SHAPE = [
+  ['memory', 8, 'edit', 24], ['skills', 3, 'shell', 28], ['plan', 0, 'apps', 31], [],
+  ['read', 0, 'checks', 31], ['web', 3, 'safety', 28], ['agents', 8, 'hooks', 24],
+]
+
+/**
+ * The circle as text, 9 rows of 45 columns. A row is a list of { text, color, isBold,
+ * isDim, isLit, isBad }, and all rows are equally wide.
+ */
+export function circle(map, now, silent = []) {
+  const cells = cellsOf(map, silent)
+  const { state, time, isBusy } = stateOf(map, now)
+  const colors = Object.fromEntries(GROUPS.flatMap(({ color, areas }) => areas.map((area) => [area, color])))
+  const area = (name) => {
+    const cell = cells[name]
+    const mark = cell.isActive ? '▸' : cell.note === 'not reported' ? '?' : cell.count > 0 ? '●' : '○'
+    const count = cell.running > 1 ? ` ×${cell.running}` : cell.count > 0 ? ` ${short(cell.count)}` : ''
+    return {
+      text: `${mark} ${NAMES[name]}${count}`, bad: cell.failed > 0 ? ` ✗${Math.min(99, cell.failed)}` : '', color: colors[name],
+      isBold: cell.isActive, isDim: cell.count === 0 && !cell.isActive, isLit: cell.isActive,
+    }
+  }
+  const row = (pieces) => {
+    const out = []
+    let column = 0
+    for (const [wanted, piece] of pieces) {
+      // Long numbers move to the left, so that no row gets wider than the others.
+      const { bad = '', ...rest } = piece
+      const long = piece.text.length + bad.length
+      const start = Math.min(wanted, COLUMNS - long)
+      if (start > column) out.push({ text: ' '.repeat(start - column) })
+      out.push(rest, ...(bad ? [{ text: bad, isBad: true }] : []))
+      column = Math.max(start, column) + long
+    }
+    return column < COLUMNS ? [...out, { text: ' '.repeat(COLUMNS - column) }] : out
+  }
+  const names = (left, right) => {
+    const [a, b] = [left, right].map((g) => ({ text: GROUPS[g].name, color: GROUPS[g].color, isBold: true }))
+    return row([[0, a], [COLUMNS - b.text.length, b]])
+  }
+  const middle = [state, time, map.use?.percent == null ? '' : `context ${map.use.percent}%`]
+  const rows = SHAPE.map(([left, from, right, to], i) => {
+    const words = middle[i - 2]
+    const center = words ? [[Math.round((COLUMNS - words.length) / 2), { text: words, isBold: i === 2, isDim: i === 4, color: isBusy && i < 4 ? SUN : undefined }]] : []
+    return row([...(left ? [[from, area(left)]] : []), ...center, ...(right ? [[to, area(right)]] : [])])
+  })
+  return [names(0, 1), ...rows, names(3, 2)]
+}
+
+/** The last moves in words, or nothing before the first one. */
+export function trailOf(map) {
+  const moves = movesOf(map.steps)
+  return moves.length === 0 ? '' : [moves[0][0], ...moves.map(([, to]) => to)].map((area) => NAMES[area]).join(' → ')
 }
 
 /** The same lanes as text, for a terminal: [text, tone] pairs. */
@@ -223,38 +293,22 @@ export function pane(elements, e, map, now, top = [], silent = [], details = nul
     const { source } = drawn
     return column([Svg({ source, alt: describe(map), width }), ...below])
   }
-  if (bodyColumns >= 45 && rows >= 17) {
-    const times = rows >= 34 ? bars(map, now).map(line) : []
-    return column([tiles(elements, map, silent), ...times, ...below])
+  if (bodyColumns >= COLUMNS && rows >= 14) {
+    const times = rows >= 31 ? bars(map, now).map(line) : []
+    const moves = trailOf(map)
+    return column([...circle(map, now, silent).map((row) => written(elements, row)), ...(moves ? [line([moves, 'dim'])] : []), ...times, ...below])
   }
   return column([line([describe(map).replace('Work map: ', ''), 'dim']), ...below])
 }
 
-/** The map for a terminal, in bordered tiles: 45 columns, 12 rows. */
-function tiles({ Box, Text }, map, silent) {
-  const cells = cellsOf(map, silent)
-  const tile = (area) => {
-    const cell = cells[area]
-    const value = cell.failed > 0 ? `✗ ${cell.failed}` : cell.running > 1 ? `×${cell.running}` : cell.count || (cell.note ? '?' : '·')
-    const look = cell.isActive ? { backgroundColor: SUN, color: PLUM } : cell.count === 0 ? { dimColor: true } : {}
-    const border =
-      cell.failed > 0 ? { borderColor: 'error' } : cell.step >= 0 ? { borderColor: 'warning' } : { borderDimColor: true }
-    return Box({
-      flexDirection: 'column',
-      alignItems: 'center',
-      width: 9,
-      borderStyle: cell.step === 0 ? 'bold' : 'round',
-      ...border,
-      children: [
-        Text({ ...look, bold: cell.isActive, children: [NAMES[area]] }),
-        Text({ ...(cell.failed > 0 ? { color: 'error' } : {}), children: [String(value)] }),
-      ],
-    })
-  }
+/** One row of the circle for Claude Code's own terminal. */
+function written({ Box, Text }, row) {
   return Box({
-    flexDirection: 'column',
-    alignItems: 'center',
-    width: 45,
-    children: ROWS.map((row) => Box({ flexDirection: 'row', children: row.map(tile) })),
+    flexDirection: 'row',
+    children: row.map(({ text, color, isBold, isDim, isLit, isBad }) =>
+      Text({
+        ...(isLit ? { backgroundColor: SUN, color: PLUM } : isBad ? { color: 'error' } : isDim ? { dimColor: true } : color ? { color } : {}),
+        ...(isBold ? { bold: true } : {}), children: [text],
+      })),
   })
 }

@@ -32,18 +32,18 @@ opened the map there yourself.
 ## What it shows
 
 **The map.** Claude is in the middle, with the time since your message and, on the
-ring around it, how full the context is. Around it are four cards with three kinds of
-work each:
+ring around it, how full the context is. Around it is a circle in four quarters, with
+three kinds of work on each:
 
-| Card | What it tells you | Kinds of work |
+| Quarter | What it tells you | Kinds of work |
 |---|---|---|
 | Guidance | How Claude should work | Plan, Skills, Memory |
 | Finding out | What Claude looks up | Read, Web, Agents |
 | Changes | What Claude does | Edit, Shell, Apps (MCP servers) |
 | Proof | Whether it is right | Checks, Safety, Hooks |
 
-In a wide panel the timeline stands beside the map. In a narrow one the cards stand
-one under the other, without arrows.
+The desktop app and VS Code show a picture, and a terminal shows the same circle in
+text. In a wide panel the timeline stands beside the map.
 
 | You see | It means |
 |---|---|
@@ -58,8 +58,8 @@ one under the other, without arrows.
 and each bar is one step: its length is the time it took, red means it failed, and
 bars above each other ran at the same time. Think is the time when no tool was
 running. A short tick is something that happened at once, such as a hook's note.
-A terminal draws the map as tiles, and the timeline with text when it is at least
-34 rows high.
+A terminal adds the last moves in words, and the timeline when it is at least
+31 rows high.
 
 The lines below name what is running and for how long, the skills used, and the
 last eight results, with what failed since your last message first. A step can appear half a second late, because the map reads the
