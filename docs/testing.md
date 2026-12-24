@@ -99,22 +99,23 @@ python scripts/swarm-route-eval.py --decoys 60 160 460  # with made-up skills ad
   `tests/test_routing_paraphrases.py` gates it. Result on both splits, 82 and 40
   prompts, and on the 44 unrelated and 13 protected ones in `situations.jsonl`:
 
-  | Prompts | No examples | 3 long examples | 3 and local model | 8 or 9 examples |
-  | --- | --- | --- | --- | --- |
-  | Right skill first | 33/82 | 44/82 | 53/82 | 58/82 |
-  | Same, `test` split only | 18/41 | 23/41 | 23/41 | 30/41 |
-  | Right skill in the top three | 42/82 | 56/82 | 59/82 | 66/82 |
-  | No skill returned, though one fits | 23/82 | 19/82 | 20/82 | 13/82 |
-  | No skill returned, and none fits (`none-*`) | 35/40 | 37/40 | 40/40 | 40/40 |
-  | No skill returned, and none fits (`situations`) | 27/44 | 34/44 | 41/44 | 35/44 |
-  | Protected cases missed | 9/13 | 4/13 | 2/13 | 4/13 |
+  | Prompts | No examples | 3 long examples | 3 and local model | 8 or 9 examples | 12 or 13 examples |
+  | --- | --- | --- | --- | --- | --- |
+  | Right skill first | 33/82 | 44/82 | 53/82 | 58/82 | 64/82 |
+  | Same, `test` split only | 18/41 | 23/41 | 23/41 | 30/41 | 33/41 |
+  | Right skill in the top three | 42/82 | 56/82 | 59/82 | 66/82 | 69/82 |
+  | No skill returned, though one fits | 23/82 | 19/82 | 20/82 | 13/82 | 10/82 |
+  | No skill returned, and none fits (`none-*`) | 35/40 | 37/40 | 40/40 | 40/40 | 40/40 |
+  | No skill returned, and none fits (`situations`) | 27/44 | 34/44 | 41/44 | 35/44 | 36/44 |
+  | Protected cases missed | 9/13 | 4/13 | 2/13 | 4/13 | 4/13 |
 
   The last column is what is installed now, without a local model. The local
   model was not measured again with the new examples. Every prompt was written by
-  an AI assistant. The author of the new examples had not read
-  `paraphrases.jsonl`; the two numbers that decide when to stay silent were chosen
+  an AI assistant. The authors of the added examples had not read the prompts in
+  `paraphrases.jsonl`, apart from its first two lines for the last column, which
+  was written once and not changed after measuring. The two numbers that decide when to stay silent were chosen
   on its `dev` split only.
-- Example requests: `youcisla_swarm/routing_examples.jsonl` holds eight or nine
+- Example requests: `youcisla_swarm/routing_examples.jsonl` holds 12 or 13
   requests per skill. Three are long and come from the positive rows of
   `evals/activation/prompts.jsonl`, so those rows can no longer measure routing.
   The others are short, as people type them. A test fails if an example also
