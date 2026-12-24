@@ -427,7 +427,7 @@ function checkAgentsAndMap() {
       const at = (path) => join(h, ...path.split('/'));
       const agents = () => (existsSync(at(folder)) ? readdirSync(at(folder)).sort().join() : '');
       const wanted = ['af-critic', 'af-orchestrator', 'af-planner'].map((name) => name + ext).join();
-      const own = { theme: 'dark', hooks: { Stop: [{ command: 'my own hook' }] } };
+      const own = { version: 1, theme: 'dark', hooks: { Stop: [{ command: 'my own hook' }] } };
       if (hooksFile) {
         mkdirSync(dirname(at(hooksFile)), { recursive: true });
         writeFileSync(at(hooksFile), `${JSON.stringify(own, null, 2)}\n`);
@@ -443,6 +443,12 @@ function checkAgentsAndMap() {
       const r = call(`--harness=${harness}`, '--copy');
       expect(r.status === 0, `exit ${r.status}\n${r.text}`);
       expect(agents() === wanted, `the agents are ${agents()}`);
+      const limits = { codex: /^sandbox_mode = "read-only"$/m, cursor: /^readonly: true$/m, 'gemini-cli': /^tools: \[read_file/m,
+        opencode: /^permission:\n  edit: deny\n  bash: deny\npermissions:\n  - action: edit\n    resource: "\*"\n    effect: deny$/m };
+      for (const [name, isLimited] of [['af-critic', true], ['af-planner', true], ['af-orchestrator', false]]) {
+        const text = readFileSync(join(at(folder), name + ext), 'utf8');
+        expect(limits[harness].test(text) === isLimited, `${name} has the wrong limits`);
+      }
       if (hooksFile) {
         const count = ours();
         expect(count > 0, 'the map has no hooks');
@@ -453,6 +459,19 @@ function checkAgentsAndMap() {
         expect(hook.status === 0 && hook.stdout === '{}\n', `the hook said ${hook.stdout}${hook.stderr}`);
         call(`--harness=${harness}`, '--copy');
         expect(ours() === count, 'a second run added the hooks again');
+      }
+
+      // A hook that the user put into our group is theirs, and so is its matcher.
+      if (hooksFile && tool !== 'cursor') {
+        const before = settings();
+        const data = JSON.parse(before);
+        const event = Object.keys(data.hooks).find((name) => JSON.stringify(data.hooks[name]).includes(`hook ${tool}`));
+        Object.assign(data.hooks[event].at(-1), { matcher: 'Bash' }).hooks.unshift({ type: 'command', command: 'my guard' });
+        writeFileSync(at(hooksFile), JSON.stringify(data, null, 2));
+        call(`--harness=${harness}`, '--copy');
+        const [group] = JSON.parse(settings()).hooks[event].filter((entry) => JSON.stringify(entry).includes('my guard'));
+        expect(group?.matcher === 'Bash' && group.hooks.length === 1, 'the hook of the user in our group was lost');
+        writeFileSync(at(hooksFile), before);
       }
 
       // An update replaces what we wrote, and keeps what the user edited.
@@ -940,6 +959,8 @@ function checkRollback() {
     mkdirSync(join(old, 'scripts'), { recursive: true });
     copyFileSync(INSTALLER, join(old, 'scripts', 'install.js'));
     cpSync(join(REPO, 'skills'), join(old, 'skills'), { recursive: true });
+    cpSync(join(REPO, 'agents'), join(old, 'agents'), { recursive: true });
+    cpSync(join(REPO, 'hooks', 'workmap'), join(old, 'hooks', 'workmap'), { recursive: true });
     writeFileSync(join(old, 'package.json'), '{"type":"module","version":"0.0.1"}\n');
     writeFileSync(join(old, 'skills', 'core', 'api-design', 'SKILL.md'), '---\nname: api-design\n---\nold\n');
     mkdirSync(join(old, 'skills', 'core', 'only-in-old'));

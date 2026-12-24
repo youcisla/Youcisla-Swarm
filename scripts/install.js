@@ -851,8 +851,9 @@ const AGENT_FORMATS = {
   opencode: {
     folder: () => join(home(), '.config', 'opencode', 'agents'),
     ext: '.md',
+    // Version 1 reads `permission`, version 2 `permissions`. Each ignores the other.
     write: (a) => page([`description: ${JSON.stringify(a.description)}`, 'mode: subagent',
-      a.onlyLooks && ['permissions:', ...['edit', 'shell'].flatMap((action) => [
+      a.onlyLooks && ['permission:', '  edit: deny', '  bash: deny', 'permissions:', ...['edit', 'shell'].flatMap((action) => [
         `  - action: ${action}`, '    resource: "*"', '    effect: deny'])].join('\n')], a.prompt),
   },
 };
@@ -916,8 +917,14 @@ function withMapHooks(file, tool, ours) {
   const hooks = { ...data.hooks };
   for (const [event, list] of Object.entries(hooks)) {
     if (!Array.isArray(list)) continue;
-    const others = list.filter((entry) => !isMapHook(entry, tool));
-    if (others.length === list.length) continue;
+    // Only our own command goes. A hook of the user in the same group stays, with its matcher.
+    const others = list.flatMap((entry) => {
+      if (!isMapHook(entry, tool)) return [entry];
+      if (!Array.isArray(entry?.hooks)) return [];
+      const left = entry.hooks.filter((hook) => !isMapHook(hook, tool));
+      return left.length ? [{ ...entry, hooks: left }] : [];
+    });
+    if (JSON.stringify(others) === JSON.stringify(list)) continue;
     if (others.length) hooks[event] = others;
     else delete hooks[event];
   }
