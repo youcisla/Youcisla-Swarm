@@ -1,4 +1,4 @@
-"""Twelve short looping scenes on the home page, one for each thing the project does.
+"""Fifteen short looping scenes on the home page, one for each thing the project does.
 
 A scene is a set of shapes on a canvas of 480 by 300 units. `data-k` lists the
 moments of a shape, such as "0:o0 y12;1.2:o1 y0" (at 0 s invisible and 12 units
@@ -12,6 +12,7 @@ they claim with the real commands.
 from __future__ import annotations
 
 import html
+import math
 from typing import NamedTuple
 
 INK, PAPER, YELLOW, RED, GREEN = "#2b1237", "#ffffff", "#ffc21a", "#ff4f38", "#0f7a4d"
@@ -406,6 +407,93 @@ def _mcp() -> str:
     return parts
 
 
+#: What `/work-map recap demo` says about the made-up session, in its own words.
+RECAP = (
+    ("Changed", ("3 files",)),
+    ("Checked", ("✓ pytest passed", "✓ ruff passed")),
+    ("Not proven", ("README.md",)),
+)
+
+
+def _recap() -> str:
+    parts = box(28, 24, 424, 252, r=18, k=_in(0.1))
+    y, at = 46.0, 0.5
+    for title, lines in RECAP:
+        color = RED if title == "Not proven" else INK
+        parts += text(52, y, title, 21, k=_in(at), color=color)
+        for line in lines:
+            at += 0.55
+            passed = line.startswith("✓")
+            parts += text(
+                204, y, line, 21, k=_in(at, "x-12"), mono=True, color=GREEN if passed else color
+            )
+            y += 36
+        y += 30
+        at += 0.55
+    return parts
+
+
+#: The agents of `/work-map agents demo`: the task, when it starts and ends, and
+#: whether a step of it failed.
+CREW = (
+    ("Review the security", 0.0, 0.8, False),
+    ("Measure the speed", 0.12, 1.0, False),
+    ("Look for edge cases", 0.24, 0.9, True),
+)
+
+
+def _crew() -> str:
+    left, wide = 124, 316
+    parts = (
+        box(12, 24, 456, 252, INK, 18)
+        + bird(28, 38, 40)
+        + box(left, 54, wide, 8, "#6d5a78", 4, k="0:X0;0.3:X0;4.6:X1;5.7:X1;6:X0")
+    )
+    for n, (task, start, end, failed) in enumerate(CREW):
+        y, x, w = 88 + n * 60, left + start * wide, (end - start) * wide
+        at, stop = 0.4 + start * 4, 0.4 + end * 4
+        parts += (
+            text(30, y + 11, f"Agent {n + 1}", 18, color=PAPER)
+            + box(x, y, w, 44, YELLOW, 10, k=f"0:X0;{at:g}:X0;{stop:g}:X1;5.7:X1;6:X0")
+            + text(x + 12, y + 12, task, 17, k=_in(at + 2.2, "x-8"))
+        )
+        if failed:  # the step that failed, at the end of the bar
+            parts += box(x + w - 30, y, 30, 44, RED, 10, k=_in(stop, "s0.6"))
+    return parts
+
+
+#: The button of the saved page, and the file it makes.
+GIF = ("Save GIF", "work-map.gif")
+
+
+def _gif() -> str:
+    middle_x, middle_y, far, size = 140, 150, 88, 28
+    parts = box(24, 34, 232, 232, INK, 116) + bird(middle_x - 32, middle_y - 32, 64)
+    for n in range(12):
+        turn = math.radians(-75 + n * 30)
+        x = round(middle_x + far * math.cos(turn) - size / 2, 1)
+        y = round(middle_y + far * math.sin(turn) - size / 2, 1)
+        at = 0.15 + n * 0.45
+        parts += box(
+            x,
+            y,
+            size,
+            size,
+            GROUPS[n // 3].color,
+            size / 2,
+            k=f"0:s0.6;{at:g}:s0.6;{at + 0.15:g}:s1.2;{at + 0.5:g}:s0.6;6:s0.6",
+        )
+    button, name = GIF
+    return (
+        parts
+        + box(284, 62, 132, 48, INK, 24, k="0:s1;1.6:s1;1.75:s0.9;1.95:s1;6:s1")
+        + text(308, 75, button, 19, color=PAPER)
+        + box(284, 146, 176, 92, k=_in(2.1))
+        + text(302, 163, name, 18, k=_in(2.1), mono=True)
+        + text(302, 196, "Plays forever", 18, k=_in(2.5))
+    )
+
+
 class Feature(NamedTuple):
     title: str
     text: str
@@ -533,6 +621,37 @@ GROUPS: tuple[Group, ...] = (
                 "mcp.md",
                 _mcp(),
             ),
+        ),
+    ),
+)
+
+
+#: A row of its own after the four groups: what the work map does with a session.
+SESSIONS = Group(
+    "The work map",
+    YELLOW,
+    "See what a session did, and show it to others.",
+    (
+        Feature(
+            "Sum up a session",
+            "What changed, what was checked, and what is not proven yet. Save it for your pull request.",
+            "/work-map recap",
+            "work-map.md",
+            _recap(),
+        ),
+        Feature(
+            "See who is working on what",
+            "Claude and its agents on one time line, with the task and the result of each one.",
+            "/work-map agents",
+            "work-map.md",
+            _crew(),
+        ),
+        Feature(
+            "Share it as a GIF",
+            "The session plays forever in chats and slides. It shows counts and times, never a file name.",
+            "/work-map gif",
+            "work-map.md",
+            _gif(),
         ),
     ),
 )

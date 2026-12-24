@@ -2,7 +2,7 @@
 
 import { animateClips } from "./site/clips.js";
 
-const GROUP = 6, LENGTH = 27;
+const GROUP = 6, LENGTH = 33;
 const rows = [...document.querySelectorAll(".feature-row")];
 const end = document.getElementById("end");
 const clips = animateClips(document.querySelector(".rows"));

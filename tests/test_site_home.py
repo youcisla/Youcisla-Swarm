@@ -144,7 +144,8 @@ def test_shown_strategy_is_what_the_command_answers(tmp_path):
 
 
 def test_the_features_name_real_commands_tools_and_pages():
-    listed = [feature for group in features.GROUPS for feature in group.features]
+    rows = (*features.GROUPS, features.SESSIONS)
+    listed = [feature for group in rows for feature in group.features]
     for feature in listed:
         if feature.command and not feature.command.startswith("/"):
             assert feature.command in cli.commands
@@ -154,6 +155,43 @@ def test_the_features_name_real_commands_tools_and_pages():
     mcp = (ROOT / "docs/mcp.md").read_text(encoding="utf-8")
     for _, tool in features.ASKS:
         assert f"| `{tool}` |" in mcp
+
+
+def _work_map(*words: str) -> str:
+    done = subprocess.run(
+        ["node", str(ROOT / "hooks/workmap/cli.js"), *words, "demo"],
+        capture_output=True,
+        check=True,
+        encoding="utf-8",
+    )
+    return done.stdout
+
+
+def test_the_recap_scene_says_what_the_recap_says():
+    told = _work_map("recap")
+    for title, lines in features.RECAP:
+        part = told.split(f"\n{title}\n")[1].split("\n\n")[0]
+        for line in lines:
+            assert line in part
+
+
+def test_the_agents_scene_shows_the_agents_of_the_demo():
+    told = re.findall(r"^\S \d+\. (.+?)  \d+s\n(.+)$", _work_map("agents"), re.MULTILINE)
+    assert [(task, "failed" in work) for task, work in told] == [
+        (task, failed) for task, _, _, failed in features.CREW
+    ]
+
+
+def test_the_gif_scene_names_the_real_button_and_file():
+    page = (ROOT / "hooks/workmap/replay-gif.js").read_text(encoding="utf-8")
+    button, name = features.GIF
+    assert f">{button}</button>" in page and f"download: '{name}'" in page
+
+
+def test_the_work_map_row_names_real_subcommands():
+    docs = (ROOT / "docs/work-map.md").read_text(encoding="utf-8")
+    for feature in features.SESSIONS.features:
+        assert f"| `{feature.command}` |" in docs
 
 
 def test_the_features_use_the_groups_and_colors_of_the_work_map():
@@ -212,7 +250,7 @@ def test_the_film_can_be_put_together(tmp_path):
     page = (tmp_path / "index.html").read_text(encoding="utf-8")
     assert page.count('class="spot"') == 12 and "<!-- " not in page
     page = (tmp_path / "features.html").read_text(encoding="utf-8")
-    assert page.count("feature-row") == 4 and "<!-- " not in page
+    assert page.count("feature-row") == 5 and "<!-- " not in page
 
 
 def test_first_sentence():
