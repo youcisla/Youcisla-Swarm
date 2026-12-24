@@ -11,6 +11,7 @@ export const UNHEARD = 'this app has not reported any skill text'
 
 const RECENT = 8
 const MAX_FAILURES = 4
+const MAX_LOG = 40 // finished steps kept for each area, for its list
 const MAX_STEPS = 300
 const TRAIL = 3
 const MAX_SKILLS = 50
@@ -144,6 +145,7 @@ export function createMap(journal = () => {}) {
       running: new Map(),
       recent: [],
       failures: [], // what failed since the last message, newest first
+      log: Object.fromEntries(AREAS.map((area) => [area, []])), // finished steps of each area, newest first
       turn: { since: null, until: null }, // the current message, or the last one
       steps: [], // what happened since then, for the path and the timeline
       trail: [],
@@ -175,6 +177,7 @@ export function createMap(journal = () => {}) {
 
   const remember = (item) => {
     map.recent = [item, ...map.recent].slice(0, RECENT)
+    map.log[item.area] = [item, ...map.log[item.area]].slice(0, MAX_LOG)
     if (item.isOk === false) map.failures = [item, ...map.failures].slice(0, MAX_FAILURES)
   }
 

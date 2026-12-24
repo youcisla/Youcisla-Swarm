@@ -72,8 +72,17 @@ conversation instead of standing between Claude and its tools. Steps that ran wh
 the map was closed show no duration. Time spent waiting for your permission counts
 as running.
 
+**Click a kind of work** in the row of buttons under the map to list its steps: how
+many, how many failed, the longest one, what is running, and the last 40 with their
+times. Agents also show their task and what they handed back. **Problems** lists every
+failed step that is still kept, of all kinds. Click the button again to close the list.
+
 **Click a result** to see what ran and, if it failed, the answer. Click it again to
-close it. This works for the last results of a live session, not in a replay.
+close it. This works in a live session, not in a replay.
+
+The map stays in place. In a terminal, from Claude Code 2.1.357 on, only the list under
+it scrolls. The apps can scroll only the whole pane, so there the list is cut to fit,
+and **Older** and **Newer** show the rest.
 
 **Claude may be stuck** appears when the same call failed three times in a row, or
 gave the same answer six times in a row, with no other call in between. A short
