@@ -8,7 +8,7 @@ not install the other.
 | Install | Provides | Requires | Command |
 | --- | --- | --- | --- |
 | Runtime | CLI, local daemon, MCP stdio server | Python 3.10-3.14 | `pip install youcisla-swarm` |
-| Content | 41 skill folders for your harness plus the CLI index | Node 22.14+ | `youcisla-swarm-install` |
+| Content | 42 skill folders for your harness plus the CLI index | Node 22.14+ | `youcisla-swarm-install` |
 
 A content-only install never runs Python. The Python package is deliberately
 content-free: after a bare `pip install`, `init` writes config and an index

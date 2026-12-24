@@ -362,6 +362,19 @@
 {"skill": "prompt-discipline", "prompt": "keep the diff small"}
 {"skill": "prompt-discipline", "prompt": "you touched files I didn't mention"}
 {"skill": "prompt-discipline", "prompt": "do the minimum to fix this"}
+{"skill": "prove-the-speedup", "prompt": "I cached the tokenizer and my one test run was 12% quicker. Can you check that properly against the old version before I open the pull request?"}
+{"skill": "prove-the-speedup", "prompt": "Make this build script faster, but try the fix in a separate copy first and show me the time saved and the memory it costs."}
+{"skill": "prove-the-speedup", "prompt": "The new import code beats the old one on my laptop. Can you run both several times, confirm the results are identical, and tell me if the gain is bigger than the noise?"}
+{"skill": "prove-the-speedup", "prompt": "is this version really faster than the old one"}
+{"skill": "prove-the-speedup", "prompt": "benchmark the old code against the new code"}
+{"skill": "prove-the-speedup", "prompt": "prove that my optimization works"}
+{"skill": "prove-the-speedup", "prompt": "did my change make it faster or is that just noise"}
+{"skill": "prove-the-speedup", "prompt": "compare the speed before and after this change"}
+{"skill": "prove-the-speedup", "prompt": "show me a speedup I can trust"}
+{"skill": "prove-the-speedup", "prompt": "try a faster version in a copy and measure it"}
+{"skill": "prove-the-speedup", "prompt": "check that the optimized version still gives the same output"}
+{"skill": "prove-the-speedup", "prompt": "how much time does this patch actually save"}
+{"skill": "prove-the-speedup", "prompt": "does the faster version use more memory"}
 {"skill": "pushback-when-wrong", "prompt": "Before you write the migration plan, double-check my assumptions about how many tables we have — I suspect I'm off and want to know what I'm missing."}
 {"skill": "pushback-when-wrong", "prompt": "I asked you to build the CSV export first because I'm sure the API doesn't support pagination yet. If that's not true, tell me straight with proof and suggest what we should do instead."}
 {"skill": "pushback-when-wrong", "prompt": "Challenge my claim that our test suite is slow because of a single database fixture, and point out any risks I haven't accounted for in this refactor."}

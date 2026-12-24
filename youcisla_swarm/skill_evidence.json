@@ -117,6 +117,10 @@
       "maturity": "core",
       "sha256": "0dced91d1beb74b3560dfd030466cf3dbfab1db919bf1ad7ad488f19f76bda05"
     },
+    "prove-the-speedup": {
+      "maturity": "experimental",
+      "sha256": "cd2e16f43bef6edb342a1c64aa16c90f6fe4ace84a60b21082af6c245a74f8cc"
+    },
     "pushback-when-wrong": {
       "maturity": "core",
       "sha256": "f9478142835e6ee28977380961906b69966d00e1aaf98ed9e63302e4cb0190ee"

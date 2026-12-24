@@ -21,7 +21,7 @@ node scripts/install.js --harness=antigravity
 
 ## Layout
 
-Each of the 41 skills is a direct child of the chosen skills root:
+Each of the 42 skills is a direct child of the chosen skills root:
 
 ```text
 ~/.gemini/config/

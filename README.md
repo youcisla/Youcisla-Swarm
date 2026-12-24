@@ -5,12 +5,12 @@
 
 **Agent skills for Claude Code, Codex, Cursor, Gemini CLI and 9 more AI coding tools,<br>with a live map that shows what Claude is doing.**
 
-41 original skills, 3 agents, and an optional local runtime with an MCP server.
+42 original skills, 3 agents, and an optional local runtime with an MCP server.
 Free, open source, and on your own computer.
 
 [![npm](https://img.shields.io/npm/v/%40youcisla%2Fyoucisla-swarm?label=npm&color=6496ff)](https://www.npmjs.com/package/@youcisla/youcisla-swarm)
 [![Version](https://img.shields.io/badge/version-0.9.1-4ade80.svg)](https://github.com/youcisla/Youcisla-Swarm/blob/main/CHANGELOG.md)
-[![Skills](https://img.shields.io/badge/skills-41-f5a623.svg)](#the-skills)
+[![Skills](https://img.shields.io/badge/skills-42-f5a623.svg)](#the-skills)
 [![Python 3.10-3.14](https://img.shields.io/badge/python-3.10%20%7C%203.14-6496ff.svg)](https://www.python.org)
 [![MIT License](https://img.shields.io/badge/License-MIT-f5a623.svg)](https://github.com/youcisla/Youcisla-Swarm/blob/main/LICENSE)
 
@@ -138,7 +138,7 @@ Gemini CLI can show it [in a second terminal](https://github.com/youcisla/Youcis
 
 ## The skills
 
-**41 skills, 3 agents.** Each skill is one Markdown file of ≤150 lines and ≤8 KB. It says when
+**42 skills, 3 agents.** Each skill is one Markdown file of ≤150 lines and ≤8 KB. It says when
 to use it, what to do, what to avoid, and how to check the result. Search them on the
 [website](https://youcisla-agents.vercel.app/catalog), or open the lists here.
 
@@ -184,9 +184,9 @@ to use it, what to do, what to avoid, and how to check the result. Search them o
 </details>
 
 <details>
-<summary><b>10 optional skills</b>: memory, browser, design, databases, teams</summary>
+<summary><b>11 optional skills</b>: memory, browser, design, databases, speed, teams</summary>
 
-### Optional skills (10)
+### Optional skills (11)
 
 | Skill | Trigger |
 |---|---|
@@ -198,6 +198,7 @@ to use it, what to do, what to avoid, and how to check the result. Search them o
 | [`design-language`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/optional/design-language/SKILL.md) | Apply Apple-grade UI polish |
 | [`funnel-pr-guard`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/optional/funnel-pr-guard/SKILL.md) | Guard conversion-critical paths from breaking |
 | [`persistent-memory`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/optional/persistent-memory/SKILL.md) | Use when persisting context across sessions or threading memory across agents |
+| [`prove-the-speedup`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/optional/prove-the-speedup/SKILL.md) | Prove a speedup with repeated runs, the same output and the memory cost |
 | [`sql-migration-trio`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/optional/sql-migration-trio/SKILL.md) | Three-file migration pattern (up/down/schema) |
 | [`token-compression`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/optional/token-compression/SKILL.md) | Compress tool outputs before they consume context |
 
@@ -304,7 +305,7 @@ Packages has no registry for Python, so the sidebar here lists only the npm one.
 | Metric | Value | Source |
 |---|---|---|
 | Version | 0.9.1 | `package.json` |
-| Skills | 41 (31 core + 10 optional) | `skills/ (filesystem)` |
+| Skills | 42 (31 core + 11 optional) | `skills/ (filesystem)` |
 | Agents | 3 | `agents/ (filesystem)` |
 | Supported install targets | 14 | `scripts/install.js` |
 | Commands | 48 | `youcisla_swarm/cli.py (Click tree)` |
@@ -313,7 +314,7 @@ Packages has no registry for Python, so the sidebar here lists only the npm one.
 | Routing test, right skill in the top three | 100.0% | `evals/routing/baseline.json` |
 | Checks | 22 named gates | `scripts/check.py` |
 
-**31 core + 10 optional = 41 skills**
+**31 core + 11 optional = 42 skills**
 <!-- metrics:end -->
 
 </details>

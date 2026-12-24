@@ -67,6 +67,7 @@ GROUPS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
         (
             "measure-first",
             "bottleneck-gating",
+            "prove-the-speedup",
             "feedback-loop",
             "funnel-pr-guard",
             "execution-observability",

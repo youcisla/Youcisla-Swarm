@@ -55,7 +55,7 @@ class SkillEvidenceRecordTests(unittest.TestCase):
         cls.records, cls.summary = get_records()
 
     def test_one_record_per_skill(self):
-        self.assertEqual(len(self.records), 41)
+        self.assertEqual(len(self.records), 42)
         disk = sorted(path.stem for path in RECORDS.glob("*.json"))
         self.assertEqual(sorted(record["skill"] for record in self.records), disk)
 

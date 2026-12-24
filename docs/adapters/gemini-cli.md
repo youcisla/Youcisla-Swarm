@@ -12,7 +12,7 @@ node scripts/install.js --harness=gemini-cli
 
 This writes:
 
-- 41 skill links under `~/.gemini/skills/`
+- 42 skill links under `~/.gemini/skills/`
 - an extension with the instructions, ready to install, in
   `~/.config/youcisla-swarm/gemini-extension/`
 

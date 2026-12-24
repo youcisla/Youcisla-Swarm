@@ -2,7 +2,7 @@
 
 Each registered check has at least one failing fixture, and a mutation test
 proves the fixture suite notices when that check is disabled. The corpus test
-runs the real lint over all 41 skills, 3 agents and the authoring doc.
+runs the real lint over all 42 skills, 3 agents and the authoring doc.
 """
 
 from __future__ import annotations
