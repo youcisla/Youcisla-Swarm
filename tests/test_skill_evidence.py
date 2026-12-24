@@ -55,7 +55,7 @@ class SkillEvidenceRecordTests(unittest.TestCase):
         cls.records, cls.summary = get_records()
 
     def test_one_record_per_skill(self):
-        self.assertEqual(len(self.records), 42)
+        self.assertEqual(len(self.records), 53)
         disk = sorted(path.stem for path in RECORDS.glob("*.json"))
         self.assertEqual(sorted(record["skill"] for record in self.records), disk)
 
@@ -81,7 +81,7 @@ class SkillEvidenceRecordTests(unittest.TestCase):
 
     def test_all_core_skills_have_routing_evidence(self):
         core = [row for row in self.records if row["category"] == "core"]
-        self.assertEqual(len(core), 31)
+        self.assertEqual(len(core), 35)
         for record in core:
             routing = record["evidence"]["routing"]
             self.assertGreaterEqual(routing["cases"], 2, record["skill"])

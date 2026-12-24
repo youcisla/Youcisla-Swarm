@@ -45,6 +45,10 @@
       "maturity": "experimental",
       "sha256": "88f5238575fd3f2531d82418a6836af49bf9cafdf1bfe40c8c42e9db6e6d8fa5"
     },
+    "clear-commits": {
+      "maturity": "experimental",
+      "sha256": "0c79804bc4f711b6f076e425a549be5aeef00e71a3a8860a3e1e97ab855bedf8"
+    },
     "constraint-then-solve": {
       "maturity": "core",
       "sha256": "6ccb492a830c1314c3792002e3b9af3279afe5d6004313990d01389030f24d17"
@@ -73,6 +77,10 @@
       "maturity": "core",
       "sha256": "13070a384de1b2a84c8c106d2087f6f3dc848efc190fe4e45332ce5811fe696c"
     },
+    "explain-the-code": {
+      "maturity": "experimental",
+      "sha256": "837610e2c7e6f7bd990583df17e3c81053e3caa6434ba72bde3215fbab993569"
+    },
     "fallback-model-routing": {
       "maturity": "core",
       "sha256": "8f7b24c93d7db2ef81f6082069e7a14604ccfc87830c788915742704ca238131"
@@ -81,6 +89,10 @@
       "maturity": "core",
       "sha256": "de51630832258e88a778f4771bdf3d4cab2c9a8bdcaa7e940709efdd43bd7a62"
     },
+    "find-the-cause": {
+      "maturity": "core",
+      "sha256": "732754227cc14a8a656448d43a40e94b52f62cf898b2f0e279c407bb7c5b258b"
+    },
     "funnel-pr-guard": {
       "maturity": "experimental",
       "sha256": "e31c18a0093b3c959b99f5cacf86effdd390a0de5442971a0f15dba3f65db4e0"
@@ -88,6 +100,10 @@
     "judge-integrity": {
       "maturity": "core",
       "sha256": "7b6491f7cfa537f861e836d01adaed298ca2a8c1f6db20048046930fa12d9b6c"
+    },
+    "keep-secrets-out": {
+      "maturity": "experimental",
+      "sha256": "5e24f25a3da719349b6c2c43150cc378d565501cab7976e4ba909fbdfb14d833"
     },
     "knowledge-extract": {
       "maturity": "core",
@@ -129,6 +145,10 @@
       "maturity": "core",
       "sha256": "dde1b03922ef1b46ece9dd7a5fee9d076e5f50e2bbb25b13ee9411bbb27a0c3d"
     },
+    "rattle": {
+      "maturity": "experimental",
+      "sha256": "a4918e72e86b08703f574c6fcd2bd4fa1d96de7f7e04f3b4198e476d3d4782e9"
+    },
     "re-verify-findings": {
       "maturity": "core",
       "sha256": "86949bb1bc943efb61609d1d835ec044ac4794fb35b4ad4e67acb2c1eeb25d5d"
@@ -136,6 +156,18 @@
     "read-before-build": {
       "maturity": "core",
       "sha256": "a205fe26d58a58f1b46936920477733bdaa6838afee21beffc16c71d9a45e287"
+    },
+    "resolve-conflicts": {
+      "maturity": "experimental",
+      "sha256": "7efad95022261427045f6876549febfc772ec9f89603dc657ef36c568b903fcd"
+    },
+    "review-a-change": {
+      "maturity": "core",
+      "sha256": "5843ade91efd29a8f22de76959ef4e916d2cbc74b9881a6b5e781df13e286f93"
+    },
+    "safe-refactor": {
+      "maturity": "core",
+      "sha256": "73ed0e6a489b389c2b9e5b2266f4d11f2dc421a6be5bd48d17c761df6ff252fe"
     },
     "session-closeout": {
       "maturity": "core",
@@ -157,9 +189,21 @@
       "maturity": "core",
       "sha256": "aab19da89b38a118a2f4b8ffd2eb8836055d3ef90fbcaffbc73de7b5e506bb0a"
     },
+    "test-that-can-fail": {
+      "maturity": "core",
+      "sha256": "d7bddec03a4fc797ebd38085010aabbe0c67449e226a452bb1b74a46eb1fa332"
+    },
     "token-compression": {
       "maturity": "experimental",
       "sha256": "440816c9d2619c950f84cfb9b0742ccbb7bdf8efec4596cdd1133ad831ea6dce"
+    },
+    "update-a-dependency": {
+      "maturity": "experimental",
+      "sha256": "b530be61d9d6d61a20bc11bfe6a080ec93ff1db3e9783c9a4b99b175e301c66c"
+    },
+    "usable-by-everyone": {
+      "maturity": "experimental",
+      "sha256": "1bcfe42aec0b72c4e917d556dc5919501a77cd2a350954e8aedd0c90a87c33cc"
     },
     "verify-first": {
       "maturity": "core",

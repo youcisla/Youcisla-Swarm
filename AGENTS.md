@@ -6,7 +6,7 @@ adapters and must not diverge from this file.
 
 ## What this repo is
 
-A Python package + FastAPI daemon, a stdio MCP server, 42 agent skills, 3
+A Python package + FastAPI daemon, a stdio MCP server, 53 agent skills, 3
 agents, and a static web catalog. MIT-licensed, original work.
 
 ## Commands

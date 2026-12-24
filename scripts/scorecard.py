@@ -138,6 +138,8 @@ def routing() -> dict[str, Result]:
     fits = [(row["acceptable"], found) for row, found in everyday if row["acceptable"]]
     first = sum(found[:1] != [] and found[0] in good for good, found in fits)
     three = sum(bool(set(found[:3]) & set(good)) for good, found in fits)
+    # The rule was written for 82 requests. New ones must not add points by number alone.
+    share = 82 / len(fits)
     none = [found for row, found in everyday + situations if not row["acceptable"]]
     silent = sum(not found for found in none)
     protected = [
@@ -146,8 +148,8 @@ def routing() -> dict[str, Result]:
         if row["protected"]
     ]
     return {
-        "route-first": (between(first, 33, 66), f"{first} of {len(fits)}"),
-        "route-three": (between(three, 42, 74), f"{three} of {len(fits)}"),
+        "route-first": (between(first * share, 33, 66), f"{first} of {len(fits)}"),
+        "route-three": (between(three * share, 42, 74), f"{three} of {len(fits)}"),
         "route-silent": (between(silent, 62, 80), f"{silent} of {len(none)}"),
         "route-protected": (
             sum(protected) / len(protected),

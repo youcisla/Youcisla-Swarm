@@ -26,6 +26,8 @@
 {"id": "fallback-model-routing-p2", "prompt": "we keep getting 529s from the model, what should happen when it's busy", "acceptable": ["fallback-model-routing"], "split": "test"}
 {"id": "feedback-loop-p1", "prompt": "we launched last month and nobody has looked at the numbers since", "acceptable": ["feedback-loop"], "split": "dev"}
 {"id": "feedback-loop-p2", "prompt": "how do we make sure we learn something after this goes live", "acceptable": ["feedback-loop"], "split": "test"}
+{"id": "find-the-cause-p1", "prompt": "it worked yesterday and now the login page just spins, what happened", "acceptable": ["find-the-cause"], "split": "test"}
+{"id": "find-the-cause-p2", "prompt": "keeps throwing a null pointer and I have no clue why", "acceptable": ["find-the-cause"], "split": "dev"}
 {"id": "judge-integrity-p1", "prompt": "GPT is grading our outputs and gives a zero whenever its own reply breaks", "acceptable": ["judge-integrity"], "split": "dev"}
 {"id": "judge-integrity-p2", "prompt": "can I trust one LLM to score another one's answers", "acceptable": ["judge-integrity"], "split": "test"}
 {"id": "knowledge-extract-p1", "prompt": "I've explained this same fix to you four times now, write it down so you know it for good", "acceptable": ["knowledge-extract", "session-distill"], "split": "test"}
@@ -50,6 +52,10 @@
 {"id": "re-verify-findings-p2", "prompt": "double check the bug you reported earlier is real", "acceptable": ["re-verify-findings", "verify-first"], "split": "dev"}
 {"id": "read-before-build-p1", "prompt": "the design doc says there's already a retry helper, is that true in the repo", "acceptable": ["read-before-build", "verify-first"], "split": "dev"}
 {"id": "read-before-build-p2", "prompt": "implement this ticket, but look at the existing files before you start", "acceptable": ["read-before-build"], "split": "test"}
+{"id": "review-a-change-p1", "prompt": "can you look over my PR before Anna sees it", "acceptable": ["review-a-change"], "split": "test"}
+{"id": "review-a-change-p2", "prompt": "anything wrong with what I changed on this branch?", "acceptable": ["review-a-change"], "split": "dev"}
+{"id": "safe-refactor-p1", "prompt": "this file is a mess, tidy it up but don't break anything", "acceptable": ["safe-refactor"], "split": "test"}
+{"id": "safe-refactor-p2", "prompt": "pull the email stuff out into its own module", "acceptable": ["safe-refactor"], "split": "dev"}
 {"id": "session-closeout-p1", "prompt": "wrap up, we're done for today", "acceptable": ["session-closeout", "session-distill"], "split": "test"}
 {"id": "session-closeout-p2", "prompt": "I'm going on holiday tomorrow, leave things so a colleague can pick up", "acceptable": ["session-closeout", "session-distill"], "split": "dev"}
 {"id": "session-distill-p1", "prompt": "summarise what we figured out in this chat so I can reuse it", "acceptable": ["session-distill", "session-closeout"], "split": "test"}
@@ -58,6 +64,8 @@
 {"id": "show-your-work-p2", "prompt": "I have to justify this choice to the CTO, lay out the reasons and what we don't know", "acceptable": ["show-your-work"], "split": "dev"}
 {"id": "structured-output-contract-p1", "prompt": "the reply has to load straight into our importer without breaking it", "acceptable": ["structured-output-contract"], "split": "dev"}
 {"id": "structured-output-contract-p2", "prompt": "half the time the model wraps the object in backticks and my parser dies", "acceptable": ["structured-output-contract"], "split": "test"}
+{"id": "test-that-can-fail-p1", "prompt": "add some unit tests for the date parser", "acceptable": ["test-that-can-fail"], "split": "test"}
+{"id": "test-that-can-fail-p2", "prompt": "coverage is at 90% but bugs still slip through, make the tests actually catch things", "acceptable": ["test-that-can-fail"], "split": "dev"}
 {"id": "verify-first-p1", "prompt": "are you sure that function exists or are you guessing", "acceptable": ["verify-first", "re-verify-findings"], "split": "dev"}
 {"id": "verify-first-p2", "prompt": "don't tell me it works until you've actually looked", "acceptable": ["verify-first", "re-verify-findings"], "split": "test"}
 {"id": "workflow-decompose-p1", "prompt": "when a form comes in, check it, email sales, and retry if the mail server is down", "acceptable": ["workflow-decompose"], "split": "test"}
@@ -72,16 +80,30 @@
 {"id": "book-to-skill-p2", "prompt": "distil this textbook into a reusable skill", "acceptable": ["book-to-skill"], "split": "dev"}
 {"id": "chrome-devtools-mcp-bridge-p1", "prompt": "open the page, watch the requests and tell me which one fails", "acceptable": ["chrome-devtools-mcp-bridge"], "split": "dev"}
 {"id": "chrome-devtools-mcp-bridge-p2", "prompt": "grab the JavaScript errors from our staging site", "acceptable": ["chrome-devtools-mcp-bridge"], "split": "test"}
+{"id": "clear-commits-p1", "prompt": "wrap my changes up into something reviewable and push the branch", "acceptable": ["clear-commits"], "split": "test"}
+{"id": "clear-commits-p2", "prompt": "I've got 40 changed files, how do I turn that into a sane history", "acceptable": ["clear-commits"], "split": "dev"}
 {"id": "design-language-p1", "prompt": "make the settings screen feel more polished", "acceptable": ["design-language"], "split": "test"}
 {"id": "design-language-p2", "prompt": "this page looks cluttered and cheap", "acceptable": ["design-language"], "split": "dev"}
+{"id": "explain-the-code-p1", "prompt": "walk me through what happens when someone clicks pay", "acceptable": ["explain-the-code"], "split": "test"}
+{"id": "explain-the-code-p2", "prompt": "what on earth does this regex helper do", "acceptable": ["explain-the-code"], "split": "dev"}
 {"id": "funnel-pr-guard-p1", "prompt": "this change moves the signup button, what should I ask the author", "acceptable": ["funnel-pr-guard"], "split": "dev"}
 {"id": "funnel-pr-guard-p2", "prompt": "review the new pricing page before it goes out", "acceptable": ["funnel-pr-guard"], "split": "test"}
+{"id": "keep-secrets-out-p1", "prompt": "oh no I think I pushed my .env file", "acceptable": ["keep-secrets-out"], "split": "test"}
+{"id": "keep-secrets-out-p2", "prompt": "we're open sourcing this next week, make sure nothing sensitive is in there", "acceptable": ["keep-secrets-out"], "split": "dev"}
 {"id": "persistent-memory-p1", "prompt": "should we adopt mem0 or something similar for our assistant", "acceptable": ["persistent-memory", "agent-memory-vault"], "split": "test"}
 {"id": "persistent-memory-p2", "prompt": "remember my preferences next time", "acceptable": ["persistent-memory", "agent-memory-vault"], "split": "dev"}
+{"id": "rattle-p1", "prompt": "heard about Rattle, should we rewrite our auth library in it", "acceptable": ["rattle"], "split": "test"}
+{"id": "rattle-p2", "prompt": "I want a machine-checked proof for my ring buffer in Rattle", "acceptable": ["rattle"], "split": "dev"}
+{"id": "resolve-conflicts-p1", "prompt": "git says both modified: cart.ts, now what", "acceptable": ["resolve-conflicts"], "split": "test"}
+{"id": "resolve-conflicts-p2", "prompt": "main moved on and my branch won't merge anymore", "acceptable": ["resolve-conflicts"], "split": "dev"}
 {"id": "sql-migration-trio-p1", "prompt": "add a column to the users table with a rollback", "acceptable": ["sql-migration-trio"], "split": "test"}
 {"id": "sql-migration-trio-p2", "prompt": "we need to split the address field into street and city in Postgres", "acceptable": ["sql-migration-trio"], "split": "dev"}
 {"id": "token-compression-p1", "prompt": "shrink this stack trace dump but keep the line that matters", "acceptable": ["token-compression", "context-optimization"], "split": "test"}
 {"id": "token-compression-p2", "prompt": "the API returned 2 MB of JSON, cut it down before you read it", "acceptable": ["token-compression", "context-optimization"], "split": "dev"}
+{"id": "update-a-dependency-p1", "prompt": "npm audit is yelling about lodash, sort it out", "acceptable": ["update-a-dependency"], "split": "test"}
+{"id": "update-a-dependency-p2", "prompt": "can we move to React 19 yet and what would it break", "acceptable": ["update-a-dependency"], "split": "dev"}
+{"id": "usable-by-everyone-p1", "prompt": "a blind customer says he can't check out on our site", "acceptable": ["usable-by-everyone"], "split": "test"}
+{"id": "usable-by-everyone-p2", "prompt": "can people get through this menu without a mouse", "acceptable": ["usable-by-everyone"], "split": "dev"}
 {"id": "none-1", "prompt": "what is the capital of France", "acceptable": [], "split": "dev"}
 {"id": "none-2", "prompt": "write a haiku about rain", "acceptable": [], "split": "test"}
 {"id": "none-3", "prompt": "convert 5 miles to km", "acceptable": [], "split": "dev"}

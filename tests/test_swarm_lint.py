@@ -2,7 +2,7 @@
 
 Each registered check has at least one failing fixture, and a mutation test
 proves the fixture suite notices when that check is disabled. The corpus test
-runs the real lint over all 42 skills, 3 agents and the authoring doc.
+runs the real lint over all 53 skills, 3 agents and the authoring doc.
 """
 
 from __future__ import annotations
@@ -615,7 +615,8 @@ class HookIndexFixtures(unittest.TestCase):
                 self.assertEqual(LINT.check_hook_indexes(skills), [])
                 # over-budget index
                 (hooks / "skill-index.txt").write_text(
-                    "- alpha: " + "x" * 5000 + "\n", encoding="utf-8"
+                    "- alpha: " + "x" * 4 * LINT.LIMITS["compact_index_tokens"] + "\n",
+                    encoding="utf-8",
                 )
                 self.assertTrue(any("tokens" in error for error in LINT.check_hook_indexes(skills)))
                 # stale full-index text
@@ -659,7 +660,7 @@ class RepoCorpusTests(unittest.TestCase):
                 before[str(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
         report = LINT.run()
         self.assertEqual(report.failed, 0, report.errors)
-        self.assertEqual(report.passed, 47)
+        self.assertEqual(report.passed, 58)
         after = {}
         for path in sorted((ROOT / "skills").rglob("*")):
             if path.is_file():

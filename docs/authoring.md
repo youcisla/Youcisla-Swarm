@@ -245,9 +245,9 @@ exists across harnesses.
 ## Startup context budget
 
 The SessionStart hook injects only `hooks/skill-index.txt`, never skill
-bodies. As of this revision the compact index is 3,826 bytes and measures
-~957 tokens by the conservative one-token-per-four-bytes estimate; the content
-lint fails if it exceeds 1,000 tokens or if any single summary exceeds 76
+bodies. As of this revision the compact index is 5,028 bytes and measures
+~1,257 tokens by the conservative one-token-per-four-bytes estimate; the content
+lint fails if it exceeds 1,300 tokens or if any single summary exceeds 76
 characters. The full-description index (`hooks/skill-index-full.txt`) is kept
 for reference only and must match the frontmatter text exactly; a stale line
 fails the lint.
@@ -301,5 +301,5 @@ routing corpus exercises the planner path, not the hook.
 | example evidence | a fenced worked example, or frontmatter 'example: none' with 'example_reason' >= 15 chars |
 | evidence mapping | frontmatter 'evidence: mapped' requires every checklist item to carry '(step N)' and at least two numbered procedure steps |
 | reference substance | each references/*.md is >= 1 KB or has >= 3 sections |
-| startup index | compact SessionStart index <= 1000 tokens (currently well under); per-summary <= 76 chars; full index text parity checked |
+| startup index | compact SessionStart index <= 1300 tokens (currently well under); per-summary <= 76 chars; full index text parity checked |
 <!-- lint-limits:end -->

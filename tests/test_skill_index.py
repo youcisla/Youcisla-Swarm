@@ -17,7 +17,7 @@ def _skill(root: Path, parts: str, name: str = "d") -> None:
 class SkillIndexTests(unittest.TestCase):
     def test_compact_index_marks_truncation(self):
         lines = (ROOT / "hooks" / "skill-index.txt").read_text(encoding="utf-8").splitlines()
-        self.assertEqual(len(lines), 42)
+        self.assertEqual(len(lines), 53)
         for line in lines:
             self.assertIn(": ", line)
             description = line.split(": ", 1)[1]

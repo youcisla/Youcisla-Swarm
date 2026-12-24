@@ -187,7 +187,7 @@ class RoutingCliTests(unittest.TestCase):
         self.assertEqual(second.returncode, 0, second.stderr)
         self.assertEqual(first.stdout, second.stdout)
         payload = json.loads(first.stdout)
-        self.assertEqual(payload["corpus"]["skills_covered"], 42)
+        self.assertEqual(payload["corpus"]["skills_covered"], 53)
         self.assertIn("all", payload["metrics"])
         self.assertIn("holdout", payload["metrics"])
 

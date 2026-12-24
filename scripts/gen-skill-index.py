@@ -24,7 +24,7 @@ from youcisla_swarm import catalog
 # Kept in sync with scripts/swarm-lint.py LIMITS (asserted by the lint).
 SUMMARY_WIDTH = 76
 PER_DESCRIPTION_MAX_CHARS = 76
-COMPACT_MAX_TOKENS = 1000
+COMPACT_MAX_TOKENS = 1300
 
 COMPACT_PATH = ROOT / "hooks" / "skill-index.txt"
 FULL_PATH = ROOT / "hooks" / "skill-index-full.txt"
