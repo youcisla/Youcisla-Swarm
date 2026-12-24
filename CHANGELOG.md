@@ -2,6 +2,14 @@
 
 All notable changes to Youcisla Swarm, called Agent Foundry until 0.8. Everything here is original work by the Youcisla Swarm contributors, released under MIT.
 
+## 0.13.0 - 2026-12-24
+
+- Added: ten skills for everyday work: `find-the-cause`, `review-a-change`, `test-that-can-fail`,
+  `safe-refactor`, `explain-the-code`, `clear-commits`, `update-a-dependency`, `keep-secrets-out`,
+  `resolve-conflicts` and `usable-by-everyone`.
+- Added: the optional `rattle` skill. It says when the Rattle proof language fits, and states first
+  that Rattle is unmaintained, not security audited and for x86-64 Linux only.
+
 ## 0.12.0 - 2026-12-24
 
 - Added: three moving scenes on the home page for the work map: the session recap, the agents
