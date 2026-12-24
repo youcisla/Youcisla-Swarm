@@ -242,7 +242,7 @@ test('a picture to share holds counts and no name', () => {
 })
 
 // A stand-in for Claude Code: records hooks and calls, and moves time by hand.
-async function start(saved = {}, commands = [], surfaces = []) {
+async function start(saved = {}, commands = [], surfaces = [], version = '2.1.357') {
   const hooks = {}
   const calls = { redraws: 0, open: 0, close: 0, reads: 0, toasts: 0 }
   const transcripts = new Map() // agent id, or undefined for Claude -> rows
@@ -256,6 +256,7 @@ async function start(saved = {}, commands = [], surfaces = []) {
     agent: { list: async () => saved.agents ?? [] },
     session: {
       surfaces: async () => surfaces,
+      version: async () => ({ version }),
       redact: async (text) => text.replaceAll('hunter2', '[REDACTED]'),
       messages: async ({ agentId, last }) => {
         calls.reads++
@@ -644,6 +645,71 @@ test('pressing a result shows what ran and why it failed, with secrets hidden', 
   assert.doesNotMatch(await app.view(), /hunter2/)
   await press()
   assert.doesNotMatch(await app.view(), /Ran:/)
+})
+
+const nodes = (node) => (node && typeof node === 'object' ? [node, ...(node.children ?? []).flatMap(nodes)] : [])
+const shown = (app, surface = 'desktop', bodyRows = 60) =>
+  app.fire('ui.render', { requestId: 'work-map', surface, props: { bodyColumns: 48, placement: 'dock', scroll: { bodyRows } } })
+const button = async (app, key, ...seat) => nodes(await shown(app, ...seat)).find((node) => node.key === key)
+
+test('the picture has a height of its own, so a new one never moves the pane', async () => {
+  const app = await start()
+  await app.run('')
+  await app.call({ tool: 'Read', file_path: 'a.py' })
+  const svg = nodes(await shown(app)).find((node) => node.type === 'Svg')
+  const [, width, height] = svg.source.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/).map(Number)
+  assert.ok(Math.abs(svg.height / svg.width - height / width) < 0.01)
+})
+
+test('a click on a kind of work lists its steps, and a second click closes the list', async () => {
+  const app = await start()
+  await app.run('')
+  await app.fire('turn.start', {})
+  app.write({ tool: 'Read', file_path: 'cart.py' })
+  app.write({ tool: 'Bash', command: 'pytest', description: 'Run tests' }, { isError: true, text: 'one failed' })
+  await app.fire('turn.complete', { reason: 'answer' })
+  const keys = nodes(await shown(app)).filter((node) => node.key?.startsWith?.('area-')).map((node) => node.key)
+  assert.deepEqual(keys, ['area-problems', 'area-checks', 'area-read'])
+  await (await button(app, 'area-read')).onPress()
+  const open = JSON.stringify(await shown(app))
+  assert.match(open, /Read: 1 in this session/)
+  assert.doesNotMatch(open, /✗ Checks/)
+  await (await button(app, 'area-problems')).onPress()
+  assert.match(JSON.stringify(await shown(app)), /✗ Checks/)
+  await (await button(app, 'area-problems')).onPress()
+  assert.doesNotMatch(JSON.stringify(await shown(app)), /▾/)
+})
+
+test('a long list never makes the pane taller than it is, and its pages hold every step', async () => {
+  const app = await start()
+  await app.run('')
+  await app.fire('turn.start', {})
+  for (let i = 0; i < 30; i++) app.write({ tool: 'Read', file_path: `file${i}.py` })
+  await app.fire('turn.complete', { reason: 'answer' })
+  await (await button(app, 'area-read')).onPress()
+  const seen = new Set()
+  for (let pages = 0; pages < 30; pages++) {
+    const tree = await shown(app)
+    const rows = tree.children.reduce((sum, child) => sum + (child.type === 'Svg' ? child.height / 18 : 1), 0)
+    assert.ok(rows < 60, `${rows} rows in a pane of 60`)
+    for (const [name] of JSON.stringify(tree).matchAll(/file\d+\.py/g)) seen.add(name)
+    const older = await button(app, 'older')
+    if (!older) break
+    await older.onPress()
+  }
+  assert.equal(seen.size, 30)
+})
+
+test('a terminal scrolls the list alone, and only where Claude Code can', async () => {
+  for (const [version, wanted] of [['2.1.357', 1], ['2.2.0-dev.1', 1], ['2.1.299', 0]]) {
+    const app = await start({}, [], [], version)
+    await app.run('')
+    await app.call({ tool: 'Read', file_path: 'a.py' })
+    const parts = nodes(await shown(app, 'terminal')).filter((node) => node.overflowY === 'scroll')
+    assert.equal(parts.length, wanted, version)
+    assert.ok(!JSON.stringify(parts).includes('Guidance'))
+    assert.match(JSON.stringify(await shown(app, 'terminal')), /a\.py/)
+  }
 })
 
 test('the same failure three times in a row is pointed out once, until Claude moves on', async () => {

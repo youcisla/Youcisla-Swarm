@@ -237,14 +237,58 @@ export function notices(map) {
   ].slice(-3)
 }
 
-/** This message's failures, then the last results, as [text, tone, id]. A note has no id. */
+/** One finished step as [text, tone, id]. A note has no id. */
+const finished = (item) => [
+  `${item.isOk ? '✓' : item.isOk === null ? '•' : '✗'} ${NAMES[item.area]}: ${item.label}${item.ms === undefined ? '' : `  ${duration(item.ms)}`}`,
+  item.isOk === false ? 'bad' : 'dim',
+  item.id,
+]
+
+/** This message's failures, then the last results. */
 export function history(map) {
-  const shown = [...map.failures, ...map.recent.filter((item) => !map.failures.includes(item))].slice(0, 8)
-  return shown.map((item) => [
-    `${item.isOk ? '✓' : item.isOk === null ? '•' : '✗'} ${NAMES[item.area]}: ${item.label}${item.ms === undefined ? '' : `  ${duration(item.ms)}`}`,
-    item.isOk === false ? 'bad' : 'dim',
-    item.id,
-  ])
+  return [...map.failures, ...map.recent.filter((item) => !map.failures.includes(item))].slice(0, 8).map(finished)
+}
+
+export const PROBLEMS = 'problems'
+
+/** Every failed step that is still kept, newest first. */
+function problems(map) {
+  return Object.values(map.log).flat().filter((item) => item.isOk === false).sort((a, b) => (b.id ?? 0) - (a.id ?? 0))
+}
+
+/** What can be opened under the map, as [key, label]: what went wrong, then each kind of work used. */
+export function choices(map) {
+  const wrong = problems(map).length
+  const used = GROUPS.flatMap(({ areas }) => areas).filter((area) => map.cells[area].count > 0)
+  return [
+    ...(wrong > 0 ? [[PROBLEMS, `✗ Problems ${wrong}`]] : []),
+    ...used.map((area) => [area, `${NAMES[area]} ${map.cells[area].count}`]),
+  ]
+}
+
+/** Everything known about one choice, as [text, tone, id]: how it stands, what runs, what is done. */
+export function listOf(map, now, choice) {
+  if (choice === PROBLEMS) {
+    const found = problems(map).map(finished)
+    return found.length > 0 ? found : [['Nothing failed', 'dim']]
+  }
+  const { count, running, failed } = map.cells[choice]
+  const done = map.log[choice].map(finished)
+  const timed = map.log[choice].filter((item) => item.ms !== undefined)
+  const slowest = timed.toSorted((a, b) => b.ms - a.ms)[0]
+  const about = [
+    `${NAMES[choice]}: ${count} in this session`,
+    ...(running > 0 ? [`${running} running`] : []),
+    ...(failed > 0 ? [`${failed} failed since your last message`] : []),
+  ]
+  return [
+    [about.join(', '), 'open'],
+    ...(choice === 'edit' && map.edits > 0 ? [[`${map.edits} since the last passing check`, 'warn']] : []),
+    ...(timed.length > 2 ? [[`Longest: ${slowest.label}  ${duration(slowest.ms)}`, 'dim']] : []),
+    ...[...map.running.values()].filter((item) => item.area === choice).map((item) => [`▸ ${item.label}  ${duration(now - item.since)}`, 'now']),
+    ...done,
+    ...(count > running + done.length && done.length > 0 ? [[`Only the last ${done.length} are kept`, 'dim']] : []),
+  ]
 }
 
 export const TONES = {
@@ -259,8 +303,12 @@ export const TONES = {
 /**
  * The whole pane, for the app and the room in `e`. `top` goes above the map.
  * `details` makes the results it knows clickable: { has(id), press(id), open: { id, rows } }.
+ * `picker` makes the kinds of work clickable: { choice, page, canScrollPart, pick(choice), turn(page), extra }.
+ *
+ * The map stays where it is. A terminal scrolls only the list under it. The apps can
+ * scroll nothing but the whole pane, so there the list is cut into pages that fit.
  */
-export function pane(elements, e, map, now, top = [], silent = [], details = null) {
+export function pane(elements, e, map, now, top = [], silent = [], details = null, picker = null) {
   const { Box, Text, Button, Svg } = elements
   const { bodyColumns = 64, placement, scroll } = e.props
   const line = ([text, tone]) => Text({ wrap: 'truncate', ...TONES[tone], children: [text] })
@@ -272,33 +320,85 @@ export function pane(elements, e, map, now, top = [], silent = [], details = nul
     return details.open?.id === id ? [button, ...details.open.rows.map((row) => line([row, 'open']))] : [button]
   }
   const column = (children) => Box({ flexDirection: 'column', children: [...top, ...children] })
-  const now_ = lines(map, now).map(line)
+  const choice = picker?.choice ?? null
+  const news = lines(map, now)
+  const now_ = news.map(line)
   if (placement === 'widget') return column(now_)
 
   const isTerminal = e.surface === 'terminal'
   const rows = scroll?.bodyRows ?? 0
-  const below = [...now_]
-  if (map.skills.length > 0) below.push(line([`Skills: ${map.skills.slice(-6).join(', ')}`, 'dim']))
-  below.push(...notices(map).map(line))
+  const fixed = [...now_]
+  if (map.skills.length > 0) fixed.push(line([`Skills: ${map.skills.slice(-6).join(', ')}`, 'dim']))
+  fixed.push(...notices(map).map(line))
+  // A note is not cut at the edge, so a long one takes more than one row.
+  let used = (map.skills.length > 0 ? 1 : 0) + [...news, ...notices(map)].reduce(
+    (sum, [text, tone]) => sum + (tone === 'note' ? Math.ceil(text.length / bodyColumns) : 1), 0)
   // A short pane keeps what is happening and leaves the past out.
-  if (!isTerminal || rows >= 24) below.push(...history(map).slice(0, isTerminal ? 5 : 8).flatMap(result))
+  const hasList = !isTerminal || rows >= 24
+  const buttons = picker && hasList ? choices(map) : []
+  if (buttons.length > 0) {
+    // Off the terminal a button is about two rows high.
+    const wide = buttons.reduce((sum, [, label]) => sum + label.length + 5, 0)
+    used += Math.ceil(wide / (bodyColumns * 0.85)) * (isTerminal ? 1 : 2)
+    fixed.push(Box({
+      flexDirection: 'row', flexWrap: 'wrap', columnGap: 1,
+      children: buttons.map(([key, label]) => Button({
+        key: `area-${key}`, label: key === choice ? `▾ ${label}` : label, onPress: () => picker.pick(key),
+      })),
+    }))
+  }
+  const list = !hasList ? [] : choice === null ? history(map) : [...listOf(map, now, choice), ...(picker.extra ?? [])]
+  /** The list under the map. `taken` is how many rows of the pane are used already. */
+  const under = (taken) => {
+    if (list.length === 0) return fixed
+    // The rest of the pane must stay shorter than the pane, or nothing would scroll alone.
+    if (isTerminal) {
+      const free = rows - taken - used - 1
+      return free < 3 || !picker?.canScrollPart ? [...fixed, ...list.slice(0, Math.max(3, Math.min(free, choice === null ? 5 : free))).flatMap(result)]
+        : [...fixed, Box({ flexDirection: 'column', overflowY: 'scroll', paddingRight: 1, children: list.flatMap(result) })]
+    }
+    // Two rows stay free for the buttons that turn the page.
+    const size = rows > 0 ? Math.max(2, rows - taken - used - 2) : 8
+    if (list.length <= size) return [...fixed, ...list.flatMap(result)]
+    if (choice === null) return [...fixed, ...list.slice(0, size).flatMap(result)]
+    const last = Math.ceil(list.length / size) - 1
+    const page = Math.min(picker.page, last)
+    const go = (key, label, to) => Button({ key, label, onPress: () => picker.turn(to) })
+    return [
+      ...fixed,
+      ...list.slice(page * size, (page + 1) * size).flatMap(result),
+      Box({
+        flexDirection: 'row', columnGap: 1,
+        children: [
+          ...(page > 0 ? [go('newer', 'Newer', page - 1)] : []),
+          ...(page < last ? [go('older', 'Older', page + 1)] : []),
+          Text({ dimColor: true, children: [`${page + 1} of ${last + 1}`] }),
+        ],
+      }),
+    ]
+  }
 
   if (!isTerminal && Svg) {
     const isShort = placement === 'inline'
     // As wide as the pane, and never so tall that the lines under it are lost.
     const room = isShort ? WIDTH : Math.min(1240, Math.max(300, bodyColumns * CELL.width))
-    const tallest = rows > 0 ? Math.max(300, rows * CELL.height * 0.85) : Infinity
+    // An open list needs its share too.
+    const tallest = rows > 0 ? Math.max(300, rows * CELL.height * (choice === null ? 0.72 : 0.6)) : Infinity
     const drawn = picture(map, now, { silent, isShort, width: room })
     const width = isShort ? 340 : Math.round(drawn.width * Math.min(1, tallest / usualHeight(room)))
     const { source } = drawn
-    return column([Svg({ source, alt: describe(map), width }), ...below])
+    // With a height of its own the picture keeps its place while the next one loads.
+    // Without it the pane got shorter for a moment, and scrolled back to its top.
+    const height = Math.round((drawn.height * width) / drawn.width)
+    return column([Svg({ source, alt: describe(map), width, height }), ...under(top.length + Math.ceil(height / CELL.height))])
   }
   if (bodyColumns >= COLUMNS && rows >= 14) {
     const times = rows >= 31 ? bars(map, now).map(line) : []
     const moves = trailOf(map)
-    return column([...circle(map, now, silent).map((row) => written(elements, row)), ...(moves ? [line([moves, 'dim'])] : []), ...times, ...below])
+    const drawn = [...circle(map, now, silent).map((row) => written(elements, row)), ...(moves ? [line([moves, 'dim'])] : []), ...times]
+    return column([...drawn, ...under(top.length + drawn.length)])
   }
-  return column([line([describe(map).replace('Work map: ', ''), 'dim']), ...below])
+  return column([line([describe(map).replace('Work map: ', ''), 'dim']), ...under(top.length + 1)])
 }
 
 /** One row of the circle for Claude Code's own terminal. */

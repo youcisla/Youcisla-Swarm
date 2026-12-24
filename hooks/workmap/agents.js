@@ -147,8 +147,8 @@ export function agentPane({ Box, Text, Svg }, e, found, now, top = []) {
   if (found.agents.length === 0) return column(below)
   if (e.surface !== 'terminal' && Svg) {
     const width = Math.round(Math.min(1100, Math.max(300, bodyColumns * 7.5)))
-    const { source } = agentPicture(found, now, width)
-    return column([Svg({ source, alt: `${found.agents.length} agents side by side`, width }), ...below])
+    const { source, height } = agentPicture(found, now, width)
+    return column([Svg({ source, alt: `${found.agents.length} agents side by side`, width, height }), ...below])
   }
   return column([...agentBars(found, now, Math.min(bodyColumns, 80)).map(line), ...below])
 }
