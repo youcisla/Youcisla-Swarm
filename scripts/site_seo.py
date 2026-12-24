@@ -373,10 +373,9 @@ def guide_main(
         )
     else:
         undo = (
-            "<p>Run the install command again to update. To remove everything the installer "
-            "added:</p>"
-            + code(f"{install} --uninstall", "guide-remove")
-            + "<p>Files that you made or edited stay.</p>"
+            "<p>Run the install command again to update. To remove the skills, delete their "
+            "folders. The file <code>.youcisla-swarm-installed.json</code> next to them lists "
+            "what the installer added.</p>"
         )
     note += EXTRAS.get(guide["target"], "")
     others = ", ".join(
