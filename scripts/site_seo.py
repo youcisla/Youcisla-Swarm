@@ -14,6 +14,8 @@ from collections.abc import Callable, Iterable
 from pathlib import Path
 
 SITE_NAME = "Youcisla Swarm"
+#: Proves to Google Search Console who owns the site. Google checks it again later, so keep it.
+GOOGLE_VERIFICATION = "PKTJUsIuD-8LB-XFJ5vHnDJuKQ6sIAqdGKIv0d8Tlhg"
 TITLE_MAX = 65
 DESCRIPTION_MAX = 160
 #: The first release whose installer knows --uninstall and --rollback.
