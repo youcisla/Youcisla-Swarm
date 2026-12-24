@@ -2,8 +2,45 @@
 
 All notable changes to Youcisla Swarm, called Agent Foundry until 0.8. Everything here is original work by the Youcisla Swarm contributors, released under MIT.
 
-## Unreleased
+## 0.9.0 - 2026-12-24
 
+- Changed: the router finds the right skill more often for short, everyday requests:
+  first in 64 of 82 test requests, up from 58, with no more false matches.
+- Added: [a scorecard](docs/scorecard.md) for the whole project, with rules that were
+  fixed before the first score.
+- Fixed: the three agents had doubled names in Claude Code, and `af-orchestrator`
+  asked for tools that do not exist there. The critic and the planner can now open
+  the files they judge or plan for.
+- Added: `/youcisla-swarm:af` does a task with the skill that fits and has the result
+  checked. `/youcisla-swarm:skills-for` names the skills that fit. The README promised
+  such commands, but the plugin had none.
+- Added: `youcisla-swarm skills usage` counts how often each model loaded a skill in
+  your Claude Code sessions. It shows no prompt and no file name, and sends nothing.
+- Changed: the plugin no longer repeats the skill list when a session starts, which
+  saves about 900 tokens. The text now says when to load a skill. Before, it mostly
+  said when not to.
+- Changed: the right skill comes first in 58 of 82 everyday requests, up from 44.
+- Fixed: the gate now stops lost database tables, folders deleted from inside a
+  script and uploads of `.env` files, and no longer stops "show the instructions".
+- Added: `/work-map recap` says what a session changed, what was checked, what is not proven yet and what it cost. `recap save` writes it as Markdown for a pull request.
+- Added: `/work-map agents` shows Claude and its agents side by side, with each one's task, steps and answer.
+- Added: `/work-map gif` saves a session as a GIF that plays forever. It holds counts and times, never names.
+- Added: `/work-map demo` plays a made-up session. The terminal map has the same four commands.
+- Added: `youcisla-swarm tour` shows eight features with their real output. It works in a throwaway folder, changes nothing and calls no model.
+- Added: the home page shows twelve features as short looping scenes, in the four
+  groups of the work map: Guidance, Changes, Proof and Finding out.
+- Changed: the film, the 3D map and the work map demo on the website start again by
+  themselves, and pause when they are off screen.
+- Fixed: names on the website's 3D map no longer cover each other.
+- Fixed: the website showed `pip install youcisla-swarm`, which does not work yet. It
+  now installs the runtime from GitHub.
+- Fixed: on Windows, an updated skill with the same size and file time as the old
+  one was still not noticed.
+- Changed: the work map is a clear, flat circle. It names its four groups, Guidance,
+  Changes, Proof and Finding out, and arrows no longer cross names or Claude in the
+  middle. A wide panel shows the timeline beside the map.
+- Changed: a terminal shows the same circle in color instead of boxes, in fewer rows,
+  with the last moves in words.
 - Security: `litellm` moved from 1.106.12 to 1.114.2, which has the fixes for five
   proxy flaws published on 2026-12-18. The runtime never starts that proxy.
 - Fixed: an updated skill with the same size and file time as the old one was not
