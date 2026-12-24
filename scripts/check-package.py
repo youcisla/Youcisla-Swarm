@@ -67,7 +67,7 @@ REQUIRED_CONTENT = {
     "agents": "AGENT.md",
 }
 REQUIRED_CONTENT_MIN = {
-    "skills": 41,
+    "skills": 42,
     "agents": 3,
 }
 

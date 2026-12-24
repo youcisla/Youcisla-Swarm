@@ -144,7 +144,7 @@ class ClaimsScanTests(unittest.TestCase):
         page = fixture_page("")
         failures = self.check_path(
             page,
-            '<!doctype html><html><body><span data-metric="skills">41</span></body></html>',
+            '<!doctype html><html><body><span data-metric="skills">42</span></body></html>',
         )
         self.assertEqual(failures, [])
 

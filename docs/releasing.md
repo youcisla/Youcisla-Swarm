@@ -244,7 +244,7 @@ The GitHub Release carries:
 
 - the wheel and sdist built from the tag by the pinned backend;
 - `youcisla-swarm-core-skills.zip` (31 skills, each at `<skill>/SKILL.md`)
-- `youcisla-swarm-optional-skills.zip` (10 skills)
+- `youcisla-swarm-optional-skills.zip` (11 skills)
 - `youcisla-swarm-agents.zip` (3 agents)
 - the npm package, the SBOM and the release notes;
 - `SHA256SUMS`, covering all of these;
@@ -356,7 +356,7 @@ is reversible through the tag, but do it deliberately.
 
 `0.6.0` closes the gap from the published `0.4.2`:
 
-- 41 skills, 31 core and 10 optional.
+- 31 core skills and the first optional ones, 41 together.
 - 3 agents.
 - The 0.6.0 evidence and cache-integrity changes.
 - The LiteLLM security pin.

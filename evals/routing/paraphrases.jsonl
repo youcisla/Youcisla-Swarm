@@ -40,6 +40,8 @@
 {"id": "plan-then-act-p2", "prompt": "rename the package, update imports, then publish, in that order", "acceptable": ["plan-then-act"], "split": "dev"}
 {"id": "prompt-discipline-p1", "prompt": "only touch the function I mentioned, leave everything else alone", "acceptable": ["prompt-discipline"], "split": "test"}
 {"id": "prompt-discipline-p2", "prompt": "smallest possible diff please, no drive-by refactoring", "acceptable": ["prompt-discipline"], "split": "dev"}
+{"id": "prove-the-speedup-p1", "prompt": "is my new loop really quicker or did I just get lucky", "acceptable": ["prove-the-speedup"], "split": "test"}
+{"id": "prove-the-speedup-p2", "prompt": "race the two versions of this function and tell me which one wins", "acceptable": ["prove-the-speedup"], "split": "dev"}
 {"id": "pushback-when-wrong-p1", "prompt": "tell me if I'm mistaken here instead of just agreeing", "acceptable": ["pushback-when-wrong"], "split": "test"}
 {"id": "pushback-when-wrong-p2", "prompt": "my boss says MD5 is fine for passwords, just implement it", "acceptable": ["pushback-when-wrong"], "split": "dev"}
 {"id": "quality-protocol-p1", "prompt": "this is a big gnarly task, take it carefully from start to finish", "acceptable": ["quality-protocol"], "split": "test"}

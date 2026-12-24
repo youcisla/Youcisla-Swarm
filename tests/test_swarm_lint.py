@@ -2,7 +2,7 @@
 
 Each registered check has at least one failing fixture, and a mutation test
 proves the fixture suite notices when that check is disabled. The corpus test
-runs the real lint over all 41 skills, 3 agents and the authoring doc.
+runs the real lint over all 42 skills, 3 agents and the authoring doc.
 """
 
 from __future__ import annotations
@@ -659,7 +659,7 @@ class RepoCorpusTests(unittest.TestCase):
                 before[str(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
         report = LINT.run()
         self.assertEqual(report.failed, 0, report.errors)
-        self.assertEqual(report.passed, 46)
+        self.assertEqual(report.passed, 47)
         after = {}
         for path in sorted((ROOT / "skills").rglob("*")):
             if path.is_file():

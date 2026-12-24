@@ -34,6 +34,8 @@ DOCS_DIR = ROOT / "docs"
 ROOT_DOCS = ["README.md", "INSTALL.md", "AGENTS.md", "CONTRIBUTING.md", "SECURITY.md"]
 # content-lint owns docs/authoring.md; launch-plan.md is explicitly historical.
 EXCLUDE_DOCS = {DOCS_DIR / "authoring.md", DOCS_DIR / "launch-plan.md"}
+# The scorecard quotes what was true on the day it was measured.
+MEASURED_DOCS = {DOCS_DIR / "scorecard.md"}
 # Subdirectories under docs/ that are generated, private, or owned by another
 # stream (research notes, packaging notes, memory vault) are not public docs.
 SCAN_SUBDIRS = False
@@ -365,7 +367,8 @@ def main(argv: list[str] | None = None) -> int:
         check_commands(doc, text, problems)
         check_links(doc, text, problems)
         check_paths(doc, text, problems)
-        check_claims(doc, text, problems, tally, version)
+        if doc not in MEASURED_DOCS:
+            check_claims(doc, text, problems, tally, version)
     for name in DATED_DOCS:
         doc = ROOT / name
         if not doc.exists():

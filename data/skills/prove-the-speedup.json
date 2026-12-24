@@ -1,0 +1,64 @@
+{
+  "body_sha256": "cd2e16f43bef6edb342a1c64aa16c90f6fe4ace84a60b21082af6c245a74f8cc",
+  "category": "optional",
+  "caveats": [
+    "Routing evidence proves skill selection only; it is not task efficacy.",
+    "L4 field evidence is never auto-assigned; it requires a human reviewer."
+  ],
+  "evidence": {
+    "behavioural": {
+      "artifact": null,
+      "passed": 0,
+      "provider_stub": false,
+      "revision": null,
+      "run_id": null,
+      "status": "insufficient",
+      "tasks": 0
+    },
+    "field": {
+      "sample": 0,
+      "status": "none"
+    },
+    "metadata": {
+      "errors": [],
+      "valid": true
+    },
+    "routing": {
+      "cases": 3,
+      "corpus_path": "evals/routing/prompts.jsonl",
+      "corpus_sha256": "269efa3dd219851abc14c527ca0dca7e0560bacca0db8ffb09bc092cd236c2eb",
+      "flagged_for_review": false,
+      "hard_negatives": [
+        "measure-first"
+      ],
+      "neighbours": [
+        "measure-first"
+      ],
+      "note": "top-1 evidence present",
+      "top1": 3,
+      "top1_rate": 1.0,
+      "top3": 3,
+      "top3_rate": 1.0
+    },
+    "static": {
+      "errors": [],
+      "failed_checks": [],
+      "lint_pass": true
+    }
+  },
+  "exceptions": [],
+  "last_verified": {
+    "date": "",
+    "reviewer": "",
+    "revision": ""
+  },
+  "maturity": "experimental",
+  "max_auto_tier": 3,
+  "needs_review": false,
+  "path": "skills/optional/prove-the-speedup/SKILL.md",
+  "reviewer": "",
+  "schema_version": 1,
+  "skill": "prove-the-speedup",
+  "tier": 2,
+  "tier_name": "Routing evidence"
+}

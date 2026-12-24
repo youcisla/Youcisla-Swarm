@@ -1,7 +1,7 @@
 """Golden parity tests for the single catalog parser (N11).
 
 The runtime indexer, the build-time indexer, and the site-side parser must
-agree on the same 41 files. These tests are the contract that stops the
+agree on the same 42 files. These tests are the contract that stops the
 duplicate parsers from drifting apart again.
 """
 
@@ -65,9 +65,9 @@ class CatalogParityTests(unittest.TestCase):
             if not manifest.is_fallback
         }
 
-    def test_corpus_has_41_skills(self):
-        self.assertEqual(len(self.files), 41)
-        self.assertEqual(len(self.runtime), 41)
+    def test_corpus_has_42_skills(self):
+        self.assertEqual(len(self.files), 42)
+        self.assertEqual(len(self.runtime), 42)
 
     def test_all_41_files_build_identical_records(self):
         script_ids = set()
