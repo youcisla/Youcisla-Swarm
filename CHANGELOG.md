@@ -2,6 +2,12 @@
 
 All notable changes to Youcisla Swarm, called Agent Foundry until 0.8. Everything here is original work by the Youcisla Swarm contributors, released under MIT.
 
+## 0.11.0 - 2026-12-24
+
+- Added: the `prove-the-speedup` skill. It tries a performance change in a separate copy,
+  runs old and new code in turn, and says "faster" only when the output is the same and the
+  saving is larger than the noise of the machine. It reports the memory cost too.
+
 ## 0.10.0 - 2026-12-24
 
 - Fixed: on Windows, writing the skill index could fail with "Access is denied" while
