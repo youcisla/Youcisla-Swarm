@@ -34,7 +34,6 @@ BASE_FILES = [
     "agents",
     "AGENTS.md",
     "docs/harness-compatibility.md",
-    "CHANGELOG.md",
     "LICENSES.md",
     "SECURITY.md",
     "AUTHORSHIP.md",
@@ -119,9 +118,9 @@ def test_generated_index_and_pyc_fail_when_tracked(workdir: Path):
 
 def test_missing_required_file_fails(workdir: Path):
     root = write_minimal_checkout(workdir)
-    (root / "CHANGELOG.md").unlink()
+    (root / "SECURITY.md").unlink()
     subprocess.run(["git", "add", "-A", "-f"], cwd=root, check=True)
-    assert any("CHANGELOG.md" in problem for problem in problems_for(root))
+    assert any("SECURITY.md" in problem for problem in problems_for(root))
 
 
 def test_untracked_files_never_enter_payload(workdir: Path):

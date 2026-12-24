@@ -157,6 +157,11 @@ jobs:
       - name: Installer
         run: python scripts/check.py --gate installer
 
+      # The rest of `check.py --all`, which a release runs. Without them here, a
+      # merge can be green and its release still fail.
+      - name: Package, benchmarks and generated files
+        run: python scripts/check.py --gate package --gate bench --gate generated
+
       - name: Provenance gate
         run: bash scripts/nox.sh
 
