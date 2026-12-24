@@ -1,1 +1,0 @@
-- Changed: the npm package no longer holds the changelog, which is on GitHub.

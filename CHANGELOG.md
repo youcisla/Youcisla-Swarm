@@ -2,6 +2,17 @@
 
 All notable changes to Youcisla Swarm, called Agent Foundry until 0.8. Everything here is original work by the Youcisla Swarm contributors, released under MIT.
 
+## 0.10.0 - 2026-12-24
+
+- Fixed: on Windows, writing the skill index could fail with "Access is denied" while
+  another program was reading or writing it. It now waits up to ten seconds for a free moment.
+- Added: one command installs or updates everything. In Claude Code, the npm installer now
+  sets up the whole plugin with the agents and the work map. It updates an older version,
+  replaces the plugin under its old name, and removes skills copied before. `--skills-only`
+  copies the skills alone.
+- Fixed: the installer can update what its first version installed.
+- Changed: the npm package no longer holds the changelog, which is on GitHub.
+
 ## 0.9.1 - 2026-12-24
 
 - Fixed: `prompt-discipline` credits the MIT project its four rules come from, and the
