@@ -615,7 +615,8 @@ class HookIndexFixtures(unittest.TestCase):
                 self.assertEqual(LINT.check_hook_indexes(skills), [])
                 # over-budget index
                 (hooks / "skill-index.txt").write_text(
-                    "- alpha: " + "x" * 5000 + "\n", encoding="utf-8"
+                    "- alpha: " + "x" * 4 * LINT.LIMITS["compact_index_tokens"] + "\n",
+                    encoding="utf-8",
                 )
                 self.assertTrue(any("tokens" in error for error in LINT.check_hook_indexes(skills)))
                 # stale full-index text

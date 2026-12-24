@@ -81,7 +81,7 @@ class SkillEvidenceRecordTests(unittest.TestCase):
 
     def test_all_core_skills_have_routing_evidence(self):
         core = [row for row in self.records if row["category"] == "core"]
-        self.assertEqual(len(core), 31)
+        self.assertEqual(len(core), 35)
         for record in core:
             routing = record["evidence"]["routing"]
             self.assertGreaterEqual(routing["cases"], 2, record["skill"])

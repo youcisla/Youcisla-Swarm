@@ -2,6 +2,11 @@
 
 All notable changes to Youcisla Swarm, called Agent Foundry until 0.8. Everything here is original work by the Youcisla Swarm contributors, released under MIT.
 
+## 0.12.0 - 2026-12-24
+
+- Added: three moving scenes on the home page for the work map: the session recap, the agents
+  view and the GIF. The page also points to `youcisla-swarm tour`.
+
 ## 0.11.0 - 2026-12-24
 
 - Added: the `prove-the-speedup` skill. It tries a performance change in a separate copy,
