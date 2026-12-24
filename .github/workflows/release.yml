@@ -414,16 +414,17 @@ jobs:
             exit "$CODE"
           fi
           npm publish "./files/youcisla-youcisla-swarm-$VERSION.tgz" --access public --ignore-scripts
-          # npm accepts a package first and lists it some minutes later.
+          # npm accepts a package first, lists it later, and serves its file last.
+          FILE="https://registry.npmjs.org/@youcisla/youcisla-swarm/-/youcisla-swarm-$VERSION.tgz"
           for attempt in $(seq 40); do
             if npm view "@youcisla/youcisla-swarm@$VERSION" version --prefer-online 2>/dev/null \
-              | grep -qxF "$VERSION"; then
-              echo "npm lists $VERSION"
+              | grep -qxF "$VERSION" && curl -fsSIo /dev/null "$FILE"; then
+              echo "npm lists and serves $VERSION"
               exit 0
             fi
             sleep 15
           done
-          echo "npm accepted $VERSION but does not list it yet. Check the package page."
+          echo "npm accepted $VERSION but does not serve it yet. Check the package page."
           exit 1
 
   npm-github:
@@ -627,14 +628,15 @@ jobs:
           VERSION: ${{ needs.prepare.outputs.version }}
         run: |
           set -euo pipefail
-          for attempt in 1 2 3 4 5; do
+          # The registry lists a new version only after a while.
+          for attempt in $(seq 20); do
             if curl -fsS "$REGISTRY_URL" -o mcp-registry.json; then
               if jq -e --arg v "$VERSION" "$LISTED" mcp-registry.json >/dev/null; then
                 echo "registry entry $VERSION present"
                 exit 0
               fi
             fi
-            sleep 6
+            sleep 15
           done
           echo "registry entry not visible after publish"
           cat mcp-registry.json 2>/dev/null || true
