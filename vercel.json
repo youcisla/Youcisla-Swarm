@@ -1,5 +1,11 @@
 {
   "version": 2,
+  "git": {
+    "deploymentEnabled": {
+      "**": false,
+      "main": true
+    }
+  },
   "outputDirectory": "web",
   "buildCommand": "python scripts/gen-site-data.py",
   "devCommand": null,
