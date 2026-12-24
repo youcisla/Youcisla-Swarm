@@ -462,19 +462,21 @@ def _groups(groups: list[tuple[str, str, list[dict]]], count: str, summary: str)
 
 
 def _features(command: str, repo_url: str) -> str:
-    rows = "".join(site_features.row(group, repo_url) for group in site_features.GROUPS)
+    groups = (*site_features.GROUPS, site_features.SESSIONS)
+    rows = "".join(site_features.row(group, repo_url) for group in groups)
     more = "".join(
         f"<div><dt><code>{name}</code></dt><dd>{html.escape(text)}</dd></div>"
         for name, text in RUNTIME
     )
     return (
         '<section class="band" id="features"><div class="wrap"><div class="top"><div>'
-        "<h2>Everything it does</h2><p>The four groups and colors are the ones on the work map.</p></div>"
+        "<h2>Everything it does</h2><p>The first four groups and colors are the ones on the work map.</p></div>"
         '<button type="button" class="play clips-play" hidden>Pause</button></div>'
         f'{rows}<div class="runtime" id="runtime"><div><h3>Add the runtime</h3>'
         "<p>The skills and the map work without it. Memory, the gate, code search, workflows, "
         "measuring and MCP come from this optional Python package. It keeps its records in a database "
-        f"on your computer.</p></div><div>{command}<details><summary>More commands</summary>"
+        "on your computer.</p><p>New here? <code>youcisla-swarm tour</code> shows each part with its "
+        f"real output. It changes nothing and calls no model.</p></div><div>{command}<details><summary>More commands</summary>"
         f'<dl class="commands">{more}</dl></details></div></div></div></section>'
     )
 
