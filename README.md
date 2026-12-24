@@ -324,5 +324,5 @@ Report a security problem privately, as [SECURITY.md](https://github.com/youcisl
 ## License
 
 MIT, except two optional skills (`chrome-devtools-mcp-bridge` and `persistent-memory`) under
-Apache-2.0. All of it is original work: see [LICENSES.md](https://github.com/youcisla/Youcisla-Swarm/blob/main/LICENSES.md) and
+Apache-2.0. It is original work, except that `prompt-discipline` adapts rules from another MIT project: see [LICENSES.md](https://github.com/youcisla/Youcisla-Swarm/blob/main/LICENSES.md) and
 [AUTHORSHIP.md](https://github.com/youcisla/Youcisla-Swarm/blob/main/AUTHORSHIP.md).
