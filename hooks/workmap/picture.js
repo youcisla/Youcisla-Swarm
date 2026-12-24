@@ -1,20 +1,18 @@
-// The map as one SVG: Claude in the middle of a tilted disc, twelve areas of work
-// standing on it in four groups, the path between the last steps, and a timeline
-// of the current message.
+// The map as one SVG: Claude in the middle of a circle, twelve areas of work on it in
+// four groups, the path between the last steps, and a timeline of the current message.
+// Flat shapes only, no shadow, gradient or filter, so that every app draws it at once.
 // It holds numbers and fixed words only, never text from a call, and nothing in
 // it moves by itself, so an idle map costs nothing.
 
-import { NAMES, cellsOf, duration, lanesOf } from './draw.js'
+import { NAMES, cellsOf, duration, lanesOf, movesOf, stateOf } from './draw.js'
 
 // Drawn in real pixels, as wide as the room there is, so that text keeps its size.
 export const WIDTH = 580
-const NARROW = 460 // below this, a rounder disc with smaller names and no arrows
+const NARROW = 460 // below this, the names of the groups stand above and below the circle
 const WIDE = 940 // from here on, the timeline stands beside the map
 const MAP = 580 // the width of the map when the timeline stands beside it
 const EDGE = 14
-const DISC = 280 // half the disc's width at most, however wide the panel is
-const HUB = 44
-const FLAT = 0.78 // how flat a circle lying on the disc looks
+const RING = 166 // the circle's radius at most, however wide the panel is
 const LANE = 24
 
 const INK = '#fff6ea'
@@ -25,13 +23,13 @@ const SUN = '#ffc21a'
 const CORAL = '#ff6a55'
 const PLUM = '#2b1237'
 
-// Areas that belong together share a quarter of the disc, a color and a name. `seat`
-// is the quarter's column and row: read like a page, they tell how work goes.
-const GROUPS = [
-  { color: '#c8a8ff', areas: ['plan', 'skills', 'memory'], name: 'Guidance', about: 'How Claude should work', seat: [0, 0] },
-  { color: '#ff9fd0', areas: ['edit', 'shell', 'apps'], name: 'Changes', about: 'What Claude does', seat: [0, 1] },
-  { color: '#7be0b2', areas: ['checks', 'safety', 'hooks'], name: 'Proof', about: 'Whether it is right', seat: [1, 1] },
-  { color: '#8ecbff', areas: ['read', 'web', 'agents'], name: 'Finding out', about: 'What Claude looks up', seat: [1, 0] },
+// Areas that belong together share a quarter of the circle, a color and a name.
+// Clockwise from the left: first how to work, then the work, then whether it is right.
+export const GROUPS = [
+  { color: '#c8a8ff', areas: ['plan', 'skills', 'memory'], name: 'Guidance', about: 'How Claude should work' },
+  { color: '#ff9fd0', areas: ['edit', 'shell', 'apps'], name: 'Changes', about: 'What Claude does' },
+  { color: '#7be0b2', areas: ['checks', 'safety', 'hooks'], name: 'Proof', about: 'Whether it is right' },
+  { color: '#8ecbff', areas: ['agents', 'web', 'read'], name: 'Finding out', about: 'What Claude looks up' },
 ]
 const COLORS = Object.fromEntries(GROUPS.flatMap(({ color, areas }) => areas.map((area) => [area, color])))
 export const colorOf = (area) => COLORS[area] ?? '#75588a'
@@ -63,148 +61,109 @@ export const text = (x, y, value, { size = 12, fill = INK, weight = 400, anchor 
 const circle = (x, y, r, more) => `<circle cx="${n(x)}" cy="${n(y)}" r="${n(r)}" ${more}/>`
 
 const sizeOf = (cell) => (cell.isActive ? 24 : cell.count === 0 ? 13 : 18 + cell.level * 1.5)
-const heightOf = (cell) => (cell.isActive ? 14 : cell.count === 0 ? 3 : 5 + cell.level * 2)
+
 
 /**
- * Where everything goes. The areas stand in a ring, and the names of the groups in
- * the corners that a disc leaves free. An area's name is on the outer side of it, so
- * that arrows, which stay inside the ring, only cross empty space.
+ * Where everything goes. The names of the groups stand in the corners that a circle
+ * leaves free. An area's name is above it in the upper half and under it in the lower
+ * one, so that arrows, which stay inside the circle, never cross a name.
  */
 function layoutOf(width) {
   const isNarrow = width < NARROW
   const total = width >= WIDE ? MAP : width
-  const half = Math.min(DISC, total / 2 - 8)
-  const disc = { rx: half, ry: isNarrow ? 178 : 197, thick: 12 }
-  const ring = isNarrow ? { rx: half - 65, ry: 126 } : { rx: half - 80, ry: 141 }
-  const hub = { x: total / 2, y: isNarrow ? 224 : 222 }
-  const height = 2 * hub.y + (isNarrow ? 12 : 4)
-  const left = Math.max(EDGE, hub.x - DISC - 6)
-  const angles = isNarrow ? [14, 43, 70] : [15, 45, 75]
+  const ring = Math.min(RING, total / 2 - 35)
+  const size = Math.min(1, ring / RING)
+  const hub = { x: total / 2, y: ring + (isNarrow ? 86 : 52), r: Math.max(42, 52 * size) }
+  const height = 2 * hub.y
+  const left = Math.max(EDGE, hub.x - 276)
   const spots = {}
-  const groups = GROUPS.map((group) => {
-    const [column, row] = group.seat
-    const [right, down] = [column === 0 ? -1 : 1, row === 0 ? -1 : 1]
+  const groups = GROUPS.map((group, g) => {
     group.areas.forEach((area, i) => {
-      const slot = column === 0 ? i : 2 - i // from left to right in each quarter
-      const angle = (angles[slot] * Math.PI) / 180
-      spots[area] = {
-        x: hub.x + right * ring.rx * Math.cos(angle), y: hub.y + down * ring.ry * Math.sin(angle),
-        angle: Math.atan2(down * Math.sin(angle), right * Math.cos(angle)), side: slot === 2 ? 0 : right, down, size: isNarrow ? 0.85 : 1,
-      }
+      const angle = ((195 + g * 90 + i * 30) * Math.PI) / 180
+      spots[area] = { angle, size, x: hub.x + ring * Math.cos(angle), y: hub.y + ring * Math.sin(angle), isUp: Math.sin(angle) < 0 }
     })
-    return { ...group, right, down, x: column === 0 ? left : total - left, y: row === 0 ? 26 : height - 30 }
+    const [isLeft, isTop] = [g === 0 || g === 3, g < 2]
+    return { ...group, g, anchor: isLeft ? 'start' : 'end', x: isLeft ? left : total - left, y: isTop ? 27 : height - 32 }
   })
-  return { isNarrow, disc, ring, hub, groups, spots, width: total, height }
+  return { isNarrow, ring, hub, groups, spots, width: total, height }
 }
 
-/** The disc itself: its edge, its floor and a quarter for each group. */
-function floor({ disc: { rx, ry, thick }, hub, groups, isNarrow }, cells) {
-  const oval = (y, fill) => `<ellipse cx="${n(hub.x)}" cy="${n(y)}" rx="${n(rx)}" ry="${n(ry)}" fill="${fill}"/>`
-  let out = oval(hub.y + thick, '#120719') + oval(hub.y, '#2b1639')
-  for (const { name, about, color, areas, right, down, x, y } of groups) {
-    const isUsed = areas.some((area) => cells[area].count > 0)
-    const isActive = areas.some((area) => cells[area].isActive)
-    // A quarter ring, a little away from its neighbors.
-    const at = (share, along, across) => `${n(hub.x + right * (rx * share * along + 3))} ${n(hub.y + down * (ry * share * across + 3))}`
-    const arc = (share, isBack) => `A${n(rx * share)} ${n(ry * share)} 0 0 ${(right * down > 0) !== isBack ? 1 : 0}`
-    out +=
-      `<path d="M${at(0.96, 1, 0)}${arc(0.96, false)} ${at(0.96, 0, 1)}L${at(0.36, 0, 1)}${arc(0.36, true)} ${at(0.36, 1, 0)}Z"` +
-      ` fill="${color}" fill-opacity="${isUsed ? 0.13 : 0.06}" stroke="${isActive ? SUN : color}"` +
-      ` stroke-opacity="${isActive ? 0.8 : isUsed ? 0.5 : 0.2}" stroke-width="1.5" stroke-linejoin="round"/>`
-    const anchor = right < 0 ? 'start' : 'end'
-    out += text(x, y, name, { anchor, size: 16, fill: color, weight: 700 })
-    out += text(x, y + 17, about, { anchor, size: isNarrow ? 11 : 12.5, fill: SOFT })
+/** The circle itself: a band for each group, and the group's name. */
+function band({ name, about, color, areas, g, anchor, x, y }, { ring, hub, isNarrow }, cells) {
+  const isUsed = areas.some((area) => cells[area].count > 0)
+  const isActive = areas.some((area) => cells[area].isActive)
+  const at = (degrees) => {
+    const angle = (degrees * Math.PI) / 180
+    return `${n(hub.x + ring * Math.cos(angle))} ${n(hub.y + ring * Math.sin(angle))}`
   }
-  return out
-}
-
-/** The last moves of the main conversation from one area to the next, oldest first. */
-function moves(steps) {
-  const path = steps.filter((step) => step.isMain).map((step) => step.area).filter((area, i, all) => area !== all[i - 1])
-  return path.slice(-5).flatMap((area, i, all) => (i === 0 ? [] : [[all[i - 1], area]]))
+  const arc = `<path d="M${at(189 + g * 90)}A${n(ring)} ${n(ring)} 0 0 1 ${at(261 + g * 90)}" fill="none" stroke="${color}" stroke-linecap="round"`
+  return (
+    `${arc} stroke-width="${n(ring * 0.17)}" opacity="${isActive ? 0.26 : isUsed ? 0.15 : 0.07}"/>` +
+    text(x, y, name, { anchor, size: 16, fill: color, weight: 700 }) +
+    text(x, y + 17, about, { anchor, size: isNarrow ? 11 : 12.5, fill: SOFT })
+  )
 }
 
 /**
- * An arrow that leaves the ring, turns around Claude the short way and comes back out.
- * How far it goes in depends on the way it turns, which keeps a move and the move
- * back apart, and on its age.
+ * An arrow that bends towards Claude and never reaches the middle. A move and the
+ * move back bend differently, and so do older moves, which keeps them apart.
  */
 function move([from, to], age, cells, { spots, hub, ring }) {
   const [a, b] = [spots[from], spots[to]]
   let turn = b.angle - a.angle
-  if (turn > Math.PI) turn -= 2 * Math.PI
-  if (turn <= -Math.PI) turn += 2 * Math.PI
-  const depth = Math.min(0.5, 0.22 + (Math.abs(turn) / Math.PI) * 0.6) - age * 0.025 - (turn < 0 ? 0.12 : 0)
-  // The angle on the ring itself, which is not the angle on the screen: the ring is flat.
-  const points = Array.from({ length: 41 }, (_, i) => {
-    const share = 1 - depth * Math.sin((Math.PI * i) / 40) ** 0.7
-    const angle = a.angle + (turn * i) / 40
-    return { x: hub.x + ring.rx * share * Math.cos(angle), y: hub.y + ring.ry * share * Math.sin(angle) }
-  })
-  const isOutside = (point, place, area, gap) =>
-    Math.hypot(point.x - place.x, point.y - place.y + heightOf(cells[area]) / 2) > sizeOf(cells[area]) + gap
-  const tip = points.filter((point) => isOutside(point, b, to, 4)).at(-1)
-  const line = points.filter((point) => isOutside(point, a, from, 4) && isOutside(point, b, to, 12))
-  const foot = line.at(-1)
-  const long = Math.hypot(tip.x - foot.x, tip.y - foot.y) || 1
-  const [dx, dy] = [((tip.x - foot.x) / long) * 5, ((tip.y - foot.y) / long) * 5]
+  if (turn > Math.PI + 0.01) turn -= 2 * Math.PI
+  if (turn < -Math.PI + 0.01) turn += 2 * Math.PI
+  const depth = Math.min(0.5, 0.2 + (Math.abs(turn) / Math.PI) * 0.6) - age * 0.025 - (turn < 0 ? 0.1 : 0)
+  const middle = a.angle + turn / 2
+  // The curve passes halfway between this point and the straight line.
+  const pull = ring * (2 * (1 - depth) - Math.cos(turn / 2))
+  const control = { x: hub.x + pull * Math.cos(middle), y: hub.y + pull * Math.sin(middle) }
+  const leave = (place, area, gap) => {
+    const long = Math.hypot(control.x - place.x, control.y - place.y)
+    const share = (sizeOf(cells[area]) * place.size + gap) / long
+    return { x: place.x + (control.x - place.x) * share, y: place.y + (control.y - place.y) * share }
+  }
+  const [start, foot, tip] = [leave(a, from, 5), leave(b, to, 13), leave(b, to, 4)]
+  const [dx, dy] = [((tip.x - foot.x) / 9) * 5, ((tip.y - foot.y) / 9) * 5]
   const color = age === 0 ? SUN : INK
   return (
-    `<g opacity="${[1, 0.5, 0.33, 0.2][age]}"><path d="M${line.map(({ x, y }) => `${n(x)} ${n(y)}`).join('L')}" fill="none" stroke="${color}"` +
-    ` stroke-width="${age === 0 ? 3 : 2}" stroke-linecap="round" stroke-linejoin="round"/>` +
+    `<g opacity="${[1, 0.5, 0.33, 0.2][age]}"><path d="M${n(start.x)} ${n(start.y)}Q${n(control.x)} ${n(control.y)} ${n(foot.x)} ${n(foot.y)}"` +
+    ` fill="none" stroke="${color}" stroke-width="${age === 0 ? 3 : 2}" stroke-linecap="round"/>` +
     `<path d="M${n(tip.x)} ${n(tip.y)}L${n(foot.x - dy)} ${n(foot.y + dx)}L${n(foot.x + dy)} ${n(foot.y - dx)}Z" fill="${color}"/></g>`
   )
 }
 
-/** One area as a pillar on the disc: the more it is used, the wider and taller. */
-function spot(area, cell, longest, { x, y, side, down, size }) {
+function spot(area, cell, longest, { x, y, isUp, size }) {
   const r = sizeOf(cell) * size
   const isUsed = cell.count > 0
-  const tall = heightOf(cell)
-  const top = y - tall
-  const color = cell.isActive ? SUN : isUsed ? COLORS[area] : '#3b2150'
-  const oval = (cy, rx, more) => `<ellipse cx="${n(x)}" cy="${n(cy)}" rx="${n(rx)}" ry="${n(rx * FLAT)}" ${more}/>`
-  const wall = `M${n(x - r)} ${n(top)}V${n(y)}A${n(r)} ${n(r * FLAT)} 0 0 0 ${n(x + r)} ${n(y)}V${n(top)}Z`
-  let out = oval(y + 3, r + (cell.isActive ? 9 : 4), cell.isActive ? `fill="${SUN}" opacity=".28"` : 'fill="#120719" opacity=".5"')
-  out += `<path d="${wall}" fill="${color}"/><path d="${wall}" fill="${PLUM}" opacity=".45"/>`
-  out += oval(top, r, isUsed || cell.isActive ? `fill="${color}"` : `fill="${color}" stroke="#5b4270"`)
-  const scale = (r / 27) * 1.05
+  const scale = (r / 27) * 1.15
+  let out = cell.isActive ? circle(x, y, r + 6, `fill="${SUN}" opacity=".25"`) : ''
+  out += circle(x, y, r, cell.isActive ? `fill="${SUN}"` : isUsed ? `fill="${COLORS[area]}"` : `fill="${PANEL}" stroke="#5b4270"`)
   out +=
-    `<path d="${ICONS[area]}" transform="translate(${n(x - 12 * scale)} ${n(top - 12 * scale * 0.9)}) scale(${n(scale)} ${n(scale * 0.9)})" fill="none"` +
+    `<path d="${ICONS[area]}" transform="translate(${n(x - 12 * scale)} ${n(y - 12 * scale)}) scale(${n(scale)})" fill="none"` +
     ` stroke="${isUsed || cell.isActive ? PLUM : FAINT}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`
   if (cell.failed > 0) {
-    const [bx, by] = [x + r * 0.8, top - r * 0.7]
+    const [bx, by] = [x + r * 0.8, y + (isUp ? r : -r) * 0.8]
     out += circle(bx, by, 9.5, `fill="${CORAL}" stroke="${PANEL}" stroke-width="2"`)
     out += text(bx, by + 4, cell.failed > 99 ? '99' : cell.failed, { size: 11, fill: PLUM, weight: 700 })
   }
   const extra = cell.running > 1 ? `×${cell.running}` : longest !== undefined ? duration(longest).split(' ')[0] : cell.count || ''
-  const name = cell.note === 'not reported' ? `${NAMES[area]} ?` : NAMES[area]
-  const look = { size: 12.5, ...(cell.isActive ? { fill: SUN, weight: 700 } : isUsed ? { weight: 600 } : { fill: FAINT }) }
-  if (side === 0) {
-    return out + text(x, down < 0 ? top - r * FLAT - 9 : y + r * FLAT + 17, `${name}${extra === '' ? '' : ` ${extra}`}`, look)
-  }
-  const beside = { ...look, anchor: side < 0 ? 'end' : 'start' }
-  const middle = y - tall / 2 + 4
-  if (extra === '') return out + text(x + side * (r + 8), middle, name, beside)
-  return out + text(x + side * (r + 8), middle - 7, name, beside) + text(x + side * (r + 8), middle + 8, extra, beside)
+  const label = cell.note === 'not reported' ? `${NAMES[area]} ?` : `${NAMES[area]}${extra === '' ? '' : ` ${extra}`}`
+  const look = cell.isActive ? { fill: SUN, weight: 700 } : isUsed ? { weight: 600 } : { fill: FAINT }
+  const away = r + (cell.isActive ? 6 : 0)
+  return out + text(x, isUp ? y - away - 6 : y + away + 15, label, { size: 12.5, ...look })
 }
 
-function center(map, now, title, { hub: { x, y } }) {
-  const { since, until } = map.turn
-  const isThinking = map.thinkingSince !== null && map.running.size === 0
-  const isBusy = map.thinkingSince !== null || map.running.size > 0
-  const state = title ?? (isBusy && map.stuck ? 'Stuck?' : isThinking ? 'Thinking' : isBusy ? 'Working' : since === null ? 'Ready' : 'Your turn')
-  const r = HUB
-  let out = `<ellipse cx="${n(x)}" cy="${n(y + 10)}" rx="${r + 6}" ry="${r}" fill="#120719" opacity=".7"/>`
-  out += circle(x, y, r, `fill="${isThinking ? SUN : '#3b2150'}" stroke="#4a3060" stroke-width="6"`)
+function center(map, now, title, { hub: { x, y, r } }) {
+  const { state, time, isThinking } = stateOf(map, now, title)
+  let out = circle(x, y, r, `fill="${isThinking ? SUN : '#3b2150'}" stroke="#4a3060" stroke-width="6"`)
   const percent = map.use?.percent
   if (percent != null) {
     const full = 2 * Math.PI * r
     out +=
-      `<circle cx="${n(x)}" cy="${n(y)}" r="${r}" fill="none" stroke="${percent >= 80 ? CORAL : '#c8a8ff'}" stroke-width="6" stroke-linecap="round"` +
+      `<circle cx="${n(x)}" cy="${n(y)}" r="${n(r)}" fill="none" stroke="${percent >= 80 ? CORAL : '#c8a8ff'}" stroke-width="6" stroke-linecap="round"` +
       ` stroke-dasharray="${n((full * percent) / 100)} ${n(full)}" transform="rotate(-90 ${n(x)} ${n(y)})"/>`
   }
-  const time = since === null ? '' : duration((isBusy ? now : (until ?? now)) - since)
   const ink = isThinking ? PLUM : INK
   if (!time) return out + text(x, y + 6, state, { size: 17, weight: 700 })
   out += text(x, y - (percent == null ? 7 : 14), state, { size: 13, fill: ink, weight: 600 })
@@ -276,13 +235,10 @@ export function picture(map, now, { silent = [], isShort = false, title, width =
   const cells = cellsOf(map, silent)
   const longest = {}
   for (const { area, since } of map.running.values()) longest[area] = Math.max(longest[area] ?? 0, now - since)
-  let body = floor(layout, cells)
-  if (!layout.isNarrow) {
-    const path = moves(map.steps)
-    path.forEach((one, i) => (body += move(one, path.length - 1 - i, cells, layout)))
-  }
-  // From the back to the front, so that a pillar stands before the ones behind it.
-  for (const [area, place] of Object.entries(layout.spots).sort((a, b) => a[1].y - b[1].y)) body += spot(area, cells[area], longest[area], place)
+  let body = layout.groups.map((group) => band(group, layout, cells)).join('')
+  const path = movesOf(map.steps)
+  path.forEach((one, i) => (body += move(one, path.length - 1 - i, cells, layout)))
+  for (const [area, place] of Object.entries(layout.spots)) body += spot(area, cells[area], longest[area], place)
   body += center(map, now, title, layout)
   let { height } = layout
   if (isWide) {

@@ -2,7 +2,7 @@
 // hooks/workmap/workmap.test.ts runs the same module inside Claude Code's own kit.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { bars, describe, history, lanesOf, lines, pane } from '../hooks/workmap/draw.js'
+import { COLUMNS, bars, circle, describe, history, lanesOf, lines, pane } from '../hooks/workmap/draw.js'
 import { MAX_EVENTS, append, compare, createRecording, mask, redactNames, replay } from '../hooks/workmap/recording.js'
 import { picture } from '../hooks/workmap/picture.js'
 import { sharePicture } from '../hooks/workmap/share.js'
@@ -148,23 +148,54 @@ test('the areas stand apart and their names stay inside, whatever the width', ()
   for (const area of AREAS.slice(1)) for (let i = 0; i < 99; i++) map.end(map.begin({ area, label: 'x' }, 0), true, 1)
   for (const width of [300, 340, 459, 460, 580, 760, 1200]) {
     const drawn = picture(map.get(), 2, { width, isShort: true })
-    const tops = [...drawn.source.matchAll(/<ellipse cx="([\d.]+)" cy="([\d.]+)" rx="([\d.]+)" ry="[\d.]+" fill="#(?:c8a8ff|ff9fd0|7be0b2|8ecbff)"/g)].map((m) => m.slice(1).map(Number))
-    assert.equal(tops.length, 12)
-    tops.forEach(([x, y, r], i) => {
-      for (const [x2, y2, r2] of tops.slice(i + 1)) assert.ok(Math.hypot(x - x2, y - y2) > r + r2, `two areas meet at ${width}`)
+    const areas = [...drawn.source.matchAll(/<circle cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)" fill="#(?:c8a8ff|ff9fd0|7be0b2|8ecbff)"/g)].map((m) => m.slice(1).map(Number))
+    assert.equal(areas.length, 12)
+    areas.forEach(([x, y, r], i) => {
+      for (const [x2, y2, r2] of areas.slice(i + 1)) assert.ok(Math.hypot(x - x2, y - y2) > r + r2, `two areas meet at ${width}`)
     })
-    // About 0.6 of the size for each letter.
-    for (const [, x, y, size, anchor, value] of drawn.source.matchAll(/<text x="([\d.]+)" y="([\d.]+)" font-size="([\d.]+)"[^>]* text-anchor="(\w+)">([^<]*)</g)) {
-      const long = value.length * size * 0.6
+    // A letter is about 0.55 of the size wide.
+    const words = [...drawn.source.matchAll(/<text x="([\d.]+)" y="([\d.]+)" font-size="([\d.]+)"[^>]* text-anchor="(\w+)">([^<]*)</g)].map(([, x, y, size, anchor, value]) => {
+      const long = value.length * size * 0.55
       const from = x - { start: 0, middle: long / 2, end: long }[anchor]
-      assert.ok(from >= 0 && from + long <= drawn.width && Number(y) > Number(size) && y < drawn.height, `${value} at ${width}`)
-    }
+      return { value, from, to: from + long, top: y - size * 0.75, bottom: Number(y) }
+    })
+    words.forEach((a, i) => {
+      assert.ok(a.from >= 0 && a.to <= drawn.width && a.top > 0 && a.bottom < drawn.height, `${a.value} leaves the picture at ${width}`)
+      for (const b of words.slice(i + 1)) {
+        assert.ok(a.to <= b.from || b.to <= a.from || a.bottom <= b.top || b.bottom <= a.top, `${a.value} covers ${b.value} at ${width}`)
+      }
+    })
   }
+})
+
+test('the picture is flat and light, so that every app draws it at once', () => {
+  const map = createMap()
+  map.turnStarted(0)
+  for (let i = 0; i < 300; i++) map.end(map.begin({ area: AREAS[1 + (i % 12)], label: 'x' }, i * 100), true, i * 100 + 50)
+  const { source } = picture(map.get(), 40_000, { isShort: true })
+  assert.doesNotMatch(source, /<(?:filter|animate|image|foreignObject|\w+Gradient)|style=/)
+  assert.ok(source.length < 12_000, `${source.length} characters`)
+})
+
+test('the circle in a terminal keeps its shape', () => {
+  const map = createMap()
+  const check = () => {
+    const rows = circle(map.get(), 5000, ['hooks'])
+    assert.equal(rows.length, 9)
+    for (const row of rows) assert.equal(row.reduce((sum, piece) => sum + piece.text.length, 0), COLUMNS, JSON.stringify(row))
+    return rows.map((row) => row.map((piece) => piece.text).join('')).join('\n')
+  }
+  assert.match(check(), /Guidance +Changes\n[^]*Ready[^]*\? Hooks[^]*Finding out +Proof/)
+  map.turnStarted(0)
+  for (const area of AREAS.slice(1)) for (let i = 0; i < 1500; i++) map.end(map.begin({ area, label: 'x' }, 0), false, 1)
+  assert.match(check(), /● Checks 1\.5k ✗99/)
+  map.begin({ area: 'edit', label: 'x' }, 4000)
+  assert.match(check(), /▸ Edit/)
 })
 
 test('no arrow crosses the middle, whatever the move and the width', () => {
   const areas = AREAS.slice(1)
-  for (const width of [460, 580, 760]) {
+  for (const width of [300, 360, 460, 580, 760]) {
     for (const from of areas) {
       for (const to of areas) {
         if (from === to) continue
@@ -172,16 +203,15 @@ test('no arrow crosses the middle, whatever the move and the width', () => {
         map.turnStarted(0)
         for (const area of [to, from, to, from, to]) map.end(map.begin({ area, label: 'x' }, 0), true, 1)
         const { source } = picture(map.get(), 2, { width })
-        const [, x, y, r] = /<circle cx="([\d.]+)" cy="([\d.]+)" r="(44)"/.exec(source).map(Number)
+        const [, x, y, r] = /<circle cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)" fill="[^"]+" stroke="#4a3060"/.exec(source).map(Number)
         for (const [, path] of source.matchAll(/<g opacity="[\d.]+"><path d="([^"]+)"/g)) {
-          const points = path.match(/[\d.]+ [\d.]+/g).map((pair) => pair.split(' ').map(Number))
-          points.slice(1).forEach(([bx, by], i) => {
-            const [ax, ay] = points[i]
-            for (let t = 0; t <= 1; t += 0.05) {
-              const gap = Math.hypot(ax + (bx - ax) * t - x, ay + (by - ay) * t - y)
-              assert.ok(gap > r + 3, `${from} to ${to} at ${width}: ${gap}`)
-            }
-          })
+          // One curve with one control point.
+          const [a, c, b] = path.match(/[\d.]+ [\d.]+/g).map((pair) => pair.split(' ').map(Number))
+          for (let t = 0; t <= 1; t += 0.02) {
+            const [px, py] = [0, 1].map((i) => a[i] * (1 - t) ** 2 + 2 * c[i] * t * (1 - t) + b[i] * t ** 2)
+            const gap = Math.hypot(px - x, py - y)
+            assert.ok(gap > r + 6, `${from} to ${to} at ${width}: ${gap}`)
+          }
         }
       }
     }
@@ -434,8 +464,8 @@ test('each seat gets a drawing that fits it', () => {
   )
   assert.match(draw('desktop', { bodyColumns: 48, placement: 'dock' }), /<svg/)
   assert.doesNotMatch(draw('desktop', { bodyColumns: 20, placement: 'widget' }), /<svg/)
-  assert.match(draw('terminal', { bodyColumns: 48, placement: 'dock', scroll: { bodyRows: 40 } }), /borderStyle/)
-  assert.doesNotMatch(draw('terminal', { bodyColumns: 48, placement: 'inline', scroll: { bodyRows: 10 } }), /borderStyle/)
+  assert.match(draw('terminal', { bodyColumns: 48, placement: 'dock', scroll: { bodyRows: 40 } }), /Guidance/)
+  assert.doesNotMatch(draw('terminal', { bodyColumns: 48, placement: 'inline', scroll: { bodyRows: 10 } }), /Guidance/)
 })
 
 const names = (saved) => Object.keys(saved).filter((key) => key.startsWith('recording:'))
@@ -656,7 +686,7 @@ test('a skill whose text never arrives is named with the reason', async () => {
   await app.fire('turn.start', {})
   const finish = app.write({ tool: 'Skill', skill: 'verify-first' }, false)
   await load()
-  assert.match(await app.view(), /"Skills"\]\},\{"type":"Text","children":\["3"/, 'the call and its text count as one')
+  assert.match(await app.view(), /▸ Skills 3"/, 'the call and its text count as one')
   finish()
   await app.fire('turn.complete', { reason: 'answer' })
   assert.doesNotMatch(await app.view(), /not seen loading/)
