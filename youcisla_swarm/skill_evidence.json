@@ -115,7 +115,7 @@
     },
     "prompt-discipline": {
       "maturity": "core",
-      "sha256": "13d0bdf29d1d5a3d0a46271eb5b0db4420f602314d8bc7bf7b854adb36084d42"
+      "sha256": "0dced91d1beb74b3560dfd030466cf3dbfab1db919bf1ad7ad488f19f76bda05"
     },
     "pushback-when-wrong": {
       "maturity": "core",
