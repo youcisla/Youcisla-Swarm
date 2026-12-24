@@ -82,6 +82,12 @@
 {"id": "cron-troubleshoot-negative-1", "skill": "cron-troubleshoot", "kind": "negative", "prompt": "Our webhook handler returns 500 when the downstream provider times out. How should we add bounded retries and switch to a backup model?"}
 {"id": "cron-troubleshoot-negative-2", "skill": "cron-troubleshoot", "kind": "negative", "prompt": "The checkout page is slow under load; can you profile the database queries and suggest useful indexes?"}
 {"id": "cron-troubleshoot-borderline-1", "skill": "cron-troubleshoot", "kind": "borderline", "prompt": "Our scheduled job always skips or duplicates one run when daylight saving time changes. Is that a scheduler configuration problem or something inside the job itself?"}
+{"id": "clear-commits-positive-1", "skill": "clear-commits", "kind": "positive", "prompt": "I changed twenty files for three different reasons. Can you turn that into three clean commits with good messages?"}
+{"id": "clear-commits-positive-2", "skill": "clear-commits", "kind": "positive", "prompt": "Please prepare the pull request for this branch: tidy commits, and a description that says what changed and how it was checked."}
+{"id": "clear-commits-positive-3", "skill": "clear-commits", "kind": "positive", "prompt": "Our commit messages all say 'fix'. Write a proper one for what is staged now."}
+{"id": "clear-commits-negative-1", "skill": "clear-commits", "kind": "negative", "prompt": "Write a message to my landlord about the broken heating."}
+{"id": "clear-commits-negative-2", "skill": "clear-commits", "kind": "negative", "prompt": "Which commit introduced this crash?"}
+{"id": "clear-commits-borderline-1", "skill": "clear-commits", "kind": "borderline", "prompt": "Should I squash this branch or keep all its commits?"}
 {"id": "design-language-positive-1", "skill": "design-language", "kind": "positive", "prompt": "Build a settings page for our desktop app. Make it feel calm and confident - one type scale, generous spacing, and a clear primary action."}
 {"id": "design-language-positive-2", "skill": "design-language", "kind": "positive", "prompt": "The onboarding modal currently animates linearly and every card has a drop shadow. Can you refine the motion and surface treatment so the hierarchy feels intentional?"}
 {"id": "design-language-positive-3", "skill": "design-language", "kind": "positive", "prompt": "We are shipping a pricing page next week and want it to look like a premium native app rather than a generic bootstrap template. Audit the typography, spacing rhythm, and focus states."}
@@ -118,12 +124,24 @@
 {"id": "feedback-loop-negative-1", "skill": "feedback-loop", "kind": "negative", "prompt": "Can you add a tracing record to our executor that logs the model, token count, and latency for each call?"}
 {"id": "feedback-loop-negative-2", "skill": "feedback-loop", "kind": "negative", "prompt": "Our browser test suite is flaky and runs too slowly. Which flows should we cover and how should we seed data?"}
 {"id": "feedback-loop-borderline-1", "skill": "feedback-loop", "kind": "borderline", "prompt": "We have signup and retention numbers in three different dashboards, but we're not sure which single metric proves the new feature mattered. How should we pick and review it?"}
+{"id": "explain-the-code-positive-1", "skill": "explain-the-code", "kind": "positive", "prompt": "I just joined the project. Can you explain how a request travels through the code, with the files I should open?"}
+{"id": "explain-the-code-positive-2", "skill": "explain-the-code", "kind": "positive", "prompt": "Can you explain this function to me? The name says it validates, but I think that it also saves something."}
+{"id": "explain-the-code-positive-3", "skill": "explain-the-code", "kind": "positive", "prompt": "Nobody here remembers how the scheduler works. Please go through the code and explain it to the team."}
+{"id": "explain-the-code-negative-1", "skill": "explain-the-code", "kind": "negative", "prompt": "Explain the rules of cricket to someone who has never seen it."}
+{"id": "explain-the-code-negative-2", "skill": "explain-the-code", "kind": "negative", "prompt": "Rename the config loader to something clearer."}
+{"id": "explain-the-code-borderline-1", "skill": "explain-the-code", "kind": "borderline", "prompt": "Where in this project do we decide which currency to show?"}
 {"id": "funnel-pr-guard-positive-1", "skill": "funnel-pr-guard", "kind": "positive", "prompt": "I am opening a PR that redesigns the signup form. What funnel step does this affect and how should we document the expected conversion impact?"}
 {"id": "funnel-pr-guard-positive-2", "skill": "funnel-pr-guard", "kind": "positive", "prompt": "Our onboarding wizard just gained an extra invite step. Before merging, make sure we have tracking events, a rollback flag, and a clear statement of which step changes."}
 {"id": "funnel-pr-guard-positive-3", "skill": "funnel-pr-guard", "kind": "positive", "prompt": "Review this diff touching the pricing page and login screen - I want conversion analytics wired up without leaking emails or user text into event properties."}
 {"id": "funnel-pr-guard-negative-1", "skill": "funnel-pr-guard", "kind": "negative", "prompt": "Review this SQL query for N+1 patterns and suggest indexes for the orders table."}
 {"id": "funnel-pr-guard-negative-2", "skill": "funnel-pr-guard", "kind": "negative", "prompt": "Set up a GitHub Actions workflow that runs lint and tests on pull requests."}
 {"id": "funnel-pr-guard-borderline-1", "skill": "funnel-pr-guard", "kind": "borderline", "prompt": "We changed the welcome email copy and the first-run loading screen; should this ship with an experiment flag, and what should we watch in signup-to-activation numbers?"}
+{"id": "find-the-cause-positive-1", "skill": "find-the-cause", "kind": "positive", "prompt": "The nightly import crashes on some files and not on others. Can you reproduce it and find out what really causes it before you change anything?"}
+{"id": "find-the-cause-positive-2", "skill": "find-the-cause", "kind": "positive", "prompt": "Since last week our total is off by one cent for a few orders. Find the reason, with proof, and only then fix it."}
+{"id": "find-the-cause-positive-3", "skill": "find-the-cause", "kind": "positive", "prompt": "Somebody fixed this crash twice and it came back both times. Can you find the actual root cause this time?"}
+{"id": "find-the-cause-negative-1", "skill": "find-the-cause", "kind": "negative", "prompt": "Write a short welcome text for our new colleagues."}
+{"id": "find-the-cause-negative-2", "skill": "find-the-cause", "kind": "negative", "prompt": "Create a new endpoint that lists all invoices of a customer."}
+{"id": "find-the-cause-borderline-1", "skill": "find-the-cause", "kind": "borderline", "prompt": "The build takes twice as long since Monday. Is something broken, or did we just add more code?"}
 {"id": "judge-integrity-positive-1", "skill": "judge-integrity", "kind": "positive", "prompt": "Our LLM judge timed out on half the eval batch and the script recorded 0.0, so the model looks worse than it is. Can you fix how we handle judge failures and report them separately?"}
 {"id": "judge-integrity-positive-2", "skill": "judge-integrity", "kind": "positive", "prompt": "We re-ran the whole generation pipeline just to apply a new rubric version to old outputs and it cost a fortune. Is there a way to rescore saved model responses without calling the generator again?"}
 {"id": "judge-integrity-positive-3", "skill": "judge-integrity", "kind": "positive", "prompt": "Our eval pipeline maps malformed grader responses to zero, so a parser bug looks identical to a bad answer. How should we track statuses like timeouts and parse errors alongside scores?"}
@@ -148,6 +166,12 @@
 {"id": "measure-first-negative-1", "skill": "measure-first", "kind": "negative", "prompt": "Can you add a dark mode toggle to our settings page using the existing theme context?"}
 {"id": "measure-first-negative-2", "skill": "measure-first", "kind": "negative", "prompt": "Please write a unit test for the retry decorator in our HTTP client."}
 {"id": "measure-first-borderline-1", "skill": "measure-first", "kind": "borderline", "prompt": "We're sure the signup form is the leak, though nobody has actually looked at last month's drop-off numbers yet — is there value in checking them before committing to a rebuild?"}
+{"id": "keep-secrets-out-positive-1", "skill": "keep-secrets-out", "kind": "positive", "prompt": "I think I committed our mail service key by accident. What do I have to do now, and in which order?"}
+{"id": "keep-secrets-out-positive-2", "skill": "keep-secrets-out", "kind": "positive", "prompt": "We want to make this repository public on Friday. Can you check that no passwords or tokens are in it or in its history?"}
+{"id": "keep-secrets-out-positive-3", "skill": "keep-secrets-out", "kind": "positive", "prompt": "The database password is written directly in the settings file. Please move it out properly."}
+{"id": "keep-secrets-out-negative-1", "skill": "keep-secrets-out", "kind": "negative", "prompt": "Suggest a birthday surprise and keep it a secret from Tom."}
+{"id": "keep-secrets-out-negative-2", "skill": "keep-secrets-out", "kind": "negative", "prompt": "Print the API key from the environment so I can copy it."}
+{"id": "keep-secrets-out-borderline-1", "skill": "keep-secrets-out", "kind": "borderline", "prompt": "Is it fine to have the public Stripe key in our web page?"}
 {"id": "persistent-memory-positive-1", "skill": "persistent-memory", "kind": "positive", "prompt": "Our agent forgets every architectural decision between sessions. Should we add a memory backend, and what capture and retention limits should we set before turning it on?"}
 {"id": "persistent-memory-positive-2", "skill": "persistent-memory", "kind": "positive", "prompt": "The team wants the coding assistant to remember preferences across runs. Help me define what gets stored, how long it is kept, what gets redacted, and how users can delete it."}
 {"id": "persistent-memory-positive-3", "skill": "persistent-memory", "kind": "positive", "prompt": "We are evaluating long-term recall for an assistant whose harness has no built-in state. Is it worth adopting, and how do we cap what is injected into future prompts?"}
@@ -202,6 +226,18 @@
 {"id": "read-before-build-negative-1", "skill": "read-before-build", "kind": "negative", "prompt": "Write a changelog entry summarizing the release."}
 {"id": "read-before-build-negative-2", "skill": "read-before-build", "kind": "negative", "prompt": "What's a good name for a new Python package?"}
 {"id": "read-before-build-borderline-1", "skill": "read-before-build", "kind": "borderline", "prompt": "The refactor plan references a UserService class that I'm not sure exists anymore — check the exports and signatures before writing the new caller."}
+{"id": "review-a-change-positive-1", "skill": "review-a-change", "kind": "positive", "prompt": "Can you review this pull request? I care about real bugs and security problems, not about naming."}
+{"id": "review-a-change-positive-2", "skill": "review-a-change", "kind": "positive", "prompt": "I am about to merge my branch into main. Please go through the diff and tell me what could break in production."}
+{"id": "review-a-change-positive-3", "skill": "review-a-change", "kind": "positive", "prompt": "A contractor sent us this patch. Look at it carefully and tell me if it is safe to merge, and why."}
+{"id": "review-a-change-negative-1", "skill": "review-a-change", "kind": "negative", "prompt": "Write a review of the restaurant we visited last night."}
+{"id": "review-a-change-negative-2", "skill": "review-a-change", "kind": "negative", "prompt": "Generate a changelog from the last ten tags."}
+{"id": "review-a-change-borderline-1", "skill": "review-a-change", "kind": "borderline", "prompt": "Is this function good enough, or would you do it another way?"}
+{"id": "safe-refactor-positive-1", "skill": "safe-refactor", "kind": "positive", "prompt": "The orders module works, but nobody dares to touch it. Can you restructure it step by step without changing its behaviour?"}
+{"id": "safe-refactor-positive-2", "skill": "safe-refactor", "kind": "positive", "prompt": "Please split this 300-line function into smaller ones. The output has to stay exactly the same."}
+{"id": "safe-refactor-positive-3", "skill": "safe-refactor", "kind": "positive", "prompt": "We have the same validation code in four places. Can you bring it together without breaking any caller?"}
+{"id": "safe-refactor-negative-1", "skill": "safe-refactor", "kind": "negative", "prompt": "Clean up my inbox rules, there are too many."}
+{"id": "safe-refactor-negative-2", "skill": "safe-refactor", "kind": "negative", "prompt": "Add a dark mode to the settings page."}
+{"id": "safe-refactor-borderline-1", "skill": "safe-refactor", "kind": "borderline", "prompt": "Should we rewrite this service from scratch or improve it bit by bit?"}
 {"id": "session-closeout-positive-1", "skill": "session-closeout", "kind": "positive", "prompt": "We're wrapping up for the day. Before I close this, go through what we changed, update the docs, list anything unfinished, and write a handoff note for tomorrow."}
 {"id": "session-closeout-positive-2", "skill": "session-closeout", "kind": "positive", "prompt": "I'm about to restart my editor and hand this branch to a teammate. Check the working tree, changelog, and notes so nothing is left dangling."}
 {"id": "session-closeout-positive-3", "skill": "session-closeout", "kind": "positive", "prompt": "Do an end-of-day tidy on this project: confirm tests pass on the diff, record open follow-ups, and leave a clear summary of next steps."}
@@ -220,6 +256,18 @@
 {"id": "show-your-work-negative-1", "skill": "show-your-work", "kind": "negative", "prompt": "Rewrite the README introduction in a friendlier tone."}
 {"id": "show-your-work-negative-2", "skill": "show-your-work", "kind": "negative", "prompt": "Optimize this SQL query so it stops doing a full table scan."}
 {"id": "show-your-work-borderline-1", "skill": "show-your-work", "kind": "borderline", "prompt": "After deciding to drop the legacy endpoint, leave a brief justification next to the changelog that cites the code and mentions the approach we didn't take."}
+{"id": "rattle-positive-1", "skill": "rattle", "kind": "positive", "prompt": "I saw the Rattle language and want to prove that our little parser never crashes. Does it make sense here?"}
+{"id": "rattle-positive-2", "skill": "rattle", "kind": "positive", "prompt": "Can we use Rattle for the checksum routine in our backup tool, and what would the proof really guarantee?"}
+{"id": "rattle-positive-3", "skill": "rattle", "kind": "positive", "prompt": "My team wants to try Rattle for a week. What should we know about its limits before we start?"}
+{"id": "rattle-negative-1", "skill": "rattle", "kind": "negative", "prompt": "My car makes a rattle when I brake, what could it be?"}
+{"id": "rattle-negative-2", "skill": "rattle", "kind": "negative", "prompt": "Set up a new Rust project with a command line parser."}
+{"id": "rattle-borderline-1", "skill": "rattle", "kind": "borderline", "prompt": "Which proof tools could we use to verify a small Rust library?"}
+{"id": "resolve-conflicts-positive-1", "skill": "resolve-conflicts", "kind": "positive", "prompt": "I merged main into my branch and got conflicts in five files. Can you resolve them so that both changes survive?"}
+{"id": "resolve-conflicts-positive-2", "skill": "resolve-conflicts", "kind": "positive", "prompt": "My rebase stopped halfway and I don't understand which side is mine. Please help me finish it safely."}
+{"id": "resolve-conflicts-positive-3", "skill": "resolve-conflicts", "kind": "positive", "prompt": "Two of us changed the same function for different reasons. Can you combine both versions and test the result?"}
+{"id": "resolve-conflicts-negative-1", "skill": "resolve-conflicts", "kind": "negative", "prompt": "Two of my colleagues are in a conflict about vacation days. How do I help them?"}
+{"id": "resolve-conflicts-negative-2", "skill": "resolve-conflicts", "kind": "negative", "prompt": "Delete all branches that are already merged."}
+{"id": "resolve-conflicts-borderline-1", "skill": "resolve-conflicts", "kind": "borderline", "prompt": "Should I merge or rebase to get the latest main?"}
 {"id": "sql-migration-trio-positive-1", "skill": "sql-migration-trio", "kind": "positive", "prompt": "I need to add a new column to the profiles table in Postgres. Write the forward migration, a matching rollback file, and update schema.sql."}
 {"id": "sql-migration-trio-positive-2", "skill": "sql-migration-trio", "kind": "positive", "prompt": "Our last deploy left production with a migration that is not in the repo. Help me detect the drift, reconcile it, and add the missing reverse script."}
 {"id": "sql-migration-trio-positive-3", "skill": "sql-migration-trio", "kind": "positive", "prompt": "Before we ship this DDL change, prepare the paired up and down scripts, sync the schema snapshot, and run the database advisors afterward."}
@@ -238,6 +286,12 @@
 {"id": "token-compression-negative-1", "skill": "token-compression", "kind": "negative", "prompt": "Write a nightly job that gzips rotated log files and moves them to cold storage."}
 {"id": "token-compression-negative-2", "skill": "token-compression", "kind": "negative", "prompt": "Tighten this product announcement to 80 words while keeping the launch date and pricing."}
 {"id": "token-compression-borderline-1", "skill": "token-compression", "kind": "borderline", "prompt": "A grep result came back with 12,000 lines, most of it duplicate stack frames. Can you trim it down for the chat while preserving every distinct error and file path?"}
+{"id": "test-that-can-fail-positive-1", "skill": "test-that-can-fail", "kind": "positive", "prompt": "Please add tests for the discount code. I want to see each one fail first, so I know that they check something."}
+{"id": "test-that-can-fail-positive-2", "skill": "test-that-can-fail", "kind": "positive", "prompt": "We fixed the rounding bug but nobody added a test. Can you add one that would have caught it?"}
+{"id": "test-that-can-fail-positive-3", "skill": "test-that-can-fail", "kind": "positive", "prompt": "All our tests are green, and still the export was broken for a week. What test was missing? Please add it."}
+{"id": "test-that-can-fail-negative-1", "skill": "test-that-can-fail", "kind": "negative", "prompt": "Find a date next week when all five of us can meet."}
+{"id": "test-that-can-fail-negative-2", "skill": "test-that-can-fail", "kind": "negative", "prompt": "Which of our user journeys should run in a real browser every night?"}
+{"id": "test-that-can-fail-borderline-1", "skill": "test-that-can-fail", "kind": "borderline", "prompt": "How many tests are enough for a small internal script?"}
 {"id": "verify-first-positive-1", "skill": "verify-first", "kind": "positive", "prompt": "Before you start editing, check the repo and runtime to confirm that the auth middleware really runs on every route like the ticket claims."}
 {"id": "verify-first-positive-2", "skill": "verify-first", "kind": "positive", "prompt": "Another agent reported that it migrated the config and updated the database, and the handoff notes say everything is green. How do we know those claims are actually true before we build on them?"}
 {"id": "verify-first-positive-3", "skill": "verify-first", "kind": "positive", "prompt": "Our kickoff document says the staging account has billing enabled, but I suspect that's stale. Can you independently check code, API, and logs before we commit to a plan?"}
@@ -250,3 +304,15 @@
 {"id": "workflow-decompose-negative-1", "skill": "workflow-decompose", "kind": "negative", "prompt": "Write the SQL query that finds users who placed more than three orders in the last week and groups them by country."}
 {"id": "workflow-decompose-negative-2", "skill": "workflow-decompose", "kind": "negative", "prompt": "Explain the difference between blue-green and canary deployments."}
 {"id": "workflow-decompose-borderline-1", "skill": "workflow-decompose", "kind": "borderline", "prompt": "We have an n8n flow that runs every morning and sometimes emails zero users without any log line saying why. Which check or telemetry is missing from the flow design?"}
+{"id": "update-a-dependency-positive-1", "skill": "update-a-dependency", "kind": "positive", "prompt": "We are two major versions behind on our web framework. Can you upgrade it, and tell me first what will break?"}
+{"id": "update-a-dependency-positive-2", "skill": "update-a-dependency", "kind": "positive", "prompt": "The security scan says that one of our packages has a known hole. Please update it to a safe version and test the app."}
+{"id": "update-a-dependency-positive-3", "skill": "update-a-dependency", "kind": "positive", "prompt": "Can you bring our Node version up to date? I want to know how to go back if something fails."}
+{"id": "update-a-dependency-negative-1", "skill": "update-a-dependency", "kind": "negative", "prompt": "Update my calendar with the new meeting time."}
+{"id": "update-a-dependency-negative-2", "skill": "update-a-dependency", "kind": "negative", "prompt": "Remind me what a lock file is for."}
+{"id": "update-a-dependency-borderline-1", "skill": "update-a-dependency", "kind": "borderline", "prompt": "Do we still need this package, or could we drop it?"}
+{"id": "usable-by-everyone-positive-1", "skill": "usable-by-everyone", "kind": "positive", "prompt": "Can you check whether our checkout works with a keyboard and a screen reader, and fix what does not?"}
+{"id": "usable-by-everyone-positive-2", "skill": "usable-by-everyone", "kind": "positive", "prompt": "We got a complaint that the gray text is hard to see. Please check the contrast on all our pages."}
+{"id": "usable-by-everyone-positive-3", "skill": "usable-by-everyone", "kind": "positive", "prompt": "We have to meet the accessibility rules by next year. What is wrong with this page today?"}
+{"id": "usable-by-everyone-negative-1", "skill": "usable-by-everyone", "kind": "negative", "prompt": "Find a wheelchair-friendly hotel in Lisbon."}
+{"id": "usable-by-everyone-negative-2", "skill": "usable-by-everyone", "kind": "negative", "prompt": "Make the landing page look more modern."}
+{"id": "usable-by-everyone-borderline-1", "skill": "usable-by-everyone", "kind": "borderline", "prompt": "Is our icon-only toolbar a problem for anyone?"}

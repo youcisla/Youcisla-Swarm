@@ -102,7 +102,7 @@ Two claims are kept separate because two different tests back them.
 
 | Status | What is executed |
 | --- | --- |
-| `tested` | `scripts/test-install.js` installs the target into a throwaway home and asserts the documented root holds 42 managed skills with a valid v3 manifest. For claude-code, codex and cursor it also runs the real Python indexer (`scripts/smoke-test.py`) and asserts the installed root indexes to 41 + 1 fallback skills. A deliberately malformed installed `SKILL.md` must make that smoke fail. |
+| `tested` | `scripts/test-install.js` installs the target into a throwaway home and asserts the documented root holds 53 managed skills with a valid v3 manifest. For claude-code, codex and cursor it also runs the real Python indexer (`scripts/smoke-test.py`) and asserts the installed root indexes to 41 + 1 fallback skills. A deliberately malformed installed `SKILL.md` must make that smoke fail. |
 | `coming-soon` | No adapter; the target does not expose a stable discovery path. |
 
 All 14 adapters are `tested` in the first sense. The indexer smoke runs for the

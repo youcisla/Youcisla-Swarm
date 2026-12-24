@@ -1,0 +1,64 @@
+{
+  "body_sha256": "d7bddec03a4fc797ebd38085010aabbe0c67449e226a452bb1b74a46eb1fa332",
+  "category": "core",
+  "caveats": [
+    "Routing evidence proves skill selection only; it is not task efficacy.",
+    "L4 field evidence is never auto-assigned; it requires a human reviewer."
+  ],
+  "evidence": {
+    "behavioural": {
+      "artifact": null,
+      "passed": 0,
+      "provider_stub": false,
+      "revision": null,
+      "run_id": null,
+      "status": "insufficient",
+      "tasks": 0
+    },
+    "field": {
+      "sample": 0,
+      "status": "none"
+    },
+    "metadata": {
+      "errors": [],
+      "valid": true
+    },
+    "routing": {
+      "cases": 3,
+      "corpus_path": "evals/routing/prompts.jsonl",
+      "corpus_sha256": "4aba48c2de9503cb51c25652e984145d0a9de1c798cd01dc0704fc0afd6d7510",
+      "flagged_for_review": false,
+      "hard_negatives": [
+        "e2e-test-strategy"
+      ],
+      "neighbours": [
+        "e2e-test-strategy"
+      ],
+      "note": "top-1 evidence present",
+      "top1": 3,
+      "top1_rate": 1.0,
+      "top3": 3,
+      "top3_rate": 1.0
+    },
+    "static": {
+      "errors": [],
+      "failed_checks": [],
+      "lint_pass": true
+    }
+  },
+  "exceptions": [],
+  "last_verified": {
+    "date": "",
+    "reviewer": "",
+    "revision": ""
+  },
+  "maturity": "core",
+  "max_auto_tier": 3,
+  "needs_review": false,
+  "path": "skills/core/test-that-can-fail/SKILL.md",
+  "reviewer": "",
+  "schema_version": 1,
+  "skill": "test-that-can-fail",
+  "tier": 2,
+  "tier_name": "Routing evidence"
+}

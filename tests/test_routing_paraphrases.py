@@ -27,7 +27,7 @@ from youcisla_swarm.planner import rank_skills
 ROOT = Path(__file__).resolve().parent.parent
 CORPUS = ROOT / "evals" / "routing" / "paraphrases.jsonl"
 #: Lowest accepted count per split: right skill first, in top three, correct silence.
-FLOORS = {"dev": (31, 35, 20), "test": (33, 34, 20)}
+FLOORS = {"dev": (36, 40, 20), "test": (37, 41, 20)}
 
 SILENT_FLOOR = 36
 #: Prompts a protected skill should answer, or stay silent on, and does not yet.

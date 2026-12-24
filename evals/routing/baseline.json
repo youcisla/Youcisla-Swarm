@@ -3,16 +3,16 @@
   "tool": "swarm-route-eval",
   "corpus": {
     "path": "evals/routing/prompts.jsonl",
-    "sha256": "269efa3dd219851abc14c527ca0dca7e0560bacca0db8ffb09bc092cd236c2eb",
-    "cases": 116,
+    "sha256": "4aba48c2de9503cb51c25652e984145d0a9de1c798cd01dc0704fc0afd6d7510",
+    "cases": 149,
     "splits": {
-      "dev": 84,
-      "holdout": 32
+      "dev": 106,
+      "holdout": 43
     },
-    "holdout_fraction": 0.275862,
-    "skills_covered": 42,
-    "core_skills_covered": 31,
-    "optional_skills_covered": 11
+    "holdout_fraction": 0.288591,
+    "skills_covered": 53,
+    "core_skills_covered": 35,
+    "optional_skills_covered": 18
   },
   "config": {
     "semantic_enabled": false,
@@ -24,34 +24,34 @@
   },
   "metrics": {
     "all": {
-      "cases": 116,
-      "top1": 116,
-      "top1_rate": 1.0,
-      "top3": 116,
+      "cases": 149,
+      "top1": 147,
+      "top1_rate": 0.986577,
+      "top3": 149,
       "top3_rate": 1.0,
-      "top3_strict": 116,
+      "top3_strict": 149,
       "top3_strict_rate": 1.0,
-      "mrr": 1.0
+      "mrr": 0.993289
     },
     "dev": {
-      "cases": 84,
-      "top1": 84,
-      "top1_rate": 1.0,
-      "top3": 84,
+      "cases": 106,
+      "top1": 105,
+      "top1_rate": 0.990566,
+      "top3": 106,
       "top3_rate": 1.0,
-      "top3_strict": 84,
+      "top3_strict": 106,
       "top3_strict_rate": 1.0,
-      "mrr": 1.0
+      "mrr": 0.995283
     },
     "holdout": {
-      "cases": 32,
-      "top1": 32,
-      "top1_rate": 1.0,
-      "top3": 32,
+      "cases": 43,
+      "top1": 42,
+      "top1_rate": 0.976744,
+      "top3": 43,
       "top3_rate": 1.0,
-      "top3_strict": 32,
+      "top3_strict": 43,
       "top3_strict_rate": 1.0,
-      "mrr": 1.0
+      "mrr": 0.988372
     }
   },
   "per_skill": {
@@ -110,6 +110,11 @@
       "top1": 2,
       "top3": 2
     },
+    "clear-commits": {
+      "cases": 3,
+      "top1": 2,
+      "top3": 3
+    },
     "constraint-then-solve": {
       "cases": 2,
       "top1": 2,
@@ -145,6 +150,11 @@
       "top1": 4,
       "top3": 4
     },
+    "explain-the-code": {
+      "cases": 3,
+      "top1": 3,
+      "top3": 3
+    },
     "fallback-model-routing": {
       "cases": 4,
       "top1": 4,
@@ -155,12 +165,22 @@
       "top1": 2,
       "top3": 2
     },
+    "find-the-cause": {
+      "cases": 3,
+      "top1": 3,
+      "top3": 3
+    },
     "funnel-pr-guard": {
       "cases": 2,
       "top1": 2,
       "top3": 2
     },
     "judge-integrity": {
+      "cases": 3,
+      "top1": 3,
+      "top3": 3
+    },
+    "keep-secrets-out": {
       "cases": 3,
       "top1": 3,
       "top3": 3
@@ -215,6 +235,11 @@
       "top1": 3,
       "top3": 3
     },
+    "rattle": {
+      "cases": 3,
+      "top1": 3,
+      "top3": 3
+    },
     "re-verify-findings": {
       "cases": 3,
       "top1": 3,
@@ -224,6 +249,21 @@
       "cases": 2,
       "top1": 2,
       "top3": 2
+    },
+    "resolve-conflicts": {
+      "cases": 3,
+      "top1": 3,
+      "top3": 3
+    },
+    "review-a-change": {
+      "cases": 3,
+      "top1": 3,
+      "top3": 3
+    },
+    "safe-refactor": {
+      "cases": 3,
+      "top1": 2,
+      "top3": 3
     },
     "session-closeout": {
       "cases": 3,
@@ -250,7 +290,22 @@
       "top1": 3,
       "top3": 3
     },
+    "test-that-can-fail": {
+      "cases": 3,
+      "top1": 3,
+      "top3": 3
+    },
     "token-compression": {
+      "cases": 3,
+      "top1": 3,
+      "top3": 3
+    },
+    "update-a-dependency": {
+      "cases": 3,
+      "top1": 3,
+      "top3": 3
+    },
+    "usable-by-everyone": {
       "cases": 3,
       "top1": 3,
       "top3": 3
@@ -266,9 +321,20 @@
       "top3": 2
     }
   },
-  "confusions": [],
-  "measured_at": "2026-12-24T18:16:23+00:00",
-  "revision": "4580b2a",
+  "confusions": [
+    [
+      "clear-commits",
+      "safe-refactor",
+      1
+    ],
+    [
+      "safe-refactor",
+      "explain-the-code",
+      1
+    ]
+  ],
+  "measured_at": "2026-12-24T20:23:33+00:00",
+  "revision": "71e2080",
   "environment": {
     "python": "3.14",
     "platform": "windows"

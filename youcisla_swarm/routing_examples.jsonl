@@ -173,6 +173,18 @@
 {"skill": "cron-troubleshoot", "prompt": "the scheduled task runs at the wrong hour since the clocks changed"}
 {"skill": "cron-troubleshoot", "prompt": "the nightly job ran twice"}
 {"skill": "cron-troubleshoot", "prompt": "it works by hand but not from crontab"}
+{"skill": "clear-commits", "prompt": "I changed twenty files for three different reasons. Can you turn that into three clean commits with good messages?"}
+{"skill": "clear-commits", "prompt": "Please prepare the pull request for this branch: tidy commits, and a description that says what changed and how it was checked."}
+{"skill": "clear-commits", "prompt": "Our commit messages all say 'fix'. Write a proper one for what is staged now."}
+{"skill": "clear-commits", "prompt": "commit my changes"}
+{"skill": "clear-commits", "prompt": "write a commit message"}
+{"skill": "clear-commits", "prompt": "write the pull request description"}
+{"skill": "clear-commits", "prompt": "split this into several commits"}
+{"skill": "clear-commits", "prompt": "clean up my branch before the pull request"}
+{"skill": "clear-commits", "prompt": "open a pull request for this"}
+{"skill": "clear-commits", "prompt": "what should the commit message say"}
+{"skill": "clear-commits", "prompt": "stage only the files that belong together"}
+{"skill": "clear-commits", "prompt": "describe my changes for the reviewer"}
 {"skill": "design-language", "prompt": "Build a settings page for our desktop app. Make it feel calm and confident - one type scale, generous spacing, and a clear primary action."}
 {"skill": "design-language", "prompt": "The onboarding modal currently animates linearly and every card has a drop shadow. Can you refine the motion and surface treatment so the hierarchy feels intentional?"}
 {"skill": "design-language", "prompt": "We are shipping a pricing page next week and want it to look like a premium native app rather than a generic bootstrap template. Audit the typography, spacing rhythm, and focus states."}
@@ -250,6 +262,18 @@
 {"skill": "feedback-loop", "prompt": "set up a weekly review of the numbers"}
 {"skill": "feedback-loop", "prompt": "is the new feature working since release"}
 {"skill": "feedback-loop", "prompt": "what do we adjust after last week's results"}
+{"skill": "explain-the-code", "prompt": "I just joined the project. Can you explain how a request travels through the code, with the files I should open?"}
+{"skill": "explain-the-code", "prompt": "Can you explain this function to me? The name says it validates, but I think that it also saves something."}
+{"skill": "explain-the-code", "prompt": "Nobody here remembers how the scheduler works. Please go through the code and explain it to the team."}
+{"skill": "explain-the-code", "prompt": "how does this code work"}
+{"skill": "explain-the-code", "prompt": "explain this function"}
+{"skill": "explain-the-code", "prompt": "what does this file do"}
+{"skill": "explain-the-code", "prompt": "give me an overview of this codebase"}
+{"skill": "explain-the-code", "prompt": "I don't understand this code"}
+{"skill": "explain-the-code", "prompt": "where does this value come from"}
+{"skill": "explain-the-code", "prompt": "explain this class to a new developer"}
+{"skill": "explain-the-code", "prompt": "how is the login implemented"}
+{"skill": "explain-the-code", "prompt": "what happens in the code when I save"}
 {"skill": "funnel-pr-guard", "prompt": "I am opening a PR that redesigns the signup form. What funnel step does this affect and how should we document the expected conversion impact?"}
 {"skill": "funnel-pr-guard", "prompt": "Our onboarding wizard just gained an extra invite step. Before merging, make sure we have tracking events, a rollback flag, and a clear statement of which step changes."}
 {"skill": "funnel-pr-guard", "prompt": "Review this diff touching the pricing page and login screen - I want conversion analytics wired up without leaking emails or user text into event properties."}
@@ -262,6 +286,18 @@
 {"skill": "funnel-pr-guard", "prompt": "check this landing page change before we merge it"}
 {"skill": "funnel-pr-guard", "prompt": "which funnel step does this change touch"}
 {"skill": "funnel-pr-guard", "prompt": "this PR edits the pricing page, what should it say about conversion"}
+{"skill": "find-the-cause", "prompt": "The nightly import crashes on some files and not on others. Can you reproduce it and find out what really causes it before you change anything?"}
+{"skill": "find-the-cause", "prompt": "Since last week our total is off by one cent for a few orders. Find the reason, with proof, and only then fix it."}
+{"skill": "find-the-cause", "prompt": "Somebody fixed this crash twice and it came back both times. Can you find the actual root cause this time?"}
+{"skill": "find-the-cause", "prompt": "why does this crash"}
+{"skill": "find-the-cause", "prompt": "fix this bug"}
+{"skill": "find-the-cause", "prompt": "this function returns the wrong value"}
+{"skill": "find-the-cause", "prompt": "I get an error when I start the app"}
+{"skill": "find-the-cause", "prompt": "debug this for me"}
+{"skill": "find-the-cause", "prompt": "find the root cause of this failure"}
+{"skill": "find-the-cause", "prompt": "it works on my machine but fails in CI"}
+{"skill": "find-the-cause", "prompt": "something broke after the last commit"}
+{"skill": "find-the-cause", "prompt": "the script stops halfway with a stack trace"}
 {"skill": "judge-integrity", "prompt": "Our LLM judge timed out on half the eval batch and the script recorded 0.0, so the model looks worse than it is. Can you fix how we handle judge failures and report them separately?"}
 {"skill": "judge-integrity", "prompt": "We re-ran the whole generation pipeline just to apply a new rubric version to old outputs and it cost a fortune. Is there a way to rescore saved model responses without calling the generator again?"}
 {"skill": "judge-integrity", "prompt": "Our eval pipeline maps malformed grader responses to zero, so a parser bug looks identical to a bad answer. How should we track statuses like timeouts and parse errors alongside scores?"}
@@ -312,6 +348,18 @@
 {"skill": "measure-first", "prompt": "how many users actually hit this"}
 {"skill": "measure-first", "prompt": "look at the logs first, then plan"}
 {"skill": "measure-first", "prompt": "what do the numbers say about this problem"}
+{"skill": "keep-secrets-out", "prompt": "I think I committed our mail service key by accident. What do I have to do now, and in which order?"}
+{"skill": "keep-secrets-out", "prompt": "We want to make this repository public on Friday. Can you check that no passwords or tokens are in it or in its history?"}
+{"skill": "keep-secrets-out", "prompt": "The database password is written directly in the settings file. Please move it out properly."}
+{"skill": "keep-secrets-out", "prompt": "I committed a password by accident"}
+{"skill": "keep-secrets-out", "prompt": "check the repo for leaked keys"}
+{"skill": "keep-secrets-out", "prompt": "is there a secret in this code"}
+{"skill": "keep-secrets-out", "prompt": "my API key is on GitHub"}
+{"skill": "keep-secrets-out", "prompt": "remove the hardcoded password"}
+{"skill": "keep-secrets-out", "prompt": "scan the history for tokens"}
+{"skill": "keep-secrets-out", "prompt": "where should I store this API key"}
+{"skill": "keep-secrets-out", "prompt": "are any credentials committed"}
+{"skill": "keep-secrets-out", "prompt": "someone leaked our access token"}
 {"skill": "persistent-memory", "prompt": "Our agent forgets every architectural decision between sessions. Should we add a memory backend, and what capture and retention limits should we set before turning it on?"}
 {"skill": "persistent-memory", "prompt": "The team wants the coding assistant to remember preferences across runs. Help me define what gets stored, how long it is kept, what gets redacted, and how users can delete it."}
 {"skill": "persistent-memory", "prompt": "We are evaluating long-term recall for an assistant whose harness has no built-in state. Is it worth adopting, and how do we cap what is injected into future prompts?"}
@@ -426,6 +474,30 @@
 {"skill": "read-before-build", "prompt": "read the existing code before following the spec"}
 {"skill": "read-before-build", "prompt": "the plan is old, check it against the repo"}
 {"skill": "read-before-build", "prompt": "see what is already built before you start"}
+{"skill": "review-a-change", "prompt": "Can you review this pull request? I care about real bugs and security problems, not about naming."}
+{"skill": "review-a-change", "prompt": "I am about to merge my branch into main. Please go through the diff and tell me what could break in production."}
+{"skill": "review-a-change", "prompt": "A contractor sent us this patch. Look at it carefully and tell me if it is safe to merge, and why."}
+{"skill": "review-a-change", "prompt": "review my code"}
+{"skill": "review-a-change", "prompt": "review this pull request"}
+{"skill": "review-a-change", "prompt": "check my changes before I merge"}
+{"skill": "review-a-change", "prompt": "look at this diff for bugs"}
+{"skill": "review-a-change", "prompt": "is this patch safe to merge"}
+{"skill": "review-a-change", "prompt": "give me feedback on this commit"}
+{"skill": "review-a-change", "prompt": "do a code review"}
+{"skill": "review-a-change", "prompt": "what did I miss in this change"}
+{"skill": "review-a-change", "prompt": "find problems in the code I just changed"}
+{"skill": "safe-refactor", "prompt": "The orders module works, but nobody dares to touch it. Can you restructure it step by step without changing its behaviour?"}
+{"skill": "safe-refactor", "prompt": "Please split this 300-line function into smaller ones. The output has to stay exactly the same."}
+{"skill": "safe-refactor", "prompt": "We have the same validation code in four places. Can you bring it together without breaking any caller?"}
+{"skill": "safe-refactor", "prompt": "refactor this function"}
+{"skill": "safe-refactor", "prompt": "clean up this code"}
+{"skill": "safe-refactor", "prompt": "split this file into smaller parts"}
+{"skill": "safe-refactor", "prompt": "rename this class everywhere"}
+{"skill": "safe-refactor", "prompt": "remove the duplicate code"}
+{"skill": "safe-refactor", "prompt": "simplify this without changing what it does"}
+{"skill": "safe-refactor", "prompt": "move this code into its own module"}
+{"skill": "safe-refactor", "prompt": "restructure this module"}
+{"skill": "safe-refactor", "prompt": "make this code easier to change"}
 {"skill": "session-closeout", "prompt": "We're wrapping up for the day. Before I close this, go through what we changed, update the docs, list anything unfinished, and write a handoff note for tomorrow."}
 {"skill": "session-closeout", "prompt": "I'm about to restart my editor and hand this branch to a teammate. Check the working tree, changelog, and notes so nothing is left dangling."}
 {"skill": "session-closeout", "prompt": "Do an end-of-day tidy on this project: confirm tests pass on the diff, record open follow-ups, and leave a clear summary of next steps."}
@@ -464,6 +536,30 @@
 {"skill": "show-your-work", "prompt": "show me the evidence behind that"}
 {"skill": "show-your-work", "prompt": "what alternatives did you reject"}
 {"skill": "show-your-work", "prompt": "tell me what you are not sure about"}
+{"skill": "rattle", "prompt": "I saw the Rattle language and want to prove that our little parser never crashes. Does it make sense here?"}
+{"skill": "rattle", "prompt": "Can we use Rattle for the checksum routine in our backup tool, and what would the proof really guarantee?"}
+{"skill": "rattle", "prompt": "My team wants to try Rattle for a week. What should we know about its limits before we start?"}
+{"skill": "rattle", "prompt": "what is Rattle"}
+{"skill": "rattle", "prompt": "should we use Rattle"}
+{"skill": "rattle", "prompt": "prove this function correct with Rattle"}
+{"skill": "rattle", "prompt": "is Rattle ready for production"}
+{"skill": "rattle", "prompt": "write this in Rattle"}
+{"skill": "rattle", "prompt": "Rattle or Rust for this module"}
+{"skill": "rattle", "prompt": "how do contracts work in Rattle"}
+{"skill": "rattle", "prompt": "can Rattle verify our parser"}
+{"skill": "rattle", "prompt": "try the Rattle compiler on this"}
+{"skill": "resolve-conflicts", "prompt": "I merged main into my branch and got conflicts in five files. Can you resolve them so that both changes survive?"}
+{"skill": "resolve-conflicts", "prompt": "My rebase stopped halfway and I don't understand which side is mine. Please help me finish it safely."}
+{"skill": "resolve-conflicts", "prompt": "Two of us changed the same function for different reasons. Can you combine both versions and test the result?"}
+{"skill": "resolve-conflicts", "prompt": "fix the merge conflicts"}
+{"skill": "resolve-conflicts", "prompt": "resolve this conflict"}
+{"skill": "resolve-conflicts", "prompt": "my merge failed"}
+{"skill": "resolve-conflicts", "prompt": "the rebase has conflicts"}
+{"skill": "resolve-conflicts", "prompt": "both branches changed the same file"}
+{"skill": "resolve-conflicts", "prompt": "help me finish this rebase"}
+{"skill": "resolve-conflicts", "prompt": "what are these arrows in my file after the merge"}
+{"skill": "resolve-conflicts", "prompt": "merge main into my branch and solve the conflicts"}
+{"skill": "resolve-conflicts", "prompt": "package-lock.json has a conflict"}
 {"skill": "sql-migration-trio", "prompt": "I need to add a new column to the profiles table in Postgres. Write the forward migration, a matching rollback file, and update schema.sql."}
 {"skill": "sql-migration-trio", "prompt": "Our last deploy left production with a migration that is not in the repo. Help me detect the drift, reconcile it, and add the missing reverse script."}
 {"skill": "sql-migration-trio", "prompt": "Before we ship this DDL change, prepare the paired up and down scripts, sync the schema snapshot, and run the database advisors afterward."}
@@ -502,6 +598,18 @@
 {"skill": "token-compression", "prompt": "compress these search results"}
 {"skill": "token-compression", "prompt": "this document is too long to fit, make it smaller"}
 {"skill": "token-compression", "prompt": "keep only the important lines from this output"}
+{"skill": "test-that-can-fail", "prompt": "Please add tests for the discount code. I want to see each one fail first, so I know that they check something."}
+{"skill": "test-that-can-fail", "prompt": "We fixed the rounding bug but nobody added a test. Can you add one that would have caught it?"}
+{"skill": "test-that-can-fail", "prompt": "All our tests are green, and still the export was broken for a week. What test was missing? Please add it."}
+{"skill": "test-that-can-fail", "prompt": "write tests for this function"}
+{"skill": "test-that-can-fail", "prompt": "add a test for this bug"}
+{"skill": "test-that-can-fail", "prompt": "write a unit test"}
+{"skill": "test-that-can-fail", "prompt": "my tests pass but the code is wrong"}
+{"skill": "test-that-can-fail", "prompt": "does this test check anything"}
+{"skill": "test-that-can-fail", "prompt": "cover this module with tests"}
+{"skill": "test-that-can-fail", "prompt": "write the test first"}
+{"skill": "test-that-can-fail", "prompt": "add a regression test"}
+{"skill": "test-that-can-fail", "prompt": "test the edge cases of this function"}
 {"skill": "verify-first", "prompt": "Before you start editing, check the repo and runtime to confirm that the auth middleware really runs on every route like the ticket claims."}
 {"skill": "verify-first", "prompt": "Another agent reported that it migrated the config and updated the database, and the handoff notes say everything is green. How do we know those claims are actually true before we build on them?"}
 {"skill": "verify-first", "prompt": "Our kickoff document says the staging account has billing enabled, but I suspect that's stale. Can you independently check code, API, and logs before we commit to a plan?"}
@@ -528,3 +636,27 @@
 {"skill": "workflow-decompose", "prompt": "draw the workflow as a graph"}
 {"skill": "workflow-decompose", "prompt": "what happens when step three fails"}
 {"skill": "workflow-decompose", "prompt": "turn this manual process into a workflow"}
+{"skill": "update-a-dependency", "prompt": "We are two major versions behind on our web framework. Can you upgrade it, and tell me first what will break?"}
+{"skill": "update-a-dependency", "prompt": "The security scan says that one of our packages has a known hole. Please update it to a safe version and test the app."}
+{"skill": "update-a-dependency", "prompt": "Can you bring our Node version up to date? I want to know how to go back if something fails."}
+{"skill": "update-a-dependency", "prompt": "update this package"}
+{"skill": "update-a-dependency", "prompt": "upgrade our dependencies"}
+{"skill": "update-a-dependency", "prompt": "bump this library to the latest version"}
+{"skill": "update-a-dependency", "prompt": "there is a vulnerable dependency, fix it"}
+{"skill": "update-a-dependency", "prompt": "migrate to the new major version"}
+{"skill": "update-a-dependency", "prompt": "is it safe to upgrade this"}
+{"skill": "update-a-dependency", "prompt": "our packages are outdated"}
+{"skill": "update-a-dependency", "prompt": "what breaks if we upgrade"}
+{"skill": "update-a-dependency", "prompt": "upgrade the framework"}
+{"skill": "usable-by-everyone", "prompt": "Can you check whether our checkout works with a keyboard and a screen reader, and fix what does not?"}
+{"skill": "usable-by-everyone", "prompt": "We got a complaint that the gray text is hard to see. Please check the contrast on all our pages."}
+{"skill": "usable-by-everyone", "prompt": "We have to meet the accessibility rules by next year. What is wrong with this page today?"}
+{"skill": "usable-by-everyone", "prompt": "check the accessibility of this page"}
+{"skill": "usable-by-everyone", "prompt": "make this form accessible"}
+{"skill": "usable-by-everyone", "prompt": "does this work with a screen reader"}
+{"skill": "usable-by-everyone", "prompt": "fix the color contrast"}
+{"skill": "usable-by-everyone", "prompt": "can I use this with only a keyboard"}
+{"skill": "usable-by-everyone", "prompt": "add alt texts to the images"}
+{"skill": "usable-by-everyone", "prompt": "check this against WCAG"}
+{"skill": "usable-by-everyone", "prompt": "the focus outline is missing"}
+{"skill": "usable-by-everyone", "prompt": "make the menu work without a mouse"}

@@ -5,12 +5,12 @@
 
 **Agent skills for Claude Code, Codex, Cursor, Gemini CLI and 9 more AI coding tools,<br>with a live map that shows what Claude is doing.**
 
-42 original skills, 3 agents, and an optional local runtime with an MCP server.
+53 original skills, 3 agents, and an optional local runtime with an MCP server.
 Free, open source, and on your own computer.
 
 [![npm](https://img.shields.io/npm/v/%40youcisla%2Fyoucisla-swarm?label=npm&color=6496ff)](https://www.npmjs.com/package/@youcisla/youcisla-swarm)
 [![Version](https://img.shields.io/badge/version-0.11.0-4ade80.svg)](https://github.com/youcisla/Youcisla-Swarm/blob/main/CHANGELOG.md)
-[![Skills](https://img.shields.io/badge/skills-42-f5a623.svg)](#the-skills)
+[![Skills](https://img.shields.io/badge/skills-53-f5a623.svg)](#the-skills)
 [![Python 3.10-3.14](https://img.shields.io/badge/python-3.10%20%7C%203.14-6496ff.svg)](https://www.python.org)
 [![MIT License](https://img.shields.io/badge/License-MIT-f5a623.svg)](https://github.com/youcisla/Youcisla-Swarm/blob/main/LICENSE)
 
@@ -138,14 +138,14 @@ Gemini CLI can show it [in a second terminal](https://github.com/youcisla/Youcis
 
 ## The skills
 
-**42 skills, 3 agents.** Each skill is one Markdown file of ≤150 lines and ≤8 KB. It says when
+**53 skills, 3 agents.** Each skill is one Markdown file of ≤150 lines and ≤8 KB. It says when
 to use it, what to do, what to avoid, and how to check the result. Search them on the
 [website](https://youcisla-agents.vercel.app/catalog), or open the lists here.
 
 <details>
-<summary><b>31 core skills</b>: planning, checking, reviewing, debugging, spending</summary>
+<summary><b>35 core skills</b>: planning, checking, reviewing, debugging, testing, spending</summary>
 
-### Core skills (31)
+### Core skills (35)
 
 | Skill | Trigger |
 |---|---|
@@ -163,6 +163,7 @@ to use it, what to do, what to avoid, and how to check the result. Search them o
 | [`execution-observability`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/execution-observability/SKILL.md) | Log model, cost, latency, and outcome for every run |
 | [`fallback-model-routing`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/fallback-model-routing/SKILL.md) | Route around provider failures and report which model answered |
 | [`feedback-loop`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/feedback-loop/SKILL.md) | After shipping, instrument → measure → iterate |
+| [`find-the-cause`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/find-the-cause/SKILL.md) | Reproduce a bug and prove its cause before fixing it |
 | [`judge-integrity`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/judge-integrity/SKILL.md) | Separate judge failure from a low score |
 | [`knowledge-extract`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/knowledge-extract/SKILL.md) | Turn a session into a skill draft |
 | [`landscape-first`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/landscape-first/SKILL.md) | Research the space before building |
@@ -174,19 +175,22 @@ to use it, what to do, what to avoid, and how to check the result. Search them o
 | [`quality-protocol`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/quality-protocol/SKILL.md) | Use before declaring a task complete |
 | [`re-verify-findings`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/re-verify-findings/SKILL.md) | Use after any prior verification claimed a finding |
 | [`read-before-build`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/read-before-build/SKILL.md) | Read source files before writing code |
+| [`review-a-change`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/review-a-change/SKILL.md) | Review a diff for real problems, most serious first |
+| [`safe-refactor`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/safe-refactor/SKILL.md) | Restructure code in small steps, same behaviour |
 | [`session-closeout`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/session-closeout/SKILL.md) | Apply at the end of any multi-step project |
 | [`session-distill`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/session-distill/SKILL.md) | Extract patterns from every session |
 | [`show-your-work`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/show-your-work/SKILL.md) | Output a thinking trace after complex tasks |
 | [`structured-output-contract`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/structured-output-contract/SKILL.md) | Enforce a JSON Schema for machine-read output |
+| [`test-that-can-fail`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/test-that-can-fail/SKILL.md) | See a new test fail before you trust it |
 | [`verify-first`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/verify-first/SKILL.md) | Apply before committing to any claim |
 | [`workflow-decompose`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/workflow-decompose/SKILL.md) | Use when designing or debugging an automation |
 
 </details>
 
 <details>
-<summary><b>11 optional skills</b>: memory, browser, design, databases, speed, teams</summary>
+<summary><b>18 optional skills</b>: git, updates, secrets, accessibility, memory, browser, design, databases, speed, teams</summary>
 
-### Optional skills (11)
+### Optional skills (18)
 
 | Skill | Trigger |
 |---|---|
@@ -195,12 +199,19 @@ to use it, what to do, what to avoid, and how to check the result. Search them o
 | [`autonomous-briefing`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/optional/autonomous-briefing/SKILL.md) | Run a fully autonomous morning briefing |
 | [`book-to-skill`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/optional/book-to-skill/SKILL.md) | Convert book chapters or long articles into a runnable skill |
 | [`chrome-devtools-mcp-bridge`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/optional/chrome-devtools-mcp-bridge/SKILL.md) | Drive Chrome DevTools from an agent |
+| [`clear-commits`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/optional/clear-commits/SKILL.md) | One reason per commit, and a useful pull request text |
 | [`design-language`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/optional/design-language/SKILL.md) | Apply Apple-grade UI polish |
+| [`explain-the-code`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/optional/explain-the-code/SKILL.md) | Explain code from what it really does |
 | [`funnel-pr-guard`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/optional/funnel-pr-guard/SKILL.md) | Guard conversion-critical paths from breaking |
+| [`keep-secrets-out`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/optional/keep-secrets-out/SKILL.md) | Find leaked keys and handle them safely |
 | [`persistent-memory`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/optional/persistent-memory/SKILL.md) | Use when persisting context across sessions or threading memory across agents |
 | [`prove-the-speedup`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/optional/prove-the-speedup/SKILL.md) | Prove a speedup with repeated runs, the same output and the memory cost |
+| [`rattle`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/optional/rattle/SKILL.md) | Decide if the Rattle proof language fits, limits first |
+| [`resolve-conflicts`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/optional/resolve-conflicts/SKILL.md) | Keep what both sides of a merge conflict meant |
 | [`sql-migration-trio`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/optional/sql-migration-trio/SKILL.md) | Three-file migration pattern (up/down/schema) |
 | [`token-compression`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/optional/token-compression/SKILL.md) | Compress tool outputs before they consume context |
+| [`update-a-dependency`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/optional/update-a-dependency/SKILL.md) | Upgrade a package with its breaking changes known |
+| [`usable-by-everyone`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/optional/usable-by-everyone/SKILL.md) | Check keyboard, screen reader, zoom and contrast |
 
 </details>
 
@@ -305,16 +316,16 @@ Packages has no registry for Python, so the sidebar here lists only the npm one.
 | Metric | Value | Source |
 |---|---|---|
 | Version | 0.11.0 | `package.json` |
-| Skills | 42 (31 core + 11 optional) | `skills/ (filesystem)` |
+| Skills | 53 (35 core + 18 optional) | `skills/ (filesystem)` |
 | Agents | 3 | `agents/ (filesystem)` |
 | Supported install targets | 14 | `scripts/install.js` |
 | Commands | 48 | `youcisla_swarm/cli.py (Click tree)` |
 | HTTP endpoints | 15 | `youcisla_swarm/daemon.py (routes)` |
-| Routing test, right skill first | 100.0% (prompts echo skill wording; see docs/testing.md) | `evals/routing/baseline.json` |
+| Routing test, right skill first | 98.7% (prompts echo skill wording; see docs/testing.md) | `evals/routing/baseline.json` |
 | Routing test, right skill in the top three | 100.0% | `evals/routing/baseline.json` |
 | Checks | 22 named gates | `scripts/check.py` |
 
-**31 core + 11 optional = 42 skills**
+**35 core + 18 optional = 53 skills**
 <!-- metrics:end -->
 
 </details>

@@ -48,7 +48,7 @@ LIMITS = {
     "checklist_min": 2,
     "example_reason_min": 15,
     "reference_min_bytes": 1024,
-    "compact_index_tokens": 1000,
+    "compact_index_tokens": 1300,
     "compact_summary_chars": 76,
 }
 
