@@ -68,7 +68,9 @@ def test_a_saving_under_the_asked_gain_is_not_proven():
 
 
 def test_a_saving_too_small_to_notice_is_not_proven():
-    tiny = {arm: runs([r.seconds / 1000 for r in rs]) for arm, rs in arms(runs(scaled(0.7))).items()}
+    tiny = {
+        arm: runs([r.seconds / 1000 for r in rs]) for arm, rs in arms(runs(scaled(0.7))).items()
+    }
     verdict = prove.judge(tiny)
     assert verdict.status == prove.NOT_PROVEN
     assert "0.8 ms" in verdict.reason
