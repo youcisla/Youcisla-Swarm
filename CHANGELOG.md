@@ -2,6 +2,11 @@
 
 All notable changes to Youcisla Swarm, called Agent Foundry until 0.8. Everything here is original work by the Youcisla Swarm contributors, released under MIT.
 
+## 0.15.0 - 2026-12-24
+
+- Added: the installer now gives Codex, Cursor and Gemini CLI the three agents and the work map too,
+  and OpenCode the agents. Before, they got only the skills. `--skills-only` keeps it that way.
+
 ## 0.14.0 - 2026-12-24
 
 - Added: click a kind of work under the map, such as Checks or Agents, to list its steps and what
