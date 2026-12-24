@@ -96,6 +96,27 @@ GUIDES: tuple[dict[str, str], ...] = (
     },
 )
 
+_AGENTS = (
+    "<h2>The agents{map}</h2><p>The same command adds three agents: <code>af-planner</code>, "
+    "<code>af-orchestrator</code> and <code>af-critic</code>.</p>"
+)
+_MAP = (
+    _AGENTS.format(map=" and the work map")
+    + "<p>It also adds the hooks of the work map to <code>{file}</code>, next to your own. {trust}Open a "
+    f"second terminal to watch the map:</p><pre><code>{NPX.rsplit('-', 1)[0]}-map</code></pre>"
+    "<p>It keeps the names, times and results of steps from the last 10 sessions on your "
+    "computer. Add <code>--skills-only</code> to the install command to leave all of this out.</p>"
+)
+#: What each tool gets besides the skills.
+EXTRAS = {
+    "codex": _MAP.format(
+        file="~/.codex/hooks.json", trust="Codex asks you to trust them: type <code>/hooks</code>. "
+    ),
+    "cursor": _MAP.format(file="~/.cursor/hooks.json", trust=""),
+    "gemini-cli": _MAP.format(file="~/.gemini/settings.json", trust="Restart Gemini CLI. "),
+    "opencode": _AGENTS.format(map=""),
+}
+
 STARTERS = (
     "plan-before-code",
     "verify-first",
@@ -356,6 +377,7 @@ def guide_main(
             "folders. The file <code>.youcisla-swarm-installed.json</code> next to them lists "
             "what the installer added.</p>"
         )
+    note += EXTRAS.get(guide["target"], "")
     others = ", ".join(
         f'<a href="{guide_path(other["target"])}">{other["name"]}</a>'
         for other in GUIDES
