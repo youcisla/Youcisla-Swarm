@@ -35,7 +35,6 @@
     ".joycode",
     "hooks/workmap/*.js",
     "docs/harness-compatibility.md",
-    "CHANGELOG.md",
     "AUTHORSHIP.md",
     "LICENSES.md",
     "SECURITY.md",

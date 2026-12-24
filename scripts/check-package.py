@@ -43,6 +43,7 @@ MAX_FILES = 116
 # uninstall, rollback and status in the installer (about 24 KB). Raised from 400 KiB for
 # the work map's loop warning, list of failures and changelog (about 4 KB). Raised from
 # 416 KiB for the map's recap, agents view, GIF and sample session (about 32 KB).
+# The changelog stays out: it grows with every release, so any budget would be hit again.
 MAX_BYTES = 448 * 1024
 
 REQUIRED_EXACT = (
@@ -50,7 +51,6 @@ REQUIRED_EXACT = (
     "README.md",
     "LICENSE",
     "AGENTS.md",
-    "CHANGELOG.md",
     "LICENSES.md",
     "SECURITY.md",
     "AUTHORSHIP.md",
