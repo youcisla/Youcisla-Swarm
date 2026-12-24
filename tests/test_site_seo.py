@@ -94,4 +94,4 @@ def test_google_can_check_who_owns_the_site():
     tag = f'<meta name="google-site-verification" content="{seo.GOOGLE_VERIFICATION}">'
     head = (ROOT / "web" / "index.html").read_text(encoding="utf-8").split("</head>")[0]
     assert head.count(tag) == 1
-    assert "google-site-verification" not in (ROOT / "web" / "skills.html").read_text("utf-8")
+    assert "google-site-verification" not in (ROOT / "web" / "catalog.html").read_text("utf-8")
