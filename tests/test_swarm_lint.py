@@ -659,7 +659,7 @@ class RepoCorpusTests(unittest.TestCase):
                 before[str(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
         report = LINT.run()
         self.assertEqual(report.failed, 0, report.errors)
-        self.assertEqual(report.passed, 46)
+        self.assertEqual(report.passed, 47)
         after = {}
         for path in sorted((ROOT / "skills").rglob("*")):
             if path.is_file():

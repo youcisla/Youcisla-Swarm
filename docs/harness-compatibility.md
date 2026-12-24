@@ -114,7 +114,7 @@ reproduce the indexer part.
 ### Loading in the real tools
 
 Checked by hand on Linux on 2026-12-23. Each tool ran after a fresh install and
-listed all 41 skills itself, or put them in the request it builds for the model.
+listed every skill itself (41 then), or put them in the request it builds for the model.
 No model was called. This does not show that a model picks the right skill, and
 Windows and macOS were not checked.
 

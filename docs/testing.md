@@ -292,7 +292,7 @@ Python 3.13.14, 5 iterations unless noted, machine otherwise idle):
 | CLI `--help` subprocess, cold | 469 ms |
 | CLI `--help` subprocess, warm p50 / p95 | 437 ms / 500 ms |
 | `plan` over the installed index, p50 / p95 | 2.4 ms / 15.1 ms |
-| Index build (41 skills), p50 / p95 | 45 ms / 53 ms |
+| Index build (skills: 41), p50 / p95 | 45 ms / 53 ms |
 | MCP in-process round-trip (tools/list), p50 | < 1 ms |
 | Execution-log growth per row | ~143 B |
 

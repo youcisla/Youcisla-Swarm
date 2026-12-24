@@ -42,8 +42,9 @@ The noise is the same range for the two old runs, taken at its far end.
   database write, are not seen. Cover them with tests.
 - Memory on Windows covers the command and the processes it starts. On Linux and
   macOS it is the largest single process, so memory moved to workers can be missed.
-- On Linux and macOS, a command smaller than the script itself can show the
-  script's own memory, about 20 MB.
+- Linux counts the script's own memory, about 20 MB, as the start value of the
+  command. Smaller commands all show that number. Start the script by itself and
+  not from inside a large program.
 - A result holds for this machine and this input. Try a second input before you
   make a general claim.
 - The command runs with your permissions. A copy is not a sandbox.

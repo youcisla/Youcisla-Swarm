@@ -2,6 +2,7 @@
 
 import importlib.util
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -140,15 +141,18 @@ def test_a_real_speedup_is_found(copies, capsys):
     assert [len(result["runs"][arm]) for arm in prove.ARMS] == [6, 6, 6]
 
 
-def test_memory_belongs_to_one_run_and_not_to_earlier_ones(tmp_path):
-    code = "import sys; data = b'x' * int(sys.argv[1]); print(len(data) > 0)"
-
-    def peak(size):
-        command = [sys.executable, "-c", code, str(size)]
-        return prove.run_once(command, tmp_path, [], [], 60).peak_bytes
-
-    large, small = peak(200_000_000), peak(1)
-    assert large - small > 150_000_000
+def test_memory_belongs_to_one_run_and_not_to_earlier_ones(copies):
+    # Linux counts the memory of the process that starts a command as the
+    # command's own, so this starts the script by itself and not from pytest.
+    options = copies("data = b'x' * 200_000_000; print(1)", "print(1)")
+    done = subprocess.run(
+        [sys.executable, str(SCRIPT), *options, "--json", *COMMAND], capture_output=True, text=True
+    )
+    peaks = {
+        arm: [run["peak_bytes"] for run in runs]
+        for arm, runs in json.loads(done.stdout)["runs"].items()
+    }
+    assert min(peaks["old"] + peaks["control"]) - max(peaks["new"]) > 100_000_000
 
 
 def test_result_files_are_compared_and_must_be_written(copies, capsys):

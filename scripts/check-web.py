@@ -315,8 +315,8 @@ def check_catalog_links(root: Path) -> list[str]:
             problems.append(f"catalog.html does not link {agent['id']}")
         if not (root / "agents" / (str(agent["id"]) + ".html")).is_file():
             problems.append(f"missing detail page for agent {agent['id']}")
-    if (len(data.get("skills", [])) + len(data.get("agents", []))) != 44:
-        problems.append("data.json does not contain 44 records")
+    if (len(data.get("skills", [])) + len(data.get("agents", []))) != 45:
+        problems.append("data.json does not contain 45 records")
     return problems
 
 
