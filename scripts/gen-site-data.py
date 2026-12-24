@@ -770,6 +770,9 @@ def page(
 ) -> str:
     canonical = BASE_URL + path
     robots = "index, follow, max-image-preview:large" if indexed else "noindex"
+    if path == "/":
+        owner = f'<meta name="google-site-verification" content="{seo.GOOGLE_VERIFICATION}">\n'
+        head_extra = owner + head_extra
     scripts = '<script src="/site.js" defer></script>'
     if metrics_present:
         scripts = '<script src="/metrics.js" defer></script>' + scripts

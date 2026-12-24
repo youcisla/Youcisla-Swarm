@@ -87,3 +87,11 @@ def test_only_main_is_deployed():
     """
     config = json.loads((ROOT / "vercel.json").read_text(encoding="utf-8"))
     assert config["git"]["deploymentEnabled"] == {"**": False, "main": True}
+
+
+def test_google_can_check_who_owns_the_site():
+    """Search Console drops the site when the tag goes, so only the home page has it, once."""
+    tag = f'<meta name="google-site-verification" content="{seo.GOOGLE_VERIFICATION}">'
+    head = (ROOT / "web" / "index.html").read_text(encoding="utf-8").split("</head>")[0]
+    assert head.count(tag) == 1
+    assert "google-site-verification" not in (ROOT / "web" / "catalog.html").read_text("utf-8")
