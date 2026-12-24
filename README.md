@@ -9,7 +9,7 @@
 Free, open source, and on your own computer.
 
 [![npm](https://img.shields.io/npm/v/%40youcisla%2Fyoucisla-swarm?label=npm&color=6496ff)](https://www.npmjs.com/package/@youcisla/youcisla-swarm)
-[![Version](https://img.shields.io/badge/version-0.13.0-4ade80.svg)](https://github.com/youcisla/Youcisla-Swarm/blob/main/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.14.0-4ade80.svg)](https://github.com/youcisla/Youcisla-Swarm/blob/main/CHANGELOG.md)
 [![Skills](https://img.shields.io/badge/skills-53-f5a623.svg)](#the-skills)
 [![Python 3.10-3.14](https://img.shields.io/badge/python-3.10%20%7C%203.14-6496ff.svg)](https://www.python.org)
 [![MIT License](https://img.shields.io/badge/License-MIT-f5a623.svg)](https://github.com/youcisla/Youcisla-Swarm/blob/main/LICENSE)
@@ -315,7 +315,7 @@ Packages has no registry for Python, so the sidebar here lists only the npm one.
 
 | Metric | Value | Source |
 |---|---|---|
-| Version | 0.13.0 | `package.json` |
+| Version | 0.14.0 | `package.json` |
 | Skills | 53 (35 core + 18 optional) | `skills/ (filesystem)` |
 | Agents | 3 | `agents/ (filesystem)` |
 | Supported install targets | 14 | `scripts/install.js` |

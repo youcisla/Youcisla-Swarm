@@ -2,6 +2,13 @@
 
 All notable changes to Youcisla Swarm, called Agent Foundry until 0.8. Everything here is original work by the Youcisla Swarm contributors, released under MIT.
 
+## 0.14.0 - 2026-12-24
+
+- Added: click a kind of work under the map, such as Checks or Agents, to list its steps and what
+  is known about them. Problems lists every failed step in one place.
+- Fixed: the map jumped back to the top while you scrolled. It now stays in place, and the list under it
+  scrolls or has pages.
+
 ## 0.13.0 - 2026-12-24
 
 - Added: ten skills for everyday work: `find-the-cause`, `review-a-change`, `test-that-can-fail`,
