@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import os
+import random
 import time
 import uuid
 from datetime import datetime, timezone
@@ -168,16 +169,19 @@ def write_index(index: SkillIndex, out_path: Path) -> Path:
 
 
 def _replace(source: Path, target: Path) -> None:
-    """`os.replace`, retried on Windows while a reader has the target open."""
-    for delay in (0.01, 0.05, 0.1, 0.25, 0.5):
+    """`os.replace`, retried on Windows while another program has the target open.
+
+    Many short, uneven pauses find a free moment that a few long ones miss.
+    """
+    deadline = time.monotonic() + 10
+    while True:
         try:
             os.replace(source, target)
             return
         except PermissionError:
-            if os.name != "nt":
+            if os.name != "nt" or time.monotonic() > deadline:
                 raise
-            time.sleep(delay)
-    os.replace(source, target)
+            time.sleep(random.uniform(0.002, 0.03))
 
 
 def read_index(path: Path) -> SkillIndex | None:
