@@ -115,8 +115,9 @@ reproduce the indexer part.
 
 Checked by hand on Linux on 2026-12-23. Each tool ran after a fresh install and
 listed every skill itself (41 then), or put them in the request it builds for the model.
-No model was called. This does not show that a model picks the right skill, and
-Windows and macOS were not checked.
+No model was called. This does not show that a model picks the right skill.
+macOS was not checked, and Windows only for Antigravity: its `agy acp` server announced
+the skills when a session opened.
 
 | Tool | Version | Skills listed |
 | --- | --- | --- |
@@ -129,4 +130,5 @@ Windows and macOS were not checked.
 | Qwen Code | 0.31.0 | 41 |
 | Kimi Code | 2.9.1 | 41 |
 | CodeBuddy Code | 2.191.6 | 41 |
-| Cursor, Antigravity, JoyCode, Zed | | Not checked: they need an account or a desktop |
+| Antigravity CLI | 1.5.26 | 41, on Windows on 2026-12-25 |
+| Cursor, JoyCode, Zed | | Not checked: they need an account or a desktop |
