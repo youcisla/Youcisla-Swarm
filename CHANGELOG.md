@@ -2,6 +2,10 @@
 
 All notable changes to Youcisla Swarm, called Agent Foundry until 0.8. Everything here is original work by the Youcisla Swarm contributors, released under MIT.
 
+## 0.19.0 - 2026-12-25
+
+- Added: the home page shows how the plugin works as a small machine, from a request to a checked result.
+
 ## 0.18.1 - 2026-12-25
 
 - Fixed: `eval --estimate` priced a whole study as one long prompt, so some
