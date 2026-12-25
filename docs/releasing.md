@@ -150,7 +150,7 @@ adapter assets the installer reads (`.claude-plugin`, `.codex`, `.cursor`,
 `.gemini`, `.opencode`, `.antigravity`, `.codebuddy`, `.joycode`),
 `AGENTS.md`, `docs/harness-compatibility.md`, and the legal/user files. It must
 **not** contain `youcisla_swarm/` Python sources, `skills/index.json`, the
-maintainer `hooks/` directory, or any `__pycache__`/`.pyc` artifact. The
+maintainer `hooks/` files outside `hooks/workmap/`, or any `__pycache__`/`.pyc` artifact. The
 contract, including the file-count and byte budget, lives in
 `scripts/check-package.py`; a violation is a release blocker, not a warning.
 The wheel and sdist are built from `youcisla_swarm/` only; their expected
@@ -163,7 +163,7 @@ The workflow above is the only supported release path. As a last resort,
 
 ```bash
 bash scripts/publish.sh                     # gates + npm dry-run only
-bash scripts/publish.sh --publish           # bump, commit, publish, tag, push
+bash scripts/publish.sh --publish           # bump, commit, tag, publish, push
 bash scripts/publish.sh --publish --no-bump # publish the current version
 ```
 
@@ -173,8 +173,8 @@ version bump, commit, tag, index change, or remote write. `--publish` is
 required for any mutation. It refuses a dirty tree, stages only the known
 version surfaces (never `git add -u`), and stops on the first failed gate.
 It then creates the tag locally before publishing and pushes the tag only after
-a successful npm publish; if the push or a later channel fails, it prints an
-explicit npm-only recovery banner. PyPI, GitHub Packages, the MCP registry and
+a successful npm publish; before publishing, it prints an
+npm-only recovery note. PyPI, GitHub Packages, the MCP registry and
 the GitHub Release are completed by the tag-triggered `release.yml` run.
 
 ## Real release
@@ -190,7 +190,7 @@ gh workflow run release.yml \
 
 For a version already set in `package.json`, use `bump=none`. The workflow
 creates the tag at `HEAD` if it does not exist. If it does, the workflow resumes
-that release: every job builds from the tag, and versions a registry already
+that release: every job works from the tag, and versions a registry already
 has are skipped. A tag that is not part of `main` stops the run.
 
 The workflow performs these jobs in order:
@@ -235,7 +235,7 @@ one dry run and one real release by hand with the current workflow.
 | `Removed`, or the word "breaking" | none: choose the version yourself |
 
 It also waits while a release is running or the last version is not public yet.
-The next push then takes all waiting changes in one version. The `pypi`
+The next push or finished release then takes all waiting changes in one version. The `pypi`
 environment still asks for its reviewers.
 
 ## Release assets
@@ -283,7 +283,7 @@ A local `uv.lock` is ignored and must never be attached to a release.
 | `npm` fails | Tag exists, PyPI maybe pending | Check the npm page first: npm can accept a version and list it minutes later. Then rerun with `bump=none`, `dry_run=false` |
 | `npm-github` fails | Public npm and PyPI may exist | Rerun the failed job; the other jobs skip existing versions |
 | `pypi` fails | npm may exist | Rerun with `bump=none`; npm skips the existing version |
-| `mcp` fails | npm and PyPI exist | Rerun the MCP job, or rerun with `bump=none` and let the registries skip |
+| `mcp` fails | PyPI exists, npm may exist | Rerun the MCP job, or rerun with `bump=none` and let the registries skip |
 | `github-release` fails | All registries exist | Rerun the release job; it only makes the draft public |
 
 Every recovery publishes the files stored in the draft release, not new ones. Do not
@@ -336,21 +336,7 @@ enough. Before and after a release:
 Current branches:
 
 - `main`: release branch.
-- `dev`: currently points at the same commit as `main`; keep only if it is
-  actively used.
-- `backup-before-rewrite`: older history not on `main`.
-
-To archive the backup branch without losing it:
-
-```bash
-git tag -a archive/backup-before-rewrite-2026-10-24 \
-  backup-before-rewrite -m "Archive backup-before-rewrite"
-git push origin archive/backup-before-rewrite-2026-10-24
-git push origin --delete backup-before-rewrite
-```
-
-Do this only after confirming the tag exists on the remote. Deleting a branch
-is reversible through the tag, but do it deliberately.
+- `dev`: older than `main`; keep only if it is actively used.
 
 ## First release notes
 

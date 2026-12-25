@@ -19,6 +19,11 @@
       "date": "2026-12-25",
       "score": 64.0,
       "note": "0.16.0. Releases start from a merge. The twelve new skills are found less often in everyday requests, which cost 1.3 points. Claude loaded a skill by itself in 0 of 8 real sessions"
+    },
+    {
+      "date": "2026-12-25",
+      "score": 66.5,
+      "note": "0.21.0. The three agents did a real job. Antigravity lists the skills, and a seventh skill has tasks that a program can mark"
     }
   ],
   "results": {
@@ -46,6 +51,11 @@
       "share": 1,
       "seen": "A Claude Code 2.1.357 session lists youcisla-swarm:af-critic, af-orchestrator and af-planner",
       "date": "2026-12-23"
+    },
+    "agents-real": {
+      "share": 1,
+      "seen": "One job in this repository, Claude Code with Claude Opus 5.6: check three pages of the docs against the code. af-planner wrote a plan of five steps. af-orchestrator gave one page to each of three helpers and corrected 16 statements, and the sources we reopened agreed. af-critic passed it with 7 of 10 and found a statement that was still incomplete, which was then fixed",
+      "date": "2026-12-25"
     },
     "npm": {
       "share": 1,

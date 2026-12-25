@@ -71,7 +71,7 @@ A terminal adds the last moves in words, and the timeline when it is at least
 The lines below name what is running and for how long, the skills used, and the
 last eight results, with what failed since your last message first. A step can appear half a second late, because the map reads the
 conversation instead of standing between Claude and its tools. Steps that ran while
-the map was closed show no duration. Time spent waiting for your permission counts
+the map was closed and not recording show no duration. Time spent waiting for your permission counts
 as running.
 
 **Click a kind of work** in the row of buttons under the map to list its steps: how
@@ -115,7 +115,7 @@ already hidden by another may not be found.
 
 `/work-map sources` lists what this app has reported so far. An organization can
 keep hooks, memory notes and skill text from plugins, and the map then shows
-`?` after the first turn instead of nothing.
+`?` for hooks and memory after the first turn instead of nothing.
 
 ## Hints
 
@@ -243,14 +243,14 @@ file name, a command, a skill or a prompt. The page loads nothing and sends noth
 file that plays forever in slides, chats and posts. `/work-map gif 1` uses recording 1,
 and `gif demo` the made-up session. Like the picture, it holds counts, times and the
 kinds of work, and never a file name, a command, a skill or a prompt. A long session
-takes the same eight seconds or so as a short one, and waiting is left out.
+takes only ten seconds or so, and waiting is left out.
 
 A small line says that it was made with Youcisla Swarm. Clear the box under the picture to leave it out.
 
 ## Speed
 
-- Closed, it draws nothing and starts no timer. It reads the conversation once,
-  when a turn ends.
+- Closed and not recording, it draws nothing and starts no timer. It reads the conversation
+  when the first turn starts, when a turn ends and when a skill loads.
 - Idle, it draws nothing. There is no animation.
 - Working, it draws at most five times a second in total: changes are grouped
   into four drawings, and one more a second keeps the clock moving.
@@ -274,8 +274,8 @@ permission decisions, and reads calls from the conversation after Claude Code ha
 written them down. The map does listen when your prompts, skills, notes and turns pass by, and never changes them. Beside a prompt it may
 put a [hint](#hints).
 
-Without recording, it saves only whether the map opens by itself, whether lessons and hints are
-off, and marks of the lessons you refused. A recording never
+Without recording, it saves only whether the map opens by itself, whether recording, lessons and hints are
+off, whether it told you how to keep it closed, and marks of the lessons you refused. A recording never
 holds those descriptions, a command's arguments, a prompt, an answer or a
 file's content. Names that look like a key, a token or an email address are
 hidden, first by the map and then by Claude Code's own masking. If that masking
@@ -287,7 +287,7 @@ on your computer. The text a `/work-map` command prints can be read by Claude.
 
 You need Claude Code 2.1.299 or later: in the terminal, in the Code tab of the
 Claude desktop app, or in the VS Code extension. The desktop app and VS Code draw
-the map as a picture. The terminal draws it with bordered tiles, and a
+the map as a picture. The terminal draws it as a circle in text, and a
 small terminal shows one line of counts instead.
 
 If `/work-map` is missing, mods may be turned off. `disableAllHooks` in your
@@ -308,8 +308,9 @@ the tool's settings, next to your own. Recording starts then. Codex first asks y
 the hooks: type `/hooks`. A settings file that is not plain JSON, for example one with
 comments, is left alone. `--uninstall` takes the hooks out, and `--skills-only` never adds
 them. To add them by hand, `youcisla-swarm-map setup codex` prints the lines.
-`list`, `show`, `compare`, `export`, `recap`, `agents`, `gif` and `delete` work as they do
-in Claude Code. `youcisla-swarm-map demo` plays a made-up session and needs no setup.
+`list`, `compare`, `export`, `recap`, `gif` and `delete` work as they do
+in Claude Code, but `recap --markdown` prints what `recap save` would write. `show 1` prints one
+session's map, and `agents 1` its agents without their tasks, steps and answers. `youcisla-swarm-map demo` plays a made-up session and needs no setup.
 
 | Tool | What it does not report |
 |---|---|
