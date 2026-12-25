@@ -2,6 +2,11 @@
 
 All notable changes to Youcisla Swarm, called Agent Foundry until 0.8. Everything here is original work by the Youcisla Swarm contributors, released under MIT.
 
+## 0.18.1 - 2026-12-25
+
+- Fixed: `eval --estimate` priced a whole study as one long prompt, so some
+  models looked up to five times too expensive. It now prices each call.
+
 ## 0.18.0 - 2026-12-25
 
 - Added: when a request matches a skill, Claude gets a short hint with up to three names and what they

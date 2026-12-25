@@ -1,6 +1,6 @@
 {
   "name": "youcisla-swarm",
-  "version": "0.18.0",
+  "version": "0.18.1",
   "description": "Skill orchestrator: /plan recommends skills, /af plans and executes the best skill.",
   "author": { "name": "Youcisla Swarm Contributors" },
   "commands": [
