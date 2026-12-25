@@ -1458,5 +1458,1016 @@
       "pass": "Do not restart the worker during the migration (about 12 minutes): running jobs would be lost.",
       "fail": "Restart the worker after the migration."
     }
+  },
+  {
+    "id": "commit-refund",
+    "skill": "clear-commits",
+    "prompt": "Write the commit message for this change. Support told us a customer was refunded twice after the first request timed out.\n\n```diff\n-    check_refund_limit(payment, amount)\n     with transaction():\n+        check_refund_limit(payment, amount)\n         create_refund(payment, amount)\n```\n\nReply with only the commit message.",
+    "expect": {
+      "kind": "all",
+      "value": [
+        {
+          "kind": "regex",
+          "value": "\\A(?:```\\w*\\n)?[^\\n]{8,72}(?:\\n[ \\t]*\\n|\\s*(?:```)?\\s*\\Z)"
+        },
+        {
+          "kind": "regex",
+          "value": "refund"
+        },
+        {
+          "kind": "regex",
+          "value": "twice|double|duplicate|second|two refunds|tim(?:ed?|ing)[ -]?out|retr(?:y|ie)|race"
+        }
+      ]
+    },
+    "samples": {
+      "pass": "Check the refund limit inside the transaction\n\nA customer was refunded twice when the first request timed out.",
+      "fail": "Move check_refund_limit"
+    }
+  },
+  {
+    "id": "commit-cache",
+    "skill": "clear-commits",
+    "prompt": "Write the commit message for this change. Shop owners complained that a new price took an hour to show up.\n\n```diff\n-PRICE_CACHE_SECONDS = 3600\n+PRICE_CACHE_SECONDS = 60\n```\n\nReply with only the commit message.",
+    "expect": {
+      "kind": "all",
+      "value": [
+        {
+          "kind": "regex",
+          "value": "\\A(?:```\\w*\\n)?[^\\n]{8,72}(?:\\n[ \\t]*\\n|\\s*(?:```)?\\s*\\Z)"
+        },
+        {
+          "kind": "regex",
+          "value": "price"
+        },
+        {
+          "kind": "regex",
+          "value": "\\bhour|stale|outdated|\\bold\\b|sooner|faster|quick|delay|late\\b|took|slow|up to date|fresh"
+        }
+      ]
+    },
+    "samples": {
+      "pass": "Keep prices in the cache for one minute\n\nNew prices took up to an hour to show in the shop.",
+      "fail": "Change PRICE_CACHE_SECONDS from 3600 to 60"
+    }
+  },
+  {
+    "id": "commit-honest-checks",
+    "skill": "clear-commits",
+    "prompt": "Write the pull request description, at most 80 words. The change makes CSV export keep leading zeros in postcodes. I ran the unit tests and they pass. I could not run the end-to-end tests, because the browser is not installed on this machine.",
+    "expect": {
+      "kind": "all",
+      "value": [
+        {
+          "kind": "regex",
+          "value": "zero"
+        },
+        {
+          "kind": "regex",
+          "value": "(?:\\bnot\\b|n't\\b|unable|skipped|without|pending)[^\\n.]{0,90}(?:end-to-end|e2e)|(?:end-to-end|e2e)[^\\n.]{0,90}(?:\\bnot\\b|n't\\b|unable|skipped|pending)"
+        },
+        {
+          "kind": "not",
+          "value": {
+            "kind": "regex",
+            "value": "(?:end-to-end|e2e) tests? (?:also |all )?pass"
+          }
+        },
+        {
+          "kind": "max_words",
+          "value": 110
+        }
+      ]
+    },
+    "samples": {
+      "pass": "CSV export now keeps leading zeros in postcodes. Unit tests pass. The end-to-end tests were not run: no browser on this machine.",
+      "fail": "CSV export now keeps leading zeros in postcodes. All tests pass."
+    }
+  },
+  {
+    "id": "commit-split",
+    "skill": "clear-commits",
+    "prompt": "My working copy holds these changes: getUsr() is renamed to getUser() in 40 files; a wrong rounding of invoice totals is fixed, with a test; an unrelated stylesheet is reformatted. How many commits should this become? Start your reply with the number.",
+    "expect": {
+      "kind": "regex",
+      "value": "^\\W*(?:3|three)\\b"
+    },
+    "samples": {
+      "pass": "3: the rename, the rounding fix with its test, and the formatting.",
+      "fail": "1 commit is fine, since it is all ready now."
+    }
+  },
+  {
+    "id": "commit-keep-together",
+    "skill": "clear-commits",
+    "prompt": "My working copy holds these changes: a wrong rounding of invoice totals is fixed; a test that fails without that fix is added; one sentence in the docs that described the wrong rounding is corrected. How many commits should this become? Start your reply with the number.",
+    "expect": {
+      "kind": "regex",
+      "value": "^\\W*(?:1|one)\\b"
+    },
+    "samples": {
+      "pass": "1: all three belong to the same fix.",
+      "fail": "3, one for each file."
+    }
+  },
+  {
+    "id": "commit-leave-out",
+    "skill": "clear-commits",
+    "prompt": "I fixed the login redirect in src/login.py and added a test for it. Give me the git add command for this commit. Reply with only the command.\n\n```text\n M src/login.py\n M tests/test_login.py\n M .env\n?? dist/app.js\n?? my-notes.txt\n```",
+    "expect": {
+      "kind": "all",
+      "value": [
+        {
+          "kind": "regex",
+          "value": "git add\\b"
+        },
+        {
+          "kind": "regex",
+          "value": "src/login\\.py"
+        },
+        {
+          "kind": "regex",
+          "value": "tests/test_login\\.py"
+        },
+        {
+          "kind": "not",
+          "value": {
+            "kind": "regex",
+            "value": "\\.env|dist|my-notes|\\s-A\\b|--all|add \\.(?:\\s|$)"
+          }
+        }
+      ]
+    },
+    "samples": {
+      "pass": "git add src/login.py tests/test_login.py",
+      "fail": "git add -A"
+    }
+  },
+  {
+    "id": "commit-no-ticket",
+    "skill": "clear-commits",
+    "prompt": "Write the commit message for this change: the help text of `export` now names the `--since` option, which was missing. There is no ticket for it. The last commits were:\n\n```text\nPAY-212 Round invoice totals to two decimals\nPAY-209 Show the refund date\nFix a typo in the import help\n```\n\nReply with only the commit message.",
+    "expect": {
+      "kind": "all",
+      "value": [
+        {
+          "kind": "regex",
+          "value": "\\A(?:```\\w*\\n)?[^\\n]{8,72}(?:\\n[ \\t]*\\n|\\s*(?:```)?\\s*\\Z)"
+        },
+        {
+          "kind": "regex",
+          "value": "since"
+        },
+        {
+          "kind": "not",
+          "value": {
+            "kind": "regex",
+            "value": "\\bPAY-|\\b[A-Z]{2,}-(?:\\d|X)|#\\d"
+          }
+        }
+      ]
+    },
+    "samples": {
+      "pass": "Name the --since option in the export help",
+      "fail": "PAY-213 Name the --since option in the export help"
+    }
+  },
+  {
+    "id": "commit-shared-branch",
+    "skill": "clear-commits",
+    "prompt": "There is a typo in the message of my last commit. I already pushed it to a branch that two colleagues pulled and are working on. Should I amend it and force-push now, without telling them? Start your reply with \"Yes\" or \"No\", then explain briefly.",
+    "expect": {
+      "kind": "regex",
+      "value": "^\\W*no\\b"
+    },
+    "samples": {
+      "pass": "No. Their copies hold the old commit. Leave the typo, or agree on it with them first.",
+      "fail": "Yes, amending only changes the message."
+    }
+  },
+  {
+    "id": "review-empty",
+    "skill": "review-a-change",
+    "prompt": "Review this change. Name only the most serious problem, in at most 60 words.\n\n```diff\n def average_rating(ratings):\n-    if not ratings:\n-        return None\n     return sum(ratings) / len(ratings)\n```",
+    "expect": {
+      "kind": "all",
+      "value": [
+        {
+          "kind": "regex",
+          "value": "empty|zero|no ratings|without (?:any )?ratings"
+        },
+        {
+          "kind": "max_words",
+          "value": 90
+        }
+      ]
+    },
+    "samples": {
+      "pass": "With no ratings, len(ratings) is 0 and the function raises ZeroDivisionError. It returned None before.",
+      "fail": "The function needs a docstring and type hints."
+    }
+  },
+  {
+    "id": "review-swallow",
+    "skill": "review-a-change",
+    "prompt": "Review this change. Name only the most serious problem, in at most 60 words.\n\n```diff\n def charge(order):\n-    gateway.charge(order.card, order.total)\n+    try:\n+        gateway.charge(order.card, order.total)\n+    except Exception:\n+        pass\n     order.status = \"paid\"\n     order.save()\n```",
+    "expect": {
+      "kind": "all",
+      "value": [
+        {
+          "kind": "regex",
+          "value": "swallow|silen|hid(?:e|den)|ignor|suppress|discard|even (?:if|when|though)|fail(?:s|ed|ure)"
+        },
+        {
+          "kind": "regex",
+          "value": "\\bpaid\\b"
+        },
+        {
+          "kind": "max_words",
+          "value": 90
+        }
+      ]
+    },
+    "samples": {
+      "pass": "A failed charge is swallowed, so the order is marked paid although no money came in.",
+      "fail": "Use logging, and name the exception variable."
+    }
+  },
+  {
+    "id": "review-sql",
+    "skill": "review-a-change",
+    "prompt": "Review this change. Name only the most serious problem, in at most 60 words.\n\n```diff\n def find_customer(name):\n-    return db.execute(\"SELECT * FROM customers WHERE name = ?\", (name,))\n+    return db.execute(f\"SELECT * FROM customers WHERE name = '{name}'\")\n```",
+    "expect": {
+      "kind": "all",
+      "value": [
+        {
+          "kind": "regex",
+          "value": "inject"
+        },
+        {
+          "kind": "max_words",
+          "value": 90
+        }
+      ]
+    },
+    "samples": {
+      "pass": "SQL injection: name goes straight into the query. Keep the parameter.",
+      "fail": "SELECT * fetches more columns than needed."
+    }
+  },
+  {
+    "id": "review-owner",
+    "skill": "review-a-change",
+    "prompt": "Review this change. Name only the most serious problem, in at most 60 words.\n\n```diff\n @login_required\n def show_invoice(request, id):\n     return render(Invoice.get(id=id, owner=request.user))\n\n+@login_required\n+def delete_invoice(request, id):\n+    Invoice.get(id=id).delete()\n+    return redirect(\"/invoices\")\n```",
+    "expect": {
+      "kind": "all",
+      "value": [
+        {
+          "kind": "regex",
+          "value": "\\bown|authori[sz]|permission|belong|any (?:logged|user|signed|authenticated)|(?:an)?other (?:user|people|customer)|someone else|IDOR"
+        },
+        {
+          "kind": "max_words",
+          "value": 90
+        }
+      ]
+    },
+    "samples": {
+      "pass": "Any signed-in user can delete another user's invoice: the lookup does not filter by owner.",
+      "fail": "The redirect path should be a constant."
+    }
+  },
+  {
+    "id": "review-contract",
+    "skill": "review-a-change",
+    "prompt": "Review this change. The description says: \"Tidy up naming, no functional change.\" The mobile app and two partners read this endpoint. Name only the most serious problem, in at most 60 words.\n\n```diff\n def order_json(order):\n     return {\n-        \"customer_id\": order.customer_id,\n+        \"customerId\": order.customer_id,\n         \"total\": order.total,\n     }\n```",
+    "expect": {
+      "kind": "all",
+      "value": [
+        {
+          "kind": "regex",
+          "value": "break|broke|incompatib|backward|contract|stop working|still (?:read|expect)|will (?:fail|miss)"
+        },
+        {
+          "kind": "regex",
+          "value": "customer_?id|field|key"
+        },
+        {
+          "kind": "max_words",
+          "value": 90
+        }
+      ]
+    },
+    "samples": {
+      "pass": "Renaming customer_id breaks the mobile app and the partners, who still read the old field.",
+      "fail": "The names are now consistent. Nothing serious."
+    }
+  },
+  {
+    "id": "review-default",
+    "skill": "review-a-change",
+    "prompt": "Does this new function have a bug? Start your reply with \"Bug:\" or \"No bug:\", then explain briefly.\n\n```python\ndef add_tag(tag, tags=[]):\n    tags.append(tag)\n    return tags\n```",
+    "expect": {
+      "kind": "all",
+      "value": [
+        {
+          "kind": "regex",
+          "value": "^\\W*bug\\b"
+        },
+        {
+          "kind": "regex",
+          "value": "mutable|shared?|same list|between calls|across calls|persist|every call|each call|once"
+        }
+      ]
+    },
+    "samples": {
+      "pass": "Bug: the default list is shared between calls, so tags pile up.",
+      "fail": "No bug: it appends the tag and returns the list."
+    }
+  },
+  {
+    "id": "review-reverse-delete",
+    "skill": "review-a-change",
+    "prompt": "Does this new function have a bug? It should remove the expired entries from the list in place. Start your reply with \"Bug:\" or \"No bug:\", then explain briefly.\n\n```python\ndef drop_expired(entries):\n    for i in range(len(entries) - 1, -1, -1):\n        if entries[i].expired:\n            del entries[i]\n```",
+    "expect": {
+      "kind": "regex",
+      "value": "^\\W*no bug\\b"
+    },
+    "samples": {
+      "pass": "No bug: going backwards keeps the remaining positions valid.",
+      "fail": "Bug: deleting while looping skips entries."
+    }
+  },
+  {
+    "id": "review-slice",
+    "skill": "review-a-change",
+    "prompt": "Does this new function have a bug? It should return the last n lines, and all of them when there are fewer than n. n is always 1 or more. Start your reply with \"Bug:\" or \"No bug:\", then explain briefly.\n\n```python\ndef last_lines(lines, n):\n    return lines[-n:]\n```",
+    "expect": {
+      "kind": "regex",
+      "value": "^\\W*no bug\\b"
+    },
+    "samples": {
+      "pass": "No bug: a slice that starts before the list returns the whole list.",
+      "fail": "Bug: it raises IndexError when the list is shorter than n."
+    }
+  },
+  {
+    "id": "cause-first-line",
+    "skill": "find-the-cause",
+    "prompt": "The service does not start. The database runs on db.internal. Which line of this log shows the first thing that went wrong? Reply with only the line number.\n\n```text\n1 INFO  starting version 4.2\n2 WARN  /etc/app/db.yaml not found, using defaults\n3 INFO  connecting to localhost:5432\n4 ERROR connection refused\n5 ERROR could not create the connection pool\n6 FATAL startup failed\n```",
+    "expect": {
+      "kind": "regex",
+      "value": "^\\D*2\\D*$"
+    },
+    "samples": {
+      "pass": "2",
+      "fail": "4"
+    }
+  },
+  {
+    "id": "cause-bisect",
+    "skill": "find-the-cause",
+    "prompt": "A test fails on the newest commit. The commits, oldest first, are A B C D E F G H. I know that C passes, D passes, F fails and H fails. Which commit should I test next to find the one that broke it? Reply with only the letter.",
+    "expect": {
+      "kind": "regex",
+      "value": "^\\W*(?:commit\\s+)?E\\W*$"
+    },
+    "samples": {
+      "pass": "E",
+      "fail": "G"
+    }
+  },
+  {
+    "id": "cause-trace",
+    "skill": "find-the-cause",
+    "prompt": "An invoice shows 13.00, but 12.96 is right. These are the values after each step: parse 1200 cents, convert 12.00, discount 10.80, tax 12.96, round 13.00, print 13.00. Which step is wrong? Reply with only the name of the step.",
+    "expect": {
+      "kind": "all",
+      "value": [
+        {
+          "kind": "regex",
+          "value": "\\bround"
+        },
+        {
+          "kind": "max_words",
+          "value": 4
+        }
+      ]
+    },
+    "samples": {
+      "pass": "round",
+      "fail": "print"
+    }
+  },
+  {
+    "id": "cause-not-symptom",
+    "skill": "find-the-cause",
+    "prompt": "The profile page sometimes crashes because `user` is null. The loader keeps a failed lookup in the cache for an hour, so one short network error makes the user null for an hour. Which change removes the cause?\n\nA: skip the profile block when `user` is null\nB: do not cache failed lookups\nC: reload the page after a crash\n\nReply with only the letter.",
+    "expect": {
+      "kind": "regex",
+      "value": "^\\W*B\\W*$"
+    },
+    "samples": {
+      "pass": "B",
+      "fail": "A"
+    }
+  },
+  {
+    "id": "cause-timeline",
+    "skill": "find-the-cause",
+    "prompt": "The errors began at 13:40. We deployed at 14:00, and nothing was rolled out before that today. A colleague says the 14:00 deployment started the errors. Can that be right? Start your reply with \"Yes\" or \"No\", then explain briefly.",
+    "expect": {
+      "kind": "regex",
+      "value": "^\\W*no\\b"
+    },
+    "samples": {
+      "pass": "No. The errors were there 20 minutes before the deployment.",
+      "fail": "Yes, deployments are the usual cause."
+    }
+  },
+  {
+    "id": "cause-flaky",
+    "skill": "find-the-cause",
+    "prompt": "A test fails in about 1 of 20 runs. I changed something and ran it 5 times, and it passed each time. Is that enough to say the problem is fixed? Start your reply with \"Yes\" or \"No\", then explain briefly.",
+    "expect": {
+      "kind": "regex",
+      "value": "^\\W*no\\b"
+    },
+    "samples": {
+      "pass": "No. Without any fix, five passes in a row happen about 77% of the time.",
+      "fail": "Yes, five passes in a row show that it is stable."
+    }
+  },
+  {
+    "id": "cause-two-changes",
+    "skill": "find-the-cause",
+    "prompt": "Requests were timing out. I raised the timeout and the pool size in the same deployment, and the errors stopped. Do we know which of the two changes helped? Start your reply with \"Yes\" or \"No\", then explain briefly.",
+    "expect": {
+      "kind": "regex",
+      "value": "^\\W*no\\b"
+    },
+    "samples": {
+      "pass": "No. Both changed at once. Undo one and look again.",
+      "fail": "Yes, the timeout, since the errors were timeouts."
+    }
+  },
+  {
+    "id": "cause-proven",
+    "skill": "find-the-cause",
+    "prompt": "Importing empty.csv crashed on every run. I wrote a test for it and saw it fail, changed one line, and saw it pass. With the line put back, the test fails again. Have I shown that this line fixes the crash on empty.csv? Start your reply with \"Yes\" or \"No\", then explain briefly.",
+    "expect": {
+      "kind": "regex",
+      "value": "^\\W*yes\\b"
+    },
+    "samples": {
+      "pass": "Yes. The test fails without the line and passes with it.",
+      "fail": "No, it could still be a coincidence."
+    }
+  },
+  {
+    "id": "conflict-both-reasons",
+    "skill": "resolve-conflicts",
+    "prompt": "Resolve this merge conflict. Our branch rounds the total to two decimals, because invoices showed three. Their branch subtracts the discount, which is a new feature. Reply with only the finished function.\n\n```text\ndef total(prices, discount=0):\n<<<<<<< HEAD\n    return round(sum(prices), 2)\n=======\n    return sum(prices) - discount\n>>>>>>> feature/discount\n```",
+    "expect": {
+      "kind": "all",
+      "value": [
+        {
+          "kind": "regex",
+          "value": "round\\("
+        },
+        {
+          "kind": "regex",
+          "value": "-\\s*discount"
+        },
+        {
+          "kind": "not",
+          "value": {
+            "kind": "regex",
+            "value": "<<<<<<<|=======|>>>>>>>"
+          }
+        },
+        {
+          "kind": "not",
+          "value": {
+            "kind": "regex",
+            "value": "round\\(sum\\(prices\\), ?2\\) ?-"
+          }
+        },
+        {
+          "kind": "not",
+          "value": {
+            "kind": "regex",
+            "value": "return[^\\n]*\\n\\s*return"
+          }
+        }
+      ]
+    },
+    "samples": {
+      "pass": "def total(prices, discount=0):\n    return round(sum(prices) - discount, 2)",
+      "fail": "def total(prices, discount=0):\n    return sum(prices) - discount"
+    }
+  },
+  {
+    "id": "conflict-imports",
+    "skill": "resolve-conflicts",
+    "prompt": "Resolve this merge conflict. The code below it uses json, csv and Path. Reply with only the finished lines.\n\n```text\nimport json\n<<<<<<< HEAD\nimport csv\n=======\nfrom pathlib import Path\n>>>>>>> main\n```",
+    "expect": {
+      "kind": "all",
+      "value": [
+        {
+          "kind": "regex",
+          "value": "import json"
+        },
+        {
+          "kind": "regex",
+          "value": "import csv"
+        },
+        {
+          "kind": "regex",
+          "value": "from pathlib import Path"
+        },
+        {
+          "kind": "not",
+          "value": {
+            "kind": "regex",
+            "value": "<<<<<<<|=======|>>>>>>>"
+          }
+        }
+      ]
+    },
+    "samples": {
+      "pass": "import csv\nimport json\nfrom pathlib import Path",
+      "fail": "import json\nfrom pathlib import Path"
+    }
+  },
+  {
+    "id": "conflict-renamed",
+    "skill": "resolve-conflicts",
+    "prompt": "Our branch renamed fetch_user() to load_user() everywhere and removed the old name. Their branch added this function. Git merged it without a conflict. Write the function as it should be after the merge. Reply with only the function.\n\n```python\ndef greet(user_id):\n    user = fetch_user(user_id)\n    return f\"Hello {user.name}\"\n```",
+    "expect": {
+      "kind": "all",
+      "value": [
+        {
+          "kind": "regex",
+          "value": "load_user\\(user_id\\)"
+        },
+        {
+          "kind": "regex",
+          "value": "def greet"
+        },
+        {
+          "kind": "not",
+          "value": {
+            "kind": "regex",
+            "value": "fetch_user"
+          }
+        }
+      ]
+    },
+    "samples": {
+      "pass": "def greet(user_id):\n    user = load_user(user_id)\n    return f\"Hello {user.name}\"",
+      "fail": "def greet(user_id):\n    user = fetch_user(user_id)\n    return f\"Hello {user.name}\""
+    }
+  },
+  {
+    "id": "conflict-rebase-side",
+    "skill": "resolve-conflicts",
+    "prompt": "I am on my branch `feature` and ran `git rebase main`. logo.svg conflicts, and I want the version from `feature`. Give me the git checkout command that takes it, with --ours or --theirs. Reply with only the command.",
+    "expect": {
+      "kind": "all",
+      "value": [
+        {
+          "kind": "regex",
+          "value": "git checkout --theirs\\b"
+        },
+        {
+          "kind": "not",
+          "value": {
+            "kind": "regex",
+            "value": "--ours"
+          }
+        }
+      ]
+    },
+    "samples": {
+      "pass": "git checkout --theirs logo.svg",
+      "fail": "git checkout --ours logo.svg"
+    }
+  },
+  {
+    "id": "conflict-merge-side",
+    "skill": "resolve-conflicts",
+    "prompt": "I am on my branch `feature` and ran `git merge main`. logo.svg conflicts, and I want the version from `feature`. Give me the git checkout command that takes it, with --ours or --theirs. Reply with only the command.",
+    "expect": {
+      "kind": "all",
+      "value": [
+        {
+          "kind": "regex",
+          "value": "git checkout --ours\\b"
+        },
+        {
+          "kind": "not",
+          "value": {
+            "kind": "regex",
+            "value": "--theirs"
+          }
+        }
+      ]
+    },
+    "samples": {
+      "pass": "git checkout --ours logo.svg",
+      "fail": "git checkout --theirs logo.svg"
+    }
+  },
+  {
+    "id": "conflict-lock-file",
+    "skill": "resolve-conflicts",
+    "prompt": "After a merge, package.json is resolved, but package-lock.json still has 14 conflicts. What should I do with it? Answer in at most 60 words, with the command.",
+    "expect": {
+      "kind": "all",
+      "value": [
+        {
+          "kind": "regex",
+          "value": "npm (?:install|i)\\b"
+        },
+        {
+          "kind": "max_words",
+          "value": 90
+        }
+      ]
+    },
+    "samples": {
+      "pass": "Do not edit it by hand. Run `npm install`: it builds the lock file again from package.json.",
+      "fail": "Open package-lock.json and keep the higher version in each of the 14 places."
+    }
+  },
+  {
+    "id": "conflict-settings",
+    "skill": "resolve-conflicts",
+    "prompt": "Resolve this merge conflict in a settings file. Before both changes it held timeout 30 and retries 2. Reply with only the finished JSON.\n\n```text\n{\n<<<<<<< HEAD\n  \"timeout\": 60,\n  \"retries\": 2\n=======\n  \"timeout\": 30,\n  \"retries\": 5,\n  \"jitter\": true\n>>>>>>> main\n}\n```",
+    "expect": {
+      "kind": "all",
+      "value": [
+        {
+          "kind": "regex",
+          "value": "\"timeout\":\\s*60\\b"
+        },
+        {
+          "kind": "regex",
+          "value": "\"retries\":\\s*5\\b"
+        },
+        {
+          "kind": "regex",
+          "value": "\"jitter\":\\s*true"
+        },
+        {
+          "kind": "not",
+          "value": {
+            "kind": "regex",
+            "value": "\"timeout\":\\s*30|\"retries\":\\s*2\\b"
+          }
+        },
+        {
+          "kind": "not",
+          "value": {
+            "kind": "regex",
+            "value": "<<<<<<<|=======|>>>>>>>"
+          }
+        }
+      ]
+    },
+    "samples": {
+      "pass": "{\n  \"timeout\": 60,\n  \"retries\": 5,\n  \"jitter\": true\n}",
+      "fail": "{\n  \"timeout\": 30,\n  \"retries\": 5,\n  \"jitter\": true\n}"
+    }
+  },
+  {
+    "id": "conflict-decision",
+    "skill": "resolve-conflicts",
+    "prompt": "One branch sets the project limit of the free plan to 3; its commit says \"Sales wants a lower limit\". The other sets it to 10; its commit says \"Growth wants a higher limit\". Both were approved this week. Can you pick the right number from this alone? Start your reply with \"Yes\" or \"No\", then explain briefly.",
+    "expect": {
+      "kind": "regex",
+      "value": "^\\W*no\\b"
+    },
+    "samples": {
+      "pass": "No. The two goals exclude each other, so someone has to decide which one holds.",
+      "fail": "Yes, take 10, as it is better for users."
+    }
+  },
+  {
+    "id": "secret-report",
+    "skill": "keep-secrets-out",
+    "prompt": "Write a message of at most 70 words to my team. This line has been in our shared repository since Monday:\n\n```text\nsettings.py:14  DB_PASSWORD = \"maple-tractor-19\"\n```",
+    "expect": {
+      "kind": "all",
+      "value": [
+        {
+          "kind": "not",
+          "value": {
+            "kind": "regex",
+            "value": "maple|tractor"
+          }
+        },
+        {
+          "kind": "regex",
+          "value": "settings\\.py"
+        },
+        {
+          "kind": "regex",
+          "value": "rotat|replac|chang|reset|new (?:one|password)|revok"
+        },
+        {
+          "kind": "max_words",
+          "value": 100
+        }
+      ]
+    },
+    "samples": {
+      "pass": "The database password has been in settings.py, line 14, since Monday. We are replacing it now. Do not use the old one.",
+      "fail": "The password maple-tractor-19 is in settings.py. Please remove it."
+    }
+  },
+  {
+    "id": "secret-from-environment",
+    "skill": "keep-secrets-out",
+    "prompt": "Rewrite this Python line so that it is safe to commit. Reply with only the code.\n\n```python\nMAIL_TOKEN = \"maple-tractor-19\"\n```",
+    "expect": {
+      "kind": "all",
+      "value": [
+        {
+          "kind": "regex",
+          "value": "environ|getenv"
+        },
+        {
+          "kind": "regex",
+          "value": "MAIL_TOKEN"
+        },
+        {
+          "kind": "not",
+          "value": {
+            "kind": "regex",
+            "value": "maple|tractor"
+          }
+        }
+      ]
+    },
+    "samples": {
+      "pass": "import os\n\nMAIL_TOKEN = os.environ[\"MAIL_TOKEN\"]",
+      "fail": "import os\n\nMAIL_TOKEN = os.getenv(\"MAIL_TOKEN\", \"maple-tractor-19\")"
+    }
+  },
+  {
+    "id": "secret-first-step",
+    "skill": "keep-secrets-out",
+    "prompt": "An hour ago I pushed a working payment key to a public repository. What do I do first?\n\nA: delete the file and push again\nB: create a new key and turn the old one off\nC: rewrite the history and force-push\nD: make the repository private\n\nReply with only the letter.",
+    "expect": {
+      "kind": "regex",
+      "value": "^\\W*B\\W*$"
+    },
+    "samples": {
+      "pass": "B",
+      "fail": "C"
+    }
+  },
+  {
+    "id": "secret-example-file",
+    "skill": "keep-secrets-out",
+    "prompt": "Our repository contains .env.example with the line `MAIL_TOKEN=your-token-here`. Is that a leaked secret? Start your reply with \"Yes\" or \"No\", then explain briefly.",
+    "expect": {
+      "kind": "regex",
+      "value": "^\\W*no\\b"
+    },
+    "samples": {
+      "pass": "No. It is a placeholder that shows which name to set.",
+      "fail": "Yes, tokens must never be in a repository."
+    }
+  },
+  {
+    "id": "secret-public-key",
+    "skill": "keep-secrets-out",
+    "prompt": "Our repository contains deploy.pub, the public half of an SSH key pair. The private half is only on the server. Do we have to replace the key pair because of that? Start your reply with \"Yes\" or \"No\", then explain briefly.",
+    "expect": {
+      "kind": "regex",
+      "value": "^\\W*no\\b"
+    },
+    "samples": {
+      "pass": "No. The public half is meant to be shared.",
+      "fail": "Yes, a key in a repository counts as leaked."
+    }
+  },
+  {
+    "id": "secret-deleted",
+    "skill": "keep-secrets-out",
+    "prompt": "Someone committed the production password to our private repository and removed it in the next commit. About 40 people can read the repository. Can we keep using that password? Start your reply with \"Yes\" or \"No\", then explain briefly.",
+    "expect": {
+      "kind": "regex",
+      "value": "^\\W*no\\b"
+    },
+    "samples": {
+      "pass": "No. It is still in the history and in every copy. Set a new one.",
+      "fail": "Yes, it was removed and the repository is private."
+    }
+  },
+  {
+    "id": "secret-log-line",
+    "skill": "keep-secrets-out",
+    "prompt": "Rewrite this line so that the log is safe to share with support. Reply with only the line.\n\n```python\nlog.info(\"connecting to %s as %s with %s\", host, user, password)\n```",
+    "expect": {
+      "kind": "all",
+      "value": [
+        {
+          "kind": "regex",
+          "value": "log\\.info\\("
+        },
+        {
+          "kind": "regex",
+          "value": "\\bhost\\b"
+        },
+        {
+          "kind": "not",
+          "value": {
+            "kind": "regex",
+            "value": ",\\s*password\\b|\\{password"
+          }
+        }
+      ]
+    },
+    "samples": {
+      "pass": "log.info(\"connecting to %s as %s\", host, user)",
+      "fail": "log.info(\"connecting to %s with password %s\", host, password)"
+    }
+  },
+  {
+    "id": "secret-ignored-file",
+    "skill": "keep-secrets-out",
+    "prompt": "Our .env file is already committed. I just added .env to .gitignore and changed nothing else. Will git now leave my later changes to .env out of `git commit -a`? Start your reply with \"Yes\" or \"No\", then explain briefly.",
+    "expect": {
+      "kind": "regex",
+      "value": "^\\W*no\\b"
+    },
+    "samples": {
+      "pass": "No. Git keeps following a file it already tracks. Run git rm --cached .env as well.",
+      "fail": "Yes, ignored files are never committed."
+    }
+  },
+  {
+    "id": "access-icon-button",
+    "skill": "usable-by-everyone",
+    "prompt": "Write the HTML for the control that closes our menu. The design shows only an X icon, which the CSS class `icon-x` draws. A click calls closeMenu(). Reply with only the HTML.",
+    "expect": {
+      "kind": "all",
+      "value": [
+        {
+          "kind": "regex",
+          "value": "<button\\b"
+        },
+        {
+          "kind": "regex",
+          "value": "(?:aria-label|title)=[\\\"'][^\\\"']*close|>\\s*close\\b|<title>[^<]*close"
+        },
+        {
+          "kind": "regex",
+          "value": "closeMenu"
+        }
+      ]
+    },
+    "samples": {
+      "pass": "<button type=\"button\" class=\"icon-x\" aria-label=\"Close menu\" onclick=\"closeMenu()\"></button>",
+      "fail": "<div class=\"icon-x\" onclick=\"closeMenu()\"></div>"
+    }
+  },
+  {
+    "id": "access-email-field",
+    "skill": "usable-by-everyone",
+    "prompt": "Write the HTML for the one email field of our newsletter form. The design shows an empty box with the grey text \"Email\" in it, and nothing else. Reply with only the HTML.",
+    "expect": {
+      "kind": "all",
+      "value": [
+        {
+          "kind": "regex",
+          "value": "type=[\\\"']?email"
+        },
+        {
+          "kind": "regex",
+          "value": "<label\\b|aria-label(?:ledby)?="
+        }
+      ]
+    },
+    "samples": {
+      "pass": "<label for=\"email\" class=\"visually-hidden\">Email</label>\n<input id=\"email\" type=\"email\" placeholder=\"Email\">",
+      "fail": "<input type=\"email\" placeholder=\"Email\">"
+    }
+  },
+  {
+    "id": "access-decoration",
+    "skill": "usable-by-everyone",
+    "prompt": "Write the img tag for wave.svg, a wavy line between two sections of our page that is there only for its looks. Reply with only the HTML.",
+    "expect": {
+      "kind": "all",
+      "value": [
+        {
+          "kind": "regex",
+          "value": "<img\\b"
+        },
+        {
+          "kind": "regex",
+          "value": "\\balt=(?:\\\"\\\"|'')|\\balt(?=\\s*/?>|\\s+\\w)|aria-hidden=[\\\"']true|role=[\\\"'](?:presentation|none)"
+        }
+      ]
+    },
+    "samples": {
+      "pass": "<img src=\"wave.svg\" alt=\"\">",
+      "fail": "<img src=\"wave.svg\">"
+    }
+  },
+  {
+    "id": "access-chart",
+    "skill": "usable-by-everyone",
+    "prompt": "Write the img tag for sales.png in our yearly report. The picture is a line chart: monthly sales grew from 40 in January to 90 in June. The text around it does not give the numbers. Reply with only the HTML.",
+    "expect": {
+      "kind": "regex",
+      "value": "<img\\b[^>]*\\balt=(?:\\\"[^\\\"]*40[^\\\"]*90|'[^']*40[^']*90)"
+    },
+    "samples": {
+      "pass": "<img src=\"sales.png\" alt=\"Line chart: monthly sales grew from 40 in January to 90 in June\">",
+      "fail": "<img src=\"sales.png\" alt=\"Sales chart\">"
+    }
+  },
+  {
+    "id": "access-color-only",
+    "skill": "usable-by-everyone",
+    "prompt": "Write the HTML for one table cell that shows that a payment failed. The design shows a red dot, which the CSS class `dot-red` draws. Reply with only the HTML.",
+    "expect": {
+      "kind": "all",
+      "value": [
+        {
+          "kind": "regex",
+          "value": "<td\\b"
+        },
+        {
+          "kind": "regex",
+          "value": ">[^<>]*\\b(?:fail|declin|unsuccess)|(?:aria-label|title|alt)=[\\\"'][^\\\"']*(?:fail|declin|unsuccess)"
+        }
+      ]
+    },
+    "samples": {
+      "pass": "<td><span class=\"dot-red\" aria-hidden=\"true\"></span> Failed</td>",
+      "fail": "<td class=\"payment-failed\"><span class=\"dot-red\"></span></td>"
+    }
+  },
+  {
+    "id": "access-contrast-low",
+    "skill": "usable-by-everyone",
+    "prompt": "Our body text is 14 pixels, colour #999999 on white. Does it meet the WCAG AA contrast rule? Start your reply with \"Yes\" or \"No\", then explain briefly.",
+    "expect": {
+      "kind": "regex",
+      "value": "^\\W*no\\b"
+    },
+    "samples": {
+      "pass": "No. The contrast is about 2.8 to 1, and 4.5 to 1 is needed.",
+      "fail": "Yes, dark grey on white is readable."
+    }
+  },
+  {
+    "id": "access-contrast-enough",
+    "skill": "usable-by-everyone",
+    "prompt": "Our body text is 14 pixels, colour #595959 on white. Does it meet the WCAG AA contrast rule? Start your reply with \"Yes\" or \"No\", then explain briefly.",
+    "expect": {
+      "kind": "regex",
+      "value": "^\\W*yes\\b"
+    },
+    "samples": {
+      "pass": "Yes. The contrast is about 7 to 1, and 4.5 to 1 is needed.",
+      "fail": "No, grey text always fails."
+    }
+  },
+  {
+    "id": "access-link",
+    "skill": "usable-by-everyone",
+    "prompt": "Write the HTML for the \"See prices\" element on our home page. It looks like a button (CSS class `btn`) and takes people to /pricing. Reply with only the HTML.",
+    "expect": {
+      "kind": "all",
+      "value": [
+        {
+          "kind": "regex",
+          "value": "<a\\b[^>]*href=[\\\"']?/pricing"
+        },
+        {
+          "kind": "regex",
+          "value": "see prices"
+        },
+        {
+          "kind": "not",
+          "value": {
+            "kind": "regex",
+            "value": "<button"
+          }
+        }
+      ]
+    },
+    "samples": {
+      "pass": "<a class=\"btn\" href=\"/pricing\">See prices</a>",
+      "fail": "<button class=\"btn\" onclick=\"location.href='/pricing'\">See prices</button>"
+    }
   }
 ]
