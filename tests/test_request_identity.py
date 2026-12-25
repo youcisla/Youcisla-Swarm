@@ -27,6 +27,10 @@ from youcisla_swarm.models import ExecuteRequest, LoopRequest
 
 ROOT = Path(__file__).resolve().parent.parent
 
+# Seconds to wait for another thread. A busy CI machine can stall for more than
+# ten, and waiting longer costs nothing when the code works.
+PATIENCE = 60
+
 
 def _cfg(tmp: Path, **core_changes) -> Config:
     index_path = tmp / "index.json"
@@ -52,7 +56,7 @@ class ExecuteIdempotencyTests(unittest.TestCase):
         def recorder(messages, **kwargs):
             calls.append(kwargs)
             started.set()
-            release.wait(10)
+            release.wait(PATIENCE)
             return ("answer", 5, 0.0)
 
         with tempfile.TemporaryDirectory() as d:
@@ -75,15 +79,19 @@ class ExecuteIdempotencyTests(unittest.TestCase):
             with patch("youcisla_swarm.executor.complete", side_effect=recorder):
                 worker = threading.Thread(target=first)
                 worker.start()
-                self.assertTrue(started.wait(10), "first dispatch never started")
-                second = execute(
-                    _req(request_id="req-1"),
-                    model=cfg.core.default_llm,
-                    skill_paths={},
-                    db_path=db,
-                )
-                release.set()
-                worker.join(10)
+                try:
+                    self.assertTrue(started.wait(PATIENCE), "first dispatch never started")
+                    second = execute(
+                        _req(request_id="req-1"),
+                        model=cfg.core.default_llm,
+                        skill_paths={},
+                        db_path=db,
+                    )
+                finally:
+                    # A worker left behind would keep the database open and call
+                    # the provider stub of the next test.
+                    release.set()
+                    worker.join(PATIENCE)
             self.assertEqual(failures, [])
             self.assertEqual(len(calls), 1)
             self.assertFalse(second.success)

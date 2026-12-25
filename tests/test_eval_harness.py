@@ -366,6 +366,19 @@ class StudyRunTests(unittest.TestCase):
             self.assertEqual(sized["output_tokens"], 12000)
             self.assertIn("assumed", sized["output_basis"])
 
+    def test_estimate_prices_each_call_by_its_own_size(self):
+        # Like models that cost more above a prompt size: only the sum of all calls is that long.
+        def price(model, prompt, reply):
+            return prompt * (1.0 if prompt < 5_000 else 100.0)
+
+        with tempfile.TemporaryDirectory() as d:
+            tmp = Path(d)
+            tasks = _tasks(tmp, _ok_tasks(3))
+            with patch("youcisla_swarm.eval.token_cost", price):
+                sized = estimate_run(tasks, cfg=_cfg(tmp), model="tiered/model", repeats=200)
+        self.assertGreater(sized["prompt_tokens"], 5_000)
+        self.assertEqual(sized["cost_usd"], sized["prompt_tokens"])
+
 
 class StatisticsTests(unittest.TestCase):
     def test_sign_test_matches_exact_values(self):
