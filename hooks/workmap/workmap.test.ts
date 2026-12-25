@@ -215,6 +215,23 @@ test('Claude can be asked for lessons in every app', async ($, on) => {
   expect(asked.length).toBe(1)
 })
 
+test('Claude gets a hint beside a prompt that fits a skill, and the text stays as typed', async ($, on) => {
+  mock.clock(on)
+  mock.store(on, {})
+  const got: { text: string; context?: readonly string[] }[] = []
+  on('prompt.submit', ($, e) => {
+    got.push({ text: e.text, context: e.context })
+    return { text: e.text, ...(e.context && { context: e.context }) }
+  })
+  const typed = { origin: { kind: 'composer' as const }, wait: false }
+  const ask = 'Review my pull request before I merge it'
+  for (const text of [ask, 'thanks, looks good', ask]) await $.prompt.submit({ text, ...typed })
+  expect(got.map(({ text }) => text)).toEqual([ask, 'thanks, looks good', ask])
+  expect(got[0].context?.join()).toMatch(/youcisla-swarm:review-a-change/)
+  expect(got[1].context ?? []).toEqual([])
+  expect((got[2].context ?? []).join().includes('review-a-change')).toBe(false)
+})
+
 test('an open pane shows a call while it runs', async ($, on) => {
   const clock = mock.clock(on)
   const saved = new Map<string, unknown>()

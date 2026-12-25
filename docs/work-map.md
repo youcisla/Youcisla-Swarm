@@ -27,6 +27,7 @@ opened the map there yourself.
 | Command | What it does |
 |---|---|
 | `/work-map` | Close the map for this session, or open it |
+| `/work-map hints off` | Stop [naming skills to Claude](#hints) that may fit what you type. `hints on` brings it back |
 | `/work-map lessons` | Show [what this session taught](#lessons), to keep for the next one |
 | `/work-map recap` | Say [what the session changed, checked and left open](#session-recap) |
 | `/work-map agents` | Show [who is working on what](#agents) |
@@ -115,6 +116,24 @@ already hidden by another may not be found.
 `/work-map sources` lists what this app has reported so far. An organization can
 keep hooks, memory notes and skill text from plugins, and the map then shows
 `?` after the first turn instead of nothing.
+
+## Hints
+
+Claude has to notice by itself that a skill fits. With many skills installed it may see only
+their names, and then it rarely does. So when words in your request match a skill, the
+plugin gives Claude up to three names, each with one line on what it does. Claude loads one
+if it really fits, and otherwise goes on.
+
+- It is about 100 tokens, and only when something matches: about once in a session. A skill
+  is named once in a conversation, and not while Claude is working or when it is loaded.
+- The matching runs on your computer, without a model. It cannot choose: in our test
+  requests the right skill was on the list 93% of the time when there was a list, but by
+  reading real requests we saw that the first name alone is often wrong.
+- Your text is never changed. The hint goes beside it, holds only our own words, and the map
+  shows which skills it named.
+- It knows English words only.
+- `/work-map hints off` stops it. `youcisla-swarm skills usage` counts how often Claude
+  loads a skill by itself.
 
 ## Lessons
 
@@ -252,10 +271,11 @@ shown after Claude Code's masking of secrets, and is never recorded.
 
 It cannot approve, refuse or change a tool call: it has no hook on tool calls or
 permission decisions, and reads calls from the conversation after Claude Code has
-written them down. The map does listen when your prompts, skills, notes and turns pass by, and passes them on unchanged.
+written them down. The map does listen when your prompts, skills, notes and turns pass by, and never changes them. Beside a prompt it may
+put a [hint](#hints).
 
-Without recording, it saves only whether the map opens by itself, whether lessons are off, and
-marks of the lessons you refused. A recording never
+Without recording, it saves only whether the map opens by itself, whether lessons and hints are
+off, and marks of the lessons you refused. A recording never
 holds those descriptions, a command's arguments, a prompt, an answer or a
 file's content. Names that look like a key, a token or an email address are
 hidden, first by the map and then by Claude Code's own masking. If that masking
