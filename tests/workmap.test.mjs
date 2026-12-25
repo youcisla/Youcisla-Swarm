@@ -533,6 +533,27 @@ test('a secret planted in every place never reaches the disk', async () => {
   assert.match(disk, /Explore/)
 })
 
+test("a secret in an agent's task never reaches the screen", async () => {
+  const secret = 'ghp_Sentinel0123456789abcdef'
+  const tasks = [`Try ${secret}`, `Look at the shopping cart page with ${secret}`, 'Log in, the key is hunter2']
+  for (const description of tasks) {
+    const app = await start()
+    app.saved.agents = [{ id: 'a1', description, type: 'Explore' }]
+    await app.fire('turn.start', {})
+    await app.fire('turn.start', { agentId: 'a1' })
+    const map = await app.view()
+    await app.run('agents')
+    const agents = await app.view()
+    assert.match(agents, new RegExp(description.slice(0, 3)))
+    for (const text of [map, agents]) assert.doesNotMatch(text, /ghp_|entinel|hunter2/, description)
+  }
+})
+
+test('a secret is found before a long name is cut', () => {
+  assert.equal(mask(`${'a '.repeat(20)}ghp_Sentinel0123456789abcdef`, 48), `${'a '.repeat(20)}[hidden]`)
+  assert.equal(mask('word '.repeat(100), 48).length, 48)
+})
+
 test('names are hidden when masking fails', async () => {
   const recording = createRecording(0)
   append(recording, 1, 'begin', 1, 'read', 'a.py', true, false)
@@ -629,6 +650,19 @@ test('the pane steps through a recording and returns to live', async () => {
   assert.match(await app.view(), /● Recording/)
 })
 
+test('a short replay takes about 20 seconds too', async () => {
+  const app = await start()
+  await app.run('record on')
+  await turn(app, ...'abcdef'.split('').map((name) => [{ tool: 'Read', file_path: `${name}.py` }]))
+  await app.run('replay 1')
+  const tree = await app.fire('ui.render', { requestId: 'work-map', surface: 'terminal', props: { scroll: { bodyRows: 40 } } })
+  tree.children.flatMap((child) => child.children).find((child) => child?.key === 'play').onPress()
+  await app.advance(18_000)
+  assert.doesNotMatch(await app.view(), /Event 14 of 14/)
+  await app.advance(3000)
+  assert.match(await app.view(), /Event 14 of 14/)
+})
+
 test('a replay plays to its end by itself and can be paused', async () => {
   const app = await start()
   await app.run('record on')
@@ -639,7 +673,7 @@ test('a replay plays to its end by itself and can be paused', async () => {
     tree.children.flatMap((child) => child.children).find((child) => child?.key === key).onPress()
   }
   await press('play')
-  await app.advance(500)
+  await app.advance(3000)
   assert.match(await app.view(), /Event 2 of 14/)
   await press('play')
   await app.advance(5000)

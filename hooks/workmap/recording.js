@@ -22,8 +22,9 @@ const SECRETS = [
   /\b(?=[\w-]*\d)(?=[\w-]*[a-z])[\w-]{24,}/gi,
 ]
 
-export function mask(name, limit) {
-  return SECRETS.reduce((text, shape) => text.replace(shape, '[hidden]'), clean(name, limit))
+// Hides first and shortens after, or half a secret would no longer look like one.
+export function mask(name, limit = 48) {
+  return clean(SECRETS.reduce((text, shape) => text.replace(shape, '[hidden]'), clean(name, limit + 200)), limit)
 }
 
 export function createRecording(startedAt) {

@@ -32,9 +32,11 @@ const TICK_MS = 1000
 // twice a second. Otherwise the whole turn is read once, when it ends.
 const READ_MS = 500
 const NEWEST = 50
-// A replay plays in about 20 seconds, however long the recording is.
-const PLAY_MS = 250
+// A replay plays in about 20 seconds, however long the recording is. With fewer
+// than ten events it is shorter, because nobody waits longer than this for one.
+const PLAY_MS = 20_000
 const PLAY_STEPS = 80
+const PLAY_LONGEST_MS = 2000
 const WHOLE_TURN = 2000
 // What this conversation keeps in memory for the recap, the agents and the GIF.
 const MAX_IN_MEMORY = 10_000
@@ -148,10 +150,11 @@ async function toggle($, id) {
 /** Moves a replay forward until its end, a pause, or the pane closing. */
 function play($) {
   const current = playing
-  $.clock.after(PLAY_MS, () => {
+  const last = current.data.events.length
+  const step = Math.max(1, Math.ceil(last / PLAY_STEPS))
+  $.clock.after(Math.min(PLAY_LONGEST_MS, Math.round((PLAY_MS * step) / Math.max(1, last))), () => {
     if (!isOpen || playing !== current || !current?.isRunning) return
-    const last = current.data.events.length
-    current.at = Math.min(last, current.at + Math.ceil(last / PLAY_STEPS))
+    current.at = Math.min(last, current.at + step)
     current.isRunning = current.at < last
     $.ui.invalidate('ui.render')
     if (current.isRunning) play($)
@@ -438,8 +441,9 @@ async function nameAgent($, id, agent) {
   try {
     const found = (await $.agent.list()).find((other) => other.id === id)
     if (!found) return
-    agent.label = clean(found.description || found.type)
-    agent.kept = clean(found.type)
+    agent.label = agent.kept = clean(found.type)
+    // Without an answer from the secret filter, the type is all that is shown.
+    if (found.description) agent.label = mask(await $.session.redact(clean(found.description, 400)))
   } catch {
     // It stays "agent".
   }
@@ -620,9 +624,9 @@ async function gif($, number) {
 
 /** Keeps how an agent's answer starts, for the agents view only. */
 async function remember($, item, answer) {
-  const start = mask(answer, 160)
+  const start = clean(answer, 400)
   if (!start) return
-  const safe = await $.session.redact(start).catch(() => 'hidden, it could not be checked for secrets')
+  const safe = await $.session.redact(start).then((text) => mask(text, 160), () => 'hidden, it could not be checked for secrets')
   // A new conversation has begun meanwhile.
   if (!asked.has(item)) return
   answered.set(item, safe)

@@ -218,7 +218,7 @@ you turn it off. The pane shows "● Recording" meanwhile.
 |---|---|
 | `/work-map record on` | Start recording, `record off` stops it |
 | `/work-map list` | List recordings, newest first |
-| `/work-map replay 1` | Open recording 1 in the pane. Play runs through it in about 20 seconds, or step through it |
+| `/work-map replay 1` | Open recording 1 in the pane. Play runs through it in about 20 seconds, less for fewer than ten events, or step through it |
 | `/work-map compare 2 1` | Find the first step where two recordings differ, and compare counts |
 | `/work-map export 1` | Save recording 1 as a web page in the current folder. It has no scripts and loads nothing |
 | `/work-map delete 1` | Delete one recording, `delete all` deletes them all |
