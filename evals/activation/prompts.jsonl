@@ -22,6 +22,12 @@
 {"id": "api-design-negative-1", "skill": "api-design", "kind": "negative", "prompt": "Set up a Postgres connection pool and write a migration for the orders table."}
 {"id": "api-design-negative-2", "skill": "api-design", "kind": "negative", "prompt": "Find out why our FastAPI endpoint throws a 500 when the JSON body is missing a required field."}
 {"id": "api-design-borderline-1", "skill": "api-design", "kind": "borderline", "prompt": "I'm exposing an internal lookup service to partners — should I return 404 or 422 when the query filter references an unknown field, and how should errors be shaped?"}
+{"id": "ask-like-an-expert-positive-1", "skill": "ask-like-an-expert", "kind": "positive", "prompt": "I want a report on why customers leave us. Before you begin, tell me what a specialist would do that I did not ask for."}
+{"id": "ask-like-an-expert-positive-2", "skill": "ask-like-an-expert", "kind": "positive", "prompt": "Here is my prompt for the market analysis. Can you make it sharper, so that it names the sources, the methods and a check of the result?"}
+{"id": "ask-like-an-expert-positive-3", "skill": "ask-like-an-expert", "kind": "positive", "prompt": "We are about to choose a new payment provider and a mistake would be expensive. Help me ask the right question first."}
+{"id": "ask-like-an-expert-negative-1", "skill": "ask-like-an-expert", "kind": "negative", "prompt": "Rename the variable count to total in this function."}
+{"id": "ask-like-an-expert-negative-2", "skill": "ask-like-an-expert", "kind": "negative", "prompt": "Ask Maria whether she is free for lunch on Friday."}
+{"id": "ask-like-an-expert-borderline-1", "skill": "ask-like-an-expert", "kind": "borderline", "prompt": "Is this a good question to put into our customer survey?"}
 {"id": "automation-pick-positive-1", "skill": "automation-pick", "kind": "positive", "prompt": "Someone suggested we script our weekly report export — should we actually automate it, or keep doing it by hand for now?"}
 {"id": "automation-pick-positive-2", "skill": "automation-pick", "kind": "positive", "prompt": "Our team keeps manually renaming benchmark files and a teammate wants a bot for it, but we've only done it twice. Worth building a tool or not?"}
 {"id": "automation-pick-positive-3", "skill": "automation-pick", "kind": "positive", "prompt": "Help me decide whether it makes sense to build an automated pipeline for our weekly invoicing upload; it's error-sensitive and happens dozens of times a year."}

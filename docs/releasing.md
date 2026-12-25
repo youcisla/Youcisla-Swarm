@@ -243,7 +243,7 @@ environment still asks for its reviewers.
 The GitHub Release carries:
 
 - the wheel and sdist built from the tag by the pinned backend;
-- `youcisla-swarm-core-skills.zip` (35 skills, each at `<skill>/SKILL.md`)
+- `youcisla-swarm-core-skills.zip` (36 skills, each at `<skill>/SKILL.md`)
 - `youcisla-swarm-optional-skills.zip` (18 skills)
 - `youcisla-swarm-agents.zip` (3 agents)
 - the npm package, the SBOM and the release notes;

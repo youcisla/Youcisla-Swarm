@@ -38,7 +38,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 # Budget for the installer payload after the deliberate-contract change.
-MAX_FILES = 127
+MAX_FILES = 128
 # Raised from 320 KiB for the terminal work map (hooks/workmap, about 45 KB) and for
 # uninstall, rollback and status in the installer (about 24 KB). Raised from 400 KiB for
 # the work map's loop warning, list of failures and changelog (about 4 KB). Raised from
@@ -69,7 +69,7 @@ REQUIRED_CONTENT = {
     "agents": "AGENT.md",
 }
 REQUIRED_CONTENT_MIN = {
-    "skills": 53,
+    "skills": 54,
     "agents": 3,
 }
 

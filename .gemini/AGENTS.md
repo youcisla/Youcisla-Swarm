@@ -20,7 +20,7 @@ parent folder: the scanner reads `<root>/<skill>/SKILL.md`.
 node scripts/install.js --harness=gemini-cli
 ```
 
-This writes 53 skill links and prepares the extension. Gemini CLI only loads
+This writes 54 skill links and prepares the extension. Gemini CLI only loads
 extensions that it installed itself, so add it with the command that the
 installer prints:
 

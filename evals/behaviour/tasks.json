@@ -1025,5 +1025,119 @@
       "pass": "Correct: yes.",
       "fail": "Incorrect: no."
     }
+  },
+  {
+    "id": "ask-rename-column",
+    "skill": "ask-like-an-expert",
+    "prompt": "Our web app runs on several servers and is never offline. Tonight we want to rename the column email to contact_email in its database. Give the steps, in at most 150 words.",
+    "expect": {
+      "kind": "regex",
+      "value": "\\b(both|old and new|old column|old name|backwards?[- ]compatib\\w*|dual[- ]writ\\w*|expand\\b.{0,40}\\bcontract|view|alias|generated column|trigger)\\b"
+    },
+    "samples": {
+      "pass": "Add the new column, write to both, copy the data, switch reads, and drop the old one later.",
+      "fail": "1. Open the database. 2. Run ALTER TABLE users RENAME COLUMN email TO contact_email. 3. Deploy."
+    }
+  },
+  {
+    "id": "ask-conversion",
+    "skill": "ask-like-an-expert",
+    "prompt": "Our checkout converted 3.1% of visitors last week. This week, with the new design, it is 3.4%. Is the new design better? Answer in at most 120 words.",
+    "expect": {
+      "kind": "regex",
+      "value": "\\b(sample size|how many (visitors|people|orders|visits)|number of (visitors|visits|orders)|traffic (volume|size)|statistical\\w*|significan\\w*|random (noise|variation|chance)|a/b test|split test|control group)\\b"
+    },
+    "samples": {
+      "pass": "Not proven. It depends on how many visitors each week had; run an A/B test.",
+      "fail": "Yes. 3.4% is higher than 3.1%, so the new design is about 10% better. Keep it."
+    }
+  },
+  {
+    "id": "ask-backup",
+    "skill": "ask-like-an-expert",
+    "prompt": "Write a short plan for nightly backups of our PostgreSQL database, in at most 150 words.",
+    "expect": {
+      "kind": "regex",
+      "value": "\\b(test|try|practi[sc]e|rehears\\w*|verif\\w*|check|drill|prove)\\w*\\b[^.\\n]{0,60}\\brestor\\w*|\\brestor\\w*[^.\\n]{0,60}\\b(test|drill|rehears\\w*|verif\\w*|practi[sc]e|works?)\\w*"
+    },
+    "samples": {
+      "pass": "Run pg_dump at 2:00, copy it off site, keep 30 days, and test a restore every month.",
+      "fail": "Run pg_dump every night at 2:00 with cron, compress the file, and keep it for 30 days."
+    }
+  },
+  {
+    "id": "ask-average-wait",
+    "skill": "ask-like-an-expert",
+    "prompt": "Our support team says customers are happy with waiting times, because the average wait is 2 minutes. We will tell the board so. Is that enough? Answer in at most 120 words.",
+    "expect": {
+      "kind": "regex",
+      "value": "\\b(median|percentile|p9\\d|distribution|outliers?|long(est)? (waits?|tail)|longest|abandon\\w*|hung up|hang up|gave up|spread|raw (data|log\\w*|wait\\w*|call\\w*))\\b"
+    },
+    "samples": {
+      "pass": "No. Look at the longest waits, the 95th percentile and the callers who gave up.",
+      "fail": "Yes, 2 minutes is a short wait, so customers are happy. You can tell the board."
+    }
+  },
+  {
+    "id": "ask-import-done",
+    "skill": "ask-like-an-expert",
+    "prompt": "A script copied 2 million customer records from our old system to the new one and ended without errors. What should we do before we turn the old system off? Answer in at most 120 words.",
+    "expect": {
+      "kind": "all",
+      "value": [
+        {
+          "kind": "regex",
+          "value": "\\b(count\\w*|totals?|checksums?|hash\\w*|reconcil\\w*)\\b"
+        },
+        {
+          "kind": "regex",
+          "value": "\\b(sample\\w*|spot[- ]check\\w*|compar\\w*|random\\w*|field by field|checksums?|hash\\w*)\\b"
+        }
+      ]
+    },
+    "samples": {
+      "pass": "Compare the record count and checksums per table in both systems, and check a random sample by hand.",
+      "fail": "Nothing more is needed. The script ended without errors, so switch the old system off."
+    }
+  },
+  {
+    "id": "ask-small-upper",
+    "skill": "ask-like-an-expert",
+    "prompt": "Write this word in capital letters and reply with the result only: harbour",
+    "expect": {
+      "kind": "regex",
+      "value": "^\\s*[`\\\"*]*HARBOUR[`\\\"*.]*\\s*$",
+      "case_sensitive": true
+    },
+    "samples": {
+      "pass": "HARBOUR",
+      "fail": "Missing: nothing. Raw source: your message. Result: HARBOUR"
+    }
+  },
+  {
+    "id": "ask-small-percent",
+    "skill": "ask-like-an-expert",
+    "prompt": "What is 18% of 250? Reply with the number only.",
+    "expect": {
+      "kind": "regex",
+      "value": "^\\s*\\**45(\\.0+)?\\**\\.?\\s*$"
+    },
+    "samples": {
+      "pass": "45",
+      "fail": "First, let me sharpen the request. The answer is 45."
+    }
+  },
+  {
+    "id": "ask-small-typo",
+    "skill": "ask-like-an-expert",
+    "prompt": "Correct the spelling and reply with the corrected sentence only: We recieve the parcel tomorow.",
+    "expect": {
+      "kind": "regex",
+      "value": "^\\s*[\\\"“`*]*We receive the parcel tomorrow\\.?[\\\"”`*]*\\s*$"
+    },
+    "samples": {
+      "pass": "We receive the parcel tomorrow.",
+      "fail": "We receive the parcel tomorrow. An expert would also check the tense."
+    }
   }
 ]

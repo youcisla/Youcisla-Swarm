@@ -17,6 +17,10 @@
       "maturity": "core",
       "sha256": "6690b7f132b79a0ea1c764793a9f6c4722429c89a0f899de929b33392326aa1e"
     },
+    "ask-like-an-expert": {
+      "maturity": "core",
+      "sha256": "aa0c2c83a6ec3385f7905da9c1d2eeb87e8a1888b79a00f3333fd8e7ad9c43ba"
+    },
     "automation-pick": {
       "maturity": "core",
       "sha256": "15f853753ef92ef94e89dfff67a9beee6cbafd3c70b996d08013235129f7852b"

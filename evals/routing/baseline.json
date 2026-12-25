@@ -3,15 +3,15 @@
   "tool": "swarm-route-eval",
   "corpus": {
     "path": "evals/routing/prompts.jsonl",
-    "sha256": "4aba48c2de9503cb51c25652e984145d0a9de1c798cd01dc0704fc0afd6d7510",
-    "cases": 149,
+    "sha256": "91b70b2a90d30c9b6daa700d64bf0156504f0925e90ccc0a0a30a75caee485e0",
+    "cases": 152,
     "splits": {
-      "dev": 106,
-      "holdout": 43
+      "dev": 108,
+      "holdout": 44
     },
-    "holdout_fraction": 0.288591,
-    "skills_covered": 53,
-    "core_skills_covered": 35,
+    "holdout_fraction": 0.289474,
+    "skills_covered": 54,
+    "core_skills_covered": 36,
     "optional_skills_covered": 18
   },
   "config": {
@@ -24,34 +24,34 @@
   },
   "metrics": {
     "all": {
-      "cases": 149,
-      "top1": 147,
-      "top1_rate": 0.986577,
-      "top3": 149,
+      "cases": 152,
+      "top1": 150,
+      "top1_rate": 0.986842,
+      "top3": 152,
       "top3_rate": 1.0,
-      "top3_strict": 149,
+      "top3_strict": 152,
       "top3_strict_rate": 1.0,
-      "mrr": 0.993289
+      "mrr": 0.993421
     },
     "dev": {
-      "cases": 106,
-      "top1": 105,
-      "top1_rate": 0.990566,
-      "top3": 106,
+      "cases": 108,
+      "top1": 107,
+      "top1_rate": 0.990741,
+      "top3": 108,
       "top3_rate": 1.0,
-      "top3_strict": 106,
+      "top3_strict": 108,
       "top3_strict_rate": 1.0,
-      "mrr": 0.995283
+      "mrr": 0.99537
     },
     "holdout": {
-      "cases": 43,
-      "top1": 42,
-      "top1_rate": 0.976744,
-      "top3": 43,
+      "cases": 44,
+      "top1": 43,
+      "top1_rate": 0.977273,
+      "top3": 44,
       "top3_rate": 1.0,
-      "top3_strict": 43,
+      "top3_strict": 44,
       "top3_strict_rate": 1.0,
-      "mrr": 0.988372
+      "mrr": 0.988636
     }
   },
   "per_skill": {
@@ -71,6 +71,11 @@
       "top3": 4
     },
     "api-design": {
+      "cases": 3,
+      "top1": 3,
+      "top3": 3
+    },
+    "ask-like-an-expert": {
       "cases": 3,
       "top1": 3,
       "top3": 3
@@ -333,8 +338,8 @@
       1
     ]
   ],
-  "measured_at": "2026-12-24T20:23:33+00:00",
-  "revision": "71e2080",
+  "measured_at": "2026-12-25T00:37:52+00:00",
+  "revision": "4cf8b05",
   "environment": {
     "python": "3.14",
     "platform": "windows"
