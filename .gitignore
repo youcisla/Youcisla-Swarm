@@ -47,6 +47,7 @@ web/workmap/
 web/data.json
 web/finder-data.js
 web/llms.txt
+web/machine.svg
 web/metrics.js
 web/site-manifest.json
 web/sitemap.xml

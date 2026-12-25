@@ -95,6 +95,16 @@ if (features && !still.matches) {
   }));
 }
 
+const machine = document.querySelector(".machine");
+if (machine) {
+  const observer = new IntersectionObserver((entries) => {
+    if (!entries.some((entry) => entry.isIntersecting)) return;
+    observer.disconnect();
+    import("./machine.js").then(({ setupMachine }) => setupMachine(machine, { isStill: still.matches, whenSeen }));
+  }, { rootMargin: "300px" });
+  observer.observe(machine);
+}
+
 const film = document.querySelector(".film video");
 if (film) {
   let isPausedHere = false;
