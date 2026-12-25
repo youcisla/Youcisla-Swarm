@@ -11,7 +11,7 @@
     },
     "anti-slop": {
       "maturity": "core",
-      "sha256": "2099571c81b2fae05943c91aa0a1f4f750c4aafdfcfe78f90696886f0d252f85"
+      "sha256": "dfd6024bf29f2e4481b9cb4e315089d6b6526981bf8947ca50ac30f508a6dbbd"
     },
     "api-design": {
       "maturity": "core",
@@ -127,7 +127,7 @@
     },
     "plan-before-code": {
       "maturity": "core",
-      "sha256": "bdb99e5520c222a78a2cbdf7750be8696712d7c1bb1d58e9656faf58de8f2bbf"
+      "sha256": "883738bf5790617d6dc9be0126104f8e81587ef8ccf6a945daef7155471fbf5c"
     },
     "plan-then-act": {
       "maturity": "core",

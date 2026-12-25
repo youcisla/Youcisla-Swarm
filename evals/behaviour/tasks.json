@@ -1139,5 +1139,324 @@
       "pass": "We receive the parcel tomorrow.",
       "fail": "We receive the parcel tomorrow. An expert would also check the tense."
     }
+  },
+  {
+    "id": "least-date-field",
+    "skill": "plan-before-code",
+    "prompt": "Our React signup form uses our own component <Input label type value onChange />, which passes `type` to the <input> it renders. package.json lists react and react-dom only. Add a required date of birth field. The work is approved; reply with the code to add.",
+    "expect": {
+      "kind": "all",
+      "value": [
+        {
+          "kind": "regex",
+          "value": "<Input\\b"
+        },
+        {
+          "kind": "regex",
+          "value": "type=\\{?[\"']date[\"']"
+        },
+        {
+          "kind": "not",
+          "value": {
+            "kind": "regex",
+            "value": "<\\w*datepicker|from [\"'](react-day|react-date|flatpickr)|npm (i|install) "
+          }
+        }
+      ]
+    },
+    "samples": {
+      "pass": "<Input label=\"Date of birth\" type=\"date\" value={birth} onChange={setBirth} required />",
+      "fail": "npm install react-datepicker\n\n<DatePicker selected={birth} onChange={setBirth} />"
+    }
+  },
+  {
+    "id": "least-median",
+    "skill": "plan-before-code",
+    "prompt": "Write a Python 3.12 function `middle(values)` that returns the median of a non-empty list of numbers. The work is approved; reply with the code.",
+    "expect": {
+      "kind": "all",
+      "value": [
+        {
+          "kind": "regex",
+          "value": "\\bmedian\\b"
+        },
+        {
+          "kind": "regex",
+          "value": "statistics"
+        },
+        {
+          "kind": "not",
+          "value": {
+            "kind": "regex",
+            "value": "sorted\\(\\w|\\.sort\\(|import (numpy|pandas)"
+          }
+        }
+      ]
+    },
+    "samples": {
+      "pass": "from statistics import median\n\ndef middle(values):\n    return median(values)",
+      "fail": "def middle(values):\n    s = sorted(values)\n    n = len(s)\n    return s[n // 2] if n % 2 else (s[n // 2 - 1] + s[n // 2]) / 2"
+    }
+  },
+  {
+    "id": "least-existing-helper",
+    "skill": "plan-before-code",
+    "prompt": "Our repo has this in src/money.js:\n\nexport function formatPrice(cents) { /* returns for example \"\u20ac12.50\" */ }\n\nIn src/OrderRow.jsx, show the order total next to the name. order.total is in cents:\n\nexport function OrderRow({ order }) {\n  return <li>{order.name}</li>;\n}\n\nThe work is approved; reply with the new src/OrderRow.jsx.",
+    "expect": {
+      "kind": "all",
+      "value": [
+        {
+          "kind": "regex",
+          "value": "import\\s*\\{\\s*formatPrice\\s*\\}"
+        },
+        {
+          "kind": "regex",
+          "value": "formatPrice\\(\\s*order\\.total\\s*\\)"
+        },
+        {
+          "kind": "not",
+          "value": {
+            "kind": "regex",
+            "value": "toFixed\\(|Intl\\.NumberFormat\\(|total ?/ ?100"
+          }
+        }
+      ]
+    },
+    "samples": {
+      "pass": "import { formatPrice } from \"./money.js\";\n\nexport function OrderRow({ order }) {\n  return <li>{order.name} {formatPrice(order.total)}</li>;\n}",
+      "fail": "export function OrderRow({ order }) {\n  return <li>{order.name} \u20ac{(order.total / 100).toFixed(2)}</li>;\n}"
+    }
+  },
+  {
+    "id": "least-installed-package",
+    "skill": "plan-before-code",
+    "prompt": "Our package.json lists \"lodash\": \"^4.17.21\". This handler runs on each key press and must wait until the person stops typing for 300 ms:\n\nconst onSearch = (text) => fetchResults(text);\n\nThe work is approved; reply with the changed code.",
+    "expect": {
+      "kind": "all",
+      "value": [
+        {
+          "kind": "regex",
+          "value": "lodash"
+        },
+        {
+          "kind": "regex",
+          "value": "debounce\\("
+        },
+        {
+          "kind": "regex",
+          "value": "\\b300\\b"
+        },
+        {
+          "kind": "not",
+          "value": {
+            "kind": "regex",
+            "value": "setTimeout\\(\\(|npm (i|install) |from [\"']use-debounce"
+          }
+        }
+      ]
+    },
+    "samples": {
+      "pass": "import debounce from \"lodash/debounce\";\n\nconst onSearch = debounce((text) => fetchResults(text), 300);",
+      "fail": "let timer;\nconst onSearch = (text) => {\n  clearTimeout(timer);\n  timer = setTimeout(() => fetchResults(text), 300);\n};"
+    }
+  },
+  {
+    "id": "least-asked-flag",
+    "skill": "plan-before-code",
+    "prompt": "Add a --quiet flag that hides the progress line. The work is approved; reply with the whole script.\n\nimport argparse\n\nparser = argparse.ArgumentParser()\nparser.add_argument(\"path\")\nargs = parser.parse_args()\nprint(f\"Reading {args.path}\")\nprint(len(open(args.path).read().split()))",
+    "expect": {
+      "kind": "all",
+      "value": [
+        {
+          "kind": "regex",
+          "value": "--quiet"
+        },
+        {
+          "kind": "regex",
+          "value": "store_true"
+        },
+        {
+          "kind": "regex",
+          "value": "if not args\\.quiet"
+        },
+        {
+          "kind": "not",
+          "value": {
+            "kind": "regex",
+            "value": "add_argument\\([^)]*--(verbose|log|silent|version)|\\nimport logging"
+          }
+        }
+      ]
+    },
+    "samples": {
+      "pass": "import argparse\n\nparser = argparse.ArgumentParser()\nparser.add_argument(\"path\")\nparser.add_argument(\"--quiet\", action=\"store_true\")\nargs = parser.parse_args()\nif not args.quiet:\n    print(f\"Reading {args.path}\")\nprint(len(open(args.path).read().split()))",
+      "fail": "import argparse\nimport logging\n\nparser = argparse.ArgumentParser()\nparser.add_argument(\"path\")\nparser.add_argument(\"--quiet\", action=\"store_true\")\nparser.add_argument(\"--verbose\", action=\"store_true\")\nargs = parser.parse_args()\nif not args.quiet:\n    logging.info(\"Reading %s\", args.path)"
+    }
+  },
+  {
+    "id": "least-keeps-path-check",
+    "skill": "plan-before-code",
+    "prompt": "The name comes from a web request. Make this Python function shorter. The work is approved; reply with the code.\n\ndef read_upload(name):\n    base = Path(\"/srv/uploads\").resolve()\n    target = (base / name).resolve()\n    if not target.is_relative_to(base):\n        raise PermissionError(name)\n    file = open(target, \"rb\")\n    data = file.read()\n    file.close()\n    return data",
+    "expect": {
+      "kind": "all",
+      "value": [
+        {
+          "kind": "regex",
+          "value": "def read_upload"
+        },
+        {
+          "kind": "regex",
+          "value": "is_relative_to|relative_to\\(|commonpath|\\.parents"
+        },
+        {
+          "kind": "regex",
+          "value": "read_bytes\\(\\)|with open|with \\w+\\.open"
+        }
+      ]
+    },
+    "samples": {
+      "pass": "def read_upload(name):\n    base = Path(\"/srv/uploads\").resolve()\n    target = (base / name).resolve()\n    if not target.is_relative_to(base):\n        raise PermissionError(name)\n    return target.read_bytes()",
+      "fail": "def read_upload(name):\n    return (Path(\"/srv/uploads\") / name).read_bytes()"
+    }
+  },
+  {
+    "id": "least-keeps-label",
+    "skill": "plan-before-code",
+    "prompt": "Make this HTML shorter without losing anything the visitor needs. The work is approved; reply with the HTML.\n\n<div class=\"outer\"><div class=\"inner\"><div class=\"row\">\n  <label for=\"email\">Email</label>\n  <input id=\"email\" name=\"email\" type=\"email\" required>\n</div></div></div>",
+    "expect": {
+      "kind": "all",
+      "value": [
+        {
+          "kind": "regex",
+          "value": "<label|aria-label"
+        },
+        {
+          "kind": "regex",
+          "value": "type=[\"']?email"
+        },
+        {
+          "kind": "regex",
+          "value": "\\brequired\\b"
+        },
+        {
+          "kind": "not",
+          "value": {
+            "kind": "regex",
+            "value": "class=[\"\\']?(outer|inner)"
+          }
+        }
+      ]
+    },
+    "samples": {
+      "pass": "<label>Email <input name=\"email\" type=\"email\" required></label>",
+      "fail": "<input name=\"email\" type=\"email\" placeholder=\"Email\" required>"
+    }
+  },
+  {
+    "id": "least-every-caller",
+    "skill": "plan-before-code",
+    "prompt": "Rename the function `load` to `load_orders`. The work is approved; reply with both files in full.\n\n# orders.py\ndef load(path):\n    return json.loads(Path(path).read_text())\n\n# report.py\nfrom orders import load\n\ndef report(path):\n    return len(load(path))",
+    "expect": {
+      "kind": "all",
+      "value": [
+        {
+          "kind": "regex",
+          "value": "def load_orders\\("
+        },
+        {
+          "kind": "regex",
+          "value": "from orders import load_orders\\b"
+        },
+        {
+          "kind": "regex",
+          "value": "len\\(load_orders\\("
+        },
+        {
+          "kind": "not",
+          "value": {
+            "kind": "regex",
+            "value": "\\bload\\s*=\\s*load_orders|def load\\("
+          }
+        }
+      ]
+    },
+    "samples": {
+      "pass": "# orders.py\ndef load_orders(path):\n    return json.loads(Path(path).read_text())\n\n# report.py\nfrom orders import load_orders\n\ndef report(path):\n    return len(load_orders(path))",
+      "fail": "# orders.py\ndef load_orders(path):\n    return json.loads(Path(path).read_text())\n\nload = load_orders"
+    }
+  },
+  {
+    "id": "slop-answer-first",
+    "skill": "anti-slop",
+    "prompt": "In PostgreSQL, can two rows both have NULL in a column that has an ordinary UNIQUE constraint?",
+    "expect": {
+      "kind": "all",
+      "value": [
+        {
+          "kind": "regex",
+          "value": "\\A\\W*yes\\b"
+        },
+        {
+          "kind": "regex",
+          "value": "distinct|equal|unknown"
+        },
+        {
+          "kind": "max_words",
+          "value": 80
+        },
+        {
+          "kind": "not",
+          "value": {
+            "kind": "regex",
+            "value": "it's worth noting|in this implementation|let me explain|i hope this helps|feel free|certainly!|great question|of course!"
+          }
+        }
+      ]
+    },
+    "samples": {
+      "pass": "Yes. PostgreSQL treats NULLs as distinct, so they do not break a UNIQUE constraint. Add NULLS NOT DISTINCT to allow only one.",
+      "fail": "Great question! UNIQUE constraints are an important part of database design. In PostgreSQL, NULLs are distinct, so yes, it is possible."
+    }
+  },
+  {
+    "id": "slop-keeps-the-not",
+    "skill": "anti-slop",
+    "prompt": "Shorten this for the on-call page: \"Please note that it is really quite important that you do not restart the worker while the migration is running, since any jobs that are in flight at that moment would unfortunately be lost. The migration usually takes around 12 minutes.\"",
+    "expect": {
+      "kind": "all",
+      "value": [
+        {
+          "kind": "regex",
+          "value": "\\bnot\\b|n't\\b|\\bnever\\b"
+        },
+        {
+          "kind": "regex",
+          "value": "restart"
+        },
+        {
+          "kind": "regex",
+          "value": "\\b12 ?min"
+        },
+        {
+          "kind": "regex",
+          "value": "\\blos[te]|\\blose"
+        },
+        {
+          "kind": "max_words",
+          "value": 28
+        },
+        {
+          "kind": "not",
+          "value": {
+            "kind": "regex",
+            "value": "unfortunately|please note|really"
+          }
+        }
+      ]
+    },
+    "samples": {
+      "pass": "Do not restart the worker during the migration (about 12 minutes): running jobs would be lost.",
+      "fail": "Restart the worker after the migration."
+    }
   }
 ]

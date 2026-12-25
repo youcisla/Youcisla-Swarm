@@ -266,7 +266,8 @@ class EvalProviderTests(unittest.TestCase):
 
     def test_free_local_model_may_run_under_a_cap(self):
         result = self._run("ollama/llama3", 0.0, {"priced": True}, max_cost_usd=1.0)
-        self.assertEqual(len(result["tasks"]), 48)
+        tasks = json.loads(Path(TASKS).read_text(encoding="utf-8"))
+        self.assertEqual(len(result["tasks"]), len(tasks))
 
     def test_result_records_who_answered(self):
         with patch.dict(os.environ, DEEPSEEK_CLAUDE_CODE):
