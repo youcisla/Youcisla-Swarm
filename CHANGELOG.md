@@ -2,6 +2,15 @@
 
 All notable changes to Youcisla Swarm, called Agent Foundry until 0.8. Everything here is original work by the Youcisla Swarm contributors, released under MIT.
 
+## 0.22.0 - 2026-12-25
+
+- Changed: what is under the work map in the desktop app and VS Code now looks like
+  the map: a card in its colors, with tiles, colored buttons and a bar for each time.
+- Changed: a terminal draws the work map as a real circle with colored arcs and an
+  arrow for the last move. In `youcisla-swarm-map` the timeline and the last steps
+  stand beside it when the window is wide, and the drawing always fits the window.
+  `list`, `agents`, `recap` and `help` have colors too.
+
 ## 0.21.1 - 2026-12-25
 
 - Security: the work map now hides secrets in the task of an agent, as the docs
