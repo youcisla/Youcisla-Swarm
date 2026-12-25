@@ -1,7 +1,7 @@
 # Measuring and improving
 
 What your runs cost, how to size and read a study, and how to change a skill on
-evidence. Only `eval` and `compare` call a model. Everything else on this page
+evidence. Only `eval`, `compare` and workflow runs call a model. Everything else on this page
 is free and works offline.
 
 ## Your own runs
@@ -21,7 +21,7 @@ youcisla-swarm measure runs --since 2026-12-01
   is never treated as free.
 - "Worked" means that the call and its checks succeeded. It does not mean that
   the answer was right. Rate runs with `youcisla-swarm feedback` for that.
-- Calls made by `eval` and `compare` are left out. Versions before this one did
+- Calls made by `eval` and `compare` are left out. Versions before 0.9.0 did
   not mark them, so older studies are still counted. Use `--since` to skip them.
 - Runs with and without cached prompt tokens differ in other ways too, so their
   times are not a fair test of the cache.
@@ -52,7 +52,7 @@ data. A run without enough evidence gets no result and no chart.
 1. **Collect tasks.** `optimize tasks --out tasks.json` copies your own prompts.
    Keys, addresses, links, phone numbers and home folders are replaced. Names of
    people and companies are not found, so read every line. Then write a check in
-   `expect` for each task, as in [the example](eval-tasks.example.json).
+   `expect` for each task, in place of the `verify` in [the example](eval-tasks.example.json).
 2. **Make copies.** `optimize propose SKILL --out drafts` writes copies with one
    change each: a shorter description, or one section or rule left out. Text
    about safety, secrets or approval is never left out.
