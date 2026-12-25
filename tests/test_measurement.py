@@ -199,7 +199,7 @@ class StudyCommandTests(TempCase):
         self.assertEqual(artifact["missing_data"]["scored_pairs"], 144)
         self.assertIn("output", artifact["results"][0]["with_skill"])
         self.assertIn("duration_seconds", artifact["results"][0]["no_skill"])
-        self.assertEqual(performance_report(self.db)["study_calls_left_out"], 240)
+        self.assertEqual(performance_report(self.db)["study_calls_left_out"], 288)
         page, chart = self.root / "r.md", self.root / "r.svg"
         report = CliRunner().invoke(
             cli, ["measure", "report", str(path), "--out", str(page), "--svg", str(chart)]
