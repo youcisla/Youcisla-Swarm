@@ -49,20 +49,20 @@ test('a Codex session is drawn from its hooks', () => {
   call('6', 'Bash', { command: 'sleep 9' })
   const live = map.run('show')
   assert.match(live, /^Codex work map/)
-  assert.match(live, /▸ Agents: reviewer/)
-  assert.match(live, /▸ Shell: sleep/)
+  assert.match(live, /▸ Agents +reviewer/)
+  assert.match(live, /▸ Shell +sleep/)
   assert.match(live, /1 edit since the last passing check/, 'a check with an unknown result proves nothing')
   assert.match(live, /Task list: 1 of 2 done/)
-  assert.match(live, /Skills: verify-first|✓ Skills: verify-first/)
+  assert.match(live, /Skills: verify-first|✓ Skills +verify-first/)
   assert.doesNotMatch(live, /not seen loading/)
-  assert.match(live, /✓ Safety: approval asked: git/)
-  assert.match(live, /✗ Apps: github: list_issues/)
+  assert.match(live, /✓ Safety +approval asked: git/)
+  assert.match(live, /✗ Apps +github: list_issues/)
   assert.match(live, /Not reported by Codex: the result of shell commands/)
   say('SubagentStop', { agent_id: 'a', agent_type: 'reviewer' })
   say('Stop', { last_assistant_message: 'private' })
   const ended = map.run('show')
   assert.doesNotMatch(ended, /▸/, 'nothing runs after the turn')
-  assert.match(ended, /• Shell: sleep/)
+  assert.match(ended, /• Shell +sleep/)
   assert.doesNotMatch(map.disk() + ended, /private|entinel|TOKEN|\/w\b/)
 })
 
@@ -76,7 +76,7 @@ test('a Gemini CLI session tells failures from successes', () => {
   say('BeforeAgent', { prompt: 'private' })
   call('replace', { file_path: '/w/a.py' }, { llmContent: 'ok' })
   call('run_shell_command', { command: 'npm test' }, { llmContent: 'Output: x\nExit Code: 1' })
-  assert.match(map.run('show'), /✗ Checks: npm test[^]*✓ Edit: a\.py/)
+  assert.match(map.run('show'), /✗ Checks +npm test[^]*✓ Edit +a\.py/)
   assert.match(map.run('show'), /1 edit since/)
   call('run_shell_command', { command: 'npm test' }, { llmContent: 'Output: Exit Code: 0 is good' })
   assert.doesNotMatch(map.run('show'), /1 edit since/)
@@ -84,7 +84,7 @@ test('a Gemini CLI session tells failures from successes', () => {
   assert.match(map.run('show'), /verify-first: skill text not seen loading \(the call failed or was refused\)/)
   call('mcp_youcisla-swarm_get_skill', { skill_id: 'plan-first' }, { llmContent: 'x' },
     { mcp_context: { server_name: 'youcisla-swarm', tool_name: 'get_skill' } })
-  assert.match(map.run('show'), /✓ Skills: plan-first/)
+  assert.match(map.run('show'), /✓ Skills +plan-first/)
   assert.doesNotMatch(map.disk(), /private/)
 })
 
@@ -96,9 +96,9 @@ test('a Cursor session is drawn from finished steps only', () => {
   say('postToolUse', { tool_use_id: '3', tool_name: 'Read', tool_input: { path: '/w/b.py' }, tool_output: 'private', duration: 2 })
   say('subagentStop', { subagent_type: 'explore', status: 'completed', duration_ms: 90_000, summary: 'private' })
   const view = map.run('show')
-  assert.match(view, /✓ Agents: explore {2}1m 30s/)
-  assert.match(view, /✗ Safety: refused: rm/)
-  assert.match(view, /✗ Checks: pytest {2}5s/)
+  assert.match(view, /✓ Agents +explore[ ▬]+1m 30s/)
+  assert.match(view, /✗ Safety +refused: rm/)
+  assert.match(view, /✗ Checks +pytest[ ▬]+5s/)
   assert.doesNotMatch(map.disk(), /private|example\.com/)
   const config = TOOLS.cursor.config('x')
   for (const name of Object.keys(config.hooks)) assert.match(name, /^post|top$/i, 'nothing that could take part in a permission')
@@ -167,4 +167,22 @@ test('the made-up session needs no recording', () => {
   assert.match(map.run('agents', 'demo'), /Handed back/)
   assert.equal(map.status('delete', 'demo'), 0)
   assert.equal(fs.existsSync(map.dir), false, 'it leaves nothing behind')
+})
+
+test('a drawing fits the terminal, whatever its size and colors', () => {
+  const draw = (columns, rows, depth) => {
+    const terminal = `Object.assign(process.stdout, { isTTY: true, columns: ${columns}, rows: ${rows}, getColorDepth: () => ${depth} })`
+    const { NO_COLOR, ...env } = process.env
+    return spawnSync(process.execPath, ['--import', `data:text/javascript,${encodeURIComponent(terminal)}`, CLI, 'show', 'demo'], { encoding: 'utf8', env }).stdout
+  }
+  for (const [columns, rows, depth] of [[150, 44, 24], [80, 24, 24], [60, 20, 8], [40, 12, 4]]) {
+    const text = draw(columns, rows, depth)
+    const lines = text.trimEnd().replace(/\x1b\[[\d;]*m/g, '').split('\n')
+    assert.ok(lines.length < rows, `${lines.length} lines in ${rows} rows`)
+    for (const line of lines) assert.ok(line.length <= columns, `${line.length} of ${columns} columns: ${line}`)
+    assert.match(lines.join('\n'), /Sample work map/)
+    // Codes that a terminal with fewer colors would print as text or draw wrong.
+    if (depth < 24) assert.doesNotMatch(text, /[34]8;2;/)
+    if (depth < 8) assert.doesNotMatch(text, /[34]8;/)
+  }
 })

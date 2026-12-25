@@ -49,8 +49,8 @@ three kinds of work on each:
 | Changes | What Claude does | Edit, Shell, Apps (MCP servers) |
 | Proof | Whether it is right | Checks, Safety, Hooks |
 
-The desktop app and VS Code show a picture, and a terminal shows the same circle in
-text. In a wide panel the timeline stands beside the map.
+The desktop app and VS Code show a picture, and a terminal draws the same circle with
+dots, in the same colors. In a wide panel the timeline stands beside the map.
 
 | You see | It means |
 |---|---|
@@ -65,11 +65,13 @@ text. In a wide panel the timeline stands beside the map.
 and each bar is one step: its length is the time it took, red means it failed, and
 bars above each other ran at the same time. Think is the time when no tool was
 running. A short tick is something that happened at once, such as a hook's note.
-A terminal adds the last moves in words, and the timeline when it is at least
-31 rows high.
+A terminal shows the timeline when it is at least 34 rows high.
 
-The lines below name what is running and for how long, the skills used, and the
-last eight results, with what failed since your last message first. A step can appear half a second late, because the map reads the
+The card below names what is running and for how long, the skills used, and the
+last eight results, with what failed since your last message first. The small bar
+of a result compares its time with the longest one in the list. In the apps, edits
+that no check has passed since, the task list and the cost of the last turn have a
+tile each. A step can appear half a second late, because the map reads the
 conversation instead of standing between Claude and its tools. Steps that ran while
 the map was closed and not recording show no duration. Time spent waiting for your permission counts
 as running.
@@ -287,8 +289,8 @@ on your computer. The text a `/work-map` command prints can be read by Claude.
 
 You need Claude Code 2.1.299 or later: in the terminal, in the Code tab of the
 Claude desktop app, or in the VS Code extension. The desktop app and VS Code draw
-the map as a picture. The terminal draws it as a circle in text, and a
-small terminal shows one line of counts instead.
+the map as a picture. The terminal draws it as a circle of dots, larger where
+there is room, and a small terminal shows one line of counts instead.
 
 If `/work-map` is missing, mods may be turned off. `disableAllHooks` in your
 settings or a rule from your organization does that.

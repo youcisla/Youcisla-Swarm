@@ -176,7 +176,7 @@ def test_the_recap_scene_says_what_the_recap_says():
 
 
 def test_the_agents_scene_shows_the_agents_of_the_demo():
-    told = re.findall(r"^\S \d+\. (.+?)  \d+s\n(.+)$", _work_map("agents"), re.MULTILINE)
+    told = re.findall(r"^\S Agents +\d+\. (.+?)  [ ▬]*\d+s\n(.+)$", _work_map("agents"), re.MULTILINE)
     assert [(task, "failed" in work) for task, work in told] == [
         (task, failed) for task, _, _, failed in features.CREW
     ]

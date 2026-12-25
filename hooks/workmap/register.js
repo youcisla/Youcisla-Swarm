@@ -11,6 +11,8 @@ import { LESSONS, pane } from './draw.js'
 import { hintFor, shortlist } from './hint.js'
 import { SHOWN, answersIn, createLessons, isPlain, markOf, questionFor, withLesson } from './lessons.js'
 import { page } from './page.js'
+import { INK, SOFT } from './picture.js'
+import { kit } from './style.js'
 import { agentLines, agentPane, crew } from './agents.js'
 import { recapMarkdown, recapText } from './recap.js'
 import { gifName, gifPage } from './replay-gif.js'
@@ -334,9 +336,11 @@ async function ask($) {
   $.ui.invalidate('ui.render')
 }
 
-function lessonRows($, { Box, Text, Button, Input }) {
-  const dim = (text) => Text({ dimColor: true, wrap: 'wrap', children: [text] })
-  const button = (key, label, onPress) => Button({ key, label, onPress })
+function lessonRows($, elements, isTerminal) {
+  const { Input } = elements
+  const { say, chip, chips } = kit(elements, isTerminal)
+  const dim = (text) => say(text, { color: SOFT, wrap: 'wrap' })
+  const button = (key, label, onPress) => chip(key, label, onPress, { color: label === 'Never' ? SOFT : INK })
   return [
     ...(lessonNote ? [dim(lessonNote)] : []),
     ...(suggested.length > 0 ? [dim('So that you need not say it again. Keep it for:')] : lessonNote ? [] : [dim('Nothing to keep so far')]),
@@ -355,26 +359,20 @@ function lessonRows($, { Box, Text, Button, Input }) {
               $.ui.invalidate('ui.render')
             },
           })
-        : Text({ wrap: 'wrap', children: [`★ ${lesson.text}`] }),
-      Box({
-        flexDirection: 'row', flexWrap: 'wrap', columnGap: 1,
-        children: [
-          button(`lesson-here-${lesson.mark}`, 'This project', () => keep($, lesson, false)),
-          button(`lesson-all-${lesson.mark}`, 'All projects', () => keep($, lesson, true)),
-          ...(Input ? [button(`lesson-edit-${lesson.mark}`, 'Edit', () => {
-            editing = editing === lesson.mark ? null : lesson.mark
-            $.ui.invalidate('ui.render')
-          })] : []),
-          button(`lesson-never-${lesson.mark}`, 'Never', () => refuse($, lesson)),
-          Text({ dimColor: true, children: [lesson.why] }),
-        ],
-      }),
+        : say(`★ ${lesson.text}`, { wrap: 'wrap' }),
+      chips([
+        button(`lesson-here-${lesson.mark}`, 'This project', () => keep($, lesson, false)),
+        button(`lesson-all-${lesson.mark}`, 'All projects', () => keep($, lesson, true)),
+        ...(Input ? [button(`lesson-edit-${lesson.mark}`, 'Edit', () => {
+          editing = editing === lesson.mark ? null : lesson.mark
+          $.ui.invalidate('ui.render')
+        })] : []),
+        button(`lesson-never-${lesson.mark}`, 'Never', () => refuse($, lesson)),
+        dim(lesson.why),
+      ]),
     ]),
-    ...(canAsk() ? [Box({
-      flexDirection: 'row', flexWrap: 'wrap', columnGap: 1,
-      children: isAsking ? [dim('Claude is looking…')]
-        : [button('lesson-ask', 'Ask Claude', () => ask($)), dim('finds more in what you typed, for a few tokens')],
-    })] : []),
+    ...(canAsk() ? [chips(isAsking ? [dim('Claude is looking…')]
+      : [button('lesson-ask', 'Ask Claude', () => ask($)), dim('finds more in what you typed, for a few tokens')])] : []),
     ...(suggested.length > SHOWN ? [dim(`${suggested.length - SHOWN} more after these`)] : []),
   ]
 }
@@ -877,7 +875,7 @@ export function register(on) {
           },
           // The agents have more to tell than their steps on the map.
           // Offered when Claude is done, and not taken away while they are open.
-          lessons: playing || (map.isBusy() && picked !== LESSONS) ? null : { count: suggested.length, canAsk: canAsk() && !isLessonsOff, rows: picked === LESSONS ? lessonRows($, elements) : [] },
+          lessons: playing || (map.isBusy() && picked !== LESSONS) ? null : { count: suggested.length, canAsk: canAsk() && !isLessonsOff, rows: picked === LESSONS ? lessonRows($, elements, e.surface === 'terminal') : [] },
           extra: picked === 'agents' ? agentRows(playing, shown.now) : [],
         }
         lastDrawn = pane(elements, e, shown.map, shown.now, controls($, elements), playing ? [] : silent(), details, picker)
