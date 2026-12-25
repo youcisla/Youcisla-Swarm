@@ -2,6 +2,14 @@
 
 All notable changes to Youcisla Swarm, called Agent Foundry until 0.8. Everything here is original work by the Youcisla Swarm contributors, released under MIT.
 
+## 0.21.1 - 2026-12-25
+
+- Security: the work map now hides secrets in the task of an agent, as the docs
+  said. A name or an answer is checked for secrets before it is shortened, so a
+  key that is cut in the middle no longer shows its first part.
+- Fixed: a short replay takes about 20 seconds, as a long one does, and no
+  longer ends after two or three.
+
 ## 0.21.0 - 2026-12-25
 
 - Changed: `youcisla-swarm skills usage` is faster on a computer with many
