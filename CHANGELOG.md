@@ -2,6 +2,12 @@
 
 All notable changes to Youcisla Swarm, called Agent Foundry until 0.8. Everything here is original work by the Youcisla Swarm contributors, released under MIT.
 
+## 0.20.0 - 2026-12-25
+
+- Changed: `plan-before-code` now looks for existing code, the standard library and installed packages
+  before it writes new code, and names what must never be left out.
+- Changed: `anti-slop` puts the answer first, and keeps every "not", number and warning.
+
 ## 0.19.0 - 2026-12-25
 
 - Added: the home page shows how the plugin works as a small machine, from a request to a checked result.
