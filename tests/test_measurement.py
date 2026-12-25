@@ -195,11 +195,12 @@ class StudyCommandTests(TempCase):
         path = next(self.root.glob("*.json"))
         artifact = json.loads(path.read_text(encoding="utf-8"))
         self.assertEqual(artifact["schema_version"], 1)
-        self.assertEqual(len(artifact["results"]), 144)
-        self.assertEqual(artifact["missing_data"]["scored_pairs"], 144)
+        tasks = json.loads((ROOT / "evals/behaviour/tasks.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(artifact["results"]), len(tasks) * 3)
+        self.assertEqual(artifact["missing_data"]["scored_pairs"], len(tasks) * 3)
         self.assertIn("output", artifact["results"][0]["with_skill"])
         self.assertIn("duration_seconds", artifact["results"][0]["no_skill"])
-        self.assertEqual(performance_report(self.db)["study_calls_left_out"], 288)
+        self.assertEqual(performance_report(self.db)["study_calls_left_out"], len(tasks) * 6)
         page, chart = self.root / "r.md", self.root / "r.svg"
         report = CliRunner().invoke(
             cli, ["measure", "report", str(path), "--out", str(page), "--svg", str(chart)]
