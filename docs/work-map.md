@@ -139,11 +139,16 @@ to three at a time:
 
 - **Nothing is stored before you click.** A kept lesson goes into the section "Lessons
   from sessions". To take it back, delete the line. "Never" keeps a mark, not the words.
-- It calls no model. It knows plain English wording and exact repetition, so it misses
-  much, and may offer something you meant only once.
+- By itself it calls no model. It knows plain English wording and exact repetition, so it
+  misses much, and may offer something you meant only once.
 - It reads what you typed yourself and the commands Claude ran. Pasted blocks, code,
   quotes, notices, other sessions and what tools printed are never a source, because
   someone could plant a rule there. A lesson with a secret in it is dropped.
+- **Ask Claude** finds more, in any language. It appears once you typed three messages, and
+  runs only when you click it. It sends what you typed in this conversation, after Claude
+  Code's masking of secrets and at most 12,000 characters, to the small Haiku model with
+  your own account, and then shows how many tokens that used. An answer counts only if it
+  quotes words that you typed.
 - `/work-map lessons off` stops it, and `lessons on` brings it back.
 
 ## Session recap
@@ -236,7 +241,7 @@ A small line says that it was made with Youcisla Swarm. Clear the box under the 
 ## Privacy
 
 The map runs on your computer. It makes no network request and
-calls no model. For [lessons](#lessons) it reads the two `CLAUDE.md` files, to see what they say
+calls no model, except when you click [Ask Claude](#lessons). For [lessons](#lessons) it reads the two `CLAUDE.md` files, to see what they say
 already, and listens to what you type. It writes a file only when you use `/work-map export`,
 `share`, `gif` or `recap save`, or click where to keep a lesson. It keeps the lessons it found, names in memory until the conversation ends: a file's
 name without its folder, a website's host, a program's name, a skill's name, and

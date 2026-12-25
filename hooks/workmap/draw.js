@@ -262,7 +262,7 @@ export function choices(map, lessons = null) {
   const wrong = problems(map).length
   const used = GROUPS.flatMap(({ areas }) => areas).filter((area) => map.cells[area].count > 0)
   return [
-    ...(lessons !== null ? [[LESSONS, `★ Lessons ${lessons}`]] : []),
+    ...(lessons !== null ? [[LESSONS, `★ Lessons${lessons > 0 ? ` ${lessons}` : ''}`]] : []),
     ...(wrong > 0 ? [[PROBLEMS, `✗ Problems ${wrong}`]] : []),
     ...used.map((area) => [area, `${NAMES[area]} ${map.cells[area].count}`]),
   ]
@@ -323,7 +323,7 @@ export function pane(elements, e, map, now, top = [], silent = [], details = nul
     return details.open?.id === id ? [button, ...details.open.rows.map((row) => line([row, 'open']))] : [button]
   }
   const column = (children) => Box({ flexDirection: 'column', children: [...top, ...children] })
-  const hasLessons = Boolean(picker?.lessons) && (picker.lessons.count > 0 || picker.choice === LESSONS)
+  const hasLessons = Boolean(picker?.lessons) && (picker.lessons.count > 0 || picker.lessons.canAsk || picker.choice === LESSONS)
   const choice = picker?.choice === LESSONS && !hasLessons ? null : (picker?.choice ?? null)
   const news = lines(map, now)
   const now_ = news.map(line)

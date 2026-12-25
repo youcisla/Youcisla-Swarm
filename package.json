@@ -45,6 +45,7 @@
     "!**/__pycache__/**",
     "!**/*.pyc",
     "!hooks/workmap/register.js",
+    "!hooks/workmap/lessons.js",
     "!hooks/workmap/share.js",
     "!hooks/workmap/signals.js",
     "!hooks/workmap/transcript.js",

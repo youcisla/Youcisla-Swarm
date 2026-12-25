@@ -8,7 +8,7 @@
 
 import { clean, createMap, skillName } from './state.js'
 import { LESSONS, pane } from './draw.js'
-import { SHOWN, createLessons, isPlain, markOf, withLesson } from './lessons.js'
+import { SHOWN, answersIn, createLessons, isPlain, markOf, questionFor, withLesson } from './lessons.js'
 import { page } from './page.js'
 import { agentLines, agentPane, crew } from './agents.js'
 import { recapMarkdown, recapText } from './recap.js'
@@ -177,12 +177,20 @@ async function lessonFile($, isForAll) {
 
 const readOr = async ($, path, other) => ((await $.fs.exists(path)) ? $.fs.read(path) : other)
 
+// The small and cheap one. It reads a few messages and writes a few lines.
+const ASKED_MODEL = 'haiku'
+const ENOUGH = 3 // typed messages before asking makes sense
+let learned = [] // lessons from the model's answer: { text, why }
+let isAsking = false
+let isLessonsOff = false
 let conversation = 0 // counts new starts, so that a slow answer never reaches the next conversation
 
 function forgetLessons() {
   conversation += 1
   lessons.reset()
   suggested = []
+  learned = []
+  isAsking = false
   settled.clear()
   reworded.clear()
   editing = null
@@ -193,11 +201,13 @@ function forgetLessons() {
 /** Looks at what the session taught, when Claude has finished. */
 async function suggest($) {
   const current = conversation
-  if ((await $.store.get('isLessonsOff')) === true) {
+  isLessonsOff = (await $.store.get('isLessonsOff')) === true
+  if (isLessonsOff) {
     suggested = []
     return
   }
-  const found = lessons.get()
+  const found = [...lessons.get()]
+  for (const one of learned) if (!found.some(({ text }) => markOf(text) === markOf(one.text))) found.push(one)
   if (found.length === 0) return
   const no = new Set([...(await refused($)), ...settled])
   const known = []
@@ -255,6 +265,45 @@ async function refuse($, lesson) {
   settle($, lesson, 'It will not be suggested again.')
 }
 
+const canAsk = () => lessons.heard().length >= ENOUGH
+
+/** Asks a small model about what the person typed. Runs on a click only, and stores nothing. */
+async function ask($) {
+  if (isAsking || !canAsk()) return
+  isAsking = true
+  lessonNote = ''
+  $.ui.invalidate('ui.render')
+  const current = conversation
+  const messages = []
+  let note
+  try {
+    for (const message of lessons.heard()) messages.push(await $.session.redact(message))
+    const { count, ...question } = questionFor(messages)
+    const reply = await $.model.complete({ ...question, model: ASKED_MODEL, maxTokens: 1000, timeoutMs: 60_000 })
+    if (current !== conversation) return
+    const { input_tokens: read = 0, output_tokens: wrote = 0 } = reply.usage ?? {}
+    const cost = ` It read ${count} of your messages and used ${read + wrote} tokens.`
+    if (!reply.isAnswered) note = `Claude did not answer (${clean(reply.error ?? reply.reason, 60)}). Try again later.`
+    else {
+      const answers = answersIn(reply.text, messages)
+      if (answers === null) note = `The answer could not be read.${cost}`
+      else {
+        const before = suggested.length
+        learned = [...learned, ...answers]
+        await suggest($)
+        const added = Math.max(0, suggested.length - before)
+        note = `${added === 0 ? 'Claude found nothing new.' : `Claude found ${added} more.`}${cost}`
+      }
+    }
+  } catch (error) {
+    note = `Claude could not be asked: ${clean(error.message, 120)}`
+  }
+  if (current !== conversation) return
+  isAsking = false
+  lessonNote = note
+  $.ui.invalidate('ui.render')
+}
+
 function lessonRows($, { Box, Text, Button, Input }) {
   const dim = (text) => Text({ dimColor: true, wrap: 'wrap', children: [text] })
   const button = (key, label, onPress) => Button({ key, label, onPress })
@@ -291,6 +340,11 @@ function lessonRows($, { Box, Text, Button, Input }) {
         ],
       }),
     ]),
+    ...(canAsk() ? [Box({
+      flexDirection: 'row', flexWrap: 'wrap', columnGap: 1,
+      children: isAsking ? [dim('Claude is looking…')]
+        : [button('lesson-ask', 'Ask Claude', () => ask($)), dim('finds more in what you typed, for a few tokens')],
+    })] : []),
     ...(suggested.length > SHOWN ? [dim(`${suggested.length - SHOWN} more after these`)] : []),
   ]
 }
@@ -304,7 +358,7 @@ async function lessonsCommand($, value) {
     return { text: value === 'off' ? 'No more lessons are suggested. To turn them on again: /work-map lessons on' : 'Lessons are suggested again.' }
   }
   await suggest($)
-  if (suggested.length === 0) {
+  if (suggested.length === 0 && !canAsk()) {
     return { text: 'Nothing to keep so far. A lesson is a rule you type ("Always use pnpm"), a correction ("No, use the helper"), a request you make twice, or a command that needed another form.' }
   }
   playing = null
@@ -787,7 +841,7 @@ export function register(on) {
           },
           // The agents have more to tell than their steps on the map.
           // Offered when Claude is done, and not taken away while they are open.
-          lessons: playing || (map.isBusy() && picked !== LESSONS) ? null : { count: suggested.length, rows: picked === LESSONS ? lessonRows($, elements) : [] },
+          lessons: playing || (map.isBusy() && picked !== LESSONS) ? null : { count: suggested.length, canAsk: canAsk() && !isLessonsOff, rows: picked === LESSONS ? lessonRows($, elements) : [] },
           extra: picked === 'agents' ? agentRows(playing, shown.now) : [],
         }
         lastDrawn = pane(elements, e, shown.map, shown.now, controls($, elements), playing ? [] : silent(), details, picker)

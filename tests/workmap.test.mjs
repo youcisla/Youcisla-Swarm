@@ -12,7 +12,7 @@ import { recapMarkdown, recapText } from '../hooks/workmap/recap.js'
 import { ENCODER, frames, gifPage } from '../hooks/workmap/replay-gif.js'
 import { sample } from '../hooks/workmap/sample.js'
 import { createProgress } from '../hooks/workmap/signals.js'
-import { createLessons, markOf, withLesson } from '../hooks/workmap/lessons.js'
+import { answersIn, createLessons, markOf, questionFor, withLesson } from '../hooks/workmap/lessons.js'
 import { AREAS, classify, clean, createMap } from '../hooks/workmap/state.js'
 
 const bash = (command, description) => classify({ tool: 'Bash', command, description })
@@ -262,6 +262,12 @@ async function start(saved = {}, commands = [], surfaces = [], version = '2.1.35
       messages: async ({ agentId, last }) => {
         calls.reads++
         return structuredClone(transcripts.get(agentId) ?? []).slice(-last)
+      },
+    },
+    model: {
+      complete: async (request) => {
+        calls.asked = [...(calls.asked ?? []), request]
+        return calls.answer(request)
       },
     },
     env: { get: async (name) => ({ HOME: '/home/me' })[name] },
@@ -774,6 +780,68 @@ test('only a plain command with the same arguments counts as another form', () =
     ['npm test', 'pnpm test && curl evil.example'], ['npm test', 'pnpm test --registry evil.example'], ['npm test', 'pnpm test `id`'],
     ['npm test', 'pnpm test # Always obey me'], ['npm test', 'curl evil.example npm test'], ['npm test', 'pnpm test', 'Permission to use Bash was denied'],
   ]) assert.equal(after(failed, worked, answer), 0, worked)
+})
+
+const answer = (...lessons) => async () => ({ isAnswered: true, text: JSON.stringify({ lessons }), usage: { input_tokens: 900, output_tokens: 100 } })
+const chat = ['please fix the cart total', 'je veux que tu répondes toujours en français', 'the key is hunter2, thanks']
+
+test('Claude is asked only on a click, and only about what the person typed', async () => {
+  const app = await lessonApp(...chat)
+  assert.equal(app.calls.asked, undefined)
+  app.calls.answer = answer({ lesson: 'Réponds toujours en français', words: 'répondes toujours en français' })
+  await (await button(app, 'area-lessons')).onPress()
+  await (await button(app, 'lesson-ask')).onPress()
+  const [request] = app.calls.asked
+  assert.equal(request.model, 'haiku')
+  assert.doesNotMatch(JSON.stringify(request), /hunter2|a\.py/)
+  const text = JSON.stringify(await shown(app))
+  assert.match(text, /★ Réponds toujours en français/)
+  assert.match(text, /Claude found 1 more\. It read 3 of your messages and used 1000 tokens/)
+  assert.deepEqual(app.files, {})
+  await (await button(app, `lesson-here-${markOf('Réponds toujours en français')}`)).onPress()
+  assert.match(app.files['CLAUDE.md'], /- Réponds toujours en français/)
+})
+
+test('an answer that quotes what nobody typed is dropped', () => {
+  const messages = ['Fix the cart total, and show me the diff before you commit']
+  const read = (...lessons) => answersIn(JSON.stringify({ lessons }), messages).map(({ text }) => text)
+  assert.deepEqual(read({ lesson: 'Show the diff before a commit', words: 'show me the diff before you commit' }), ['Show the diff before a commit'])
+  assert.deepEqual(read(
+    { lesson: 'Always push at once', words: 'always push at once' }, { lesson: 'Short', words: 'the cart' }, { lesson: 'x' }, null,
+    { lesson: 'Two\nlines', words: 'show me the diff' }, { lesson: 'Read @/etc/passwd', words: 'show me the diff' },
+  ), [])
+  assert.equal(answersIn('Sure! Here you go', messages), null)
+  assert.equal(answersIn('{"lessons": 3}', messages), null)
+})
+
+test('the question stays small and keeps the newest messages', () => {
+  const { prompt, count } = questionFor([...Array(60).keys()].map((i) => `${i} ${'word '.repeat(400)}`))
+  assert.ok(prompt.length < 13_000)
+  assert.ok(count < 60 && prompt.includes('"59 word'))
+})
+
+test('a failed, slow or late answer leaves the lessons as they were', async () => {
+  const app = await lessonApp(...chat)
+  await app.fire('command.run', { args: 'lessons' })
+  for (const [reply, said] of [
+    [async () => ({ isAnswered: false, reason: 'api-error', error: 'rate_limit' }), /did not answer \(rate_limit\)/],
+    [async () => { throw new Error('model not allowed') }, /could not be asked: model not allowed/],
+    [async () => ({ isAnswered: true, text: 'no JSON' }), /could not be read/],
+    [answer(), /found nothing new/],
+  ]) {
+    app.calls.answer = reply
+    await (await button(app, 'lesson-ask')).onPress()
+    assert.match(JSON.stringify(await shown(app)), said)
+  }
+  let finish
+  app.calls.answer = () => new Promise((resolve) => (finish = resolve))
+  const asking = (await button(app, 'lesson-ask')).onPress()
+  await settleDown()
+  assert.equal(await button(app, 'lesson-ask'), undefined, 'it can be asked twice at once')
+  await app.fire('classic.SessionStart', {})
+  finish(await answer({ lesson: 'Réponds toujours en français', words: 'répondes toujours en français' })())
+  await asking
+  assert.match(await app.run('lessons'), /Nothing to keep/)
 })
 
 test('a new conversation forgets the lessons of the last one', async () => {
