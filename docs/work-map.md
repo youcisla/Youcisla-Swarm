@@ -148,7 +148,9 @@ to three at a time:
   runs only when you click it. It sends what you typed in this conversation, after Claude
   Code's masking of secrets and at most 12,000 characters, to the small Haiku model with
   your own account, and then shows how many tokens that used. An answer counts only if it
-  quotes words that you typed.
+  quotes words that you typed and says the same as they do. The wording is still Claude's,
+  so look at it before you keep it. Messages over 1,500 characters are left out, because
+  they are most likely pasted.
 - `/work-map lessons off` stops it, and `lessons on` brings it back.
 
 ## Session recap
