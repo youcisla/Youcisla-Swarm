@@ -2,6 +2,13 @@
 
 All notable changes to Youcisla Swarm, called Agent Foundry until 0.8. Everything here is original work by the Youcisla Swarm contributors, released under MIT.
 
+## 0.16.0 - 2026-12-25
+
+- Added: the `ask-like-an-expert` skill. For large or vague tasks it asks what is missing, which raw
+  source to use, which method, and what would prove the result. Small tasks are left alone.
+- Added: `/sharpen` shows a sharper version of your request and waits. `/af` does the same step first
+  for big tasks.
+
 ## 0.15.0 - 2026-12-24
 
 - Added: the installer now gives Codex, Cursor and Gemini CLI the three agents and the work map too,
