@@ -2,6 +2,12 @@
 
 All notable changes to Youcisla Swarm, called Agent Foundry until 0.8. Everything here is original work by the Youcisla Swarm contributors, released under MIT.
 
+## 0.18.0 - 2026-12-25
+
+- Added: when a request matches a skill, Claude gets a short hint with up to three names and what they
+  do, and decides itself. Before, it rarely noticed them among many skills. The matching runs on your
+  computer. `/work-map hints off` stops it.
+
 ## 0.17.0 - 2026-12-25
 
 - Added: the work map suggests lessons from your session, such as a rule you typed, a correction or a
