@@ -2,6 +2,11 @@
 
 All notable changes to Youcisla Swarm, called Agent Foundry until 0.8. Everything here is original work by the Youcisla Swarm contributors, released under MIT.
 
+## 0.21.0 - 2026-12-25
+
+- Changed: `youcisla-swarm skills usage` is faster on a computer with many
+  sessions. It now decodes only the lines that can change a count.
+
 ## 0.20.0 - 2026-12-25
 
 - Changed: `plan-before-code` now looks for existing code, the standard library and installed packages

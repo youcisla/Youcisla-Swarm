@@ -1,7 +1,7 @@
 {
   "name": "youcisla-swarm",
   "displayName": "Youcisla Swarm",
-  "version": "0.20.0",
+  "version": "0.21.0",
   "description": "Agent skills that tell Cursor how to plan, test, review and finish a job. Original work.",
   "category": "Developer Tools",
   "keywords": ["agent-skills", "cursor", "planning", "testing", "code-review"],
