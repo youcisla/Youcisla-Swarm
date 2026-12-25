@@ -25,7 +25,7 @@ const RULE_AT_END = /\b(?:always|from now on|every time|each time|in (?:the )?fu
  * end its own block early. A closing tag left over means that something is wrong, and
  * then nothing of the message counts.
  */
-function typed(text) {
+export function typed(text) {
   const plain = text
     .replace(/<([a-z][\w-]*)\b[^>]*>(?:[\s\S]*<\/\1\s*>|[\s\S]*$)/gi, '\n')
     .replace(/```[\s\S]*?(?:```|$)/g, '\n')

@@ -8,6 +8,7 @@
 
 import { clean, createMap, skillName } from './state.js'
 import { LESSONS, pane } from './draw.js'
+import { hintFor, shortlist } from './hint.js'
 import { SHOWN, answersIn, createLessons, isPlain, markOf, questionFor, withLesson } from './lessons.js'
 import { page } from './page.js'
 import { agentLines, agentPane, crew } from './agents.js'
@@ -39,6 +40,7 @@ const WHOLE_TURN = 2000
 const MAX_IN_MEMORY = 10_000
 const USAGE = [
   '/work-map                 show or hide the map',
+  '/work-map hints on|off    name skills to Claude that may fit what you type',
   '/work-map lessons         what this session taught, to keep for the next one (on|off)',
   '/work-map auto on|off     open the map by itself when a session starts',
   '/work-map record on|off   record what the map shows, on this computer',
@@ -86,6 +88,9 @@ let lessonNote = '' // what became of the last one
 let isLessonSaid = false // whether the person was told that there are some
 const settled = new Set() // marks of lessons that were kept or refused in this session
 const reworded = new Map() // mark of a lesson -> the person's own words for it
+const hinted = new Set() // skills already named to Claude in this conversation
+let lastHint = '' // their names for the newest prompt, shown in the pane
+let isHintsOff = false
 let canScrollPart = false // whether this Claude Code can scroll the list alone
 let lastDrawn = null // shown again if a drawing ever fails
 let warned = null // the loop the person was told about
@@ -159,6 +164,27 @@ const REFUSED = 'lessons-refused' // marks only, never the words
 const MAX_REFUSED = 500
 // Who can have typed a prompt. Notices, other sessions, channels and plugins cannot.
 const TYPED = new Set(['composer', 'bridge', 'sdk'])
+
+// ----- Hints: which skills may fit what was typed -----
+
+/** The skills to name to Claude for this prompt. Each is named once in a conversation. */
+function hintsFor(e) {
+  // A message typed while Claude works is about the task at hand.
+  if (isHintsOff || !TYPED.has(e.origin?.kind) || e.command || e.isMeta || e.turnId !== undefined) return []
+  const loaded = map.get().skills
+  return shortlist(e.text).filter(([name]) => !hinted.has(name) && !loaded.includes(name))
+}
+
+async function hints($, value) {
+  if (value === 'on' || value === 'off') {
+    await $.store.set('isHintsOff', value === 'off')
+    isHintsOff = value === 'off'
+    if (isHintsOff) lastHint = ''
+    draw($)
+    return isHintsOff ? 'Claude gets no more hints about skills. To turn them on again: /work-map hints on' : 'Claude gets hints again.'
+  }
+  return `Hints are ${isHintsOff ? 'off' : 'on'}. When words in your request match a skill, Claude gets up to three names and decides itself. Change it with /work-map hints on|off`
+}
 
 const refused = async ($) => {
   const marks = await $.store.get(REFUSED)
@@ -428,6 +454,8 @@ function startOver($) {
   reader.reset()
   opened = null
   picked = null
+  hinted.clear()
+  lastHint = ''
   forgetLessons()
   if (recording) startRecording()
   draw($)
@@ -673,7 +701,8 @@ function controls($, { Box, Text, Button }) {
         },
       })]
     : []
-  if (!playing) return [...other, ...(recording ? [Text({ dimColor: true, children: ['● Recording'] })] : [])]
+  const hint = lastHint ? [Text({ dimColor: true, wrap: 'truncate', children: [`Hint to Claude: ${lastHint}`] })] : []
+  if (!playing) return [...other, ...hint, ...(recording ? [Text({ dimColor: true, children: ['● Recording'] })] : [])]
   const last = playing.data.events.length
   const go = (key, label, hotkey, at) =>
     Button({
@@ -722,12 +751,13 @@ function controls($, { Box, Text, Button }) {
 export function register(on) {
   on('session.start', async ($, e, next) => {
     const started = await next(e)
+    isHintsOff = (await $.store.get('isHintsOff')) === true
     canScrollPart = await $.session.version().then(({ version }) => isSince(version, SCROLLS_PART), () => false)
     try {
       await $.command.register({
         name: 'work-map',
         description: 'Show or hide a live map of what Claude is doing, recap the session, or record and replay it',
-        argumentHint: '[lessons|recap|agents|gif|demo|auto|record|list|replay|compare|export|share|sources|delete]',
+        argumentHint: '[lessons|hints|recap|agents|gif|demo|auto|record|list|replay|compare|export|share|sources|delete]',
         immediate: true,
       })
       if ((await $.store.get('isRecording')) === true) startRecording()
@@ -757,6 +787,7 @@ export function register(on) {
     if (action === 'share') return { text: await share($, first) }
     if (action === 'delete') return { text: await remove($, first) }
     if (action === 'recap') return { text: await recap($, first, second) }
+    if (action === 'hints') return { text: await hints($, first) }
     if (action === 'lessons') return lessonsCommand($, first)
     if (action === 'gif') return { text: await gif($, first) }
     if (action === 'agents') {
@@ -919,9 +950,20 @@ export function register(on) {
     return next(e)
   })
 
-  // Hears what the person typed, after it went its way unchanged.
+  // Hears what the person typed. The text itself always goes its way unchanged, and
+  // sometimes a hint about skills goes beside it.
   on('prompt.submit', async ($, e, next) => {
-    const sent = await next(e)
+    let found = []
+    try {
+      found = hintsFor(e)
+    } catch {
+      // A hint is never worth a prompt.
+    }
+    const sent = await next(found.length > 0 ? { ...e, context: [...(e.context ?? []), hintFor(found)] } : e)
+    if (!sent?.drop && e.turnId === undefined) {
+      for (const [name] of found) hinted.add(name)
+      lastHint = found.map(([name]) => name).join(', ')
+    }
     if (TYPED.has(e.origin?.kind) && !e.command && !e.isMeta && !sent?.drop) lessons.said(e.text)
     return sent
   })

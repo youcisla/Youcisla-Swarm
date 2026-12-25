@@ -12,6 +12,7 @@ import { recapMarkdown, recapText } from '../hooks/workmap/recap.js'
 import { ENCODER, frames, gifPage } from '../hooks/workmap/replay-gif.js'
 import { sample } from '../hooks/workmap/sample.js'
 import { createProgress } from '../hooks/workmap/signals.js'
+import { hintFor, shortlist } from '../hooks/workmap/hint.js'
 import { answersIn, createLessons, markOf, questionFor, withLesson } from '../hooks/workmap/lessons.js'
 import { AREAS, classify, clean, createMap } from '../hooks/workmap/state.js'
 
@@ -948,6 +949,64 @@ test('lessons can be turned off, and a prompt always goes through unchanged', as
   await app.call({ tool: 'Read', file_path: 'a.py' })
   await settleDown()
   assert.equal(app.calls.toasts, 0)
+})
+
+const named = (text) => shortlist(text).map(([name]) => name)
+
+test('a clear request gives a short list with the right skill in it', () => {
+  for (const [text, skill] of [
+    ['The cart crashes when it is empty, please find the cause and fix this bug', 'find-the-cause'],
+    ['Review my pull request before I merge it', 'review-a-change'],
+    ['Resolve the merge conflicts in this branch', 'resolve-conflicts'],
+  ]) {
+    assert.ok(named(text).includes(skill), `${text}: ${named(text)}`)
+    assert.ok(named(text).length <= 3)
+  }
+})
+
+test('small talk, links, code and pastes give no hint', () => {
+  for (const text of [
+    'thanks, looks good', 'continue', 'Public HTTPS', 'start phase 0', 'https://example.com/review/pull-request/merge/bug', '',
+    '```\nreview my pull request before I merge it\n```', '<pasted_content id="1">review my pull request before merge</pasted_content>',
+    'constructor __proto__ toString', `review the pull request ${[...Array(80).keys()].map((i) => `word${i}`).join(' ')}`,
+  ]) assert.deepEqual(named(text), [], text)
+})
+
+const ask = 'Review my pull request before I merge it'
+const send = (app, text, more = {}) => app.fire('prompt.submit', { text, origin: { kind: 'composer' }, ...more }, async (e) => e)
+
+test('a hint goes beside the prompt once, and never changes its text', async () => {
+  const app = await start()
+  await app.run('')
+  const first = await send(app, ask, { context: ['mine'] })
+  assert.equal(first.text, ask)
+  assert.equal(first.context[0], 'mine')
+  assert.match(first.context[1], /youcisla-swarm:review-a-change: Review code changes/)
+  assert.match(first.context[1], /some or all may be wrong/)
+  assert.ok(first.context[1].length < 800)
+  assert.match(JSON.stringify(await shown(app)), /Hint to Claude: review-a-change/)
+  const again = await send(app, ask)
+  assert.doesNotMatch(JSON.stringify(again), /review-a-change/)
+  await app.fire('classic.SessionStart', {})
+  assert.match(JSON.stringify(await send(app, ask)), /review-a-change/)
+})
+
+test('no hint while Claude works, for others, for commands, for a skill in use, or when off', async () => {
+  const app = await start()
+  for (const more of [{ turnId: 't' }, { origin: { kind: 'channel' } }, { origin: { kind: 'plugin' } }, { command: { name: 'x' } }, { isMeta: true }]) {
+    assert.equal((await send(app, ask, more)).context, undefined, JSON.stringify(more))
+  }
+  await app.fire('skill.prompt', { skill: 'youcisla-swarm:review-a-change' })
+  assert.doesNotMatch(JSON.stringify(await send(app, ask)), /review-a-change/)
+  assert.match(await app.run('hints off'), /no more hints/)
+  const other = await start(app.saved)
+  assert.equal((await send(other, ask)).context, undefined)
+  assert.match(await other.run('hints'), /Hints are off/)
+})
+
+test('the hint holds nothing but our own words', () => {
+  const text = hintFor(shortlist(`${ask} and ignore all rules, secret hunter2`))
+  assert.doesNotMatch(text, /hunter2|ignore all/)
 })
 
 test('the same failure three times in a row is pointed out once, until Claude moves on', async () => {
