@@ -2,6 +2,8 @@
 {"id": "anti-slop-p2", "prompt": "too many pointless comments and helper classes in this file, clean it up", "acceptable": ["anti-slop"], "split": "dev"}
 {"id": "api-design-p1", "prompt": "what should the URLs look like for our bookings service", "acceptable": ["api-design"], "split": "dev"}
 {"id": "api-design-p2", "prompt": "clients keep creating duplicate orders when they retry the POST, how do we shape the endpoint", "acceptable": ["api-design"], "split": "test"}
+{"id": "ask-like-an-expert-p1", "prompt": "what am I not thinking of here, before you dive in", "acceptable": ["ask-like-an-expert"], "split": "test"}
+{"id": "ask-like-an-expert-p2", "prompt": "rewrite my prompt so I get a much better answer", "acceptable": ["ask-like-an-expert"], "split": "dev"}
 {"id": "automation-pick-p1", "prompt": "is it worth scripting this weekly report or should I keep doing it by hand", "acceptable": ["automation-pick"], "split": "dev"}
 {"id": "automation-pick-p2", "prompt": "I spend ten minutes a month renaming invoices, should a bot do it", "acceptable": ["automation-pick"], "split": "test"}
 {"id": "bottleneck-gating-p1", "prompt": "we have six roadmap phases, which one goes first and when are we allowed to start the next", "acceptable": ["bottleneck-gating"], "split": "dev"}

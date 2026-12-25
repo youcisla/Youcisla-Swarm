@@ -29,6 +29,7 @@ GROUPS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
         (
             "read-before-build",
             "explain-the-code",
+            "ask-like-an-expert",
             "constraint-then-solve",
             "plan-before-code",
             "plan-then-act",

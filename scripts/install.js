@@ -1124,7 +1124,7 @@ function mentionPlugin(ok, dry) {
 
 // ---------- harness installers ----------
 // Status values:
-//   'tested'      — scripts/test-install.js installs 53 skills at the documented
+//   'tested'      — scripts/test-install.js installs 54 skills at the documented
 //                   root and asserts the marker; the indexer smoke-test.py is
 //                   additionally executed for claude-code, codex and cursor when
 //                   a Python interpreter is available (see docs/harness-compatibility.md).

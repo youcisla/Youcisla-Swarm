@@ -5,12 +5,12 @@
 
 **Agent skills for Claude Code, Codex, Cursor, Gemini CLI and 9 more AI coding tools,<br>with a live map that shows what Claude is doing.**
 
-53 original skills, 3 agents, and an optional local runtime with an MCP server.
+54 original skills, 3 agents, and an optional local runtime with an MCP server.
 Free, open source, and on your own computer.
 
 [![npm](https://img.shields.io/npm/v/%40youcisla%2Fyoucisla-swarm?label=npm&color=6496ff)](https://www.npmjs.com/package/@youcisla/youcisla-swarm)
 [![Version](https://img.shields.io/badge/version-0.15.0-4ade80.svg)](https://github.com/youcisla/Youcisla-Swarm/blob/main/CHANGELOG.md)
-[![Skills](https://img.shields.io/badge/skills-53-f5a623.svg)](#the-skills)
+[![Skills](https://img.shields.io/badge/skills-54-f5a623.svg)](#the-skills)
 [![Python 3.10-3.14](https://img.shields.io/badge/python-3.10%20%7C%203.14-6496ff.svg)](https://www.python.org)
 [![MIT License](https://img.shields.io/badge/License-MIT-f5a623.svg)](https://github.com/youcisla/Youcisla-Swarm/blob/main/LICENSE)
 
@@ -127,6 +127,15 @@ Use the plan-before-code skill, then add a discount to the cart.
 Use the verify-first skill before you tell me it is fixed.
 ```
 
+The Claude Code plugin also has commands:
+
+| Command | What it does |
+|---|---|
+| `/sharpen <request>` | Shows a sharper version of your request, with what an expert would add, and waits |
+| `/af <task>` | Does a task with the skills that fit, then has the result checked |
+| `/skills-for <task>` | Names the skills that fit, without starting |
+| `/work-map` | Opens or closes the map |
+
 ## Watch Claude work
 
 The [work map](https://github.com/youcisla/Youcisla-Swarm/blob/main/docs/work-map.md) puts Claude in the middle and twelve kinds of work around it.
@@ -146,19 +155,20 @@ Gemini CLI can show it [in a second terminal](https://github.com/youcisla/Youcis
 
 ## The skills
 
-**53 skills, 3 agents.** Each skill is one Markdown file of ≤150 lines and ≤8 KB. It says when
+**54 skills, 3 agents.** Each skill is one Markdown file of ≤150 lines and ≤8 KB. It says when
 to use it, what to do, what to avoid, and how to check the result. Search them on the
 [website](https://youcisla-agents.vercel.app/catalog), or open the lists here.
 
 <details>
-<summary><b>35 core skills</b>: planning, checking, reviewing, debugging, testing, spending</summary>
+<summary><b>36 core skills</b>: planning, checking, reviewing, debugging, testing, spending</summary>
 
-### Core skills (35)
+### Core skills (36)
 
 | Skill | Trigger |
 |---|---|
 | [`anti-slop`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/anti-slop/SKILL.md) | Kill generic AI patterns before they ship |
 | [`api-design`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/api-design/SKILL.md) | Use when creating a new API endpoint or reviewing API consistency |
+| [`ask-like-an-expert`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/ask-like-an-expert/SKILL.md) | Four questions that make a big or vague request sharper |
 | [`automation-pick`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/automation-pick/SKILL.md) | Decide whether to automate a task before automating |
 | [`bottleneck-gating`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/bottleneck-gating/SKILL.md) | Phase a project by measured bottleneck, not intuition |
 | [`budget-guard`](https://github.com/youcisla/Youcisla-Swarm/blob/main/skills/core/budget-guard/SKILL.md) | Set and enforce a hard spend ceiling for paid loops |
@@ -324,7 +334,7 @@ Packages has no registry for Python, so the sidebar here lists only the npm one.
 | Metric | Value | Source |
 |---|---|---|
 | Version | 0.15.0 | `package.json` |
-| Skills | 53 (35 core + 18 optional) | `skills/ (filesystem)` |
+| Skills | 54 (36 core + 18 optional) | `skills/ (filesystem)` |
 | Agents | 3 | `agents/ (filesystem)` |
 | Supported install targets | 14 | `scripts/install.js` |
 | Commands | 48 | `youcisla_swarm/cli.py (Click tree)` |
@@ -333,7 +343,7 @@ Packages has no registry for Python, so the sidebar here lists only the npm one.
 | Routing test, right skill in the top three | 100.0% | `evals/routing/baseline.json` |
 | Checks | 22 named gates | `scripts/check.py` |
 
-**35 core + 18 optional = 53 skills**
+**36 core + 18 optional = 54 skills**
 <!-- metrics:end -->
 
 </details>

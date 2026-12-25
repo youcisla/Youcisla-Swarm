@@ -48,6 +48,18 @@
 {"skill": "api-design", "prompt": "which status code should I return when the item already exists"}
 {"skill": "api-design", "prompt": "how do I version this API without breaking clients"}
 {"skill": "api-design", "prompt": "review my REST routes"}
+{"skill": "ask-like-an-expert", "prompt": "I want a report on why customers leave us. Before you begin, tell me what a specialist would do that I did not ask for."}
+{"skill": "ask-like-an-expert", "prompt": "Here is my prompt for the market analysis. Can you make it sharper, so that it names the sources, the methods and a check of the result?"}
+{"skill": "ask-like-an-expert", "prompt": "We are about to choose a new payment provider and a mistake would be expensive. Help me ask the right question first."}
+{"skill": "ask-like-an-expert", "prompt": "improve this prompt"}
+{"skill": "ask-like-an-expert", "prompt": "make my prompt better"}
+{"skill": "ask-like-an-expert", "prompt": "what did I forget to ask"}
+{"skill": "ask-like-an-expert", "prompt": "what would an expert do here"}
+{"skill": "ask-like-an-expert", "prompt": "sharpen this request"}
+{"skill": "ask-like-an-expert", "prompt": "rewrite my prompt"}
+{"skill": "ask-like-an-expert", "prompt": "what would a professional do that I am not asking for"}
+{"skill": "ask-like-an-expert", "prompt": "how would we know that the result is right"}
+{"skill": "ask-like-an-expert", "prompt": "turn this vague idea into a clear task"}
 {"skill": "automation-pick", "prompt": "Someone suggested we script our weekly report export — should we actually automate it, or keep doing it by hand for now?"}
 {"skill": "automation-pick", "prompt": "Our team keeps manually renaming benchmark files and a teammate wants a bot for it, but we've only done it twice. Worth building a tool or not?"}
 {"skill": "automation-pick", "prompt": "Help me decide whether it makes sense to build an automated pipeline for our weekly invoicing upload; it's error-sensitive and happens dozens of times a year."}

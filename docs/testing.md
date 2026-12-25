@@ -81,11 +81,11 @@ python scripts/swarm-route-eval.py --self-test  # offline self-checks
 python scripts/swarm-route-eval.py --decoys 60 160 460  # with made-up skills added
 ```
 
-- Corpus: `evals/routing/prompts.jsonl` — 149 original prompts covering all 53
+- Corpus: `evals/routing/prompts.jsonl` — 152 original prompts covering all 54
   skills (at least two per core skill) plus disambiguation cases for the memory,
   planning, verification, and model-routing pairs. Every row declares
   `expected_skill`, `acceptable_top3`, `hard_negatives` and `split`.
-- Split: 106 dev / 43 holdout (28.9 %). The holdout split is stratified by core
+- Split: 108 dev / 44 holdout (28.9 %). The holdout split is stratified by core
   skill; do not tune labels against it.
 - Reported: top-1, acceptable top-3, strict top-3, MRR, every per-skill top-1
   miss, the top confusions, hard negatives taken as top-1, and the corpus hash.
@@ -94,28 +94,28 @@ python scripts/swarm-route-eval.py --decoys 60 160 460  # with made-up skills ad
   requires a reviewed `--update-baseline` run. The committed baseline is
   `evals/routing/baseline.json`.
 - The corpus mostly echoes the skills' own vocabulary, so its rates overstate
-  everyday use. `evals/routing/paraphrases.jsonl` holds 106 requests in ordinary
+  everyday use. `evals/routing/paraphrases.jsonl` holds 108 requests in ordinary
   words and 40 that need no skill, half in a `test` split.
-  `tests/test_routing_paraphrases.py` gates it. Result on both splits, 106 and 40
+  `tests/test_routing_paraphrases.py` gates it. Result on both splits, 108 and 40
   prompts, and on the 44 unrelated and 13 protected ones in `situations.jsonl`:
 
   | Prompts | No examples | 3 long examples | 3 and local model | 8 or 9 examples | 12 or 13 examples |
   | --- | --- | --- | --- | --- | --- |
-  | Right skill first | 33/82 | 44/82 | 53/82 | 58/82 | 75/106 |
-  | Same, `test` split only | 18/41 | 23/41 | 23/41 | 30/41 | 38/53 |
-  | Right skill in the top three | 42/82 | 56/82 | 59/82 | 66/82 | 83/106 |
-  | No skill returned, though one fits | 23/82 | 19/82 | 20/82 | 13/82 | 18/106 |
+  | Right skill first | 33/82 | 44/82 | 53/82 | 58/82 | 76/108 |
+  | Same, `test` split only | 18/41 | 23/41 | 23/41 | 30/41 | 38/54 |
+  | Right skill in the top three | 42/82 | 56/82 | 59/82 | 66/82 | 83/108 |
+  | No skill returned, though one fits | 23/82 | 19/82 | 20/82 | 13/82 | 19/108 |
   | No skill returned, and none fits (`none-*`) | 35/40 | 37/40 | 40/40 | 40/40 | 40/40 |
   | No skill returned, and none fits (`situations`) | 27/44 | 34/44 | 41/44 | 35/44 | 36/44 |
   | Protected cases missed | 9/13 | 4/13 | 2/13 | 4/13 | 4/13 |
 
   The last column is what is installed now, without a local model. The others were
-  measured with 24 prompts fewer, on a catalog of 41. The local
+  measured with 26 prompts fewer, on a catalog of 41. The local
   model was not measured again with the new examples. Every prompt was written by
   an AI assistant. The authors of the added examples had not read the prompts in
   `paraphrases.jsonl`, apart from its first two lines for the last column, which
   was written once and not changed after measuring. The exceptions are
-  `prove-the-speedup` and the eleven everyday skills added after it: one author wrote
+  `prove-the-speedup` and the twelve skills added after it: one author wrote
   their examples and prompts, and reworded examples and descriptions after a first
   measurement. The two numbers that decide when to stay silent were chosen
   on its `dev` split only.
@@ -178,7 +178,7 @@ python scripts/check-claims.py --list-replacements
   remove-claim that is still present, an expired verified claim, and a
   producer/artifact that no longer exists.
 - The README metrics block also carries the generated
-  `**35 core + 18 optional = 53 skills**` catalog-parity line.
+  `**36 core + 18 optional = 54 skills**` catalog-parity line.
 
 ## Skill evidence records
 
@@ -212,7 +212,7 @@ python scripts/gen-skill-evidence.py --json
 
 ## Behavioural study
 
-`evals/behaviour/tasks.json` holds 40 original tasks, eight for each of five
+`evals/behaviour/tasks.json` holds 48 original tasks, eight for each of six
 skills. Each has a deterministic verifier plus one passing and one failing
 sample answer; `tests/test_behaviour_tasks.py` scores the samples offline.
 
