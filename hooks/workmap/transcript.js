@@ -54,7 +54,7 @@ export function createReader(map, lessons = null) {
     if (steps) map.progressed(steps.done, steps.total, now)
     map.end(item, isOk, now, isTimed)
     if (isMain && lessons) {
-      if (typeof input.command === 'string') lessons.ran(input.command, isOk)
+      if (typeof input.command === 'string') lessons.ran(input.command, isOk, String(use.text ?? ''))
       if (call.area === 'edit') lessons.edited()
     }
     details.set(item, { ran: asked(input), why: isOk ? '' : clean(use.text, 300) })

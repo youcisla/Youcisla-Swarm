@@ -8,7 +8,7 @@
 
 import { clean, createMap, skillName } from './state.js'
 import { LESSONS, pane } from './draw.js'
-import { SHOWN, createLessons, markOf, withLesson } from './lessons.js'
+import { SHOWN, createLessons, isPlain, markOf, withLesson } from './lessons.js'
 import { page } from './page.js'
 import { agentLines, agentPane, crew } from './agents.js'
 import { recapMarkdown, recapText } from './recap.js'
@@ -177,8 +177,22 @@ async function lessonFile($, isForAll) {
 
 const readOr = async ($, path, other) => ((await $.fs.exists(path)) ? $.fs.read(path) : other)
 
+let conversation = 0 // counts new starts, so that a slow answer never reaches the next conversation
+
+function forgetLessons() {
+  conversation += 1
+  lessons.reset()
+  suggested = []
+  settled.clear()
+  reworded.clear()
+  editing = null
+  lessonNote = ''
+  isLessonSaid = false
+}
+
 /** Looks at what the session taught, when Claude has finished. */
 async function suggest($) {
+  const current = conversation
   if ((await $.store.get('isLessonsOff')) === true) {
     suggested = []
     return
@@ -199,7 +213,7 @@ async function suggest($) {
     if ((await $.session.redact(text).catch(() => '')) !== text) continue
     next.push({ mark, text: reworded.get(mark) ?? text, why })
   }
-  suggested = next
+  if (current === conversation) suggested = next
 }
 
 function tellLessons($) {
@@ -253,7 +267,8 @@ function lessonRows($, { Box, Text, Button, Input }) {
             key: `lesson-text-${lesson.mark}`, value: lesson.text, submitLabel: 'done',
             onSubmit: (value) => {
               const text = value.replace(/\s+/g, ' ').trim()
-              if (text) {
+              if (text && !isPlain(text)) lessonNote = 'That is too long, or holds hidden characters or an @ that would load a file.'
+              else if (text) {
                 lesson.text = text
                 reworded.set(lesson.mark, text)
               }
@@ -358,6 +373,7 @@ function startOver($) {
   reader.reset()
   opened = null
   picked = null
+  forgetLessons()
   if (recording) startRecording()
   draw($)
 }

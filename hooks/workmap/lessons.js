@@ -19,13 +19,22 @@ const IMPERATIVE = /^(?:please )?(?:use|run|write|keep|put|prefer|avoid|do not|d
 // The same, said at the end: "Use pnpm from now on".
 const RULE_AT_END = /\b(?:always|from now on|every time|each time|in (?:the )?future|by default)$/i
 
-/** What the person typed, without code, quotes and blocks that a tool added. */
+/**
+ * What the person typed, without code, quotes and blocks that a tool added. A block
+ * goes from its first opening tag to its last closing one, so that pasted text cannot
+ * end its own block early. A closing tag left over means that something is wrong, and
+ * then nothing of the message counts.
+ */
 function typed(text) {
-  return text
+  const plain = text
+    .replace(/<([a-z][\w-]*)\b[^>]*>(?:[\s\S]*<\/\1\s*>|[\s\S]*$)/gi, '\n')
     .replace(/```[\s\S]*?(?:```|$)/g, '\n')
-    .replace(/<([a-z][\w-]*)\b[^>]*>[\s\S]*?(?:<\/\1>|$)/gi, '\n')
     .replace(/^\s*>.*$/gm, '')
+  return /<\/[a-z]/i.test(plain) ? '' : plain
 }
+
+/** One line without hidden characters, and without an @ that would load a file into the instructions. */
+export const isPlain = (text) => text.length > 0 && text.length <= MAX_LENGTH && !/[\p{Cc}\p{Cf}\u2028\u2029]|(?:^|\s)@\S/u.test(text)
 
 const words = (text) => text.split(/\s+/).filter(Boolean).length
 
@@ -58,13 +67,20 @@ export function markOf(text) {
   return `${(a >>> 0).toString(36)}.${(b >>> 0).toString(36)}`
 }
 
-/** True when `worked` is the same command, started another way: `npm test` and `pnpm test`. */
+// Words, paths and options only: nothing that joins, redirects, expands or hides a command.
+const PLAIN_COMMAND = /^[\w%+=:,./\\ -]+$/
+
+/**
+ * True when `worked` is the same command, started another way: `npm test` and `pnpm test`,
+ * or `pytest -q` and `python -m pytest -q`. The arguments must be the same ones.
+ */
 function isAlternative(failed, worked) {
+  if (![failed, worked].every((one) => one.length <= 80 && PLAIN_COMMAND.test(one)) || failed === worked) return false
   const [first, second] = [failed.split(' '), worked.split(' ')]
-  if (/\n/.test(failed + worked) || first.length > 12 || second.length > 12 || first[0] === second[0]) return false
-  if (!first.slice(1).every((word) => second.includes(word))) return false
+  if (/^(?:python3?|py|uv|npx|pnpm|yarn|bun|poetry)(?: (?:-m|run|exec|dlx))? $/.test(worked.slice(0, -failed.length)) && worked.endsWith(failed)) return true
+  if (first[0] === second[0] || first.slice(1).join(' ') !== second.slice(1).join(' ')) return false
   const [short, long] = [first[0], second[0]].sort((x, y) => x.length - y.length)
-  return second.includes(first[0]) || (first.length === second.length && short.length > 2 && long.includes(short))
+  return short.length > 2 && long.includes(short)
 }
 
 export function createLessons() {
@@ -80,6 +96,7 @@ export function createLessons() {
   reset()
 
   const add = (text, why, rank) => {
+    if (!isPlain(text)) return
     const same = sameness(text)
     const old = found.find((one) => sameness(one.text) === same)
     if (old) {
@@ -111,9 +128,10 @@ export function createLessons() {
       })
     },
 
-    /** A command that Claude ran, and whether it worked. */
-    ran(command, isOk) {
+    /** A command that Claude ran, and whether it worked. One that was refused never ran. */
+    ran(command, isOk, answer = '') {
       const text = command.trim()
+      if (!isOk && /permission|denied|refused|rejected|not allowed|doesn't want|blocked/i.test(answer)) return
       if (!isOk) {
         failures = [...failures, { text, edits }].slice(-5)
         return
@@ -141,6 +159,7 @@ const HEADING = '## Lessons from sessions'
 
 /** An instruction file with one more lesson, in a section of its own. Null when it says that already. */
 export function withLesson(content, lesson) {
+  if (!isPlain(lesson)) throw new Error('it is too long or holds hidden characters')
   if (` ${sameness(content)} `.includes(` ${sameness(lesson)} `)) return null
   const eol = content.includes('\r\n') ? '\r\n' : '\n'
   const lines = content.trimEnd().split(/\r?\n/)
