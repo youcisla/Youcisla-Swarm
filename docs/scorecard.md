@@ -1,6 +1,6 @@
 # Scorecard
 
-**63.6 of 100.** The target before we announce the project is 95.
+**64 of 100.** The target before we announce the project is 95.
 
 Written by `python scripts/scorecard.py --write`. The rules are in
 `evals/scorecard/criteria.json`; what a program cannot measure is in
@@ -13,14 +13,14 @@ Written by `python scripts/scorecard.py --write`. The rules are in
 | Area | Points | Of |
 | --- | --- | --- |
 | Proof that it helps | 0 | 20 |
-| Skills | 9.5 | 13 |
-| Choosing the right skill | 10.9 | 13 |
+| Skills | 9.2 | 13 |
+| Choosing the right skill | 9.6 | 13 |
 | Agents and workflows | 7 | 9 |
-| MCP server | 8 | 9 |
+| MCP server | 9 | 9 |
 | Other coding tools | 4.2 | 9 |
 | Safety | 7 | 7 |
 | Engineering | 4 | 5 |
-| Install and releases | 6 | 7 |
+| Install and releases | 7 | 7 |
 | Docs, website and live map | 7 | 8 |
 
 ## Earlier scores
@@ -30,6 +30,7 @@ Written by `python scripts/scorecard.py --write`. The rules are in
 | 2026-12-23 | 51.4 | First score, at commit f8321f8 |
 | 2026-12-23 | 59.3 | Agents repaired, more example requests for choosing a skill, all types checked, README commands tested. The gate was fixed on the four cases it had wrong, so its full score says less than new cases would |
 | 2026-12-24 | 63.6 | 0.9.0 is on npm, PyPI, the MCP registry and GitHub. The right skill comes first in 64 of 82 requests, up from 58 |
+| 2026-12-25 | 64 | 0.16.0. Releases start from a merge. The twelve new skills are found less often in everyday requests, which cost 1.3 points. Claude loaded a skill by itself in 0 of 8 real sessions |
 
 ## Proof that it helps
 
@@ -43,19 +44,19 @@ Written by `python scripts/scorecard.py --write`. The rules are in
 
 | Criterion | Points | Rule | What was seen |
 | --- | --- | --- | --- |
-| Every skill follows the writing contract | 3 of 3 | All or nothing: scripts/swarm-lint.py finds no error | `swarm-lint.py`: swarm-lint (static): 46 passed, 0 failed |
-| Skills have tasks that a program can mark | 0.5 of 4 | Share of all skills with a task in evals/behaviour/tasks.json | 5 of 41 skills have such tasks |
-| Skills say what they can do and come with example requests | 2 of 2 | Share of all skills with declared effects and at least three examples | 41 of 41 skills |
+| Every skill follows the writing contract | 3 of 3 | All or nothing: scripts/swarm-lint.py finds no error | `swarm-lint.py`: swarm-lint (static): 59 passed, 0 failed |
+| Skills have tasks that a program can mark | 0.4 of 4 | Share of all skills with a task in evals/behaviour/tasks.json | 6 of 54 skills have such tasks |
+| Skills say what they can do and come with example requests | 2 of 2 | Share of all skills with declared effects and at least three examples | 54 of 54 skills |
 | No two skills cover the same ground | 2 of 2 | All points when `skills similar` reports no pair to merge, half a point less for each pair | 0 pairs to merge |
-| The skill list stays small in every session | 2 of 2 | All points up to 3,000 tokens, none from 6,000 | about 2540 tokens: 2414 for the list, 126 from the start hook |
+| The skill list stays small in every session | 1.8 of 2 | All points up to 3,000 tokens, none from 6,000 | about 3259 tokens: 3133 for the list, 126 from the start hook |
 
 ## Choosing the right skill
 
 | Criterion | Points | Rule | What was seen |
 | --- | --- | --- | --- |
-| The right skill comes first in 82 everyday requests | 4.7 of 5 | None at 33, where it started, all points at 66 | 64 of 82 |
-| The right skill is in the first three | 2.5 of 3 | None at 42, where it started, all points at 74 | 69 of 82 |
-| No skill for 84 requests that need none | 2.3 of 3 | None at 62, where it started, all points at 80 | 76 of 84 |
+| The right skill comes first in 82 everyday requests | 3.7 of 5 | None at 33, where it started, all points at 66 | 76 of 108 |
+| The right skill is in the first three | 2 of 3 | None at 42, where it started, all points at 74 | 83 of 108 |
+| No skill for 84 requests that need none | 2.5 of 3 | None at 62, where it started, all points at 80 | 77 of 84 |
 | Thirteen requests that must not go wrong | 1.4 of 2 | Share that is right | 9 of 13 |
 
 ## Agents and workflows
@@ -73,15 +74,15 @@ Written by `python scripts/scorecard.py --write`. The rules are in
 | --- | --- | --- | --- |
 | The server keeps to the protocol | 3 of 3 | All or nothing: the MCP tests pass | 25 passed: mcp_contract, mcp_operability |
 | A real client connects and gets answers | 3 of 3 | One point each: Claude Code connects, a client from another maker connects, a tool call returns a useful answer | Claude Code 2.1.357 and the MCP Inspector connect. With the skills installed, `plan` puts cron-troubleshoot first for a cron job that stopped. Without them it answers with the install command (2026-12-23) |
-| The public registry lists the current version | 2 of 2 | All or nothing | The registry lists io.github.youcisla/youcisla-swarm 0.9.0 (2026-12-24) |
-| The server answers its first request within two seconds | 0 of 1 | All or nothing, measured on a normal computer | 2634 ms |
+| The public registry lists the current version | 2 of 2 | All or nothing | The registry lists io.github.youcisla/youcisla-swarm 0.16.0 (2026-12-25) |
+| The server answers its first request within two seconds | 1 of 1 | All or nothing, measured on a normal computer | 1363 ms |
 
 ## Other coding tools
 
 | Criterion | Points | Rule | What was seen |
 | --- | --- | --- | --- |
 | The real tools list all skills | 4.2 of 6 | Share of the 13 tools in docs/harness-compatibility.md that were seen doing it | 9 of 13 tools. Not seen: Cursor, Antigravity, JoyCode, Zed (2026-12-23) |
-| A model in a real session uses the right skill by itself | 0 of 3 | Share of at least 20 recorded requests | Not proven yet |
+| A model in a real session uses the right skill by itself | 0 of 3 | Share of at least 20 recorded requests | `youcisla-swarm skills usage` on the maintainer's computer: Claude loaded a skill by itself in 0 of 8 sessions with the plugin. Fewer than the 20 requests the rule asks for, and some of that work may have needed none (2026-12-25) |
 
 ## Safety
 
@@ -97,23 +98,23 @@ Written by `python scripts/scorecard.py --write`. The rules are in
 | --- | --- | --- | --- |
 | All checks pass on Linux, macOS and Windows | 2 of 2 | All or nothing, on the last run of main | Run 51492133598 of ci on main passed: three systems, two Python and two Node versions (2026-12-24) |
 | Tests run at least 80% of the code | 1 of 1 | None at 60%, all at 80% | 87% of 12,286 lines, `pytest --cov=youcisla_swarm`, 776 tests passed (2026-12-23) |
-| Types are checked everywhere | 1 of 1 | Share of the code lines in modules that the type checker does not skip | 25407 of 25407 lines are checked |
-| A command starts within 300 ms | 0 of 1 | All or nothing, middle of ten starts | 1120 ms, middle of ten |
+| Types are checked everywhere | 1 of 1 | Share of the code lines in modules that the type checker does not skip | 25411 of 25411 lines are checked |
+| A command starts within 300 ms | 0 of 1 | All or nothing, middle of ten starts | 683 ms, middle of ten |
 
 ## Install and releases
 
 | Criterion | Points | Rule | What was seen |
 | --- | --- | --- | --- |
-| npm has the current version | 1 of 1 | All or nothing | npm serves 0.9.0 as latest, and its file can be downloaded (2026-12-24) |
+| npm has the current version | 1 of 1 | All or nothing | npm serves 0.16.0 as latest, and its installer ran from there in an empty home folder at 0.15.0 (2026-12-25) |
 | PyPI has the current version | 2 of 2 | All or nothing | PyPI serves youcisla-swarm 0.9.0, and the package under the old name installs it (2026-12-24) |
-| Install, update, undo and removal keep the user's files | 2 of 2 | All or nothing: the installer tests pass | `test-install.js`: installer ok: 14 targets, 41 skills each; skipped: wrapper install.ps1 --list: pwsh unavailable; wrapper install.ps1 bad harness: pwsh unavailable |
-| The automatic release has run on GitHub | 1 of 2 | One point for a dry run, one for a real release from a push | Dry run 51495208410 and release 51496211319 passed. The release was started by hand, not by a push (2026-12-24) |
+| Install, update, undo and removal keep the user's files | 2 of 2 | All or nothing: the installer tests pass | `test-install.js`: installer ok: 14 targets, 54 skills each; skipped: wrapper install.ps1 --list: pwsh unavailable; wrapper install.ps1 bad harness: pwsh unavailable |
+| The automatic release has run on GitHub | 2 of 2 | One point for a dry run, one for a real release from a push | Dry run 51495208410 passed. Merges to main start releases by themselves since 0.10.0. The last one is run 51700017846, started by github-actions, for 0.16.0 (2026-12-25) |
 
 ## Docs, website and live map
 
 | Criterion | Points | Rule | What was seen |
 | --- | --- | --- | --- |
-| Links, commands and numbers in the docs are true | 2 of 2 | All or nothing: the docs, claims and metrics checks pass | `check-docs.py`: docs check: 0 problem(s); 31 core + 10 optional skills, 3 agents, version 0.9.0; `check-claims.py`: claim check passed: 26 entries, 5 surfaces; `gen-metrics.py --check`: metrics check passed: web/metrics.js and README block are current |
+| Links, commands and numbers in the docs are true | 2 of 2 | All or nothing: the docs, claims and metrics checks pass | `check-docs.py`: docs check: 0 problem(s); 36 core + 18 optional skills, 3 agents, version 0.16.0; `check-claims.py`: claim check passed: 26 entries, 5 surfaces; `gen-metrics.py --check`: metrics check passed: web/metrics.js and README block are current |
 | The website passes its checks | 1 of 1 | All or nothing: the web check passes | `check-web.py`: web gate passed: payload, links, metadata, claims, and manifest are current |
 | Search engines can read the website | 2 of 2 | A fifth each on the live home page: title and description, canonical address, structured data, robots.txt, sitemap | The live home page has a title and description, a canonical address and structured data, and robots.txt and the sitemap answer (2026-12-23) |
 | The live map works in a real session and stays on screen | 1 of 2 | One point for a session seen by a person, one when it stays through an error | The maintainer used it in a real session. The cause of the flicker after errors is fixed, and nobody has confirmed that in a session yet (2026-12-23) |

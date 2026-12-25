@@ -14,6 +14,11 @@
       "date": "2026-12-24",
       "score": 63.6,
       "note": "0.9.0 is on npm, PyPI, the MCP registry and GitHub. The right skill comes first in 64 of 82 requests, up from 58"
+    },
+    {
+      "date": "2026-12-25",
+      "score": 64.0,
+      "note": "0.16.0. Releases start from a merge. The twelve new skills are found less often in everyday requests, which cost 1.3 points. Claude loaded a skill by itself in 0 of 8 real sessions"
     }
   ],
   "results": {
@@ -34,8 +39,8 @@
     },
     "mcp-registry": {
       "share": 1,
-      "seen": "The registry lists io.github.youcisla/youcisla-swarm 0.9.0",
-      "date": "2026-12-24"
+      "seen": "The registry lists io.github.youcisla/youcisla-swarm 0.16.0",
+      "date": "2026-12-25"
     },
     "agents-load": {
       "share": 1,
@@ -44,8 +49,8 @@
     },
     "npm": {
       "share": 1,
-      "seen": "npm serves 0.9.0 as latest, and its file can be downloaded",
-      "date": "2026-12-24"
+      "seen": "npm serves 0.16.0 as latest, and its installer ran from there in an empty home folder at 0.15.0",
+      "date": "2026-12-25"
     },
     "pypi": {
       "share": 1,
@@ -78,9 +83,14 @@
       "date": "2026-12-23"
     },
     "release-run": {
-      "share": 0.5,
-      "seen": "Dry run 51495208410 and release 51496211319 passed. The release was started by hand, not by a push",
-      "date": "2026-12-24"
+      "share": 1,
+      "seen": "Dry run 51495208410 passed. Merges to main start releases by themselves since 0.10.0. The last one is run 51700017846, started by github-actions, for 0.16.0",
+      "date": "2026-12-25"
+    },
+    "tools-pick": {
+      "share": 0,
+      "seen": "`youcisla-swarm skills usage` on the maintainer's computer: Claude loaded a skill by itself in 0 of 8 sessions with the plugin. Fewer than the 20 requests the rule asks for, and some of that work may have needed none",
+      "date": "2026-12-25"
     }
   }
 }
