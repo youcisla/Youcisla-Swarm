@@ -333,7 +333,7 @@ def estimate_run(
     idx = _load_index(cfg, skills_dir)
     tasks = _validate_tasks(json.loads(Path(tasks_path).read_text(encoding="utf-8")))
     _require_known_skills(tasks, idx)
-    prompt_tokens = 0
+    call_tokens: list[int] = []
     used_model = model or cfg.core.default_llm
     for task in tasks:
         for skill_id in (str(task.get("skill") or GENERIC_REASONING_ID), GENERIC_REASONING_ID):
@@ -341,12 +341,17 @@ def estimate_run(
             policy = build_invocation(cfg, request, model=model)
             used_model = policy.primary_model
             messages, _ = prepare_messages(skill_id, request.prompt, idx.skill_paths, policy)
-            prompt_tokens += sum(estimate_prompt_tokens(str(m["content"])) for m in messages)
-    calls = len(tasks) * 2 * repeats
-    prompt_tokens *= repeats
+            call_tokens.append(sum(estimate_prompt_tokens(str(m["content"])) for m in messages))
+    calls = len(call_tokens) * repeats
+    prompt_tokens = sum(call_tokens) * repeats
     limit = int(cfg.core.executor_max_tokens)
-    output_tokens = calls * (limit if limit > 0 else ASSUMED_REPLY_TOKENS)
-    cost = token_cost(used_model, prompt_tokens, output_tokens)
+    reply_tokens = limit if limit > 0 else ASSUMED_REPLY_TOKENS
+    output_tokens = calls * reply_tokens
+    # Priced call by call: some models cost more above a prompt size that only
+    # the whole run reaches, never a single call.
+    costs = [token_cost(used_model, tokens, reply_tokens) for tokens in call_tokens]
+    known = [cost for cost in costs if cost is not None]
+    cost = sum(known) * repeats if len(known) == len(costs) else None
     return {
         "model": used_model,
         "tasks": len(tasks),
