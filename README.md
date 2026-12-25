@@ -97,9 +97,9 @@ the map, and `--uninstall` takes out only what was added.
 
 Claude Code, Codex CLI, Cursor, Gemini CLI, Antigravity, OpenCode, Hermes, Qwen Code,
 Kimi, OpenClaw, CodeBuddy, JoyCode and Zed. The installer has 14 adapters, because Claude Code
-has one for you and one for a single project, and each is tested. Nine of these tools were also
+has one for you and one for a single project, and each is tested. Ten of these tools were also
 [seen loading the skills](https://github.com/youcisla/Youcisla-Swarm/blob/main/docs/harness-compatibility.md#loading-in-the-real-tools). Cursor,
-Antigravity, JoyCode and Zed were not, because they need an account or a desktop.
+JoyCode and Zed were not, because they need an account or a desktop.
 
 To remove what the installer wrote and keep your own files:
 
