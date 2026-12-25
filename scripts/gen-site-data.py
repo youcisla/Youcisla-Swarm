@@ -49,6 +49,7 @@ sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(REPO / "scripts"))
 import site_seo as seo
 from site_home import finder_data, first_sentence, grouped, render_home, work_map_svg
+from site_machine import machine_svg
 
 from youcisla_swarm.catalog import build_manifest, parse_document
 
@@ -141,6 +142,7 @@ STATIC_FILES = (
     "scene.js",
     "demo.js",
     "clips.js",
+    "machine.js",
     "film.mp4",
     "film.jpg",
     "robots.txt",
@@ -1595,6 +1597,7 @@ def render_site(
         "docs.html": render_docs(metrics, metrics_present, revision),
         "finder-data.js": finder_data(skills, render_inline),
         "work-map.svg": work_map_svg(),
+        "machine.svg": machine_svg(),
         # The demo runs the plugin's own drawing code.
         **{
             f"workmap/{name}": (REPO / "hooks" / "workmap" / name).read_text(encoding="utf-8")

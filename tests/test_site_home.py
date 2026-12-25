@@ -244,6 +244,36 @@ def test_the_site_runs_the_same_work_map_code_as_the_plugin():
         assert shown.read_text(encoding="utf-8") == real.read_text(encoding="utf-8")
 
 
+def _poses(*times: float) -> list[dict]:
+    script = (
+        "import { poseAt } from './web/machine.js';"
+        f"console.log(JSON.stringify({list(times)}.map(poseAt)))"
+    )
+    command = ["node", "--input-type=module", "-e", script]
+    return json.loads(subprocess.run(command, cwd=ROOT, capture_output=True, check=True).stdout)
+
+
+def test_the_machine_shows_the_skill_the_work_and_the_check_in_order():
+    script = (ROOT / "web/machine.js").read_text(encoding="utf-8")
+    stops = json.loads(re.search(r"STOPS = (\[.*?\])", script).group(1))
+    assert [pose["step"] for pose in _poses(*stops)] == [0, 1, 2, 3]
+    for pose in _poses(*(tenth / 10 for tenth in range(120))):
+        # The request leaves the skills only with a skill, and passes the door only when it is open.
+        assert pose["along"] <= 79 or pose["isTaken"]
+        assert not 181 < pose["along"] < 217 or (pose["hasPassed"] and pose["door"] > 10)
+
+
+def test_the_machine_script_and_the_picture_have_the_same_parts_and_scale():
+    machine = home.machine_section.__globals__
+    script = (ROOT / "web/machine.js").read_text(encoding="utf-8")
+    drawn = set(re.findall(r'data-part="([\w-]+)"', machine["machine_svg"]()))
+    quoted = set(re.findall(r'parts\["([\w-]+)"\]|parts\.(\w+)|data-part="(\w+)"', script))
+    used = {name for names in quoted for name in names if name}
+    assert used | {"card", "card-out"} <= drawn
+    assert f"ACROSS = {machine['ACROSS']}, DOWN = {machine['DOWN']}, UP = {machine['UP']}" in script
+    assert home.machine_section().count("<li>") == 4
+
+
 def test_the_film_can_be_put_together(tmp_path):
     script = str(ROOT / "film/make.py")
     subprocess.run([sys.executable, script, str(tmp_path)], check=True, capture_output=True)

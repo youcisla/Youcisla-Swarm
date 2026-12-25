@@ -16,6 +16,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import site_features
+from site_machine import machine_section
 
 from youcisla_swarm.lexical import _STOPWORDS as STOPWORDS
 from youcisla_swarm.lexical import _SUFFIXES as SUFFIXES
@@ -536,6 +537,7 @@ def render_home(
         '<p class="actions"><a class="button" href="/catalog">Browse the skills</a> '
         f'<a class="button quiet" href="#film">Watch the film</a></p></div>{_scene()}</div></section>'
         f'<section class="band find"><div class="wrap">{_finder(skills, inline)}</div></section>'
+        + machine_section()
         + _work_map(repo_url, commands["plugin"])
         + _features(commands["runtime"], repo_url)
         + _film()

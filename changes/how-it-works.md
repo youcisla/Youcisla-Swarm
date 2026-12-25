@@ -1,0 +1,1 @@
+- Added: the home page shows how the plugin works as a small machine, from a request to a checked result.
