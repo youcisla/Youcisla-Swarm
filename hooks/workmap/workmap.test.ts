@@ -1,5 +1,6 @@
 // Runs the work map inside Claude Code's own test kit: claude plugin test
 import { expect, mock, test } from 'claude-code/testing'
+import { markOf } from './lessons.js'
 
 const PANE = {
   plugin: 'youcisla-swarm',
@@ -145,6 +146,45 @@ test('a turn is recorded, listed, replayed and deleted', async ($, on) => {
   }
   await run('delete all')
   expect(count()).toBe(0)
+})
+
+test('a lesson is drawn in every app, and stored only after a click', async ($, on) => {
+  const text = 'Run `pnpm test`, because `npm test` fails here'
+  const mark = markOf(text)
+  const rows: ReturnType<typeof row>[] = []
+  const written: Record<string, unknown> = {}
+  mock.clock(on)
+  mock.store(on, {})
+  mock.env(on, { HOME: '/home/me' })
+  on('session.messages', () => ({ value: rows }))
+  on('session.redact', ($, e) => ({ value: e.text }))
+  on('fs.exists', () => ({ value: false }))
+  on('fs.write', ($, e) => {
+    written[e.path] = e.text
+    return { value: { isSet: true, version: 1 } }
+  })
+  on('ui.toast', () => ({ value: undefined }))
+  on('ui.open', () => ({ value: { isPlaced: true } }))
+  on('turn.start', ($, e) => ({ turnId: e.turnId }))
+  on('turn.complete', () => ({ text: '' }))
+  await $.turn.start({ text: 'hi', turnId: 't' })
+  rows.push(row('1', 'Bash', { command: 'npm test' }, true), row('2', 'Bash', { command: 'pnpm test' }))
+  await $.turn.complete(DONE)
+  await $.command.run({ command: 'work-map', args: 'lessons' })
+
+  for (const surface of ['terminal', 'desktop', 'vscode'] as const) {
+    const ui = await $.ui.mount({ ...PANE, surface })
+    expect(await ui.find({ type: 'Text', text: `★ ${text}` })).toBeDefined()
+    await ui.press({ key: `lesson-edit-${mark}` })
+    expect(await ui.find({ type: 'Input' })).toBeDefined()
+    await ui.press({ key: `lesson-edit-${mark}` })
+    await ui.unmount()
+  }
+  expect(written).toEqual({})
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  await ui.press({ key: `lesson-here-${mark}` })
+  expect(Object.values(written)).toEqual([`## Lessons from sessions\n\n- ${text}\n`])
+  expect(await ui.find({ type: 'Text', text: /^Kept in CLAUDE\.md of this project/ })).toBeDefined()
 })
 
 test('an open pane shows a call while it runs', async ($, on) => {

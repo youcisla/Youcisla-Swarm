@@ -3,10 +3,12 @@
 // down. Never add a hook on a tool call, an agent's start or a permission: such a
 // hook could approve or change a call, and everyone who installs the plugin is
 // warned about it. The map makes no network request, reads no file and calls no
-// model. It writes a file only for `/work-map export`, `share`, `gif` and `recap save`. See docs/work-map.md.
+// model. It writes a file only for `/work-map export`, `share`, `gif` and `recap save`,
+// and a lesson only when the person clicks where to keep it. See docs/work-map.md.
 
 import { clean, createMap, skillName } from './state.js'
-import { pane } from './draw.js'
+import { LESSONS, pane } from './draw.js'
+import { SHOWN, createLessons, markOf, withLesson } from './lessons.js'
 import { page } from './page.js'
 import { agentLines, agentPane, crew } from './agents.js'
 import { recapMarkdown, recapText } from './recap.js'
@@ -37,6 +39,7 @@ const WHOLE_TURN = 2000
 const MAX_IN_MEMORY = 10_000
 const USAGE = [
   '/work-map                 show or hide the map',
+  '/work-map lessons         what this session taught, to keep for the next one (on|off)',
   '/work-map auto on|off     open the map by itself when a session starts',
   '/work-map record on|off   record what the map shows, on this computer',
   '/work-map list            list the recordings, newest first',
@@ -77,6 +80,12 @@ let playing = null // the recording in the pane: { data, title, at, isRunning }
 let opened = null // the result whose details are shown: { id, rows }
 let picked = null // the kind of work whose steps are listed
 let listPage = 0 // which part of that list is shown
+let suggested = [] // lessons to offer: { mark, text, why }
+let editing = null // the mark of the lesson being edited
+let lessonNote = '' // what became of the last one
+let isLessonSaid = false // whether the person was told that there are some
+const settled = new Set() // marks of lessons that were kept or refused in this session
+const reworded = new Map() // mark of a lesson -> the person's own words for it
 let canScrollPart = false // whether this Claude Code can scroll the list alone
 let lastDrawn = null // shown again if a drawing ever fails
 let warned = null // the loop the person was told about
@@ -92,11 +101,12 @@ function remembered() {
   return { ...createRecording(Date.now()), limit: MAX_IN_MEMORY }
 }
 
+const lessons = createLessons()
 const map = createMap((now, ...event) => {
   append(session, now, ...event)
   if (recording) append(recording.data, now, ...event)
 })
-const reader = createReader(map)
+const reader = createReader(map, lessons)
 
 function draw($) {
   tick($)
@@ -141,6 +151,153 @@ function play($) {
     $.ui.invalidate('ui.render')
     if (current.isRunning) play($)
   })
+}
+
+// ----- Lessons: nothing is stored before a click -----
+
+const REFUSED = 'lessons-refused' // marks only, never the words
+const MAX_REFUSED = 500
+// Who can have typed a prompt. Notices, other sessions, channels and plugins cannot.
+const TYPED = new Set(['composer', 'bridge', 'sdk'])
+
+const refused = async ($) => {
+  const marks = await $.store.get(REFUSED)
+  return Array.isArray(marks) ? marks : []
+}
+
+/** Where a lesson can be kept: this project's instructions, or the person's own for every project. */
+async function lessonFile($, isForAll) {
+  if (!isForAll) return 'CLAUDE.md'
+  const folder = await $.env.get('CLAUDE_CONFIG_DIR')
+  if (folder) return `${folder}/CLAUDE.md`
+  const home = (await $.env.get('HOME')) ?? (await $.env.get('USERPROFILE'))
+  if (!home) throw new Error('your home folder is not known')
+  return `${home}/.claude/CLAUDE.md`
+}
+
+const readOr = async ($, path, other) => ((await $.fs.exists(path)) ? $.fs.read(path) : other)
+
+/** Looks at what the session taught, when Claude has finished. */
+async function suggest($) {
+  if ((await $.store.get('isLessonsOff')) === true) {
+    suggested = []
+    return
+  }
+  const found = lessons.get()
+  if (found.length === 0) return
+  const no = new Set([...(await refused($)), ...settled])
+  const known = []
+  for (const isForAll of [false, true]) {
+    const text = await lessonFile($, isForAll).then((path) => readOr($, path, '')).catch(() => '')
+    known.push(text)
+  }
+  const next = []
+  for (const { text, why } of found) {
+    const mark = markOf(text)
+    if (no.has(mark) || known.some((content) => withLesson(content, text) === null)) continue
+    // A lesson that holds a secret is dropped, not masked.
+    if ((await $.session.redact(text).catch(() => '')) !== text) continue
+    next.push({ mark, text: reworded.get(mark) ?? text, why })
+  }
+  suggested = next
+}
+
+function tellLessons($) {
+  if (suggested.length === 0 || isLessonSaid) return
+  isLessonSaid = true
+  const some = suggested.length === 1 ? 'One lesson' : `${suggested.length} lessons`
+  $.ui.toast(`${some} from this session to keep? See /work-map lessons`)
+}
+
+function settle($, lesson, note) {
+  settled.add(lesson.mark)
+  suggested = suggested.filter((one) => one !== lesson)
+  editing = null
+  lessonNote = note
+  $.ui.invalidate('ui.render')
+}
+
+async function keep($, lesson, isForAll) {
+  try {
+    if ((await $.session.redact(lesson.text)) !== lesson.text) throw new Error('it looks like it holds a secret')
+    const path = await lessonFile($, isForAll)
+    const isThere = await $.fs.exists(path)
+    const version = isThere ? (await $.fs.stat(path)).version : 0
+    const content = withLesson(isThere ? await $.fs.read(path) : '', lesson.text)
+    if (content !== null) {
+      const { isSet } = await $.fs.write(path, content, { ifVersion: version })
+      if (!isSet) throw new Error('the file changed just now, so try again')
+    }
+    settle($, lesson, `Kept in ${isForAll ? 'your own CLAUDE.md, for all projects' : 'CLAUDE.md of this project'}. New sessions read it.`)
+  } catch (error) {
+    lessonNote = `Not kept: ${clean(error.message, 160)}`
+    $.ui.invalidate('ui.render')
+  }
+}
+
+async function refuse($, lesson) {
+  const marks = (await refused($)).filter((mark) => mark !== lesson.mark)
+  await $.store.set(REFUSED, [...marks, lesson.mark].slice(-MAX_REFUSED))
+  settle($, lesson, 'It will not be suggested again.')
+}
+
+function lessonRows($, { Box, Text, Button, Input }) {
+  const dim = (text) => Text({ dimColor: true, wrap: 'wrap', children: [text] })
+  const button = (key, label, onPress) => Button({ key, label, onPress })
+  return [
+    ...(lessonNote ? [dim(lessonNote)] : []),
+    ...(suggested.length > 0 ? [dim('So that you need not say it again. Keep it for:')] : lessonNote ? [] : [dim('Nothing to keep so far')]),
+    ...suggested.slice(0, SHOWN).flatMap((lesson) => [
+      editing === lesson.mark && Input
+        ? Input({
+            key: `lesson-text-${lesson.mark}`, value: lesson.text, submitLabel: 'done',
+            onSubmit: (value) => {
+              const text = value.replace(/\s+/g, ' ').trim()
+              if (text) {
+                lesson.text = text
+                reworded.set(lesson.mark, text)
+              }
+              editing = null
+              $.ui.invalidate('ui.render')
+            },
+          })
+        : Text({ wrap: 'wrap', children: [`★ ${lesson.text}`] }),
+      Box({
+        flexDirection: 'row', flexWrap: 'wrap', columnGap: 1,
+        children: [
+          button(`lesson-here-${lesson.mark}`, 'This project', () => keep($, lesson, false)),
+          button(`lesson-all-${lesson.mark}`, 'All projects', () => keep($, lesson, true)),
+          ...(Input ? [button(`lesson-edit-${lesson.mark}`, 'Edit', () => {
+            editing = editing === lesson.mark ? null : lesson.mark
+            $.ui.invalidate('ui.render')
+          })] : []),
+          button(`lesson-never-${lesson.mark}`, 'Never', () => refuse($, lesson)),
+          Text({ dimColor: true, children: [lesson.why] }),
+        ],
+      }),
+    ]),
+    ...(suggested.length > SHOWN ? [dim(`${suggested.length - SHOWN} more after these`)] : []),
+  ]
+}
+
+async function lessonsCommand($, value) {
+  if (value === 'off' || value === 'on') {
+    await $.store.set('isLessonsOff', value === 'off')
+    await suggest($)
+    if (value === 'off' && picked === LESSONS) picked = null
+    draw($)
+    return { text: value === 'off' ? 'No more lessons are suggested. To turn them on again: /work-map lessons on' : 'Lessons are suggested again.' }
+  }
+  await suggest($)
+  if (suggested.length === 0) {
+    return { text: 'Nothing to keep so far. A lesson is a rule you type ("Always use pnpm"), a correction ("No, use the helper"), a request you make twice, or a command that needed another form.' }
+  }
+  playing = null
+  isAgentView = false
+  picked = LESSONS
+  isLessonSaid = true
+  await show($)
+  return {}
 }
 
 function hear($, source) {
@@ -499,7 +656,7 @@ export function register(on) {
       await $.command.register({
         name: 'work-map',
         description: 'Show or hide a live map of what Claude is doing, recap the session, or record and replay it',
-        argumentHint: '[recap|agents|gif|demo|auto|record|list|replay|compare|export|share|sources|delete]',
+        argumentHint: '[lessons|recap|agents|gif|demo|auto|record|list|replay|compare|export|share|sources|delete]',
         immediate: true,
       })
       if ((await $.store.get('isRecording')) === true) startRecording()
@@ -529,6 +686,7 @@ export function register(on) {
     if (action === 'share') return { text: await share($, first) }
     if (action === 'delete') return { text: await remove($, first) }
     if (action === 'recap') return { text: await recap($, first, second) }
+    if (action === 'lessons') return lessonsCommand($, first)
     if (action === 'gif') return { text: await gif($, first) }
     if (action === 'agents') {
       isAgentView = true
@@ -603,6 +761,8 @@ export function register(on) {
             picked = picked === choice ? null : choice
             listPage = 0
             opened = null
+            lessonNote = ''
+            editing = null
             $.ui.invalidate('ui.render')
           },
           turn: (to) => {
@@ -610,6 +770,8 @@ export function register(on) {
             $.ui.invalidate('ui.render')
           },
           // The agents have more to tell than their steps on the map.
+          // Offered when Claude is done, and not taken away while they are open.
+          lessons: playing || (map.isBusy() && picked !== LESSONS) ? null : { count: suggested.length, rows: picked === LESSONS ? lessonRows($, elements) : [] },
           extra: picked === 'agents' ? agentRows(playing, shown.now) : [],
         }
         lastDrawn = pane(elements, e, shown.map, shown.now, controls($, elements), playing ? [] : silent(), details, picker)
@@ -658,6 +820,11 @@ export function register(on) {
       map.turnEnded(Date.now())
       hasFinishedTurn = true
       await save($)
+      // Not awaited: the answer is on the screen already.
+      suggest($).then(() => {
+        tellLessons($)
+        draw($)
+      }, () => {})
     } else {
       const agent = agents.get(e.agentId)
       if (agent) {
@@ -670,6 +837,22 @@ export function register(on) {
     isFollowed = isFollowed && map.isBusy()
     draw($)
     return next(e)
+  })
+
+  // The start of a long session is about to be shortened, so this is a good moment.
+  on('session.compact', async ($, e, next) => {
+    if (e.agentId === undefined) {
+      isLessonSaid = false
+      await suggest($).then(() => tellLessons($), () => {})
+    }
+    return next(e)
+  })
+
+  // Hears what the person typed, after it went its way unchanged.
+  on('prompt.submit', async ($, e, next) => {
+    const sent = await next(e)
+    if (TYPED.has(e.origin?.kind) && !e.command && !e.isMeta && !sent?.drop) lessons.said(e.text)
+    return sent
   })
 
   on('skill.prompt', async ($, e, next) => {
