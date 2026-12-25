@@ -5,6 +5,7 @@ import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from click.testing import CliRunner
 
@@ -60,6 +61,17 @@ class UsageTests(unittest.TestCase):
         self.assertEqual(
             report["left_out"], {"without_the_plugin": 1, "too_small": 1, "unreadable": 0}
         )
+
+    def test_decodes_only_the_rows_that_can_count(self):
+        talk = {"type": "user", "message": {"role": "user", "content": "a long talk"}}
+        steps = [call(n) for n in range(5)]
+        self.session("no-plugin", talk, *steps)
+        self.session("used", LISTED, talk, *steps)
+        with mock.patch("youcisla_swarm.skill_usage.json.loads", side_effect=json.loads) as loads:
+            report = usage(self.root)
+        self.assertEqual(loads.call_count, 6)  # the list and five steps of one session
+        self.assertEqual(report["models"]["model-a"]["steps"], 5)
+        self.assertEqual(report["left_out"]["without_the_plugin"], 1)
 
     def test_shows_no_private_text(self):
         steps = [call(n, command="cat private-plan.txt") for n in range(5)]

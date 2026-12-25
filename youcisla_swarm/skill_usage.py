@@ -17,6 +17,10 @@ from typing import Any
 PREFIX = "youcisla-swarm:"
 #: Sessions with fewer tool calls are too small to say anything about skills.
 MIN_STEPS = 5
+#: Both signs that a session had our skills contain this name.
+NAME = b"youcisla-swarm"
+#: Every tool call is stored in a row with this text.
+CALL = b'"tool_use"'
 
 
 def sessions_folder() -> Path:
@@ -26,11 +30,19 @@ def sessions_folder() -> Path:
     return (Path(root) if root else Path.home() / ".claude") / "projects"
 
 
+def _mentions_us(path: Path) -> bool:
+    with path.open("rb") as lines:
+        return any(NAME in line for line in lines)
+
+
 def _records(path: Path) -> Iterator[dict[str, Any]]:
-    with path.open(encoding="utf-8", errors="replace") as lines:
+    """The rows that can change a count. Decoding the others takes minutes."""
+    with path.open("rb") as lines:
         for line in lines:
+            if NAME not in line and CALL not in line:
+                continue
             try:
-                row = json.loads(line)
+                row = json.loads(line.decode("utf-8", errors="replace"))
             except ValueError:
                 continue  # An open session can end in half a line.
             if isinstance(row, dict):
@@ -42,6 +54,8 @@ def _session(path: Path) -> dict[str, Any]:
     offered = False
     steps: dict[str, str] = {}
     loaded: dict[str, tuple[str, str]] = {}
+    if not _mentions_us(path):
+        return {"offered": False, "steps": steps, "loaded": loaded}
     for row in _records(path):
         attachment = row.get("attachment")
         if isinstance(attachment, dict):
