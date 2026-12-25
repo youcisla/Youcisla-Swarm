@@ -198,7 +198,7 @@ test('Claude can be asked for lessons in every app', async ($, on) => {
   on('prompt.submit', ($, e) => ({ text: e.text }))
   on('model.complete', ($, e) => {
     asked.push(e.model)
-    const text = JSON.stringify({ lessons: [{ lesson: 'Show the diff first', words: 'show me the diff' }] })
+    const text = JSON.stringify({ lessons: [2] })
     const usage = { input_tokens: 9, output_tokens: 1, cache_creation_input_tokens: 0, cache_read_input_tokens: 0 }
     return { value: { isAnswered: true as const, text, usage } }
   })
@@ -209,7 +209,7 @@ test('Claude can be asked for lessons in every app', async ($, on) => {
     const ui = await $.ui.mount({ ...PANE, surface })
     expect(await ui.find({ key: 'lesson-ask' })).toBeDefined()
     if (surface === 'terminal') await ui.press({ key: 'lesson-ask' })
-    expect(await ui.find({ type: 'Text', text: '★ Show the diff first' })).toBeDefined()
+    expect(await ui.find({ type: 'Text', text: '★ And show me the diff' })).toBeDefined()
     await ui.unmount()
   }
   expect(asked.length).toBe(1)

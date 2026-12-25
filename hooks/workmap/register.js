@@ -179,7 +179,7 @@ const readOr = async ($, path, other) => ((await $.fs.exists(path)) ? $.fs.read(
 
 // The small and cheap one. It reads a few messages and writes a few lines.
 const ASKED_MODEL = 'haiku'
-const ENOUGH = 3 // typed messages before asking makes sense
+const ENOUGH = 3 // typed sentences before asking makes sense
 let learned = [] // lessons from the model's answer: { text, why }
 let isAsking = false
 let isLessonsOff = false
@@ -274,18 +274,19 @@ async function ask($) {
   lessonNote = ''
   $.ui.invalidate('ui.render')
   const current = conversation
-  const messages = []
+  const safe = []
   let note
   try {
-    for (const message of lessons.heard()) messages.push(await $.session.redact(message))
-    const { count, ...question } = questionFor(messages)
-    const reply = await $.model.complete({ ...question, model: ASKED_MODEL, maxTokens: 1000, timeoutMs: 60_000 })
+    // A sentence that holds a secret is left out, not masked.
+    for (const sentence of lessons.heard()) if ((await $.session.redact(sentence)) === sentence) safe.push(sentence)
+    const { kept, request } = questionFor(safe)
+    const reply = await $.model.complete({ ...request, model: ASKED_MODEL, maxTokens: 300, timeoutMs: 60_000 })
     if (current !== conversation) return
     const { input_tokens: read = 0, output_tokens: wrote = 0 } = reply.usage ?? {}
-    const cost = ` It read ${count} of your messages and used ${read + wrote} tokens.`
+    const cost = ` It read ${kept.length} of your sentences and used ${read + wrote} tokens.`
     if (!reply.isAnswered) note = `Claude did not answer (${clean(reply.error ?? reply.reason, 60)}). Try again later.`
     else {
-      const answers = answersIn(reply.text, messages)
+      const answers = answersIn(reply.text, kept)
       if (answers === null) note = `The answer could not be read.${cost}`
       else {
         const before = suggested.length

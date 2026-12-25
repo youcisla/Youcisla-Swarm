@@ -144,13 +144,12 @@ to three at a time:
 - It reads what you typed yourself and the commands Claude ran. Pasted blocks, code,
   quotes, notices, other sessions and what tools printed are never a source, because
   someone could plant a rule there. A lesson with a secret in it is dropped.
-- **Ask Claude** finds more, in any language. It appears once you typed three messages, and
-  runs only when you click it. It sends what you typed in this conversation, after Claude
-  Code's masking of secrets and at most 12,000 characters, to the small Haiku model with
-  your own account, and then shows how many tokens that used. An answer counts only if it
-  quotes words that you typed and says the same as they do. The wording is still Claude's,
-  so look at it before you keep it. Messages over 1,500 characters are left out, because
-  they are most likely pasted.
+- **Ask Claude** finds more, in any language. It appears once you typed three sentences, and
+  runs only when you click it. It sends the sentences you typed in this conversation, at
+  most 12,000 characters, to the small Haiku model with your own account, and then shows how
+  many tokens that used. Sentences with a secret stay out. The model answers with numbers
+  from that list and cannot write a lesson, so you always see and keep your own words.
+- A message over 1,500 characters is ignored, because it is most likely pasted.
 - `/work-map lessons off` stops it, and `lessons on` brings it back.
 
 ## Session recap
