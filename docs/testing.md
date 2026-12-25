@@ -212,8 +212,8 @@ python scripts/gen-skill-evidence.py --json
 
 ## Behavioural study
 
-`evals/behaviour/tasks.json` holds 48 original tasks, eight for each of six
-skills. Each has a deterministic verifier plus one passing and one failing
+`evals/behaviour/tasks.json` holds 58 original tasks, at least eight for each
+of seven skills. Each has a deterministic verifier plus one passing and one failing
 sample answer; `tests/test_behaviour_tasks.py` scores the samples offline.
 
 ```bash
