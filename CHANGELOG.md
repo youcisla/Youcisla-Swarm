@@ -2,6 +2,14 @@
 
 All notable changes to Youcisla Swarm, called Agent Foundry until 0.8. Everything here is original work by the Youcisla Swarm contributors, released under MIT.
 
+## 0.17.0 - 2026-12-25
+
+- Added: the work map suggests lessons from your session, such as a rule you typed, a correction or a
+  command that needed another form. One click keeps it in this project's `CLAUDE.md` or in your own.
+  Nothing is stored before that. See `/work-map lessons`.
+- Added: "Ask Claude" under the lessons looks for more of them in what you typed, in any language.
+  It runs only on a click, uses the small Haiku model and shows how many tokens it used.
+
 ## 0.16.0 - 2026-12-25
 
 - Added: the `ask-like-an-expert` skill. For large or vague tasks it asks what is missing, which raw

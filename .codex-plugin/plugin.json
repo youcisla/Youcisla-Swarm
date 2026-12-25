@@ -1,7 +1,7 @@
 {
   "name": "youcisla-swarm",
   "displayName": "Youcisla Swarm",
-  "version": "0.16.0",
+  "version": "0.17.0",
   "description": "Agent skills that tell Codex how to plan, test, review and finish a job. Original work.",
   "category": "Developer Tools",
   "keywords": ["agent-skills", "codex", "planning", "testing", "code-review"],
