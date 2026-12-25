@@ -101,7 +101,8 @@ def repair(text: str) -> str:
         for line in text.splitlines(keepends=True):
             body = line.rstrip("\r\n")
             ending = line[len(body) :]
-            out.append(ftfy.fix_text(body) + ending)
+            # Not fix_text(): that also changes quotes and turns &lt; into <.
+            out.append(ftfy.fix_encoding(body) + ending)
         return "".join(out)
     if not (set(text) & SUSPICIOUS):
         return text
