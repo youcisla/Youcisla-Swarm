@@ -1,6 +1,6 @@
 # Scorecard
 
-**66.5 of 100.** The target before we announce the project is 95.
+**66 of 100.** The target before we announce the project is 95.
 
 Written by `python scripts/scorecard.py --write`. The rules are in
 `evals/scorecard/criteria.json`; what a program cannot measure is in
@@ -13,10 +13,10 @@ Written by `python scripts/scorecard.py --write`. The rules are in
 | Area | Points | Of |
 | --- | --- | --- |
 | Proof that it helps | 0 | 20 |
-| Skills | 9.3 | 13 |
+| Skills | 9.8 | 13 |
 | Choosing the right skill | 9.6 | 13 |
 | Agents and workflows | 9 | 9 |
-| MCP server | 9 | 9 |
+| MCP server | 8 | 9 |
 | Other coding tools | 4.6 | 9 |
 | Safety | 7 | 7 |
 | Engineering | 4 | 5 |
@@ -32,6 +32,7 @@ Written by `python scripts/scorecard.py --write`. The rules are in
 | 2026-12-24 | 63.6 | 0.9.0 is on npm, PyPI, the MCP registry and GitHub. The right skill comes first in 64 of 82 requests, up from 58 |
 | 2026-12-25 | 64 | 0.16.0. Releases start from a merge. The twelve new skills are found less often in everyday requests, which cost 1.3 points. Claude loaded a skill by itself in 0 of 8 real sessions |
 | 2026-12-25 | 66.5 | 0.21.0. The three agents did a real job. Antigravity lists the skills, and a seventh skill has tasks that a program can mark |
+| 2026-12-25 | 66 | 0.22.0. Thirteen skills have tasks that a program can mark, up from seven. The MCP server missed its two-second limit (middle of nine starts 2025 ms) while a virus scan kept the computer busy |
 
 ## Proof that it helps
 
@@ -46,7 +47,7 @@ Written by `python scripts/scorecard.py --write`. The rules are in
 | Criterion | Points | Rule | What was seen |
 | --- | --- | --- | --- |
 | Every skill follows the writing contract | 3 of 3 | All or nothing: scripts/swarm-lint.py finds no error | `swarm-lint.py`: swarm-lint (static): 59 passed, 0 failed |
-| Skills have tasks that a program can mark | 0.5 of 4 | Share of all skills with a task in evals/behaviour/tasks.json | 7 of 54 skills have such tasks |
+| Skills have tasks that a program can mark | 1 of 4 | Share of all skills with a task in evals/behaviour/tasks.json | 13 of 54 skills have such tasks |
 | Skills say what they can do and come with example requests | 2 of 2 | Share of all skills with declared effects and at least three examples | 54 of 54 skills |
 | No two skills cover the same ground | 2 of 2 | All points when `skills similar` reports no pair to merge, half a point less for each pair | 0 pairs to merge |
 | The skill list stays small in every session | 1.8 of 2 | All points up to 3,000 tokens, none from 6,000 | about 3259 tokens: 3133 for the list, 126 from the start hook |
@@ -76,7 +77,7 @@ Written by `python scripts/scorecard.py --write`. The rules are in
 | The server keeps to the protocol | 3 of 3 | All or nothing: the MCP tests pass | 25 passed: mcp_contract, mcp_operability |
 | A real client connects and gets answers | 3 of 3 | One point each: Claude Code connects, a client from another maker connects, a tool call returns a useful answer | Claude Code 2.1.357 and the MCP Inspector connect. With the skills installed, `plan` puts cron-troubleshoot first for a cron job that stopped. Without them it answers with the install command (2026-12-23) |
 | The public registry lists the current version | 2 of 2 | All or nothing | The registry lists io.github.youcisla/youcisla-swarm 0.16.0 (2026-12-25) |
-| The server answers its first request within two seconds | 1 of 1 | All or nothing, measured on a normal computer | 1879 ms |
+| The server answers its first request within two seconds | 0 of 1 | All or nothing, measured on a normal computer | 2180 ms |
 
 ## Other coding tools
 
@@ -100,7 +101,7 @@ Written by `python scripts/scorecard.py --write`. The rules are in
 | All checks pass on Linux, macOS and Windows | 2 of 2 | All or nothing, on the last run of main | Run 51492133598 of ci on main passed: three systems, two Python and two Node versions (2026-12-24) |
 | Tests run at least 80% of the code | 1 of 1 | None at 60%, all at 80% | 87% of 12,286 lines, `pytest --cov=youcisla_swarm`, 776 tests passed (2026-12-23) |
 | Types are checked everywhere | 1 of 1 | Share of the code lines in modules that the type checker does not skip | 25430 of 25430 lines are checked |
-| A command starts within 300 ms | 0 of 1 | All or nothing, middle of ten starts | 983 ms, middle of ten |
+| A command starts within 300 ms | 0 of 1 | All or nothing, middle of ten starts | 998 ms, middle of ten |
 
 ## Install and releases
 
@@ -115,7 +116,7 @@ Written by `python scripts/scorecard.py --write`. The rules are in
 
 | Criterion | Points | Rule | What was seen |
 | --- | --- | --- | --- |
-| Links, commands and numbers in the docs are true | 2 of 2 | All or nothing: the docs, claims and metrics checks pass | `check-docs.py`: docs check: 0 problem(s); 36 core + 18 optional skills, 3 agents, version 0.21.0; `check-claims.py`: claim check passed: 26 entries, 5 surfaces; `gen-metrics.py --check`: metrics check passed: web/metrics.js and README block are current |
+| Links, commands and numbers in the docs are true | 2 of 2 | All or nothing: the docs, claims and metrics checks pass | `check-docs.py`: docs check: 0 problem(s); 36 core + 18 optional skills, 3 agents, version 0.22.0; `check-claims.py`: claim check passed: 26 entries, 5 surfaces; `gen-metrics.py --check`: metrics check passed: web/metrics.js and README block are current |
 | The website passes its checks | 1 of 1 | All or nothing: the web check passes | `check-web.py`: web gate passed: payload, links, metadata, claims, and manifest are current |
 | Search engines can read the website | 2 of 2 | A fifth each on the live home page: title and description, canonical address, structured data, robots.txt, sitemap | The live home page has a title and description, a canonical address and structured data, and robots.txt and the sitemap answer (2026-12-23) |
 | The live map works in a real session and stays on screen | 1 of 2 | One point for a session seen by a person, one when it stays through an error | The maintainer used it in a real session. The cause of the flicker after errors is fixed, and nobody has confirmed that in a session yet (2026-12-23) |
