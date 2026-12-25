@@ -135,6 +135,7 @@ The Claude Code plugin also has commands:
 | `/af <task>` | Does a task with the skills that fit, then has the result checked |
 | `/skills-for <task>` | Names the skills that fit, without starting |
 | `/work-map` | Opens or closes the map |
+| `/work-map lessons` | Shows what this session taught, so that you need not explain it again |
 
 ## Watch Claude work
 

@@ -250,17 +250,19 @@ export function history(map) {
 }
 
 export const PROBLEMS = 'problems'
+export const LESSONS = 'lessons'
 
 /** Every failed step that is still kept, newest first. */
 function problems(map) {
   return Object.values(map.log).flat().filter((item) => item.isOk === false).sort((a, b) => (b.id ?? 0) - (a.id ?? 0))
 }
 
-/** What can be opened under the map, as [key, label]: what went wrong, then each kind of work used. */
-export function choices(map) {
+/** What can be opened under the map, as [key, label]: lessons, what went wrong, then each kind of work used. */
+export function choices(map, lessons = null) {
   const wrong = problems(map).length
   const used = GROUPS.flatMap(({ areas }) => areas).filter((area) => map.cells[area].count > 0)
   return [
+    ...(lessons !== null ? [[LESSONS, `★ Lessons${lessons > 0 ? ` ${lessons}` : ''}`]] : []),
     ...(wrong > 0 ? [[PROBLEMS, `✗ Problems ${wrong}`]] : []),
     ...used.map((area) => [area, `${NAMES[area]} ${map.cells[area].count}`]),
   ]
@@ -304,6 +306,7 @@ export const TONES = {
  * The whole pane, for the app and the room in `e`. `top` goes above the map.
  * `details` makes the results it knows clickable: { has(id), press(id), open: { id, rows } }.
  * `picker` makes the kinds of work clickable: { choice, page, canScrollPart, pick(choice), turn(page), extra }.
+ * Its `lessons` are { count, rows }, where `rows` are elements drawn in place of the list.
  *
  * The map stays where it is. A terminal scrolls only the list under it. The apps can
  * scroll nothing but the whole pane, so there the list is cut into pages that fit.
@@ -320,7 +323,8 @@ export function pane(elements, e, map, now, top = [], silent = [], details = nul
     return details.open?.id === id ? [button, ...details.open.rows.map((row) => line([row, 'open']))] : [button]
   }
   const column = (children) => Box({ flexDirection: 'column', children: [...top, ...children] })
-  const choice = picker?.choice ?? null
+  const hasLessons = Boolean(picker?.lessons) && (picker.lessons.count > 0 || picker.lessons.canAsk || picker.choice === LESSONS)
+  const choice = picker?.choice === LESSONS && !hasLessons ? null : (picker?.choice ?? null)
   const news = lines(map, now)
   const now_ = news.map(line)
   if (placement === 'widget') return column(now_)
@@ -335,7 +339,7 @@ export function pane(elements, e, map, now, top = [], silent = [], details = nul
     (sum, [text, tone]) => sum + (tone === 'note' ? Math.ceil(text.length / bodyColumns) : 1), 0)
   // A short pane keeps what is happening and leaves the past out.
   const hasList = !isTerminal || rows >= 24
-  const buttons = picker && hasList ? choices(map) : []
+  const buttons = picker && hasList ? choices(map, hasLessons ? picker.lessons.count : null) : []
   if (buttons.length > 0) {
     // Off the terminal a button is about two rows high.
     const wide = buttons.reduce((sum, [, label]) => sum + label.length + 5, 0)
@@ -347,9 +351,14 @@ export function pane(elements, e, map, now, top = [], silent = [], details = nul
       })),
     }))
   }
-  const list = !hasList ? [] : choice === null ? history(map) : [...listOf(map, now, choice), ...(picker.extra ?? [])]
+  const isLessons = choice === LESSONS
+  const list = !hasList || isLessons ? [] : choice === null ? history(map) : [...listOf(map, now, choice), ...(picker.extra ?? [])]
   /** The list under the map. `taken` is how many rows of the pane are used already. */
   const under = (taken) => {
+    if (isLessons && hasList) {
+      const { rows: drawn } = picker.lessons
+      return isTerminal && picker.canScrollPart ? [...fixed, Box({ flexDirection: 'column', overflowY: 'scroll', paddingRight: 1, children: drawn })] : [...fixed, ...drawn]
+    }
     if (list.length === 0) return fixed
     // The rest of the pane must stay shorter than the pane, or nothing would scroll alone.
     if (isTerminal) {

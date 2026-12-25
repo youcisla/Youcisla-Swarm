@@ -19,7 +19,7 @@ function asked(input) {
 }
 
 /** Turns conversation rows into steps on the map. Reading a row twice is harmless. */
-export function createReader(map) {
+export function createReader(map, lessons = null) {
   const progress = createProgress()
   let conversations = new Map() // agent id, or undefined for Claude -> { seen, open, last }
   let details = new Map() // step id on the map -> { ran, why }, the newest only, never recorded
@@ -53,6 +53,10 @@ export function createReader(map) {
     const steps = isOk && isMain && progress.read(input)
     if (steps) map.progressed(steps.done, steps.total, now)
     map.end(item, isOk, now, isTimed)
+    if (isMain && lessons) {
+      if (typeof input.command === 'string') lessons.ran(input.command, isOk, String(use.text ?? ''))
+      if (call.area === 'edit') lessons.edited()
+    }
     details.set(item, { ran: asked(input), why: isOk ? '' : clean(use.text, 300) })
     if (details.size > MAX_DETAILS) details.delete(details.keys().next().value)
   }

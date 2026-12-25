@@ -27,6 +27,7 @@ opened the map there yourself.
 | Command | What it does |
 |---|---|
 | `/work-map` | Close the map for this session, or open it |
+| `/work-map lessons` | Show [what this session taught](#lessons), to keep for the next one |
 | `/work-map recap` | Say [what the session changed, checked and left open](#session-recap) |
 | `/work-map agents` | Show [who is working on what](#agents) |
 | `/work-map gif` | Save the session as a [GIF that plays forever](#share-a-gif) |
@@ -114,6 +115,42 @@ already hidden by another may not be found.
 `/work-map sources` lists what this app has reported so far. An organization can
 keep hooks, memory notes and skill text from plugins, and the map then shows
 `?` after the first turn instead of nothing.
+
+## Lessons
+
+So that you need not explain the same thing in every session. When Claude has finished,
+the map may offer lessons. A short message says so once, and once more before a long
+conversation is shortened. **★ Lessons** under the map or `/work-map lessons` shows up
+to three at a time:
+
+| It offers | Example of what you typed or Claude ran |
+|---|---|
+| A rule | "Always use pnpm here" |
+| A correction | "No, use the session helper" |
+| A request you made twice | "Run the linter first", in two messages |
+| A command that needed another form | `npm test` failed, then `pnpm test` worked |
+
+| Button | What it does |
+|---|---|
+| This project | Adds it to `CLAUDE.md` in the current folder. In a shared repository, others get it too once you commit |
+| All projects | Adds it to your own `~/.claude/CLAUDE.md` |
+| Edit | Lets you reword it first. The mobile app may not show this |
+| Never | Does not offer it again |
+
+- **Nothing is stored before you click.** A kept lesson goes into the section "Lessons
+  from sessions". To take it back, delete the line. "Never" keeps a mark, not the words.
+- By itself it calls no model. It knows plain English wording and exact repetition, so it
+  misses much, and may offer something you meant only once.
+- It reads what you typed yourself and the commands Claude ran. Pasted blocks, code,
+  quotes, notices, other sessions and what tools printed are never a source, because
+  someone could plant a rule there. A lesson with a secret in it is dropped.
+- **Ask Claude** finds more, in any language. It appears once you typed three sentences, and
+  runs only when you click it. It sends the sentences you typed in this conversation, at
+  most 12,000 characters, to the small Haiku model with your own account, and then shows how
+  many tokens that used. Sentences with a secret stay out. The model answers with numbers
+  from that list and cannot write a lesson, so you always see and keep your own words.
+- A message over 1,500 characters is ignored, because it is most likely pasted.
+- `/work-map lessons off` stops it, and `lessons on` brings it back.
 
 ## Session recap
 
@@ -204,8 +241,10 @@ A small line says that it was made with Youcisla Swarm. Clear the box under the 
 
 ## Privacy
 
-The map runs on your computer. It makes no network request, reads no file and
-calls no model. It writes a file only when you use `/work-map export`, `share`, `gif` or `recap save`. It keeps names in memory until the conversation ends: a file's
+The map runs on your computer. It makes no network request and
+calls no model, except when you click [Ask Claude](#lessons). For [lessons](#lessons) it reads the two `CLAUDE.md` files, to see what they say
+already, and listens to what you type. It writes a file only when you use `/work-map export`,
+`share`, `gif` or `recap save`, or click where to keep a lesson. It keeps the lessons it found, names in memory until the conversation ends: a file's
 name without its folder, a website's host, a program's name, a skill's name, and
 the short description Claude writes for a command or an agent. For the last 300
 steps it also keeps what ran and why it failed, so that you can click them. That is
@@ -213,9 +252,10 @@ shown after Claude Code's masking of secrets, and is never recorded.
 
 It cannot approve, refuse or change a tool call: it has no hook on tool calls or
 permission decisions, and reads calls from the conversation after Claude Code has
-written them down. The map does listen when skills, notes and turns pass by, and passes them on unchanged.
+written them down. The map does listen when your prompts, skills, notes and turns pass by, and passes them on unchanged.
 
-Without recording, it saves only whether the map opens by itself. A recording never
+Without recording, it saves only whether the map opens by itself, whether lessons are off, and
+marks of the lessons you refused. A recording never
 holds those descriptions, a command's arguments, a prompt, an answer or a
 file's content. Names that look like a key, a token or an email address are
 hidden, first by the map and then by Claude Code's own masking. If that masking
