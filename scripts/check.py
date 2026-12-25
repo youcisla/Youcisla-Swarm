@@ -41,6 +41,8 @@ FAST = "fast"
 ALL = "all"
 RELEASE = "release"
 CONTRIBUTOR = "contributor"
+# The fast gates are part of every larger run.
+EVERY_RUN = (FAST, ALL, CONTRIBUTOR)
 
 
 @dataclass
@@ -68,45 +70,45 @@ def _module(*args: str) -> list[str]:
 
 def build_gates() -> list[Gate]:
     return [
-        _gate("version", [*_script("sync-version.py"), "--check"], (FAST,)),
-        _gate("catalog", _script("check-catalog.py"), (FAST,)),
+        _gate("version", [*_script("sync-version.py"), "--check"], EVERY_RUN),
+        _gate("catalog", _script("check-catalog.py"), EVERY_RUN),
         _gate(
             "identity",
             _script("check-identity.py"),
-            (FAST,),
+            EVERY_RUN,
             detail="offline check for the old repository and product name",
         ),
-        _gate("encoding", [*_script("fix-text-encoding.py"), "--check"], (FAST,)),
-        _gate("content-lint", _script("swarm-lint.py"), (FAST,)),
+        _gate("encoding", [*_script("fix-text-encoding.py"), "--check"], EVERY_RUN),
+        _gate("content-lint", _script("swarm-lint.py"), EVERY_RUN),
         _gate(
             "route-eval",
             [*_script("swarm-route-eval.py"), "--check"],
-            (FAST,),
+            EVERY_RUN,
             timeout=180,
             detail="offline; skipped with a reason if absent",
         ),
         _gate(
             "metrics",
             [*_script("gen-metrics.py"), "--check"],
-            (FAST,),
+            EVERY_RUN,
             detail="the README block and web/metrics.js must be current",
         ),
         _gate(
             "claims",
             _script("check-claims.py"),
-            (FAST,),
+            EVERY_RUN,
             detail="skipped with a reason until the registry lands",
         ),
         _gate(
             "web",
             _script("check-web.py"),
-            (FAST,),
+            EVERY_RUN,
             detail="skipped with a reason until the web gate lands",
         ),
         _gate(
             "docs",
             _script("check-docs.py"),
-            (FAST,),
+            EVERY_RUN,
             detail="skipped with a reason until the docs checker lands",
         ),
         _gate(
@@ -117,7 +119,7 @@ def build_gates() -> list[Gate]:
                 str(ROOT / "tests" / "workmap.test.mjs"),
                 str(ROOT / "tests" / "workmap-cli.test.mjs"),
             ],
-            (FAST,),
+            EVERY_RUN,
             detail="work map logic and drawing limits",
         ),
         _gate("ruff", _module("ruff", "check", "youcisla_swarm", "scripts", "tests"), (ALL,)),

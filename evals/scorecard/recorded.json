@@ -24,6 +24,11 @@
       "date": "2026-12-25",
       "score": 66.5,
       "note": "0.21.0. The three agents did a real job. Antigravity lists the skills, and a seventh skill has tasks that a program can mark"
+    },
+    {
+      "date": "2026-12-25",
+      "score": 66.0,
+      "note": "0.22.0. Thirteen skills have tasks that a program can mark, up from seven. The MCP server missed its two-second limit (middle of nine starts 2025 ms) while a virus scan kept the computer busy"
     }
   ],
   "results": {
