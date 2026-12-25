@@ -15,13 +15,14 @@ const EDGE = 14
 const RING = 166 // the circle's radius at most, however wide the panel is
 const LANE = 24
 
-const INK = '#fff6ea'
-const PANEL = '#21102e'
-const FAINT = '#a98fb8'
-const SOFT = '#d3c0de'
-const SUN = '#ffc21a'
-const CORAL = '#ff6a55'
-const PLUM = '#2b1237'
+export const INK = '#fff6ea'
+export const PANEL = '#21102e'
+export const FAINT = '#a98fb8'
+export const SOFT = '#d3c0de'
+export const SUN = '#ffc21a'
+export const CORAL = '#ff6a55'
+export const PLUM = '#2b1237'
+export const LINE = '#4a3060'
 
 // Areas that belong together share a quarter of the circle, a color and a name.
 // Clockwise from the left: first how to work, then the work, then whether it is right.
@@ -105,11 +106,10 @@ function band({ name, about, color, areas, g, anchor, x, y }, { ring, hub, isNar
 }
 
 /**
- * An arrow that bends towards Claude and never reaches the middle. A move and the
- * move back bend differently, and so do older moves, which keeps them apart.
+ * The control point of an arrow that bends towards Claude and never reaches the middle.
+ * A move and the move back bend differently, and so do older moves, which keeps them apart.
  */
-function move([from, to], age, cells, { spots, hub, ring }) {
-  const [a, b] = [spots[from], spots[to]]
+export function bendOf(a, b, age, hub, ring) {
   let turn = b.angle - a.angle
   if (turn > Math.PI + 0.01) turn -= 2 * Math.PI
   if (turn < -Math.PI + 0.01) turn += 2 * Math.PI
@@ -117,7 +117,12 @@ function move([from, to], age, cells, { spots, hub, ring }) {
   const middle = a.angle + turn / 2
   // The curve passes halfway between this point and the straight line.
   const pull = ring * (2 * (1 - depth) - Math.cos(turn / 2))
-  const control = { x: hub.x + pull * Math.cos(middle), y: hub.y + pull * Math.sin(middle) }
+  return { x: hub.x + pull * Math.cos(middle), y: hub.y + pull * Math.sin(middle) }
+}
+
+function move([from, to], age, cells, { spots, hub, ring }) {
+  const [a, b] = [spots[from], spots[to]]
+  const control = bendOf(a, b, age, hub, ring)
   const leave = (place, area, gap) => {
     const long = Math.hypot(control.x - place.x, control.y - place.y)
     const share = (sizeOf(cells[area]) * place.size + gap) / long
@@ -173,7 +178,7 @@ function center(map, now, title, { hub: { x, y, r } }) {
 }
 
 /** Round times for the scale: about four, none too close to the end. */
-function ticks(length) {
+export function ticks(length) {
   const sizes = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600, 7200, 21600, 86400].map((s) => s * 1000)
   const size = sizes.find((one) => length / one <= 5) ?? length
   return Array.from({ length: Math.floor((length * 0.94) / size) }, (_, i) => (i + 1) * size)

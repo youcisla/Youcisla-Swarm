@@ -1,8 +1,9 @@
-// Lays out the pane: the picture or, in a terminal, a circle and bars made of text,
-// and a few lines under it. Pure functions that never start a timer.
+// Lays out the pane: the picture or, in a terminal, a ring and bars made of text, and
+// what is under it. style.js says how it looks. Pure functions that never start a timer.
 
-import { GROUPS, WIDTH, picture, usualHeight } from './picture.js'
+import { CORAL, GROUPS, INK, SUN, WIDTH, colorOf, picture, usualHeight } from './picture.js'
 import { UNHEARD } from './state.js'
+import { heading, kit, ring, ringSize, rowsOf, times, written } from './style.js'
 
 export const NAMES = {
   think: 'Think', plan: 'Plan', skills: 'Skills', memory: 'Memory', safety: 'Safety',
@@ -15,8 +16,6 @@ const ORDER = [
   'plan', 'skills', 'memory', 'safety', 'read', 'edit', 'think', 'shell', 'checks', 'agents', 'web', 'apps', 'hooks',
 ]
 
-const SUN = '#ffc21a'
-const PLUM = '#2b1237'
 // A cell of the app's pane in pixels, about.
 const CELL = { width: 7.5, height: 18 }
 
@@ -102,79 +101,10 @@ export function stateOf(map, now, title) {
   return { state, isThinking, isBusy, time: since === null ? '' : duration((isBusy ? now : (until ?? now)) - since) }
 }
 
-// The circle in a terminal: which areas share a row, and the columns they start at.
-export const COLUMNS = 45
-const SHAPE = [
-  ['memory', 8, 'edit', 24], ['skills', 3, 'shell', 28], ['plan', 0, 'apps', 31], [],
-  ['read', 0, 'checks', 31], ['web', 3, 'safety', 28], ['agents', 8, 'hooks', 24],
-]
-
-/**
- * The circle as text, 9 rows of 45 columns. A row is a list of { text, color, isBold,
- * isDim, isLit, isBad }, and all rows are equally wide.
- */
-export function circle(map, now, silent = []) {
-  const cells = cellsOf(map, silent)
-  const { state, time, isBusy } = stateOf(map, now)
-  const colors = Object.fromEntries(GROUPS.flatMap(({ color, areas }) => areas.map((area) => [area, color])))
-  const area = (name) => {
-    const cell = cells[name]
-    const mark = cell.isActive ? '▸' : cell.note === 'not reported' ? '?' : cell.count > 0 ? '●' : '○'
-    const count = cell.running > 1 ? ` ×${cell.running}` : cell.count > 0 ? ` ${short(cell.count)}` : ''
-    return {
-      text: `${mark} ${NAMES[name]}${count}`, bad: cell.failed > 0 ? ` ✗${Math.min(99, cell.failed)}` : '', color: colors[name],
-      isBold: cell.isActive, isDim: cell.count === 0 && !cell.isActive, isLit: cell.isActive,
-    }
-  }
-  const row = (pieces) => {
-    const out = []
-    let column = 0
-    for (const [wanted, piece] of pieces) {
-      // Long numbers move to the left, so that no row gets wider than the others.
-      const { bad = '', ...rest } = piece
-      const long = piece.text.length + bad.length
-      const start = Math.min(wanted, COLUMNS - long)
-      if (start > column) out.push({ text: ' '.repeat(start - column) })
-      out.push(rest, ...(bad ? [{ text: bad, isBad: true }] : []))
-      column = Math.max(start, column) + long
-    }
-    return column < COLUMNS ? [...out, { text: ' '.repeat(COLUMNS - column) }] : out
-  }
-  const names = (left, right) => {
-    const [a, b] = [left, right].map((g) => ({ text: GROUPS[g].name, color: GROUPS[g].color, isBold: true }))
-    return row([[0, a], [COLUMNS - b.text.length, b]])
-  }
-  const middle = [state, time, map.use?.percent == null ? '' : `context ${map.use.percent}%`]
-  const rows = SHAPE.map(([left, from, right, to], i) => {
-    const words = middle[i - 2]
-    const center = words ? [[Math.round((COLUMNS - words.length) / 2), { text: words, isBold: i === 2, isDim: i === 4, color: isBusy && i < 4 ? SUN : undefined }]] : []
-    return row([...(left ? [[from, area(left)]] : []), ...center, ...(right ? [[to, area(right)]] : [])])
-  })
-  return [names(0, 1), ...rows, names(3, 2)]
-}
-
 /** The last moves in words, or nothing before the first one. */
 export function trailOf(map) {
   const moves = movesOf(map.steps)
   return moves.length === 0 ? '' : [moves[0][0], ...moves.map(([, to]) => to)].map((area) => NAMES[area]).join(' → ')
-}
-
-/** The same lanes as text, for a terminal: [text, tone] pairs. */
-export function bars(map, now, columns = 45) {
-  if (map.turn.since === null) return []
-  const { lanes, from, to } = lanesOf(map, now)
-  const width = Math.max(10, columns - 16)
-  const at = (time) => Math.min(width - 1, Math.floor(((time - from) / Math.max(1, to - from)) * width))
-  return lanes.map(({ area, bars: list }) => {
-    const row = Array(width).fill('·')
-    let busy = 0
-    for (const bar of list) {
-      const end = bar.to ?? now
-      busy += end - bar.from
-      row.fill(bar.isOk === false ? '✗' : '█', at(bar.from), Math.max(at(bar.from), at(end) - 1) + 1)
-    }
-    return [`${NAMES[area].padEnd(7)}${row.join('')} ${duration(busy)}`, list.some((bar) => bar.to === null) ? 'now' : 'dim']
-  })
 }
 
 export function describe(map) {
@@ -184,7 +114,10 @@ export function describe(map) {
   return 'Work map: ' + used.map(([area, cell]) => `${NAMES[area]} ${cell.count}${cell.note ? ` (${cell.note})` : ''}`).join(', ')
 }
 
-/** The lines under the map, as [text, tone] pairs. */
+/**
+ * The lines under the map, as [text, tone, id, more]. `more` holds the parts of a line that
+ * can be drawn as columns: a step { mark, area, label, ms }, or a number for a tile.
+ */
 export function lines(map, now, limit = 4) {
   const out = []
   if (map.stuck) {
@@ -194,7 +127,7 @@ export function lines(map, now, limit = 4) {
   }
   const running = [...map.running.values()]
   for (const item of running.slice(0, limit)) {
-    out.push([`▸ ${NAMES[item.area]}: ${item.label}  ${duration(now - item.since)}`, 'now'])
+    out.push(ongoing(item, now))
   }
   if (running.length > limit) out.push([`  and ${running.length - limit} more`, 'dim'])
   if (map.turn.since === null && running.length === 0) out.push(['Steps appear here as Claude works', 'dim'])
@@ -205,16 +138,20 @@ export function lines(map, now, limit = 4) {
     const { name, count } = map.route
     out.push([name ? `Router: ${name}, first of ${count}` : 'Router: no skill fits this request', 'dim'])
   }
-  if (map.progress?.total > 0) out.push([`Task list: ${map.progress.done} of ${map.progress.total} done`, 'dim'])
-  if (map.edits > 0) {
-    out.push([`${map.edits} ${map.edits === 1 ? 'edit' : 'edits'} since the last passing check`, 'warn'])
+  if (map.progress?.total > 0) {
+    const { done, total } = map.progress
+    out.push([`Task list: ${done} of ${total} done`, 'dim', undefined, { done, total, tile: ['Task list', `${done} of ${total}`] }])
   }
-  const use = usage(map.use)
-  if (use) out.push([use, 'dim'])
+  if (map.edits > 0) {
+    const what = map.edits === 1 ? 'edit' : 'edits'
+    out.push([`${map.edits} ${what} since the last passing check`, 'warn', undefined, { tile: ['Not checked yet', `${map.edits} ${what}`] }])
+  }
+  const parts = usage(map.use)
+  if (parts.length > 0) out.push([`Last turn: ${parts.join(', ')}`, 'dim', undefined, { tile: ['Last turn', parts.join(', ').replace(' in context', '')] }])
   return out
 }
 
-const short = (n) => (n < 1000 ? String(n) : `${(n / 1000).toFixed(n < 10_000 ? 1 : 0)}k`)
+export const short = (n) => (n < 1000 ? String(n) : `${(n / 1000).toFixed(n < 10_000 ? 1 : 0)}k`)
 
 /** What the last turn cost. Claude Code itself shows how full the context is. */
 function usage(use) {
@@ -222,7 +159,7 @@ function usage(use) {
   if (use?.addedTokens > 0) parts.push(`${short(use.addedTokens)} more tokens in context`)
   if (use?.addedTokens < 0) parts.push(`${short(-use.addedTokens)} fewer tokens in context`)
   if (use?.addedUsd > 0) parts.push(use.addedUsd < 0.01 ? 'under $0.01' : `about $${use.addedUsd.toFixed(2)}`)
-  return parts.length > 0 ? `Last turn: ${parts.join(', ')}` : ''
+  return parts
 }
 
 /** Things about skills worth knowing, each one a full sentence. */
@@ -237,12 +174,11 @@ export function notices(map) {
   ].slice(-3)
 }
 
-/** One finished step as [text, tone, id]. A note has no id. */
-const finished = (item) => [
-  `${item.isOk ? '✓' : item.isOk === null ? '•' : '✗'} ${NAMES[item.area]}: ${item.label}${item.ms === undefined ? '' : `  ${duration(item.ms)}`}`,
-  item.isOk === false ? 'bad' : 'dim',
-  item.id,
-]
+/** One step as [text, tone, id, more]. A note has no id. */
+const step = (mark, { area, label, id, ms }, tone) =>
+  [`${mark} ${NAMES[area]}: ${label}${ms === undefined ? '' : `  ${duration(ms)}`}`, tone, id, { mark, area, label, ms }]
+const ongoing = ({ area, label, since }, now) => step('▸', { area, label, ms: now - since }, 'now')
+const finished = (item) => step(item.isOk ? '✓' : item.isOk === null ? '•' : '✗', item, item.isOk === false ? 'bad' : 'dim')
 
 /** This message's failures, then the last results. */
 export function history(map) {
@@ -286,20 +222,11 @@ export function listOf(map, now, choice) {
   return [
     [about.join(', '), 'open'],
     ...(choice === 'edit' && map.edits > 0 ? [[`${map.edits} since the last passing check`, 'warn']] : []),
-    ...(timed.length > 2 ? [[`Longest: ${slowest.label}  ${duration(slowest.ms)}`, 'dim']] : []),
-    ...[...map.running.values()].filter((item) => item.area === choice).map((item) => [`▸ ${item.label}  ${duration(now - item.since)}`, 'now']),
+    ...(timed.length > 2 ? [[`Longest: ${slowest.label}, ${duration(slowest.ms)}`, 'dim']] : []),
+    ...[...map.running.values()].filter((item) => item.area === choice).map((item) => ongoing(item, now)),
     ...done,
     ...(count > running + done.length && done.length > 0 ? [[`Only the last ${done.length} are kept`, 'dim']] : []),
   ]
-}
-
-export const TONES = {
-  now: { weight: 'semibold' },
-  warn: { color: 'warning' },
-  note: { color: 'warning', wrap: 'wrap' },
-  bad: { color: 'error' },
-  dim: { dimColor: true },
-  open: { wrap: 'wrap' },
 }
 
 /**
@@ -312,112 +239,108 @@ export const TONES = {
  * scroll nothing but the whole pane, so there the list is cut into pages that fit.
  */
 export function pane(elements, e, map, now, top = [], silent = [], details = null, picker = null) {
-  const { Box, Text, Button, Svg } = elements
+  const { Box, Button, Svg } = elements
   const { bodyColumns = 64, placement, scroll } = e.props
-  const line = ([text, tone]) => Text({ wrap: 'truncate', ...TONES[tone], children: [text] })
-  const result = ([text, tone, id]) => {
-    if (!details?.has(id)) return [line([text, tone])]
-    // A card looks like the text in it. An app that draws no card shows the label.
-    const card = Box({ children: [line([text, tone])] })
-    const button = Button({ key: `step-${id}`, label: text, plain: true, onPress: () => details.press(id), children: [card] })
-    return details.open?.id === id ? [button, ...details.open.rows.map((row) => line([row, 'open']))] : [button]
-  }
+  const isTerminal = e.surface === 'terminal'
+  const { say, card, chip, chips, tile, list: drawList, framedPicture } = kit(elements, isTerminal)
+  const width = bodyColumns - 2
+  /** The steps one under the other. The ones with details open on a click. */
+  const results = (entries) => drawList(entries, width).flatMap((drawn, i) => {
+    const [text, , id] = entries[i]
+    if (!details?.has(id)) return [drawn]
+    // An app that draws no card shows the label.
+    const button = Button({ key: `step-${id}`, label: text, plain: true, onPress: () => details.press(id), children: [Box({ flexDirection: 'column', children: [drawn] })] })
+    return details.open?.id !== id ? [button] : [button, Box({
+      flexDirection: 'column', paddingLeft: 3, paddingRight: 1, children: details.open.rows.map((row) => say(row, { wrap: 'wrap', mono: true })),
+    })]
+  })
   const column = (children) => Box({ flexDirection: 'column', children: [...top, ...children] })
+  /** In an app the parts of the card stand apart, and the lines of one part do not. */
+  const together = (children) => (isTerminal ? children : [Box({ flexDirection: 'column', children })])
   const hasLessons = Boolean(picker?.lessons) && (picker.lessons.count > 0 || picker.lessons.canAsk || picker.choice === LESSONS)
   const choice = picker?.choice === LESSONS && !hasLessons ? null : (picker?.choice ?? null)
   const news = lines(map, now)
-  const now_ = news.map(line)
-  if (placement === 'widget') return column(now_)
+  if (placement === 'widget') return column([card(drawList(news, width))])
 
-  const isTerminal = e.surface === 'terminal'
   const rows = scroll?.bodyRows ?? 0
-  const fixed = [...now_]
-  if (map.skills.length > 0) fixed.push(line([`Skills: ${map.skills.slice(-6).join(', ')}`, 'dim']))
-  fixed.push(...notices(map).map(line))
-  // A note is not cut at the edge, so a long one takes more than one row.
-  let used = (map.skills.length > 0 ? 1 : 0) + [...news, ...notices(map)].reduce(
-    (sum, [text, tone]) => sum + (tone === 'note' ? Math.ceil(text.length / bodyColumns) : 1), 0)
+  // An app shows the numbers as tiles, side by side.
+  const tiles = isTerminal || choice !== null ? [] : news.filter(([, , , more]) => more?.tile)
+  const said = [
+    ...news.filter((entry) => !tiles.includes(entry) && (isTerminal || choice === null || !entry[3]?.tile)),
+    ...(map.skills.length > 0 ? [[`Skills: ${map.skills.slice(-6).join(', ')}`, 'dim']] : []),
+    ...notices(map),
+  ]
+  const fixed = together(drawList(said, width))
+  // A long line is not cut at the edge, so it takes more than one row.
+  let used = isTerminal ? rowsOf(said, width).length : said.reduce((sum, [text, tone]) => sum + (tone === 'note' ? Math.ceil(text.length / width) : 1), 0)
+  if (tiles.length > 0) {
+    used += 4
+    fixed.push(chips(tiles.map(([, tone, , { tile: [label, value], done, total }]) =>
+      tile(label, value, total ? colorOf('checks') : tone === 'warn' ? SUN : INK, total ? done / total : undefined))))
+  }
   // A short pane keeps what is happening and leaves the past out.
   const hasList = !isTerminal || rows >= 24
   const buttons = picker && hasList ? choices(map, hasLessons ? picker.lessons.count : null) : []
   if (buttons.length > 0) {
-    // Off the terminal a button is about two rows high.
+    // In an app the letters are narrower, and a button is almost two rows high.
     const wide = buttons.reduce((sum, [, label]) => sum + label.length + 5, 0)
-    used += Math.ceil(wide / (bodyColumns * 0.85)) * (isTerminal ? 1 : 2)
-    fixed.push(Box({
-      flexDirection: 'row', flexWrap: 'wrap', columnGap: 1,
-      children: buttons.map(([key, label]) => Button({
-        key: `area-${key}`, label: key === choice ? `▾ ${label}` : label, onPress: () => picker.pick(key),
-      })),
-    }))
+    used += Math.ceil((wide * (isTerminal ? 1 : 0.85)) / width) * (isTerminal ? 1 : 1.7)
+    fixed.push(chips(buttons.map(([key, label]) => chip(`area-${key}`, key === choice ? `▾ ${label}` : label, () => picker.pick(key), {
+      color: key === LESSONS ? SUN : key === PROBLEMS ? CORAL : colorOf(key), isOn: key === choice,
+    }))))
   }
   const isLessons = choice === LESSONS
   const list = !hasList || isLessons ? [] : choice === null ? history(map) : [...listOf(map, now, choice), ...(picker.extra ?? [])]
-  /** The list under the map. `taken` is how many rows of the pane are used already. */
+  /** What is under the map. `taken` is how many rows of the pane are used already. */
   const under = (taken) => {
+    const part = (children) => Box({ flexDirection: 'column', overflowY: 'scroll', paddingRight: 1, children })
     if (isLessons && hasList) {
       const { rows: drawn } = picker.lessons
-      return isTerminal && picker.canScrollPart ? [...fixed, Box({ flexDirection: 'column', overflowY: 'scroll', paddingRight: 1, children: drawn })] : [...fixed, ...drawn]
+      return isTerminal && picker.canScrollPart ? [...fixed, part(drawn)] : [...fixed, ...drawn]
     }
     if (list.length === 0) return fixed
     // The rest of the pane must stay shorter than the pane, or nothing would scroll alone.
     if (isTerminal) {
       const free = rows - taken - used - 1
-      return free < 3 || !picker?.canScrollPart ? [...fixed, ...list.slice(0, Math.max(3, Math.min(free, choice === null ? 5 : free))).flatMap(result)]
-        : [...fixed, Box({ flexDirection: 'column', overflowY: 'scroll', paddingRight: 1, children: list.flatMap(result) })]
+      return free < 3 || !picker?.canScrollPart ? [...fixed, ...results(list.slice(0, Math.max(3, Math.min(free, choice === null ? 5 : free))))]
+        : [...fixed, part(results(list))]
     }
-    // Two rows stay free for the buttons that turn the page.
-    const size = rows > 0 ? Math.max(2, rows - taken - used - 2) : 8
-    if (list.length <= size) return [...fixed, ...list.flatMap(result)]
-    if (choice === null) return [...fixed, ...list.slice(0, size).flatMap(result)]
+    if (choice === null) fixed.push(say('Last steps', { weight: 'bold' }))
+    // Room for the edge of the card and for the buttons that turn the page. A step is a bit taller than a row.
+    const size = rows > 0 ? Math.max(2, Math.floor((rows - taken - used - 5) / 1.15)) : 8
+    if (choice === null || list.length <= size) return [...fixed, ...together(results(list.slice(0, size)))]
     const last = Math.ceil(list.length / size) - 1
     const page = Math.min(picker.page, last)
-    const go = (key, label, to) => Button({ key, label, onPress: () => picker.turn(to) })
+    const go = (key, label, to) => chip(key, label, () => picker.turn(to), { color: INK })
     return [
       ...fixed,
-      ...list.slice(page * size, (page + 1) * size).flatMap(result),
-      Box({
-        flexDirection: 'row', columnGap: 1,
-        children: [
-          ...(page > 0 ? [go('newer', 'Newer', page - 1)] : []),
-          ...(page < last ? [go('older', 'Older', page + 1)] : []),
-          Text({ dimColor: true, children: [`${page + 1} of ${last + 1}`] }),
-        ],
-      }),
+      ...together(results(list.slice(page * size, (page + 1) * size))),
+      chips([
+        ...(page > 0 ? [go('newer', 'Newer', page - 1)] : []),
+        ...(page < last ? [go('older', 'Older', page + 1)] : []),
+        say(`${page + 1} of ${last + 1}`, { color: colorOf('plan') }),
+      ]),
     ]
   }
 
   if (!isTerminal && Svg) {
     const isShort = placement === 'inline'
-    // As wide as the pane, and never so tall that the lines under it are lost.
+    // As wide as the pane, and never so tall that what is under it is lost.
     const room = isShort ? WIDTH : Math.min(1240, Math.max(300, bodyColumns * CELL.width))
     // An open list needs its share too.
-    const tallest = rows > 0 ? Math.max(300, rows * CELL.height * (choice === null ? 0.72 : 0.6)) : Infinity
+    const tallest = rows > 0 ? Math.max(300, rows * CELL.height * (choice === null ? 0.68 : 0.5)) : Infinity
     const drawn = picture(map, now, { silent, isShort, width: room })
-    const width = isShort ? 340 : Math.round(drawn.width * Math.min(1, tallest / usualHeight(room)))
-    const { source } = drawn
+    const wide = isShort ? 340 : Math.round(drawn.width * Math.min(1, tallest / usualHeight(room)))
     // With a height of its own the picture keeps its place while the next one loads.
     // Without it the pane got shorter for a moment, and scrolled back to its top.
-    const height = Math.round((drawn.height * width) / drawn.width)
-    return column([Svg({ source, alt: describe(map), width, height }), ...under(top.length + Math.ceil(height / CELL.height))])
+    const height = Math.round((drawn.height * wide) / drawn.width)
+    return column([framedPicture({ source: drawn.source, alt: describe(map), width: wide, height }), card(under(top.length + Math.ceil(height / CELL.height)))])
   }
-  if (bodyColumns >= COLUMNS && rows >= 14) {
-    const times = rows >= 31 ? bars(map, now).map(line) : []
-    const moves = trailOf(map)
-    const drawn = [...circle(map, now, silent).map((row) => written(elements, row)), ...(moves ? [line([moves, 'dim'])] : []), ...times]
-    return column([...drawn, ...under(top.length + drawn.length)])
+  const size = rows >= 18 && ringSize(width, rows >= 38 ? 17 : 13)
+  if (size) {
+    const left = { text: ' '.repeat(Math.floor((width - size.columns) / 2)) }
+    const drawn = [...ring(map, now, silent, size).map((row) => [left, ...row]), ...(rows >= 34 ? times(map, now, width) : [])]
+    return column([card([...drawn.map((row) => written(elements, row)), ...under(top.length + drawn.length)])])
   }
-  return column([line([describe(map).replace('Work map: ', ''), 'dim']), ...under(top.length + 1)])
-}
-
-/** One row of the circle for Claude Code's own terminal. */
-function written({ Box, Text }, row) {
-  return Box({
-    flexDirection: 'row',
-    children: row.map(({ text, color, isBold, isDim, isLit, isBad }) =>
-      Text({
-        ...(isLit ? { backgroundColor: SUN, color: PLUM } : isBad ? { color: 'error' } : isDim ? { dimColor: true } : color ? { color } : {}),
-        ...(isBold ? { bold: true } : {}), children: [text],
-      })),
-  })
+  return column([card([written(elements, heading(describe(map).replace('Work map: ', ''), '', width)), ...under(top.length + 1)])])
 }

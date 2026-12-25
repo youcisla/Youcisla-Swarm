@@ -2,18 +2,14 @@
 // and what each agent handed back. Built from a recording. What an agent was
 // asked and answered is free text, so it is passed in and never recorded.
 
-import { NAMES, TONES, duration } from './draw.js'
-import { WIDTH, colorOf, text } from './picture.js'
+import { NAMES, duration } from './draw.js'
+import { CORAL, FAINT, INK, PANEL, SOFT, SUN, WIDTH, colorOf, text } from './picture.js'
+import { busy, heading, kit, lane, written } from './style.js'
 
 const MAX_LANES = 10
 const LANE = 34
 const TOP = 58
 const LEFT = 84
-const INK = '#fff6ea'
-const PANEL = '#21102e'
-const FAINT = '#a98fb8'
-const SUN = '#ffc21a'
-const CORAL = '#ff6a55'
 
 /**
  * The agents of the last message that used any, and Claude's own steps in that
@@ -56,7 +52,7 @@ function work(steps) {
   return Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([area, count]) => `${NAMES[area]} ${count}`).join(', ')
 }
 
-/** The lines about each agent, as [text, tone] pairs. */
+/** The lines about each agent, as [text, tone, id, more], like the ones in draw.js. */
 export function agentLines({ agents, hidden }, now) {
   if (agents.length === 0) return [['No agents yet. They appear here when Claude hands out work.', 'dim']]
   const out = []
@@ -64,7 +60,8 @@ export function agentLines({ agents, hidden }, now) {
   for (const agent of agents) {
     const isRunning = agent.to === null
     const mark = isRunning ? '▸' : agent.isOk ? '✓' : agent.isOk === null ? '•' : '✗'
-    out.push([`${mark} ${agent.number}. ${agent.label}  ${duration((agent.to ?? now) - agent.from)}`, isRunning ? 'now' : agent.isOk === false ? 'bad' : ''])
+    const [label, ms] = [`${agent.number}. ${agent.label}`, (agent.to ?? now) - agent.from]
+    out.push([`${mark} ${label}  ${duration(ms)}`, isRunning ? 'now' : agent.isOk === false ? 'bad' : '', undefined, { mark, area: 'agents', label, ms }])
     const current = agent.steps.findLast((step) => step.to === null)
     const failed = agent.steps.filter((step) => step.isOk === false).length
     if (agent.steps.length > 0) out.push([`   ${work(agent.steps)}${failed > 0 ? `, ${failed} failed` : ''}`, 'dim'])
@@ -121,34 +118,33 @@ export function agentPicture({ agents, own, from, to }, now, full = WIDTH) {
   }
 }
 
-/** The same time line as text, for a terminal: [text, tone] pairs. */
+/** The same time line for a terminal, as rows of pieces. */
 export function agentBars({ agents, own, from, to }, now, columns = 45) {
   if (agents.length === 0) return []
-  const width = Math.max(10, columns - 10)
-  const at = (time) => Math.min(width - 1, Math.max(0, Math.floor(((time - from) / Math.max(1, to - from)) * width)))
-  const lane = (name, spans, tone) => {
-    const row = Array(width).fill('·')
-    for (const [start, end, sign] of spans) row.fill(sign, at(start), Math.max(at(start), at(end) - 1) + 1)
-    return [`${name.padEnd(9)}${row.join('')}`, tone]
-  }
-  const busy = (steps) => steps.map((step) => [step.from, step.to ?? now, step.isOk === false ? '✗' : '█'])
+  const scale = { from, to, room: Math.max(10, columns - 16) }
+  const row = (name, color, start, end, steps) =>
+    lane(name, color, [[start, end, { text: '━', color: FAINT }], ...steps.map((step) => busy(step, now))], scale, duration(end - start).padStart(columns - 8 - scale.room))
+  const running = agents.filter((agent) => agent.to === null).length
   return [
-    lane('Claude', busy(own), 'dim'),
-    ...agents.map((agent) => lane(`Agent ${agent.number}`, [[agent.from, agent.to ?? now, '─'], ...busy(agent.steps)], agent.to === null ? 'now' : 'dim')),
+    heading(running > 0 ? `${running} of ${agents.length} working` : `${agents.length} ${agents.length === 1 ? 'agent' : 'agents'}, all done`, duration(to - from), columns),
+    lane('Claude', INK, own.map((step) => busy(step, now)), scale, ' '.repeat(columns - 8 - scale.room)),
+    ...agents.map((agent) => row(`Agent ${agent.number}`, agent.to === null ? SUN : agent.isOk === false ? CORAL : SOFT, agent.from, agent.to ?? now, agent.steps)),
   ]
 }
 
 /** The pane for the app and the room in `e`. `top` goes above it. */
-export function agentPane({ Box, Text, Svg }, e, found, now, top = []) {
+export function agentPane(elements, e, found, now, top = []) {
   const { bodyColumns = 64 } = e.props
-  const line = ([text, tone]) => Text({ wrap: 'truncate', ...TONES[tone], children: [text] })
-  const below = agentLines(found, now).map(line)
+  const { Box, Svg } = elements
+  const isTerminal = e.surface === 'terminal'
+  const { card, list, framedPicture } = kit(elements, isTerminal)
+  const below = list(agentLines(found, now), bodyColumns - 2)
   const column = (children) => Box({ flexDirection: 'column', children: [...top, ...children] })
-  if (found.agents.length === 0) return column(below)
-  if (e.surface !== 'terminal' && Svg) {
+  if (found.agents.length === 0) return column([card(below)])
+  if (!isTerminal && Svg) {
     const width = Math.round(Math.min(1100, Math.max(300, bodyColumns * 7.5)))
     const { source, height } = agentPicture(found, now, width)
-    return column([Svg({ source, alt: `${found.agents.length} agents side by side`, width, height }), ...below])
+    return column([framedPicture({ source, alt: `${found.agents.length} agents side by side`, width, height }), card([Box({ flexDirection: 'column', children: below })])])
   }
-  return column([...agentBars(found, now, Math.min(bodyColumns, 80)).map(line), ...below])
+  return column([card([...agentBars(found, now, bodyColumns - 2).map((row) => written(elements, row)), ...below])])
 }

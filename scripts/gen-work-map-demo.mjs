@@ -15,7 +15,7 @@ const demo = {
   alt: describe(map),
   svg: source,
   height,
-  lines: [...lines(map, seconds * 1000), ...history(map).slice(0, 4).map(([text, tone]) => [text, tone])],
+  lines: [...lines(map, seconds * 1000), ...history(map).slice(0, 4)].map(([text, tone]) => [text, tone]),
 }
 const text = JSON.stringify(demo, null, 2) + '\n'
 if (process.argv.includes('--print')) process.stdout.write(text)

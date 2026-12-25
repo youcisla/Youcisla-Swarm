@@ -1601,7 +1601,7 @@ def render_site(
         # The demo runs the plugin's own drawing code.
         **{
             f"workmap/{name}": (REPO / "hooks" / "workmap" / name).read_text(encoding="utf-8")
-            for name in ("state.js", "draw.js", "picture.js")
+            for name in ("state.js", "draw.js", "picture.js", "style.js")
         },
         "404.html": render_404(metrics_present, revision),
     }

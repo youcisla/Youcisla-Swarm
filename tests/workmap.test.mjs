@@ -2,9 +2,10 @@
 // hooks/workmap/workmap.test.ts runs the same module inside Claude Code's own kit.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { COLUMNS, bars, circle, describe, history, lanesOf, lines, pane } from '../hooks/workmap/draw.js'
+import { describe, history, lanesOf, lines, pane } from '../hooks/workmap/draw.js'
 import { MAX_EVENTS, append, compare, createRecording, mask, redactNames, replay } from '../hooks/workmap/recording.js'
 import { picture } from '../hooks/workmap/picture.js'
+import { fit, ring, ringSize, rowsOf, times, widthOf } from '../hooks/workmap/style.js'
 import { sharePicture } from '../hooks/workmap/share.js'
 import { page } from '../hooks/workmap/page.js'
 import { agentLines, agentPicture, crew } from '../hooks/workmap/agents.js'
@@ -179,20 +180,34 @@ test('the picture is flat and light, so that every app draws it at once', () => 
   assert.ok(source.length < 12_000, `${source.length} characters`)
 })
 
+const written = (rows) => rows.map((row) => row.map((piece) => piece.text).join('')).join('\n')
+
 test('the circle in a terminal keeps its shape', () => {
-  const map = createMap()
-  const check = () => {
-    const rows = circle(map.get(), 5000, ['hooks'])
-    assert.equal(rows.length, 9)
-    for (const row of rows) assert.equal(row.reduce((sum, piece) => sum + piece.text.length, 0), COLUMNS, JSON.stringify(row))
-    return rows.map((row) => row.map((piece) => piece.text).join('')).join('\n')
+  for (const size of [ringSize(46, 13), ringSize(200, 60)]) {
+    const map = createMap()
+    const check = () => {
+      const rows = ring(map.get(), 5000, ['hooks'], size)
+      assert.equal(rows.length, size.rows)
+      for (const row of rows) assert.equal(widthOf(row), size.columns, JSON.stringify(row))
+      return written(rows)
+    }
+    assert.match(check(), /Guidance +Changes[^]*Ready[^]*Hooks \?[^]*Finding out +Proof/)
+    map.turnStarted(0)
+    for (const area of AREAS.slice(1)) for (let i = 0; i < 1500; i++) map.end(map.begin({ area, label: 'x' }, 0), false, 1)
+    // Every area keeps its name and its failures, also where the count has no room.
+    for (const name of ['Plan', 'Skills', 'Memory', 'Edit', 'Shell', 'Apps', 'Checks', 'Safety', 'Hooks', 'Agents', 'Web', 'Read']) {
+      assert.match(check(), new RegExp(`${name}( 1\\.5k)? ✗99`))
+    }
+    map.begin({ area: 'edit', label: 'x' }, 4000)
+    assert.match(check(), /▸ Edit/)
   }
-  assert.match(check(), /Guidance +Changes\n[^]*Ready[^]*\? Hooks[^]*Finding out +Proof/)
-  map.turnStarted(0)
-  for (const area of AREAS.slice(1)) for (let i = 0; i < 1500; i++) map.end(map.begin({ area, label: 'x' }, 0), false, 1)
-  assert.match(check(), /● Checks 1\.5k ✗99/)
-  map.begin({ area: 'edit', label: 'x' }, 4000)
-  assert.match(check(), /▸ Edit/)
+  assert.equal(ringSize(45, 60), undefined)
+})
+
+test('a terminal row is as wide as asked, whatever is in it', () => {
+  const steps = [['✓ Edit: x', 'dim', 1, { mark: '✓', area: 'edit', label: 'カート 🛒 and a long name of a file.py', ms: 61_000 }], ['a note that is too long for one row', 'note']]
+  for (const width of [24, 40, 80]) for (const row of rowsOf(steps, width)) assert.equal(widthOf(row), width, JSON.stringify(row))
+  assert.equal(written([fit([{ text: 'abcdef' }], 4)]), 'abc…')
 })
 
 test('no arrow crosses the middle, whatever the move and the width', () => {
@@ -242,6 +257,14 @@ test('a picture to share holds counts and no name', () => {
   assert.doesNotMatch(source, /secret-plan|my-skill/)
   assert.match(source, /1 message, 1m 0s of work/)
 })
+
+// The words on the screen in the order they are read, without the columns: "✓ Edit: cart.py  5s".
+const spoken = (node) => {
+  if (typeof node === 'string') return node
+  const { type, flexDirection, children = [] } = node ?? {}
+  return children.map(spoken).join(type !== 'Box' ? '' : flexDirection !== 'row' ? '\n' : children[0]?.type === 'Text' ? '' : ' ')
+}
+const read = (node) => spoken(node).replace(/([▸✓✗•]) (\w+) +/g, '$1 $2: ').replace(/ *\n */g, ' ').replace(/ {2,}/g, '  ')
 
 // A stand-in for Claude Code: records hooks and calls, and moves time by hand.
 async function start(saved = {}, commands = [], surfaces = [], version = '2.1.357') {
@@ -331,9 +354,12 @@ async function start(saved = {}, commands = [], surfaces = [], version = '2.1.35
     await fire('turn.complete', { reason: 'answer' })
   }
   const run = async (args) => (await fire('command.run', { args })).text
-  const view = async () => JSON.stringify(await fire('ui.render', {
-    requestId: 'work-map', surface: 'terminal', props: { bodyColumns: 48, placement: 'dock', scroll: { bodyRows: 40 } },
-  }))
+  const view = async () => {
+    const tree = await fire('ui.render', {
+      requestId: 'work-map', surface: 'terminal', props: { bodyColumns: 48, placement: 'dock', scroll: { bodyRows: 40 } },
+    })
+    return JSON.stringify(tree) + read(tree)
+  }
   const type = (text, origin = { kind: 'composer' }, more = {}) => fire('prompt.submit', { text, origin, ...more }, async (e) => e)
   return { files, type, run, view, fire, write, call, advance, calls, saved, hooks, transcripts, pending: () => timers.length }
 }
@@ -435,7 +461,7 @@ test('the map opens by itself once a session, until the person turns that off', 
 
 test('an agent shows its task while it works', async () => {
   const app = await start()
-  const text = async () => JSON.stringify(await app.fire('ui.render', {
+  const text = async () => read(await app.fire('ui.render', {
     requestId: 'work-map', surface: 'terminal', props: { bodyColumns: 48, placement: 'dock', scroll: { bodyRows: 40 } },
   }))
   app.saved.agents = [{ id: 'a1', description: 'Review the cart', type: 'Explore' }]
@@ -461,7 +487,7 @@ test('the timeline tells side by side, failed, running and unknown times apart',
   const { source } = picture(map.get(), 11_000)
   assert.match(source, /4 steps, 1 failed/)
   assert.match(source, />Working</)
-  assert.match(bars(map.get(), 11_000, 26)[1][0], /^Checks ······✗✗·· 2s$/)
+  assert.match(written(times(map.get(), 11_000, 26)), /^This mes[^]*4 steps, 1 failed\nThink [^]*\nChecks  ─{6}✗✗─{2} +2s\n/)
   map.end(b, true, 11_000)
   map.turnEnded(12_000)
   assert.match(picture(map.get(), 99_000).source, />Your turn<[^]*>Last message</)
@@ -706,6 +732,23 @@ const nodes = (node) => (node && typeof node === 'object' ? [node, ...(node.chil
 const shown = (app, surface = 'desktop', bodyRows = 60) =>
   app.fire('ui.render', { requestId: 'work-map', surface, props: { bodyColumns: 48, placement: 'dock', scroll: { bodyRows } } })
 const button = async (app, key, ...seat) => nodes(await shown(app, ...seat)).find((node) => node.key === key)
+
+test('what is under the picture has its colors, in a light theme too', async () => {
+  const app = await start()
+  await app.run('')
+  await app.call({ tool: 'Bash', command: 'pytest' }, { isError: true, text: 'one failed' })
+  await app.type('Always use pnpm, never npm')
+  await app.fire('turn.start', {})
+  await app.fire('turn.complete', { reason: 'answer' })
+  for (const choice of [null, 'area-problems', 'area-checks', 'area-lessons']) {
+    const pressed = choice && await button(app, choice)
+    await pressed?.onPress()
+    const [frame, card] = (await shown(app)).children.slice(-2)
+    for (const part of [frame, card]) assert.equal(part.backgroundColor, '#21102e')
+    // Dark text of a light theme could not be read on the panel.
+    for (const node of nodes(card)) if (node.type === 'Text') assert.match(node.color ?? '', /^#[\da-f]{6}$/, JSON.stringify(node))
+  }
+})
 
 test('the picture has a height of its own, so a new one never moves the pane', async () => {
   const app = await start()
@@ -1160,7 +1203,10 @@ test('a permission prompt and a safety check are shown', async () => {
 test('hooks and memories are counted, and silence is said out loud', async () => {
   const app = await start()
   await turn(app)
-  const picture = async () => JSON.stringify(await app.fire('ui.render', { requestId: 'work-map', surface: 'desktop', props: {} }))
+  const picture = async () => {
+    const tree = await app.fire('ui.render', { requestId: 'work-map', surface: 'desktop', props: {} })
+    return JSON.stringify(tree) + read(tree)
+  }
   assert.match(await picture(), />Memory \?</)
   assert.match(await picture(), />Hooks \?</)
   assert.match(await app.run('sources'), /· Hooks and memory notes/)
@@ -1187,7 +1233,7 @@ test('the last turn shows what it added, only when that is known', async () => {
   await measure(32_400, 0.15, ['rateLimits'])
   assert.match(await app.view(), /12k more/)
   await measure(9_000, undefined)
-  assert.match(await app.view(), /Last turn: 23k fewer tokens in context"/)
+  assert.match(await app.view(), /Last turn: 23k fewer tokens in context(?!,)/)
 })
 
 test('the task list is followed in both of its forms', () => {
@@ -1293,10 +1339,10 @@ test('the agents view shows each agent with its own steps and what it handed bac
   app.write({ tool: 'Bash', command: 'node bench.js' }, false, 'a2')
   await app.fire('turn.complete', { agentId: 'a1', reason: 'answer', answer: 'All good, the key is hunter2' })
   const text = await app.view()
-  assert.match(text, /✓ 1\. Review the cart/)
+  assert.match(text, /✓ Agents: 1\. Review the cart/)
   assert.match(text, /Read 1/)
   assert.match(text, /Handed back: All good, the key is \[REDACTED\]/)
-  assert.match(text, /▸ 2\. Time it/)
+  assert.match(text, /▸ Agents: 2\. Time it/)
   assert.match(text, /Now: Shell: node/)
   assert.match(text, /Show the map/)
   // Free text stays out of what is recorded.
