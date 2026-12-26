@@ -59,7 +59,7 @@ dependencies = [
     # LiteLLM 1.107.0 was compromised on 2026-10-21. Everything below 1.108.33,
     # and 1.114.0, has the five proxy flaws published on 2026-12-18. The runtime
     # never starts that proxy, but the package ships it. Review before widening.
-    "litellm==1.114.2",
+    "litellm==1.115.0",
     # LiteLLM retries fail without it, and it does not declare it.
     "tenacity>=8.2,<10",
     "tomli>=2.0; python_version < '3.11'",
@@ -77,7 +77,7 @@ semantic = ["sentence-transformers>=2.7"]
 dev = [
     "pytest==9.2.0",
     "pytest-cov==7.1.0",
-    "ruff==0.17.7",
+    "ruff==0.17.8",
     "mypy==2.5.0",
 ]
 
