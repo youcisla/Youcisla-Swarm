@@ -2,7 +2,7 @@
 // them down. Plain functions: nothing here can reach a call before it runs.
 
 import { classify, clean } from './state.js'
-import { createProgress, readCheck, readDecision, readRoute } from './signals.js'
+import { createProgress, readCheck, readDecision, readRoute, scopeOf } from './signals.js'
 
 // How often the same call may come back before the map says so. Waiting for
 // something looks the same as a loop, so equal answers get more patience.
@@ -44,7 +44,8 @@ export function createReader(map, lessons = null, proof = null) {
     }
   }
 
-  function finish({ item, call, input }, use, now, isMain, isTimed) {
+  function finish({ item, call, input }, use, now, agentId, isTimed) {
+    const isMain = agentId === undefined
     const isOk = use.isError !== true
     const route = isOk && readRoute(call, use.text)
     if (route) map.routed(clean(route.name), route.count, now)
@@ -52,10 +53,10 @@ export function createReader(map, lessons = null, proof = null) {
     if (decision) map.rename(item, `${call.label}: ${decision}`, `${call.label}: ${decision}`, now)
     const steps = isOk && isMain && progress.read(input)
     if (steps) map.progressed(steps.done, steps.total, now)
-    const went = call.area === 'checks' ? readCheck(input, call.label, isOk, use.text) : isOk
+    const went = call.area === 'checks' ? readCheck(input, isOk, use.text) : isOk
     map.end(item, went, now, isTimed)
-    if (call.area === 'checks') proof?.checked(call.label, went)
-    else if (call.area === 'edit' && isOk) proof?.edited(input.file_path ?? input.notebook_path)
+    if (call.area === 'checks') proof?.checked(scopeOf(input.command), went, agentId)
+    else if (call.area === 'edit' && isOk) proof?.edited(input.file_path ?? input.notebook_path, agentId)
     if (isMain && lessons) {
       if (typeof input.command === 'string') lessons.ran(input.command, isOk, String(use.text ?? ''))
       if (call.area === 'edit') lessons.edited()
@@ -103,7 +104,7 @@ export function createReader(map, lessons = null, proof = null) {
           const started = open.get(id)
           if (!started || (use.text === undefined && use.result === undefined && !use.isError)) continue
           open.delete(id)
-          finish(started, use, now, isMain, isTimed)
+          finish(started, use, now, agentId, isTimed)
           count(conversation, started, use, now)
         }
       }

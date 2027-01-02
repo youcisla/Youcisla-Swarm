@@ -155,6 +155,8 @@ pass and a part of the request is still missing. The finish check looks at that 
   look. Each time Claude goes on working, which uses tokens like any other work.
 - It knows common check commands by name and sees edits made with Claude's edit tools, not
   files that a shell command changed. Text files such as Markdown need no check.
+- A failed check is settled when the same check, or one that covers more, passes. A pass by an
+  agent settles only that agent's own edits.
 - A check that runs in a pipe, such as `pytest | tail`, counts only when its output shows the
   totals, because the command itself reports success even when tests failed.
 - It calls no other model and makes no network request. We have not measured yet how much it helps.

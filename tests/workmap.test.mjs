@@ -12,7 +12,7 @@ import { agentLines, agentPicture, crew } from '../hooks/workmap/agents.js'
 import { recapMarkdown, recapText } from '../hooks/workmap/recap.js'
 import { ENCODER, frames, gifPage } from '../hooks/workmap/replay-gif.js'
 import { sample } from '../hooks/workmap/sample.js'
-import { createProgress, readCheck } from '../hooks/workmap/signals.js'
+import { covers, createProgress, readCheck, scopeOf } from '../hooks/workmap/signals.js'
 import { createFinish } from '../hooks/workmap/finish.js'
 import { hintFor, shortlist } from '../hooks/workmap/hint.js'
 import { answersIn, createLessons, markOf, questionFor, withLesson } from '../hooks/workmap/lessons.js'
@@ -43,10 +43,12 @@ test('every tool call lands in one area', () => {
 
 test('commands that check work are told apart from the rest', () => {
   for (const command of ['pytest -q', 'cd app && npm run test', 'python -m pytest tests', 'npx tsc --noEmit',
-    'python scripts/check.py --fast', 'cargo clippy', './gradlew test', '/usr/bin/ruff check .']) {
+    'python scripts/check.py --fast', 'cargo clippy', './gradlew test', '/usr/bin/ruff check .',
+    'pip install pytest && pytest', 'bash -c "pytest -q"']) {
     assert.equal(bash(command).area, 'checks', command)
   }
-  for (const command of ['ls', 'cat pytest.ini', 'npm install jest-dom', 'git log', 'npm run build', 'echo contest']) {
+  for (const command of ['ls', 'cat pytest.ini', 'npm install jest-dom', 'git log', 'npm run build', 'echo contest',
+    'pip install pytest', 'pytest --version', 'which ruff', 'git commit -m "run; pytest first"', 'npx tsc --help']) {
     assert.equal(bash(command).area, 'shell', command)
   }
 })
@@ -1462,7 +1464,7 @@ test('the demo plays to its end and is never mistaken for real work', async () =
 
 test('a check hidden behind a pipe or another command counts by its totals', () => {
   const went = (command, answer = '', isOk = true, more = {}) =>
-    readCheck({ command, ...more }, classify({ tool: 'Bash', command }).label, isOk, answer)
+    readCheck({ command, ...more }, isOk, answer)
   for (const [command, answer, expected] of [
     ['pytest -q', '', true],
     ['cd app && npm test 2>&1', '', true],
@@ -1479,6 +1481,9 @@ test('a check hidden behind a pipe or another command counts by its totals', () 
     ['ruff check .; echo done', 'All checks passed!', true],
     ['node --test t.mjs | tail', '# pass 3\n# fail 0', true],
     ['npm test &', '', null],
+    ['set +o pipefail; pytest | tail -1', '', null],
+    ['! pytest', '', null],
+    ['! pytest', '1 failed in 1s', false],
   ]) assert.equal(went(command, answer), expected, `${command}: ${answer}`)
   assert.equal(went('pytest', '', false), false)
   assert.equal(went('pytest', '', true, { run_in_background: true }), null)
@@ -1486,7 +1491,8 @@ test('a check hidden behind a pipe or another command counts by its totals', () 
 
 test('the finish check gives up by itself, whatever Claude does', () => {
   const proof = createFinish()
-  const work = [() => proof.edited('/w/a.py'), () => proof.checked('pytest', false), () => proof.checked('pytest', true), () => {}]
+  const all = scopeOf('pytest')
+  const work = [() => proof.edited('/w/a.py'), () => proof.checked(all, false), () => proof.checked(all, true), () => {}]
   for (let seed = 0; seed < 256; seed++) {
     proof.reset()
     let held = 0
@@ -1498,12 +1504,45 @@ test('the finish check gives up by itself, whatever Claude does', () => {
   }
 })
 
+test('a pass answers a failure only when it ran the same or more', () => {
+  const answers = (pass, fail) => covers(scopeOf(pass), scopeOf(fail))
+  for (const [pass, fail, expected] of [
+    ['pytest', 'pytest tests/test_a.py -q', true],
+    ['pytest tests', 'pytest tests/test_a.py::test_x 2>&1 | tail', true],
+    ['pytest tests/test_b.py', 'pytest tests/test_a.py', false],
+    ['pytest tests/test_a.py', 'pytest', false],
+    ['pytest -k b', 'pytest -k a', false],
+    ['ruff check .', 'ruff check src', true],
+    ['pytest', 'ruff check .', false],
+    ['cd b && npm test', 'cd a && npm test', false],
+    ['npm test', 'cd a && npm test', true],
+  ]) assert.equal(answers(pass, fail), expected, `${pass} after ${fail}`)
+})
+
+test('an unrelated pass or an agent never settles what Claude left open', () => {
+  const proof = createFinish()
+  proof.edited('/w/cart.py')
+  proof.checked(scopeOf('pytest tests/test_a.py'), false)
+  proof.checked(scopeOf('pytest tests/test_b.py'), true)
+  assert.match(proof.left(), /^pytest failed when last run$/)
+  proof.checked(scopeOf('pytest'), true)
+  assert.equal(proof.left(), '')
+  proof.edited('/w/cart.py')
+  proof.edited('/w/shop.py', 'agent')
+  proof.checked(scopeOf('pytest'), true, 'agent')
+  assert.match(proof.left(), /edits in cart\.py$/)
+  proof.checked(scopeOf('pytest'), true)
+  assert.equal(proof.left(), '')
+})
+
 test('text, notes and scratch files need no check', () => {
   const proof = createFinish()
   for (const path of ['/w/README.md', '/tmp/try.py', '/home/me/.claude/plans/x.py', 'C:\\Users\\me\\AppData\\Local\\Temp\\a.py', undefined]) proof.edited(path)
   assert.equal(proof.hold(), null)
+  proof.edited('/w/.claude/hooks/verify.py')
+  assert.match(proof.hold().text, /verify\.py/)
   proof.edited('C:\\w\\cart.py')
-  assert.match(proof.hold().text, /edits in cart\.py/)
+  assert.match(proof.hold().text, /cart\.py/)
 })
 
 const af = { command: { name: 'youcisla-swarm:af', args: 'x' } }

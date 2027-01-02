@@ -3,6 +3,7 @@
 // and hands the text to Claude if there is something left. It never sees a call before
 // it runs, and it gives up by itself, so that it can never hold Claude for good.
 
+import { covers } from './signals.js'
 import { clean } from './state.js'
 
 const MOST = 2 // how often one message can be held for a check that is open
@@ -11,23 +12,26 @@ const NAMES = 5
 
 // Files that no test, linter or type checker looks at.
 const PROSE = /\.(?:md|mdx|markdown|txt|rst|adoc|csv|svg|png|jpe?g|gif|webp|pdf)$/i
-// Notes and scratch files, which are not part of the project.
-const ELSEWHERE = /^\/(?:private\/)?(?:tmp|var\/folders)\/|[\\/](?:\.claude|AppData[\\/]Local[\\/]Temp)[\\/]/i
+// Notes and scratch files, which are not part of the project. Hooks in `.claude` are code.
+const ELSEWHERE = /^\/(?:private\/)?(?:tmp|var\/folders)\/|[\\/](?:\.claude[\\/](?:plans|projects|todos)|AppData[\\/]Local[\\/]Temp)[\\/]/i
 
-const list = (names) => names.slice(0, NAMES).join(', ') + (names.length > NAMES ? ` and ${names.length - NAMES} more` : '')
+function names(all) {
+  const some = [...new Set(all)]
+  return some.slice(0, NAMES).join(', ') + (some.length > NAMES ? ` and ${some.length - NAMES} more` : '')
+}
 
 export function createFinish() {
   let edits = 0 // in code, since the person's message
-  let open = new Set() // the files of those that no check has passed since
-  let failing = new Set() // checks whose last run failed
+  let open = [] // those that no check has passed since: { name, by }
+  let failing = [] // checks whose last run failed: { scope, by }
   let holds = 0
   let isMoved = true // whether anything was edited or checked since the last hold
   let isLookedAt = false // whether the second look was asked for
 
   const reset = () => {
     edits = 0
-    open = new Set()
-    failing = new Set()
+    open = []
+    failing = []
     holds = 0
     isMoved = true
     isLookedAt = false
@@ -37,30 +41,36 @@ export function createFinish() {
     /** The person asked for something new. Only this allows new holds. */
     reset,
 
-    edited(path) {
+    /** `by` is the agent that did it, or undefined for Claude. */
+    edited(path, by) {
       const file = String(path ?? '')
       if (!file || PROSE.test(file) || ELSEWHERE.test(file)) return
       edits += 1
-      open.add(clean(file.split(/[\\/]/).pop()))
+      open.push({ name: clean(file.split(/[\\/]/).pop()), by })
       isMoved = true
     },
 
-    /** `isOk` is null when nobody can tell how the check went. */
-    checked(name, isOk) {
+    /**
+     * `isOk` is null when nobody can tell how the check went. The steps of an agent are read
+     * apart from Claude's, so their order is not known. A pass of an agent therefore only
+     * settles that agent's own work, and a pass of Claude settles all.
+     */
+    checked(scope, isOk, by) {
+      if (!scope) return
       isMoved = true
-      if (isOk === false) failing.add(name)
-      else if (isOk) {
-        failing.delete(name)
-        open.clear()
-      }
+      const isSettled = (one) => by === undefined || one.by === by
+      if (isOk === null) return
+      failing = failing.filter((one) => !(isSettled(one) && covers(scope, one.scope)))
+      if (isOk) open = open.filter((one) => !isSettled(one))
+      else failing.push({ scope, by })
     },
 
     /** What is not proven, in a few words, or an empty text. */
     left() {
       if (edits === 0) return ''
       return [
-        ...(failing.size > 0 ? [`${list([...failing])} failed when last run`] : []),
-        ...(open.size > 0 ? [`no check has passed since the edits in ${list([...open])}`] : []),
+        ...(failing.length > 0 ? [`${names(failing.map(({ scope }) => clean(scope.name)))} failed when last run`] : []),
+        ...(open.length > 0 ? [`no check has passed since the edits in ${names(open.map(({ name }) => name))}`] : []),
       ].join(', and ')
     },
 
