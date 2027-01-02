@@ -28,6 +28,7 @@ opened the map there yourself.
 |---|---|
 | `/work-map` | Close the map for this session, or open it |
 | `/work-map hints off` | Stop [naming skills to Claude](#hints) that may fit what you type. `hints on` brings it back |
+| `/work-map finish on` | [Send Claude back](#finish-check) when it stops without proof that its edits work. `finish off` stops it, for `/af` too |
 | `/work-map lessons` | Show [what this session taught](#lessons), to keep for the next one |
 | `/work-map recap` | Say [what the session changed, checked and left open](#session-recap) |
 | `/work-map agents` | Show [who is working on what](#agents) |
@@ -136,6 +137,33 @@ if it really fits, and otherwise goes on.
 - It knows English words only.
 - `/work-map hints off` stops it. `youcisla-swarm skills usage` counts how often Claude
   loads a skill by itself.
+
+## Finish check
+
+Claude sometimes says "done" when nothing has shown that its edits work, or when the tests
+pass and a part of the request is still missing. The finish check looks at that moment only:
+
+| When Claude wants to stop | What happens |
+|---|---|
+| No check has passed since it edited code, or a check failed when last run | Claude is sent back to run one and fix what it finds. If no check exists or it cannot run, Claude may say so and stop |
+| The checks passed after three or more edits | Claude is sent back once for a second look: what proves each part of the request, can it be broken, does it work from the outside, can the tests fail |
+| Anything else | Nothing. It costs no tokens |
+
+- It runs for tasks you give with `/af`. `/work-map finish on` runs it for every message,
+  `finish off` never, and `finish af` goes back. The choice is remembered.
+- One message is held at most three times: twice for an open check and once for the second
+  look. Each time Claude goes on working, which uses tokens like any other work.
+- It knows common check commands by name and sees edits made with Claude's edit tools, not
+  files that a shell command changed. Text files such as Markdown need no check.
+- A failed check is settled when the same check, or one that covers more, passes. A pass by an
+  agent settles only that agent's own edits.
+- A check that runs in a pipe, such as `pytest | tail`, counts only when its output shows the
+  totals, because the command itself reports success even when tests failed.
+- It calls no other model and makes no network request. We have not measured yet how much it helps.
+- Claude Code may keep this hook from running where an organization manages plugins.
+
+Other tools have no such hook from us. There the same four questions are in the `plan-then-act`
+skill, for any agent and any model.
 
 ## Lessons
 
@@ -274,10 +302,10 @@ shown after Claude Code's masking of secrets, and is never recorded.
 It cannot approve, refuse or change a tool call: it has no hook on tool calls or
 permission decisions, and reads calls from the conversation after Claude Code has
 written them down. The map does listen when your prompts, skills, notes and turns pass by, and never changes them. Beside a prompt it may
-put a [hint](#hints).
+put a [hint](#hints), and the [finish check](#finish-check) may ask Claude to go on when it stops.
 
 Without recording, it saves only whether the map opens by itself, whether recording, lessons and hints are
-off, whether it told you how to keep it closed, and marks of the lessons you refused. A recording never
+off, when the finish check runs, whether it told you how to keep it closed, and marks of the lessons you refused. A recording never
 holds those descriptions, a command's arguments, a prompt, an answer or a
 file's content. Names that look like a key, a token or an email address are
 hidden, first by the map and then by Claude Code's own masking. If that masking

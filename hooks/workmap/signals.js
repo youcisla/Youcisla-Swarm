@@ -1,6 +1,8 @@
 // Reads routing, safety and progress out of calls Claude makes anyway.
 // Plain functions: they only read what is passed in and never call anything.
 
+import { findCheck } from './state.js'
+
 const MAX_TEXT = 200_000
 
 function readJson(text) {
@@ -20,6 +22,46 @@ export function readRoute(item, answer) {
   if (/^No skills matched\./m.test(text)) return { name: '', count: 0 }
   const ranked = [...text.matchAll(/^\d+\. (\S+) {2}score=/gm)]
   return ranked.length > 0 ? { name: ranked[0][1], count: ranked.length } : null
+}
+
+// Totals that test runners, linters and type checkers print at their end.
+const FAILED = /\b[1-9]\d* (?:failed|failing|failures?|errors?)\b|\b(?:failures|errors)=[1-9]|^# fail [1-9]|^FAIL(?:ED)?\b|\berror TS\d+/im
+const PASSED = /\b[1-9]\d* (?:passed|passing)\b|^# fail 0\b|\ball checks passed\b|\bno issues found\b|^test result: ok\b|^OK\b/im
+
+/**
+ * How a check went: true, false, or null when nobody can tell. A command reports the
+ * result of its last part, so `pytest | tail` says "fine" when tests failed. Then only
+ * the totals in the answer count.
+ */
+export function readCheck({ command, run_in_background: isLater }, isOk, answer) {
+  if (!isOk) return false
+  const check = findCheck(command)
+  if (isLater || !check) return null
+  const { before, after } = check
+  const isNegated = /(?:^|[\s;&|(])!\s[^;&|\n]*$/.test(before)
+  const keepsFailure = /\bset -\w*o pipefail\b/.test(before) && !/\bset \+\w*o pipefail\b/.test(before)
+  const isHidden = isNegated || /\|\||[;\n]\s*\S|(?:^|[^&>])&(?![&>\d])/.test(after) || (/\|/.test(after) && !keepsFailure)
+  if (!isHidden) return true
+  const text = String(answer ?? '').slice(-MAX_TEXT)
+  return FAILED.test(text) ? false : PASSED.test(text) ? true : null
+}
+
+// Options that change what is printed, not what is checked.
+const PRINTS = /^(?:-[qvsx]+|--tb=\S+|--verbose|--quiet|--silent|--color(?:=\S+)?|--no-color|\d?>.*|&\d)$/
+
+/** What a check covers: { name, folder, parts }, to tell a run of one test from a run of all. */
+export function scopeOf(command) {
+  const check = findCheck(command)
+  if (!check) return null
+  const folder = [...check.before.matchAll(/(?:^|[;&|(\n])\s*cd\s+([^\s;&|]+)/g)].pop()?.[1] ?? ''
+  const parts = check.after.replace(/\d?>&\d/g, ' ').split(/[;&|\n)]/)[0].split(/\s+/).filter((part) => part && !PRINTS.test(part))
+  return { name: check.name, folder, parts: parts.map((part) => part.replace(/^\.\/|\/$/g, '')) }
+}
+
+/** Does a pass of `wide` also answer a failure of `narrow`? Yes for the same run, or one that leaves out less. */
+export function covers(wide, narrow) {
+  if (wide.name !== narrow.name || (wide.folder && narrow.folder && wide.folder !== narrow.folder)) return false
+  return wide.parts.every((one) => one === '.' || narrow.parts.some((part) => part === one || part.startsWith(`${one}/`) || part.startsWith(`${one}::`)))
 }
 
 const DECISIONS = { allow: 'allowed', confirm: 'needs your approval', deny: 'denied' }

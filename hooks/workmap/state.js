@@ -38,7 +38,28 @@ const CHECK = new RegExp(
       'scripts/check\\.py',
     ].join('|') +
     ')(?=$|[\\s;&|):])',
+  'g',
 )
+// Commands that only name such a program: they install it, look for it or print it.
+const NAMED_ONLY = /^\s*(?:\S*\/)?(?:echo|printf|cat|grep|rg|ls|which|type|command|man|git|gh|head|tail|sed|awk|cp|mv|rm|mkdir|touch|cd|apt|apt-get|brew|conda)\s|\s(?:install|uninstall|add|remove|show)\s/
+const ASKS_ONLY = /\s(?:--version|--help|-V|-h|--collect-only|--co|--listTests)(?=\s|$)/
+
+/** The command with quoted sentences emptied, so that words in a message are not taken for programs. */
+const unquoted = (command) =>
+  String(command ?? '').replace(/(-\w*c\s+)?("(?:\\.|[^"\\])*"|'[^']*')/g, (all, runs, quoted) =>
+    runs ? `${runs} ${quoted.slice(1, -1)} ` : /\s/.test(all) ? '""' : all)
+
+/** The check that a command runs, as { name, before, after }: what stands around its name. Null for none. */
+export function findCheck(command) {
+  const text = unquoted(command)
+  for (const match of text.matchAll(CHECK)) {
+    const at = match.index + match[0].length - match[1].length
+    const before = text.slice(0, at)
+    const after = text.slice(at + match[1].length)
+    if (!NAMED_ONLY.test(before.split(/[;&|\n(]/).pop()) && !ASKS_ONLY.test(after.split(/[;&|\n]/)[0])) return { name: match[1], before, after }
+  }
+  return null
+}
 
 // What Youcisla Swarm's own commands and MCP tools do: [area, name, signal].
 const SWARM = {
@@ -102,8 +123,8 @@ export function classify(e) {
   if (tool === 'Bash' || tool === 'PowerShell') {
     const own = swarm(SWARM_COMMAND.exec(String(e.command ?? ''))?.[1])
     if (own) return own
-    const check = CHECK.exec(String(e.command ?? ''))
-    if (check) return { area: 'checks', label: clean(check[1]) }
+    const check = findCheck(e.command)
+    if (check) return { area: 'checks', label: clean(check.name) }
     const name = clean(program(e.command))
     return e.description ? { area: 'shell', label: clean(e.description), kept: name } : { area: 'shell', label: name }
   }

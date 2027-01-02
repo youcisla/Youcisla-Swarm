@@ -1,7 +1,7 @@
 ---
 name: plan-then-act
 description: "Execution cadence for work with a plan: the plan stated in one sentence ahead of the first tool call, and every step bounded. Use when a task has multiple steps and the order matters."
-version: 0.2.0
+version: 0.3.0
 license: MIT
 author: Youcisla Swarm Contributors
 source: local
@@ -52,8 +52,20 @@ not a behavior check.
 
 ### 6 - Stop on the defined condition
 
-Name the stop condition in the plan: tests pass, the requested behavior is
-observed, or a checkpoint is reached. Do not keep expanding scope after it.
+Name the stop condition in the plan: the requested behavior is observed, or a
+checkpoint is reached. Do not keep expanding scope after it.
+
+### 7 - Doubt the result once before you say "done"
+
+Passing tests show what they test, not that the request is done. After a change
+of more than a few lines:
+
+1. List every part of the request, each with what proves it.
+2. Try to break it: a bad or empty input, a stop half-way, a second run.
+3. Use it from the outside, the way a user or other code does.
+4. Break the code on purpose, see a test fail, and put the code back.
+
+Fix what you find and run the checks again. Say what you could not check.
 
 ## When to Use
 
@@ -72,6 +84,7 @@ observed, or a checkpoint is reached. Do not keep expanding scope after it.
 - A plan that is restated after every tool call.
 - Writing files and moving on without a check.
 - Batching dependent calls and guessing the result.
+- Stopping at the first green run, with parts of the request unproven.
 - Continuing past the stop condition into unrequested work.
 - Claiming success from a compile or a diff alone.
 
@@ -81,4 +94,5 @@ observed, or a checkpoint is reached. Do not keep expanding scope after it.
 - [ ] Steps ran in the planned order, or a deviation was explained.
 - [ ] Each change was followed by a targeted check.
 - [ ] The final check exercises the requested behavior.
+- [ ] Each part of the request has its proof, and one attempt to break it was made.
 - [ ] The stop condition was met without scope creep.

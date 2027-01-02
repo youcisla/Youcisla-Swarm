@@ -8,6 +8,7 @@
 
 import { clean, createMap, skillName } from './state.js'
 import { LESSONS, pane } from './draw.js'
+import { createFinish } from './finish.js'
 import { hintFor, shortlist } from './hint.js'
 import { SHOWN, answersIn, createLessons, isPlain, markOf, questionFor, withLesson } from './lessons.js'
 import { page } from './page.js'
@@ -45,6 +46,7 @@ const MAX_IN_MEMORY = 10_000
 const USAGE = [
   '/work-map                 show or hide the map',
   '/work-map hints on|off    name skills to Claude that may fit what you type',
+  '/work-map finish on|off   hold Claude when it stops without proof that its edits work',
   '/work-map lessons         what this session taught, to keep for the next one (on|off)',
   '/work-map auto on|off     open the map by itself when a session starts',
   '/work-map record on|off   record what the map shows, on this computer',
@@ -95,6 +97,8 @@ const reworded = new Map() // mark of a lesson -> the person's own words for it
 const hinted = new Set() // skills already named to Claude in this conversation
 let lastHint = '' // their names for the newest prompt, shown in the pane
 let isHintsOff = false
+let finishing = 'af' // when the finish check runs: 'on' always, 'off' never, 'af' for a task given to /af
+let isAf = false // whether the newest message is such a task
 let canScrollPart = false // whether this Claude Code can scroll the list alone
 let lastDrawn = null // shown again if a drawing ever fails
 let warned = null // the loop the person was told about
@@ -115,7 +119,8 @@ const map = createMap((now, ...event) => {
   append(session, now, ...event)
   if (recording) append(recording.data, now, ...event)
 })
-const reader = createReader(map, lessons)
+const proof = createFinish()
+const reader = createReader(map, lessons, proof)
 
 function draw($) {
   tick($)
@@ -189,6 +194,29 @@ async function hints($, value) {
     return isHintsOff ? 'Claude gets no more hints about skills. To turn them on again: /work-map hints on' : 'Claude gets hints again.'
   }
   return `Hints are ${isHintsOff ? 'off' : 'on'}. When words in your request match a skill, Claude gets up to three names and decides itself. Change it with /work-map hints on|off`
+}
+
+// ----- The finish check: it speaks up once Claude wants to stop, and never before -----
+
+async function finish($, value) {
+  if (['on', 'off', 'af'].includes(value)) {
+    await $.store.set('finish', value)
+    finishing = value
+  }
+  return {
+    on: 'The finish check is on for every message. When Claude stops and its edits are not proven, it is sent back, at most three times. This uses more tokens. To change it: /work-map finish af|off',
+    off: 'The finish check is off, for /af too. To bring it back: /work-map finish on|af',
+    af: 'The finish check runs for tasks you give with /af. For every message: /work-map finish on. Never: /work-map finish off',
+  }[finishing]
+}
+
+/** What to send Claude back with, or null when it may stop. */
+async function held($, e) {
+  if (finishing === 'off' || (finishing === 'af' && !isAf)) return null
+  // Something still runs and will wake Claude, for example the tests.
+  if (e.background_tasks?.length > 0) return null
+  await follow($, WHOLE_TURN)
+  return proof.hold()
 }
 
 const refused = async ($) => {
@@ -454,6 +482,8 @@ function startOver($) {
   answered.clear()
   session = remembered()
   reader.reset()
+  proof.reset()
+  isAf = false
   opened = null
   picked = null
   hinted.clear()
@@ -754,12 +784,13 @@ export function register(on) {
   on('session.start', async ($, e, next) => {
     const started = await next(e)
     isHintsOff = (await $.store.get('isHintsOff')) === true
+    finishing = (await $.store.get('finish')) ?? finishing
     canScrollPart = await $.session.version().then(({ version }) => isSince(version, SCROLLS_PART), () => false)
     try {
       await $.command.register({
         name: 'work-map',
         description: 'Show or hide a live map of what Claude is doing, recap the session, or record and replay it',
-        argumentHint: '[lessons|hints|recap|agents|gif|demo|auto|record|list|replay|compare|export|share|sources|delete]',
+        argumentHint: '[lessons|hints|finish|recap|agents|gif|demo|auto|record|list|replay|compare|export|share|sources|delete]',
         immediate: true,
       })
       if ((await $.store.get('isRecording')) === true) startRecording()
@@ -790,6 +821,7 @@ export function register(on) {
     if (action === 'delete') return { text: await remove($, first) }
     if (action === 'recap') return { text: await recap($, first, second) }
     if (action === 'hints') return { text: await hints($, first) }
+    if (action === 'finish') return { text: await finish($, first) }
     if (action === 'lessons') return lessonsCommand($, first)
     if (action === 'gif') return { text: await gif($, first) }
     if (action === 'agents') {
@@ -943,6 +975,16 @@ export function register(on) {
     return next(e)
   })
 
+  // Claude wants to stop. Another hook's answer goes first.
+  on('classic.Stop', async ($, e, next) => {
+    const said = await next(e)
+    if (said?.block || said?.preventContinuation) return said
+    const back = await held($, e).catch(() => null)
+    if (!back) return said
+    $.ui.log(`finish held: ${back.why}`)
+    return { ...said, block: back.text }
+  })
+
   // The start of a long session is about to be shortened, so this is a good moment.
   on('session.compact', async ($, e, next) => {
     if (e.agentId === undefined) {
@@ -955,6 +997,11 @@ export function register(on) {
   // Hears what the person typed. The text itself always goes its way unchanged, and
   // sometimes a hint about skills goes beside it.
   on('prompt.submit', async ($, e, next) => {
+    // Only a new message of the person starts a new count. Otherwise the check could go on forever.
+    if (TYPED.has(e.origin?.kind) && e.turnId === undefined) {
+      proof.reset()
+      isAf = skillName(e.command?.name) === 'af'
+    }
     let found = []
     try {
       found = hintsFor(e)

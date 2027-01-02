@@ -47,6 +47,7 @@
     "!hooks/workmap/register.js",
     "!hooks/workmap/lessons.js",
     "!hooks/workmap/hint.js",
+    "!hooks/workmap/finish.js",
     "!hooks/workmap/skill-words.js",
     "!hooks/workmap/share.js",
     "!hooks/workmap/signals.js",
