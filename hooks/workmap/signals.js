@@ -22,6 +22,26 @@ export function readRoute(item, answer) {
   return ranked.length > 0 ? { name: ranked[0][1], count: ranked.length } : null
 }
 
+// Totals that test runners, linters and type checkers print at their end.
+const FAILED = /\b[1-9]\d* (?:failed|failing|failures?|errors?)\b|\b(?:failures|errors)=[1-9]|^# fail [1-9]|^FAIL(?:ED)?\b|\berror TS\d+/im
+const PASSED = /\b[1-9]\d* (?:passed|passing)\b|^# fail 0\b|\ball checks passed\b|\bno issues found\b|^test result: ok\b|^OK\b/im
+
+/**
+ * How a check went: true, false, or null when nobody can tell. A command reports the
+ * result of its last part, so `pytest | tail` says "fine" when tests failed. Then only
+ * the totals in the answer count.
+ */
+export function readCheck({ command, run_in_background: isLater }, name, isOk, answer) {
+  if (!isOk) return false
+  if (isLater) return null
+  const plain = String(command ?? '').replace(/"(?:\\.|[^"\\])*"|'[^']*'/g, '""')
+  const rest = plain.slice(Math.max(0, plain.indexOf(name)))
+  const isHidden = /\|\||[;\n]\s*\S|(?:^|[^&>])&(?![&>\d])/.test(rest) || (/\|/.test(rest) && !/\bpipefail\b/.test(plain))
+  if (!isHidden) return true
+  const text = String(answer ?? '').slice(-MAX_TEXT)
+  return FAILED.test(text) ? false : PASSED.test(text) ? true : null
+}
+
 const DECISIONS = { allow: 'allowed', confirm: 'needs your approval', deny: 'denied' }
 
 /** What the Youcisla Swarm safety check answered, or null. */

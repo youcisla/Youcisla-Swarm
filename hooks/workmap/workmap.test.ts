@@ -273,3 +273,21 @@ test('permission prompts, hooks and context use reach the pane', async ($, on) =
   expect(await ui.find({ type: 'Text', text: /5\.0k more tokens/ })).toBeDefined()
   await ui.unmount()
 })
+
+test('Claude is sent back when it stops with edits that nothing has checked', async ($, on) => {
+  mock.clock(on)
+  mock.store(on, {})
+  const rows: ReturnType<typeof row>[] = []
+  on('session.messages', () => ({ value: rows }))
+  on('turn.start', ($, e) => ({ turnId: e.turnId }))
+  on('prompt.submit', ($, e) => ({ text: e.text }))
+  on('classic.Stop', () => ({}))
+  on('ui.log', () => ({ value: undefined }))
+
+  await $.command.run({ command: 'work-map', args: 'finish on' })
+  await $.prompt.submit({ text: 'Fix the cart', origin: { kind: 'composer' as const }, wait: false })
+  await $.turn.start({ text: 'Fix the cart', turnId: 't' })
+  rows.push(row('1', 'Edit', { file_path: '/w/cart.py' }))
+  expect((await $.classic.Stop({ stop_hook_active: false })).block).toMatch(/cart\.py/)
+  expect((await $.classic.Stop({ stop_hook_active: true })).block).toBeUndefined()
+})

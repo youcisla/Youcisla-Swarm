@@ -12,7 +12,8 @@ import { agentLines, agentPicture, crew } from '../hooks/workmap/agents.js'
 import { recapMarkdown, recapText } from '../hooks/workmap/recap.js'
 import { ENCODER, frames, gifPage } from '../hooks/workmap/replay-gif.js'
 import { sample } from '../hooks/workmap/sample.js'
-import { createProgress } from '../hooks/workmap/signals.js'
+import { createProgress, readCheck } from '../hooks/workmap/signals.js'
+import { createFinish } from '../hooks/workmap/finish.js'
 import { hintFor, shortlist } from '../hooks/workmap/hint.js'
 import { answersIn, createLessons, markOf, questionFor, withLesson } from '../hooks/workmap/lessons.js'
 import { AREAS, classify, clean, createMap } from '../hooks/workmap/state.js'
@@ -361,7 +362,7 @@ async function start(saved = {}, commands = [], surfaces = [], version = '2.1.35
     return JSON.stringify(tree) + read(tree)
   }
   const type = (text, origin = { kind: 'composer' }, more = {}) => fire('prompt.submit', { text, origin, ...more }, async (e) => e)
-  return { files, type, run, view, fire, write, call, advance, calls, saved, hooks, transcripts, pending: () => timers.length }
+  return { $, files, type, run, view, fire, write, call, advance, calls, saved, hooks, transcripts, pending: () => timers.length }
 }
 
 test('no hook of the map can approve, refuse or change a call', async () => {
@@ -1457,4 +1458,117 @@ test('the demo plays to its end and is never mistaken for real work', async () =
   assert.equal(app.pending(), 0)
   assert.match(await app.run('recap'), /Nothing to show yet/)
   assert.match(await app.run('recap demo'), /README\.md/)
+})
+
+test('a check hidden behind a pipe or another command counts by its totals', () => {
+  const went = (command, answer = '', isOk = true, more = {}) =>
+    readCheck({ command, ...more }, classify({ tool: 'Bash', command }).label, isOk, answer)
+  for (const [command, answer, expected] of [
+    ['pytest -q', '', true],
+    ['cd app && npm test 2>&1', '', true],
+    ['pytest -k "a|b; c"', '', true],
+    ['set -o pipefail; pytest | tail -3', '', true],
+    ['git diff --name-only | xargs ruff check', '', true],
+    ['pytest | tail -3', '2 failed, 7 passed in 1s', false],
+    ['pytest | tail -3', '7 passed in 1s', true],
+    ['pytest | tail -3', '10 passed, 0 failed', true],
+    ['pytest | tail -3', 'some line', null],
+    ['npx tsc --noEmit | head', 'a.ts(1,2): error TS2304: no', false],
+    ['npm test || true', '', null],
+    ['ruff check .; echo done', 'Found 3 errors.', false],
+    ['ruff check .; echo done', 'All checks passed!', true],
+    ['node --test t.mjs | tail', '# pass 3\n# fail 0', true],
+    ['npm test &', '', null],
+  ]) assert.equal(went(command, answer), expected, `${command}: ${answer}`)
+  assert.equal(went('pytest', '', false), false)
+  assert.equal(went('pytest', '', true, { run_in_background: true }), null)
+})
+
+test('the finish check gives up by itself, whatever Claude does', () => {
+  const proof = createFinish()
+  const work = [() => proof.edited('/w/a.py'), () => proof.checked('pytest', false), () => proof.checked('pytest', true), () => {}]
+  for (let seed = 0; seed < 256; seed++) {
+    proof.reset()
+    let held = 0
+    for (let i = 0; i < 40; i++) {
+      work[(seed >> (2 * (i % 4))) % 4]()
+      if (proof.hold()) held += 1
+    }
+    assert.ok(held <= 3, `${held} holds for ${seed}`)
+  }
+})
+
+test('text, notes and scratch files need no check', () => {
+  const proof = createFinish()
+  for (const path of ['/w/README.md', '/tmp/try.py', '/home/me/.claude/plans/x.py', 'C:\\Users\\me\\AppData\\Local\\Temp\\a.py', undefined]) proof.edited(path)
+  assert.equal(proof.hold(), null)
+  proof.edited('C:\\w\\cart.py')
+  assert.match(proof.hold().text, /edits in cart\.py/)
+})
+
+const af = { command: { name: 'youcisla-swarm:af', args: 'x' } }
+/** A session in which Claude makes these calls and wants to stop. Gives what it is told. */
+const finishApp = async (setting, more) => {
+  const app = await start()
+  const logs = []
+  app.$.ui.log = (text) => logs.push(text)
+  if (setting) await app.run(`finish ${setting}`)
+  await send(app, '/af x', more)
+  await app.fire('turn.start', {})
+  return {
+    app,
+    logs,
+    edit: (file) => app.write({ tool: 'Edit', file_path: file }),
+    check: (isOk = true) => app.write({ tool: 'Bash', command: 'pytest' }, isOk ? {} : { isError: true, text: 'no' }),
+    stop: async (e = {}, said = {}) => (await app.fire('classic.Stop', e, async () => said)).block,
+  }
+}
+
+test('a task for /af is held until a check passed, then gets one second look', async () => {
+  const { logs, edit, check, stop } = await finishApp('', af)
+  edit('/w/cart.py')
+  assert.match(await stop(), /no check has passed since the edits in cart\.py/)
+  check(false)
+  assert.match(await stop(), /pytest failed when last run/)
+  for (const file of ['/w/cart.py', '/w/shop.py']) edit(file)
+  check()
+  assert.match(await stop(), /Try to break it/)
+  assert.equal(await stop(), undefined)
+  assert.equal(logs.length, 3)
+})
+
+test('Claude may stop once it said why nothing can be checked', async () => {
+  const { edit, stop } = await finishApp('', af)
+  edit('/w/cart.py')
+  assert.match(await stop(), /say so plainly/)
+  assert.equal(await stop(), undefined)
+})
+
+test('the finish check stays away from other messages, questions, waiting work and other hooks', async () => {
+  const plain = await finishApp('')
+  plain.edit('/w/cart.py')
+  assert.equal(await plain.stop(), undefined)
+  const off = await finishApp('off', af)
+  off.edit('/w/cart.py')
+  assert.equal(await off.stop(), undefined)
+  const on = await finishApp('on')
+  assert.equal(await on.stop(), undefined, 'nothing was edited')
+  on.edit('/w/cart.py')
+  assert.equal(await on.stop({ background_tasks: [{}] }), undefined)
+  assert.equal(await on.stop({}, { block: 'mine' }), 'mine')
+  assert.match(await on.stop(), /cart\.py/)
+  await send(on.app, 'thanks')
+  assert.equal(await on.stop(), undefined, 'the edits of an earlier message are not asked about again')
+})
+
+test('messages from others never start a new count, and the choice is remembered', async () => {
+  const { app, edit, stop } = await finishApp('on')
+  for (const file of ['/w/cart.py', '/w/shop.py']) {
+    edit(file)
+    assert.ok(await stop())
+  }
+  await send(app, 'done?', { origin: { kind: 'channel' } })
+  edit('/w/cart.py')
+  assert.equal(await stop(), undefined)
+  assert.match(await (await start(app.saved)).run('finish'), /on for every message/)
 })
